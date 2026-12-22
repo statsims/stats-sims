@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statistics Lab — Correlation Explorer</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root {
+      --bg:#f6f7f9; --card:#ffffff; --border:#d9dde3;
+      --text:#1f2937; --muted:#6b7280; --soft:#f3f4f6;
+      --blue:#2563eb; --red:#dc2626; --green:#16a34a;
+      --amber:#d97706; --gray:#9ca3af; --purple:#7c3aed;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);padding:20px}
+    .container{max-width:1380px;margin:auto}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+    .small{font-size:.88rem;color:var(--muted);line-height:1.55}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+    /* ── App header ── */
+    .app-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+    .app-header h1{font-size:1.45rem;font-weight:700;margin-bottom:4px}
+    .app-header p{font-size:.93rem;color:var(--muted)}
+    .header-btns{display:flex;gap:8px;flex-shrink:0;align-self:flex-start;flex-wrap:wrap}
+
+    /* ── Intro card ── */
+    .intro-card{margin-bottom:16px}
+    .concept-trio{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px}
+    .concept-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft)}
+    .concept-label{font-weight:700;font-size:.85rem;color:var(--text)}
+    .concept-desc{font-size:.77rem;color:var(--muted);margin-top:4px;line-height:1.4}
+
+    /* ── Guide section ── */
+    .guide-section{margin-top:14px;border-top:1px solid var(--border);padding-top:14px;display:none}
+    .guide-section.open{display:block}
+    .guide-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .guide-col h4{margin:0 0 8px;font-size:.9rem;color:var(--text)}
+    .guide-col ol,.guide-col ul{margin:0;padding-left:18px}
+    .guide-col li{font-size:.84rem;color:var(--muted);line-height:1.55;margin-bottom:5px}
+    .guide-col li strong{color:var(--text)}
+
+    /* ── Lesson rail ── */
+    .lesson-rail{display:flex;gap:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px}
+    .lesson-btn{flex:1;padding:11px 8px;background:var(--card);border:none;border-right:1px solid var(--border);cursor:pointer;font-size:.76rem;font-weight:600;color:var(--muted);line-height:1.35;text-align:center;transition:background .15s,color .15s}
+    .lesson-btn:last-child{border-right:none}
+    .lesson-btn:hover{background:var(--soft)}
+    .lesson-btn.active{background:var(--blue);color:#fff}
+    .lesson-btn .lesson-num{display:block;font-size:.65rem;font-weight:400;opacity:.75;margin-bottom:2px}
+
+    /* ── Main layout ── */
+    .main-grid{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+
+    /* ── Lesson card ── */
+    .lesson-card{border:1px solid #bfdbfe;border-left:5px solid var(--blue);background:#eff6ff;border-radius:10px;padding:14px 16px;margin-bottom:14px}
+    .lesson-card h3{font-size:.95rem;color:#1e40af;margin:0 0 6px}
+    .lesson-card p{font-size:.84rem;color:#1d4ed8;line-height:1.6;margin:0}
+    .lesson-card strong{color:#1e3a8a}
+
+    /* ── Plot card ── */
+    .plot-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+    #plot{width:100%;height:420px}
+
+    /* ── Stat bar ── */
+    .stat-bar{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border)}
+    .stat-cell{padding:12px 14px;border-right:1px solid var(--border);position:relative}
+    .stat-cell:last-child{border-right:none}
+    .stat-name{font-size:.72rem;color:var(--muted);margin-bottom:4px;display:flex;align-items:center;gap:5px}
+    .stat-val{font-family:ui-monospace,monospace;font-size:1.45rem;font-weight:700;line-height:1;transition:color .4s}
+    .stat-sub{font-size:.72rem;color:var(--muted);margin-top:4px;line-height:1.35}
+    .info-tip{display:inline-block;width:14px;height:14px;background:#e0e7ff;color:#3730a3;border-radius:50%;font-size:.65rem;font-weight:700;text-align:center;line-height:14px;cursor:default;position:relative;flex-shrink:0}
+    .info-tip:hover .tip-text{display:block}
+    .tip-text{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 6px);background:#1f2937;color:#fff;font-size:.72rem;padding:8px 10px;border-radius:7px;width:230px;line-height:1.5;font-family:Arial,sans-serif;font-weight:400;z-index:20;white-space:normal;pointer-events:none}
+
+    /* ── Partial correlation panel ── */
+    .partial-panel{border:1px solid #e9d5ff;border-left:5px solid var(--purple);background:#f5f3ff;border-radius:10px;padding:14px 16px;margin-top:12px;display:none}
+    .partial-panel h4{font-size:.88rem;font-weight:700;color:#5b21b6;margin:0 0 10px}
+    .partial-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .partial-cell{border:1px solid #ddd6fe;background:#fff;border-radius:8px;padding:10px}
+    .partial-cell .pc-label{font-size:.7rem;color:#6d28d9;margin-bottom:4px}
+    .partial-cell .pc-val{font-family:ui-monospace,monospace;font-size:1.25rem;font-weight:700}
+    .partial-cell .pc-sub{font-size:.68rem;color:var(--muted);margin-top:3px;line-height:1.3}
+
+    /* ── Observation panel ── */
+    .obs-card{border-radius:10px;padding:12px 14px;margin-top:12px;border:1px solid var(--border);background:var(--soft);font-size:.83rem;line-height:1.65;color:var(--text)}
+    .obs-card.blue{border-color:#bfdbfe;background:#eff6ff;color:#1e3a8a}
+    .obs-card.amber{border-color:#fde68a;background:#fffbeb;color:#78350f}
+    .obs-card.green{border-color:#86efac;background:#f0fdf4;color:#14532d}
+    .obs-card.red{border-color:#fca5a5;background:#fef2f2;color:#7f1d1d}
+    .obs-card.purple{border-color:#ddd6fe;background:#f5f3ff;color:#4c1d95}
+
+    /* ── Controls sidebar ── */
+    .sidebar{display:flex;flex-direction:column;gap:12px}
+    .ctrl-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+    .ctrl-card h3{font-size:.9rem;font-weight:700;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+    .ctrl-section{margin-bottom:12px}
+    .ctrl-section:last-child{margin-bottom:0}
+    .ctrl-label{font-size:.78rem;font-weight:600;color:var(--text);display:block;margin-bottom:5px}
+    .ctrl-note{font-size:.74rem;color:var(--muted);margin-bottom:6px;line-height:1.5}
+    .slider-row{display:flex;align-items:center;gap:8px}
+    .slider-row input[type="range"]{flex:1;-webkit-appearance:none;height:3px;background:var(--border);border-radius:2px;cursor:pointer;outline:none}
+    .slider-row input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--blue);border:2px solid #fff;box-shadow:0 0 0 1px var(--blue);cursor:pointer}
+    .slider-row input[type="range"].purple-thumb::-webkit-slider-thumb{background:var(--purple);box-shadow:0 0 0 1px var(--purple)}
+    .slider-val{font-family:ui-monospace,monospace;font-size:.8rem;font-weight:600;color:var(--blue);min-width:32px;text-align:right}
+    .slider-val.purple{color:var(--purple)}
+    .radio-row{display:flex;gap:6px;flex-wrap:wrap}
+    .radio-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border:1px solid var(--border);border-radius:999px;cursor:pointer;font-size:.79rem;color:var(--muted);transition:all .15s;user-select:none}
+    .radio-chip input{display:none}
+    .radio-chip.checked{background:#eff6ff;border-color:#93c5fd;color:var(--blue);font-weight:600}
+    .toggle-row{display:flex;flex-direction:column;gap:6px}
+    .toggle-chip{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:.79rem;color:var(--muted);transition:all .15s;user-select:none}
+    .toggle-chip input{display:none}
+    .toggle-chip.checked{background:#f0fdf4;border-color:#86efac;color:#166534}
+    .toggle-dot{width:8px;height:8px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;transition:all .15s}
+    .toggle-chip.checked .toggle-dot{background:#16a34a;border-color:#16a34a}
+    .btn{padding:8px 14px;border:1px solid var(--border);border-radius:9px;background:var(--card);cursor:pointer;font-size:.82rem;font-weight:600;color:var(--text);transition:background .15s;display:inline-flex;align-items:center;gap:5px}
+    .btn:hover{background:var(--soft)}
+    .btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+    .btn.primary:hover{background:#1d4ed8}
+    .btn-row{display:flex;gap:8px;flex-wrap:wrap}
+
+    /* ── Spearman card ── */
+    .spearman-card{display:none}
+    .compare-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+    .compare-box{border:1px solid var(--border);border-radius:8px;padding:10px;background:var(--soft)}
+    .compare-box .cb-label{font-size:.72rem;color:var(--muted);margin-bottom:4px;font-weight:600}
+    .verdict{border-radius:9px;padding:10px 13px;margin-top:10px;font-size:.82rem;font-weight:600;line-height:1.5}
+    .verdict.good{background:#dcfce7;color:#14532d;border:1px solid #86efac}
+    .verdict.warn{background:#fef9c3;color:#78350f;border:1px solid #fde047}
+    .verdict.info{background:#eff6ff;color:#1e40af;border:1px solid #93c5fd}
+
+    /* ── Full Reference card ── */
+    .ref-card{display:none;margin-bottom:16px}
+    .ref-card.open{display:block}
+    .ref-2col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    .ref-section{margin-bottom:18px}
+    .ref-section h4{font-size:.9rem;font-weight:700;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:5px;margin-bottom:8px}
+    .ref-section p{font-size:.84rem;color:var(--muted);line-height:1.6;margin-bottom:6px}
+    .ref-section p strong{color:var(--text)}
+    .ref-section ul{padding-left:18px;margin:4px 0}
+    .ref-section li{font-size:.84rem;color:var(--muted);line-height:1.55;margin-bottom:4px}
+    .ref-section li strong{color:var(--text)}
+    .case-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+    .case-box{border:1px solid var(--border);border-radius:8px;padding:9px 11px;background:var(--soft)}
+    .case-box .case-label{font-weight:700;font-size:.82rem;margin-bottom:3px}
+    .case-box .case-desc{font-size:.77rem;color:var(--muted);line-height:1.4}
+
+    /* ── Partial controls (lesson 5 only) ── */
+    .partial-controls{display:none}
+
+    @media(max-width:1100px){.concept-trio{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:980px){
+      .main-grid{grid-template-columns:1fr}
+      .stat-bar{grid-template-columns:1fr 1fr}
+      .stat-cell:nth-child(2){border-right:none}
+      .stat-cell:nth-child(3){border-top:1px solid var(--border)}
+      .partial-grid{grid-template-columns:1fr 1fr}
+      .ref-2col{grid-template-columns:1fr}
+      .guide-cols{grid-template-columns:1fr}
+      .concept-trio{grid-template-columns:1fr 1fr}
+    }
+    @media(max-width:600px){
+      .stat-bar{grid-template-columns:1fr}
+      .stat-cell{border-right:none;border-top:1px solid var(--border)}
+      .stat-cell:first-child{border-top:none}
+      .concept-trio{grid-template-columns:1fr}
+      .partial-grid{grid-template-columns:1fr 1fr}
+    }
+  </style>
+<style id="plotly.js-style-modebar-cb7159"></style></head>
+<body>
+<div class="container">
+
+  <!-- ── App header ── -->
+  <div class="app-header">
+    <div>
+      <h1>Correlation Explorer</h1>
+      <p>Five guided lessons — each teaches a distinct concept about correlation and when it misleads.</p>
+    </div>
+    <div class="header-btns">
+      <button class="btn" id="btnGuide">▼ Quick-Start Guide</button>
+      <button class="btn" id="btnRef">📖 Full Reference</button>
+    </div>
+  </div>
+
+  <!-- ── Intro / concept strip ── -->
+  <div class="card intro-card">
+    <div class="concept-trio">
+      <div class="concept-card">
+        <div class="concept-label">Pearson's r</div>
+        <div class="concept-desc">Linear association, −1 to +1. Sensitive to outliers. Only sees straight-line patterns.</div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-label">Spearman's ρ</div>
+        <div class="concept-desc">Ranks the data first, then computes r on those ranks. Robust to outliers; detects any monotone (not just linear) trend.</div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-label">R² (variance explained)</div>
+        <div class="concept-desc">r² tells you the fraction of Y's variation that X accounts for linearly. The scale is nonlinear — small r → very small R².</div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-label">p-value &amp; n</div>
+        <div class="concept-desc">Significance depends on both r AND n. The same r=0.4 gives p≈.001 at n=60 and p≈.26 at n=10.</div>
+      </div>
+      <div class="concept-card">
+        <div class="concept-label">Partial correlation</div>
+        <div class="concept-desc">r(X,Y|Z) is the X–Y association after removing Z's linear influence from both. Reveals whether a correlation is genuine or driven by a third variable.</div>
+      </div>
+    </div>
+
+    <!-- Quick-Start Guide (collapsible) -->
+    <div class="guide-section" id="guideSection">
+      <div class="guide-cols">
+        <div class="guide-col">
+          <h4>Purpose</h4>
+          <ul>
+            <li>This lab is built around one core habit to break: <strong>reading a correlation number without asking what produced it</strong>.</li>
+            <li>Noise, outliers, nonlinear patterns, small samples, and confounding third variables can each create or destroy a correlation independently of whether a real relationship exists.</li>
+            <li>By working through the five lessons in order, you build a complete picture of what r does and doesn't measure.</li>
+          </ul>
+        </div>
+        <div class="guide-col">
+          <h4>How to Use</h4>
+          <ol>
+            <li><strong>Click a lesson tab</strong> — it loads a preset and a plain-language description of the concept.</li>
+            <li>Read the blue lesson card, then adjust the controls it points you to.</li>
+            <li>Watch the <strong>four stat cells</strong> below the plot update live and read the <strong>observation panel</strong> for a plain-English interpretation of what changed.</li>
+            <li>Click <strong>↺ New data</strong> repeatedly to see how different random samples behave under the same settings.</li>
+            <li>In <strong>Lesson 5</strong>, watch both raw r and partial r — when they diverge, a confound is present.</li>
+          </ol>
+        </div>
+        <div class="guide-col">
+          <h4>What You Gain</h4>
+          <ul>
+            <li>An intuition that <strong>r measures linear association only</strong> — a strong curved pattern can still produce r ≈ 0.</li>
+            <li>A feel for how <strong>one outlier</strong> can dominate Pearson's r while Spearman's ρ moves far less.</li>
+            <li>The insight that <strong>a p-value is not an effect size</strong> — the same r can be significant or not depending purely on n.</li>
+            <li>An understanding of <strong>spurious correlation</strong>: two variables can be correlated only because a third variable drives both — partial correlation unmasks this.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Full Reference card (toggled) ── -->
+  <div class="card ref-card" id="refCard">
+    <h3 style="margin-bottom:14px">Full Reference</h3>
+    <div class="ref-2col">
+      <div>
+        <div class="ref-section">
+          <h4>Pearson's r — What It Measures</h4>
+          <p><strong>Pearson's r</strong> is the ratio of the covariance of X and Y to the product of their standard deviations. It ranges from −1 (perfect negative linear relationship) to +1 (perfect positive linear relationship), with 0 meaning no linear relationship. It says nothing about whether the relationship is curved, causal, or practically important.</p>
+          <p>Common misreadings: r = 0 does not mean "no relationship" — it means no <em>linear</em> relationship. A U-shaped pattern with tight points still produces r ≈ 0.</p>
+        </div>
+        <div class="ref-section">
+          <h4>Spearman's ρ — Why It Works on Any Numeric Data</h4>
+          <p>Spearman's ρ does not require ordinal data. It works by <strong>converting any numeric data to ranks</strong> first, then computing Pearson's r on those ranks. This makes it robust to outliers (an extreme value becomes rank 1 or rank n, losing its leverage) and capable of detecting any <em>monotone</em> association — consistently rising or falling — whether curved or straight.</p>
+          <p>When Pearson and Spearman agree closely, the pattern is approximately linear and robust. When they diverge substantially, there is likely an outlier or a nonlinear pattern distorting Pearson's r.</p>
+        </div>
+        <div class="ref-section">
+          <h4>R² and Practical Significance</h4>
+          <p>R² = r². It is the proportion of variance in Y linearly explained by X. Because r is squared, the scale is highly nonlinear: r = 0.3 explains only 9% of variance; r = 0.7 explains 49%; r = 0.9 explains 81%. A "statistically significant" r = 0.15 at large n explains only 2.25% of variance — detectable but rarely practically meaningful.</p>
+        </div>
+        <div class="ref-section">
+          <h4>Partial Correlation</h4>
+          <p><strong>Partial r(X,Y|Z)</strong> is the correlation between X and Y after removing the linear influence of Z from both variables. It is computed by regressing both X and Y on Z, taking the residuals from each regression, and correlating those residuals.</p>
+          <p>The formula is: r<sub>XY·Z</sub> = (r<sub>XY</sub> − r<sub>XZ</sub>·r<sub>YZ</sub>) / √[(1−r<sub>XZ</sub>²)(1−r<sub>YZ</sub>²)]</p>
+          <p><strong>When to use it:</strong> whenever you suspect a third variable Z may be creating or inflating the X–Y correlation. Classic example: ice cream sales and drowning rates are correlated — but both are caused by hot weather (Z). Partial correlation controlling for temperature would reveal the direct X–Y link is near zero.</p>
+        </div>
+      </div>
+      <div>
+        <div class="ref-section">
+          <h4>p-value and Sample Size</h4>
+          <p>The p-value for r is computed via Fisher's z-transformation: z = atanh(r) · √(n−3), then compared to the standard normal. The critical insight is that p depends on <em>both</em> r and n simultaneously. You can achieve p &lt; .001 with a trivial r = 0.10 if n is large enough. Conversely, a strong r = 0.5 will be non-significant at n = 10.</p>
+          <p>Statistical significance answers "is this different from zero given the design?" It does not answer "is this large enough to matter?"</p>
+        </div>
+        <div class="ref-section">
+          <h4>The Four Interpretation Cases</h4>
+          <div class="case-grid">
+            <div class="case-box">
+              <div class="case-label" style="color:var(--green)">✓ Strong + Significant</div>
+              <div class="case-desc">Large |r|, p &lt; .05. The pattern is both real and substantial. Most reliable verdict.</div>
+            </div>
+            <div class="case-box">
+              <div class="case-label" style="color:var(--amber)">⚠ Significant, Weak</div>
+              <div class="case-desc">Small |r|, p &lt; .05, large n. Detectable but R² is small — practical importance is limited.</div>
+            </div>
+            <div class="case-box">
+              <div class="case-label" style="color:var(--amber)">⚠ Promising, Inconclusive</div>
+              <div class="case-desc">Moderate |r|, p &gt; .05, small n. The effect may be real but the design is underpowered to confirm it.</div>
+            </div>
+            <div class="case-box">
+              <div class="case-label" style="color:var(--red)">✗ Neither</div>
+              <div class="case-desc">Near-zero |r|, p &gt; .05. Genuine null result — or a curved/outlier-driven pattern that r is failing to capture. Always check the plot.</div>
+            </div>
+          </div>
+        </div>
+        <div class="ref-section">
+          <h4>When to Use Spearman Instead of Pearson</h4>
+          <ul>
+            <li><strong>Outliers are present</strong> and you want a robust measure.</li>
+            <li><strong>The pattern looks curved</strong> but consistently increasing or decreasing.</li>
+            <li><strong>Normality is doubtful</strong> and you prefer a nonparametric approach.</li>
+            <li>When Pearson and Spearman agree closely, either is defensible and Pearson is conventionally preferred for its interpretability.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Lesson rail ── -->
+  <div class="lesson-rail">
+    <button class="lesson-btn active" data-lesson="noise" onclick="setLesson(&#39;noise&#39;)">
+      <span class="lesson-num">Lesson 1</span>Noise &amp; Scatter
+    </button>
+    <button class="lesson-btn" data-lesson="outlier" onclick="setLesson(&#39;outlier&#39;)">
+      <span class="lesson-num">Lesson 2</span>The Outlier Problem
+    </button>
+    <button class="lesson-btn" data-lesson="curve" onclick="setLesson(&#39;curve&#39;)">
+      <span class="lesson-num">Lesson 3</span>When r Lies
+    </button>
+    <button class="lesson-btn" data-lesson="n" onclick="setLesson(&#39;n&#39;)">
+      <span class="lesson-num">Lesson 4</span>n &amp; Significance
+    </button>
+    <button class="lesson-btn" data-lesson="partial" onclick="setLesson(&#39;partial&#39;)">
+      <span class="lesson-num">Lesson 5</span>Partial Correlation
+    </button>
+  </div>
+
+  <!-- ── Main grid ── -->
+  <div class="main-grid">
+    <div>
+      <!-- Lesson narrative -->
+      <div class="lesson-card" id="lessonCard">
+        <h3 id="lessonTitle">Lesson 1 — Noise &amp; Scatter</h3>
+        <p id="lessonBody"><strong>Core idea:</strong> Pearson's r measures how tightly points cluster around a straight line. Noise (vertical scatter) weakens that clustering — and therefore weakens r — even when the direction of the trend is perfectly obvious to the eye.<br><br>
+<strong>Try this:</strong> Drag the <em>Noise</em> slider all the way to 0. The points fall on a near-perfect line and r approaches ±1. Now slowly increase noise and watch r fall. Notice the regression line barely changes direction — the trend is still real. The slope measures steepness; r measures tightness, and only the tightness has changed. This is why you should always report a scatterplot alongside a correlation: the number alone doesn't tell you how obvious the pattern looks.</p>
+      </div>
+
+      <!-- Plot + stat bar -->
+      <div class="plot-card">
+        <div id="plot"></div>
+        <div class="stat-bar">
+
+          <div class="stat-cell">
+            <div class="stat-name">
+              Pearson's r
+              <span class="info-tip">i<span class="tip-text">Pearson's r measures linear association. +1 = perfect positive line, −1 = perfect negative line, 0 = no linear trend. Sensitive to outliers; only detects straight-line relationships.</span></span>
+            </div>
+            <div class="stat-val" id="rVal" style="color: var(--green);">0.976</div>
+            <div class="stat-sub" id="rLabel">very strong linear assoc.</div>
+          </div>
+
+          <div class="stat-cell" id="cellRho">
+            <div class="stat-name">
+              Spearman's ρ
+              <span class="info-tip">i<span class="tip-text">Spearman ranks every data point first, then computes Pearson's r on those ranks. Works on any numeric data — no ordinal data required. Robust to outliers; detects curved monotone trends Pearson misses.</span></span>
+            </div>
+            <div class="stat-val" id="rhoVal" style="color:var(--muted)">0.977</div>
+            <div class="stat-sub" id="rhoLabel">close to r — linear pattern likely</div>
+          </div>
+
+          <div class="stat-cell" id="cellPartial">
+            <div class="stat-name">
+              Partial r(X,Y|Z)
+              <span class="info-tip">i<span class="tip-text">The X–Y correlation after removing Z's linear influence from both X and Y. Formula: (rxy − rxz·ryz) / √[(1−rxz²)(1−ryz²)]. Near zero means Z accounts for the X–Y correlation. The number cannot say whether Z is a confounder or a mediator; that takes subject knowledge.</span></span>
+            </div>
+            <div class="stat-val" id="partialVal" style="color: var(--gray);">n/a</div>
+            <div class="stat-sub" id="partialLabel">(Lesson 5 only)</div>
+          </div>
+
+          <div class="stat-cell">
+            <div class="stat-name" id="stat4name">R² <span class="info-tip" id="stat4tip"><span class="tip-text" id="stat4tiptext">R² = r². The proportion of variance in Y linearly explained by X. r=0.7 → R²=49%. The scale is nonlinear — going from r=0.7 to r=0.9 raises it from 49% to 81%.</span>i</span>
+            </div>
+            <div class="stat-val" id="r2Val" style="color: var(--text);">95.2%</div>
+            <div class="stat-sub" id="r2Label">explains 95.2% of variance</div>
+          </div>
+
+        </div><!-- /stat-bar -->
+      </div>
+
+      <!-- Partial correlation breakdown panel (Lesson 5 only) -->
+      <div class="partial-panel" id="partialPanel" style="display: none;">
+        <h4>Correlation Breakdown — Controlling for Z</h4>
+        <div class="partial-grid">
+          <div class="partial-cell">
+            <div class="pc-label">Raw r(X,Y)</div>
+            <div class="pc-val" id="pcRaw">—</div>
+            <div class="pc-sub">X–Y before controlling for Z</div>
+          </div>
+          <div class="partial-cell">
+            <div class="pc-label">Partial r(X,Y|Z)</div>
+            <div class="pc-val" id="pcPartial" style="color:var(--purple)">—</div>
+            <div class="pc-sub">X–Y after removing Z's influence</div>
+          </div>
+          <div class="partial-cell">
+            <div class="pc-label">r(X,Z) — confound on X</div>
+            <div class="pc-val" id="pcRxz">—</div>
+            <div class="pc-sub">How strongly Z drives X</div>
+          </div>
+          <div class="partial-cell">
+            <div class="pc-label">r(Y,Z) — confound on Y</div>
+            <div class="pc-val" id="pcRyz">—</div>
+            <div class="pc-sub">How strongly Z drives Y</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Observation panel -->
+      <div class="obs-card green" id="observationPanel">✓ Strong association (r = 0.98). The fitted line accounts for 95% of the variance in Y.</div>
+    </div>
+
+    <!-- ── Sidebar ── -->
+    <div class="sidebar">
+
+      <!-- Data controls -->
+      <div class="ctrl-card">
+        <h3>Data</h3>
+        <div class="ctrl-section">
+          <div class="btn-row">
+            <button class="btn primary" onclick="regenerate()">↺ New data</button>
+            <button class="btn" onclick="resetLesson()">Reset</button>
+          </div>
+        </div>
+        <div class="ctrl-section" id="dirSection" style="display: block;">
+          <span class="ctrl-label">Direction</span>
+          <div class="radio-row" id="dirRow">
+            <label class="radio-chip checked"><input type="radio" name="dir" value="positive" checked="" onchange="onDirChange()">↗ Positive</label>
+            <label class="radio-chip"><input type="radio" name="dir" value="negative" onchange="onDirChange()">↘ Negative</label>
+          </div>
+        </div>
+        <div class="ctrl-section">
+          <span class="ctrl-label">Sample size &nbsp;<span class="mono" id="nLabel" style="color:var(--blue)">n = 24</span></span>
+          <span class="ctrl-note">Lesson 4's core insight: slide this while holding everything else constant.</span>
+          <div class="slider-row">
+            <input type="range" id="nSlider" min="10" max="60" step="1" value="24" oninput="onNChange()">
+            <span class="slider-val" id="nDisp">24</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scatter & pattern (hidden in lesson 5) -->
+      <div class="ctrl-card" id="scatterCard" style="display: block;">
+        <h3>Scatter &amp; Pattern</h3>
+        <div class="ctrl-section">
+          <span class="ctrl-label">Noise &nbsp;<span class="mono" id="noiseLabel" style="color:var(--blue)">2.5</span></span>
+          <span class="ctrl-note">Increases vertical spread. More noise → weaker r even if trend direction is obvious.</span>
+          <div class="slider-row">
+            <input type="range" id="noiseSlider" min="0" max="20" step="0.1" value="2.5" oninput="onNoiseChange()">
+            <span class="slider-val" id="noiseDisp">2.5</span>
+          </div>
+        </div>
+        <div class="ctrl-section">
+          <span class="ctrl-label">Pattern type</span>
+          <div class="toggle-row">
+            <label class="toggle-chip" id="chipCurve">
+              <input type="checkbox" id="cbCurve" onchange="onCurveChange()">
+              <span class="toggle-dot"></span>Curved pattern
+          </label>
+        </div>
+        <label class="ctrl-note" for="curveShape" style="display:block;margin-top:8px">Curve shape</label>
+        <select id="curveShape" onchange="rebuild()" style="width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--text)">
+          <option value="mono" selected>Always rising / falling (monotone)</option>
+          <option value="u">U-shaped (not monotone)</option>
+        </select>
+          <div class="ctrl-note" style="margin-top:6px">Lesson 3: switch the shape and compare Pearson's r with Spearman's ρ.</div>
+        </div>
+      </div>
+
+      <!-- Partial correlation controls (Lesson 5 only) -->
+      <div class="ctrl-card partial-controls" id="partialCtrl" style="display: none;">
+        <h3>Confound Controls</h3>
+        <div class="ctrl-section">
+          <span class="ctrl-label">Z → X strength &nbsp;<span class="mono purple" id="zxLabel">1.0</span></span>
+          <span class="ctrl-note">How strongly the confound Z drives X. Set to 0 for no influence.</span>
+          <div class="slider-row">
+            <input type="range" class="purple-thumb" id="zxSlider" min="0" max="2" step="0.05" value="1.0" oninput="onPartialChange(&#39;zx&#39;)">
+            <span class="slider-val purple" id="zxDisp">1.0</span>
+          </div>
+        </div>
+        <div class="ctrl-section">
+          <span class="ctrl-label">Z → Y strength &nbsp;<span class="mono purple" id="zyLabel">1.0</span></span>
+          <span class="ctrl-note">How strongly the confound Z drives Y.</span>
+          <div class="slider-row">
+            <input type="range" class="purple-thumb" id="zySlider" min="0" max="2" step="0.05" value="1.0" oninput="onPartialChange(&#39;zy&#39;)">
+            <span class="slider-val purple" id="zyDisp">1.0</span>
+          </div>
+        </div>
+        <div class="ctrl-section">
+          <span class="ctrl-label">X → Y direct &nbsp;<span class="mono purple" id="xyLabel">0.0</span></span>
+          <span class="ctrl-note">A genuine direct effect from X to Y, independent of Z. When 0, all X–Y correlation is spurious.</span>
+          <div class="slider-row">
+            <input type="range" class="purple-thumb" id="xySlider" min="0" max="2" step="0.05" value="0.0" oninput="onPartialChange(&#39;xy&#39;)">
+            <span class="slider-val purple" id="xyDisp">0.0</span>
+          </div>
+        </div>
+        <div class="ctrl-section">
+          <span class="ctrl-label">Noise &nbsp;<span class="mono purple" id="partialNoiseLabel">3.0</span></span>
+          <div class="slider-row">
+            <input type="range" class="purple-thumb" id="partialNoiseSlider" min="0" max="10" step="0.1" value="3.0" oninput="onPartialChange(&#39;noise&#39;)">
+            <span class="slider-val purple" id="partialNoiseDisp">3.0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overlays -->
+      <div class="ctrl-card" id="overlayCard" style="display: block;">
+        <h3>Overlays</h3>
+        <div class="toggle-row">
+          <label class="toggle-chip checked" id="chipFit">
+            <input type="checkbox" id="cbFit" checked="" onchange="onFitChange()">
+            <span class="toggle-dot"></span>Show regression line
+          </label>
+          <label class="toggle-chip" id="chipOutlier">
+            <input type="checkbox" id="cbOutlier" onchange="onOutlierChange()">
+            <span class="toggle-dot"></span>Add outlier point
+          </label>
+        </div>
+        <div class="ctrl-note" style="margin-top:8px">
+          Outlier position is <strong>fixed</strong> until you click New data — toggle off and on to see the same point's effect.
+        </div>
+      </div>
+
+      <!-- Spearman explainer (Lessons 2 & 3) -->
+      <div class="ctrl-card spearman-card" id="spearmanCard" style="display: none;">
+        <h3>Why Spearman here?</h3>
+        <p class="small" style="margin-bottom:10px">Spearman's ρ doesn't require ordinal data. It <strong>converts any numeric values to ranks first</strong>, then computes correlation on those ranks. Two results follow:</p>
+        <div class="compare-row">
+          <div class="compare-box">
+            <div class="cb-label">Outlier robustness</div>
+            <div class="small" style="margin-top:4px">An extreme value becomes rank 1 or n. It can't drag the coefficient the way it drags Pearson's r.</div>
+          </div>
+          <div class="compare-box">
+            <div class="cb-label">Monotone detection</div>
+            <div class="small" style="margin-top:4px">Any consistently rising or falling trend — curved or straight — gets a high ρ. Pearson only sees the straight-line part.</div>
+          </div>
+        </div>
+        <div id="spearmanVerdict" class="verdict info" style="margin-top:10px">
+          Activate an outlier or curved pattern to see Pearson and Spearman diverge.
+        </div>
+      </div>
+
+    </div><!-- /sidebar -->
+  </div><!-- /main-grid -->
+
+</div><!-- /container -->
+<script>
+/* ═══════════════════════════════════
+   LESSON CONTENT
+═══════════════════════════════════ */
+const LESSONS = {
+  noise: {
+    title: 'Lesson 1 — Noise &amp; Scatter',
+    body: `<strong>Core idea:</strong> Pearson's r measures how tightly points cluster around a straight line. Noise (vertical scatter) weakens that clustering — and therefore weakens r — even when the direction of the trend is perfectly obvious to the eye.<br><br>
+<strong>Try this:</strong> Drag the <em>Noise</em> slider all the way to 0. The points fall on a near-perfect line and r approaches ±1. Now slowly increase noise and watch r fall. Notice the regression line barely changes direction — the trend is still real. The slope measures steepness; r measures tightness, and only the tightness has changed. This is why you should always report a scatterplot alongside a correlation: the number alone doesn't tell you how obvious the pattern looks.`,
+    preset:{ n:24, noise:2.5, curve:false, outlier:false, dir:'positive' },
+    showSpearman:false, showPartial:false
+  },
+  outlier: {
+    title: 'Lesson 2 — The Outlier Problem',
+    body: `<strong>Core idea:</strong> Pearson's r uses raw values, so one extreme point can move the coefficient dramatically. Spearman's ρ ranks every point first — an outlier just becomes rank 1 or rank n and loses most of its leverage. The gap between the two coefficients tells you how fragile the result is.<br><br>
+<strong>Try this:</strong> Look at r and ρ (Spearman) in the stat bar — they should be close. Toggle <em>Add outlier</em> on. Watch r shift dramatically while Spearman moves much less. (With only 10 points, though, even ρ is dented — try the n slider.) Toggle the outlier off and on several times. Then click <em>New data</em> to see how different samples behave — sometimes the outlier helps, sometimes it hurts.`,
+    preset:{ n:40, noise:3.0, curve:false, outlier:true, dir:'positive' },
+    showSpearman:true, showPartial:false
+  },
+  curve: {
+    title: 'Lesson 3 — When r Lies',
+    body: `<strong>Core idea:</strong> Pearson's r only measures <em>linear</em> (straight-line) association. If a curve always rises (or always falls), Spearman's ρ still picks it up and Pearson's r understates it. If the curve turns around, as a U-shape does, the two halves cancel and <em>both</em> coefficients can sit near 0 even though the relationship is strong.<br><br>
+<strong>Try this:</strong> Start with the <em>monotone</em> curve at low noise: ρ is near 1 while r is clearly lower. Then switch the shape to <em>U-shaped</em>: r and ρ both drop to about 0, and only the plot tells you why. This is exactly why r = 0.2 might mean "weak relationship" or it might mean "strong nonlinear relationship that Pearson can't measure." You can't tell without the plot.`,
+    preset:{ n:30, noise:0.5, curve:true, outlier:false, dir:'positive' },
+    showSpearman:true, showPartial:false
+  },
+  n: {
+    title: 'Lesson 4 — n Determines Significance',
+    body: `<strong>Core idea:</strong> Statistical significance (the p-value) depends on both r <em>and</em> the sample size n. An r of 0.40 is significant at n = 60 (p ≈ .001) and not at n = 10 (p ≈ .26). The strength of association is the same — only the amount of evidence differs.<br><br>
+<strong>Try this:</strong> Noise is preset high so that r is moderate. Drag the <em>Sample size</em> slider from 60 down to 10 and back and watch the p-value cell. r wobbles from sampling variation, but p changes by orders of magnitude. A p-value mixes effect size with sample size, so on its own it cannot tell you how large an effect is.`,
+    preset:{ n:60, noise:20, curve:false, outlier:false, dir:'positive' },
+    showSpearman:false, showPartial:false
+  },
+  partial: {
+    title: 'Lesson 5 — Partial Correlation',
+    body: `<strong>Core idea:</strong> Two variables can be strongly correlated simply because a third variable (Z) drives both of them. This is called a <em>spurious correlation</em>. Partial correlation r(X,Y|Z) removes Z's linear influence from both X and Y, then correlates the leftovers (residuals). If the raw correlation collapses toward zero, the relationship was largely or entirely driven by Z.<br><br>
+<strong>Try this:</strong> The points are colored by Z — blue = low Z, red = high Z. With default settings, Z drives both X and Y (raw r looks strong) but X has no direct effect on Y. Watch the <em>partial r</em> in the stat bar: it should be near zero. Now increase the <em>X → Y direct</em> slider — raw r and partial r both rise together, because now there's a genuine direct relationship. Setting Z-influence to 0 makes raw r ≈ partial r.`,
+    preset:{ n:40, noise:3.0, curve:false, outlier:false, dir:'positive' },
+    showSpearman:false, showPartial:true
+  }
+};
+
+let currentLesson = 'noise';
+
+/* ═══════════════════════════════════
+   STATE
+═══════════════════════════════════ */
+let basePoints    = [];
+let storedOutlier = null;
+let points        = [];
+
+/* ═══════════════════════════════════
+   HELPERS
+═══════════════════════════════════ */
+const rand   = (a,b) => Math.random()*(b-a)+a;
+const getDir = ()    => document.querySelector('input[name="dir"]:checked').value;
+const getN   = ()    => +document.getElementById('nSlider').value;
+
+/* ═══════════════════════════════════
+   DATA GENERATION — LESSONS 1–4
+═══════════════════════════════════ */
+// The random draws are kept until "New data", so moving a slider changes only what it controls.
+let draws = null;
+function newDraws() {
+  draws = { e:Array.from({length:60},()=>(Math.random()-0.5)*2), slope:rand(0.7,1.3), ic:rand(3,8) };
+}
+function generateBaseData() {
+  if(!draws) newDraws();
+  const up     = getDir()==='positive';
+  const noise  = +document.getElementById('noiseSlider').value;
+  const curved = document.getElementById('cbCurve').checked;
+  const shape  = document.getElementById('curveShape').value;
+  const n      = getN();
+  const step   = 23/Math.max(n-1,1);
+  const data   = [];
+  for(let i=0;i<n;i++){
+    const x = 1+i*step;
+    let y;
+    if(curved && shape==='u'){ const cx=x-12.5; y = up ? 4+0.25*cx*cx : 38-0.25*cx*cx; }
+    else if(curved){ const g=(Math.exp(6*(x-1)/23)-1)/(Math.exp(6)-1); y = up ? 3+36*g : 39-36*g; }
+    else { y = up ? draws.ic+draws.slope*x : 24+draws.ic-draws.slope*x; }
+    y += draws.e[i]*noise;
+    data.push({x, y, isOutlier:false});
+  }
+  return data;
+}
+
+function generateOutlier() {
+  const dir=getDir();
+  return {x:rand(42,52), y:dir==='positive'?rand(0.5,5):rand(33,42), isOutlier:true};
+}
+
+function buildPoints() {
+  const data = basePoints.map(p=>({...p}));
+  if(document.getElementById('cbOutlier').checked && storedOutlier) data.push({...storedOutlier});
+  return data;
+}
+
+/* ═══════════════════════════════════
+   DATA GENERATION — LESSON 5
+═══════════════════════════════════ */
+let partialData = [];   // [{x,y,z}]
+
+function generatePartialData() {
+  const n      = getN();
+  const zx     = +document.getElementById('zxSlider').value;
+  const zy     = +document.getElementById('zySlider').value;
+  const xy     = +document.getElementById('xySlider').value;
+  const noise  = +document.getElementById('partialNoiseSlider').value;
+  const data   = [];
+  for(let i=0;i<n;i++){
+    const z = rand(0,20);
+    const x = zx*z + (Math.random()-0.5)*2*noise*2;
+    const y = zy*z + xy*x + (Math.random()-0.5)*2*noise*2;
+    data.push({x, y, z, isOutlier:false});
+  }
+  return data;
+}
+
+/* ═══════════════════════════════════
+   STATISTICS
+═══════════════════════════════════ */
+function pearson(data, xKey='x', yKey='y') {
+  const n=data.length; if(n<2) return 0;
+  const mx=data.reduce((s,p)=>s+p[xKey],0)/n;
+  const my=data.reduce((s,p)=>s+p[yKey],0)/n;
+  let num=0,sxx=0,syy=0;
+  for(const p of data){ const dx=p[xKey]-mx,dy=p[yKey]-my; num+=dx*dy; sxx+=dx*dx; syy+=dy*dy; }
+  return(sxx===0||syy===0)?0:num/Math.sqrt(sxx*syy);
+}
+
+function rankArr(vals) {
+  const s=vals.map((v,i)=>({v,i})).sort((a,b)=>a.v-b.v);
+  const r=new Array(vals.length); let i=0;
+  while(i<s.length){
+    let j=i; while(j<s.length-1&&s[j+1].v===s[j].v)j++;
+    const rank=(i+j)/2+1;
+    for(let k=i;k<=j;k++) r[s[k].i]=rank;
+    i=j+1;
+  }
+  return r;
+}
+
+function spearman(data) {
+  const xr=rankArr(data.map(p=>p.x));
+  const yr=rankArr(data.map(p=>p.y));
+  return pearson(xr.map((rx,i)=>({x:rx,y:yr[i]})));
+}
+
+function ols(data, xKey='x', yKey='y') {
+  const n=data.length;
+  const mx=data.reduce((s,p)=>s+p[xKey],0)/n;
+  const my=data.reduce((s,p)=>s+p[yKey],0)/n;
+  let num=0,den=0;
+  for(const p of data){ num+=(p[xKey]-mx)*(p[yKey]-my); den+=(p[xKey]-mx)**2; }
+  const slope=den===0?0:num/den;
+  return{slope,intercept:my-slope*mx};
+}
+
+function partialCorr(data) {
+  const rxy=pearson(data,'x','y');
+  const rxz=pearson(data,'x','z');
+  const ryz=pearson(data,'y','z');
+  const denom=Math.sqrt((1-rxz*rxz)*(1-ryz*ryz));
+  if(denom<1e-10) return 0;
+  return(rxy-rxz*ryz)/denom;
+}
+
+function normalCDF(z) {
+  const a1=0.254829592,a2=-0.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429,p=0.3275911;
+  const sign=z<0?-1:1; z=Math.abs(z)/Math.SQRT2;  // series below is erf(x); Φ(z) needs erf(z/√2)
+ 
+  const t=1/(1+p*z);
+  const y=1-(((((a5*t+a4)*t)+a3)*t+a2)*t+a1)*t*Math.exp(-z*z);
+  return 0.5*(1+sign*y);
+}
+
+function pValue(r,n) {
+  if(n<5) return null;
+  const rc=Math.min(Math.max(r,-0.9999),0.9999);
+  const z=Math.atanh(rc)*Math.sqrt(n-3);
+  return 2*(1-normalCDF(Math.abs(z)));
+}
+
+/* ═══════════════════════════════════
+   RENDER
+═══════════════════════════════════ */
+function rStrength(r){
+  const a=Math.abs(r);
+  if(a<0.10) return 'near zero';
+  if(a<0.30) return 'weak';
+  if(a<0.50) return 'modest';
+  if(a<0.70) return 'moderate';
+  if(a<0.90) return 'strong';
+  return 'very strong';
+}
+
+function rCol(r){
+  const a=Math.abs(r);
+  if(a<0.10) return 'var(--gray)';
+  if(a<0.40) return 'var(--red)';
+  if(a<0.70) return 'var(--amber)';
+  return 'var(--green)';
+}
+
+function updateStatsNormal() {
+  const r   = pearson(points);
+  const rho = spearman(points);
+  const r2  = r*r;
+  const n   = points.length;
+  const p   = pValue(r,n);
+
+  const rEl=document.getElementById('rVal');
+  rEl.textContent=r.toFixed(3); rEl.style.color=rCol(r);
+  document.getElementById('rLabel').textContent=rStrength(r)+' linear assoc.';
+
+  const rhoEl=document.getElementById('rhoVal');
+  rhoEl.textContent=rho.toFixed(3);
+  const gap=Math.abs(r-rho);
+  if(gap>0.15){ rhoEl.style.color='var(--red)'; document.getElementById('rhoLabel').textContent='diverges from r — outlier or curve?'; }
+  else { rhoEl.style.color='var(--muted)'; document.getElementById('rhoLabel').textContent='close to r — check the plot'; }
+
+  document.getElementById('partialVal').textContent='n/a';
+  document.getElementById('partialLabel').textContent='(Lesson 5 only)';
+  document.getElementById('partialVal').style.color='var(--gray)';
+
+  document.getElementById('r2Val').textContent=(r2*100).toFixed(1)+'%';
+  document.getElementById('r2Label').textContent='of variance explained';
+
+  // Cell 4: R² in Lessons 1–3, p-value in Lesson 4
+  document.getElementById('r2Val').textContent=(r2*100).toFixed(1)+'%';
+  document.getElementById('r2Val').style.color='var(--text)';
+  document.getElementById('r2Label').textContent=`explains ${(r2*100).toFixed(1)}% of variance`;
+  document.getElementById('stat4name').childNodes[0].textContent='R² ';
+  document.getElementById('stat4tiptext').textContent='R² = r². The proportion of variance in Y linearly explained by X. Going from r = 0.7 to r = 0.9 raises it from 49% to 81%.';
+  if(currentLesson==='n'){
+    document.getElementById('stat4name').childNodes[0].textContent='p-value ';
+    document.getElementById('stat4tiptext').textContent='Two-sided p-value for H₀: ρ = 0, from the Fisher z approximation. It depends on both r and n.';
+    document.getElementById('r2Val').textContent = p===null?'n/a':p<0.001?'< .001':p.toFixed(3);
+    document.getElementById('r2Val').style.color = p===null?'var(--gray)':p<0.05?'var(--green)':'var(--red)';
+    document.getElementById('r2Label').textContent = `at n = ${n} (R² = ${(r2*100).toFixed(0)}%)`;
+  }
+  document.querySelector('#cellRho .stat-name').childNodes[0].textContent="Spearman's ρ ";
+  updateSpearmanVerdict(r,rho);
+  updateObsPanel(r,rho,r2,p,n,null,null,null);
+}
+
+function updateStatsPartial() {
+  const data=partialData;
+  if(!data||data.length<3) return;
+  const rxy = pearson(data,'x','y');
+  const rxz = pearson(data,'x','z');
+  const ryz = pearson(data,'y','z');
+  const pr  = partialCorr(data);
+  const n   = data.length;
+  const p   = pValue(rxy,n);
+
+  const rEl=document.getElementById('rVal');
+  rEl.textContent=rxy.toFixed(3); rEl.style.color=rCol(rxy);
+  document.getElementById('rLabel').textContent='raw X–Y correlation';
+
+  document.querySelector('#cellRho .stat-name').childNodes[0].textContent='r(X,Z) ';
+  document.getElementById('rhoVal').textContent=rxz.toFixed(3);
+  document.getElementById('rhoVal').style.color=rCol(rxz);
+  document.getElementById('rhoLabel').textContent='r(X,Z) — confound on X';
+
+  const prEl=document.getElementById('partialVal');
+  prEl.textContent=pr.toFixed(3); prEl.style.color=rCol(pr);
+  document.getElementById('partialLabel').textContent='after removing Z from X and Y';
+
+  document.getElementById('r2Val').textContent=ryz.toFixed(3);
+  document.getElementById('r2Val').style.color=rCol(ryz);
+  document.getElementById('r2Label').textContent='r(Y,Z) — confound on Y';
+  document.getElementById('stat4name').childNodes[0].textContent='r(Y,Z) ';
+
+  // Update breakdown panel
+  document.getElementById('pcRaw').textContent=rxy.toFixed(3);
+  document.getElementById('pcPartial').textContent=pr.toFixed(3);
+  document.getElementById('pcRxz').textContent=rxz.toFixed(3);
+  document.getElementById('pcRyz').textContent=ryz.toFixed(3);
+  document.getElementById('pcRaw').style.color=rCol(rxy);
+  document.getElementById('pcPartial').style.color=rCol(pr);
+  document.getElementById('pcRxz').style.color=rCol(rxz);
+  document.getElementById('pcRyz').style.color=rCol(ryz);
+
+  updateObsPanel(rxy,null,rxy*rxy,p,n,pr,rxz,ryz);
+}
+
+function updateObsPanel(r,rho,r2,p,n,pr,rxz,ryz) {
+  const panel=document.getElementById('observationPanel');
+  const curved  =document.getElementById('cbCurve').checked;
+  const outlierOn=document.getElementById('cbOutlier').checked;
+  const noise   =+document.getElementById('noiseSlider').value;
+  let cls='obs-card blue', text='';
+
+  if(currentLesson==='partial' && pr!==null){
+    const gap=Math.abs(r-pr);
+    const xy=+document.getElementById('xySlider').value;
+    if(gap>0.20 && Math.abs(pr)<Math.abs(r)){
+      cls='obs-card amber';
+      text=`⚠ Raw r(X,Y) = ${r.toFixed(2)} but partial r(X,Y|Z) = ${pr.toFixed(2)} — a collapse of ${gap.toFixed(2)}. The confound Z is responsible for most of the X–Y correlation. When you control for Z, the direct connection between X and Y is much weaker${xy<0.1?' — almost entirely spurious':''}.`;
+    } else if(gap<0.06 && Math.abs(pr)>0.3){
+      cls='obs-card green';
+      text=`✓ Raw r = ${r.toFixed(2)}, partial r = ${pr.toFixed(2)} — nearly identical. Controlling for Z changes very little, so Z does not explain the X–Y relationship. Other, unmeasured variables still could.`;
+    } else {
+      cls='obs-card blue';
+      text=`Raw r(X,Y) = ${r.toFixed(2)}, partial r(X,Y|Z) = ${pr.toFixed(2)}. Gap = ${gap.toFixed(2)}. Adjust the Z-influence sliders to create or remove spurious correlation, or increase the X→Y direct slider to add a genuine effect.`;
+    }
+  } else if(rho!==null && curved && document.getElementById('curveShape').value==='u'){
+    cls='obs-card amber';
+    text=`⚠ r = ${r.toFixed(2)} and ρ = ${rho.toFixed(2)}, yet the pattern is obvious. A U-shape rises and falls, so it is not monotone, and neither coefficient can see it. This is why you always plot first.`;
+  } else if(rho!==null && curved && Math.abs(r-rho)>0.08){
+    cls='obs-card amber';
+    text=`⚠ Pearson's r = ${r.toFixed(2)} but Spearman's ρ = ${rho.toFixed(2)} — a gap of ${Math.abs(r-rho).toFixed(2)}. The curved pattern is monotone, so Spearman detects it; Pearson only sees the linear component and understates the strength of the association.`;
+  } else if(rho!==null && outlierOn && storedOutlier){
+    const rBase=pearson(basePoints);
+    const delta=r-rBase, dRho=rho-spearman(basePoints);
+    if(Math.abs(delta)>0.08){
+      cls='obs-card red';
+      text=`🔴 The outlier shifted Pearson's r by ${(delta>=0?'+':'')}${delta.toFixed(2)} (from ${rBase.toFixed(2)} to ${r.toFixed(2)}). Spearman's ρ shifted by ${(dRho>=0?'+':'')}${dRho.toFixed(2)}. One point is driving the correlation — toggle the outlier off to see the underlying pattern.`;
+    } else {
+      cls='obs-card green';
+      text=`✓ The outlier had a small effect this time (Δr ≈ ${delta.toFixed(2)}). The result is relatively robust. Try New data to see how different samples behave — robustness varies.`;
+    }
+  } else if(currentLesson==='n'){
+    const pTxt=p===null?'n/a':p<0.001?'< .001':p.toFixed(3);
+    if(p!==null&&p<0.05){
+      cls='obs-card green';
+      text=`✓ At n = ${n}, r = ${r.toFixed(2)} is statistically significant (p = ${pTxt}). Drag n down and watch p cross .05 — the correlation barely changes, only the verdict does.`;
+    } else if(p!==null){
+      cls='obs-card amber';
+      text=`⚠ At n = ${n}, r = ${r.toFixed(2)} is not significant (p = ${pTxt}). The correlation isn't zero — but the design is too small to confirm it. Drag n upward and watch p drop below .05 without r changing.`;
+    }
+  } else if(noise>12&&Math.abs(r)<0.25){
+    cls='obs-card amber';
+    text=`⚠ Heavy noise has brought r down to ${r.toFixed(2)}. The trend direction may still be real — the regression line still slopes — but there's too much scatter to detect a clear linear association.`;
+  } else if(Math.abs(r)>=0.70){
+    cls='obs-card green';
+    text=`✓ Strong association (r = ${r.toFixed(2)}). The fitted line accounts for ${(r2*100).toFixed(0)}% of the variance in Y.`;
+  } else {
+    cls='obs-card blue';
+    text=`Current r = ${r.toFixed(2)} (${rStrength(r)}). Adjust controls to see how the statistics respond.`;
+  }
+
+  panel.className=cls; panel.innerHTML=text;
+}
+
+function updateSpearmanVerdict(r,rho){
+  const card=document.getElementById('spearmanCard');
+  if(!card||card.style.display==='none') return;
+  const v=document.getElementById('spearmanVerdict');
+  const gap=Math.abs(r-rho);
+  const curved=document.getElementById('cbCurve').checked;
+  const outlierOn=document.getElementById('cbOutlier').checked;
+  if(curved && document.getElementById('curveShape').value==='u'){
+    v.className='verdict warn';
+    v.textContent=`r = ${r.toFixed(2)}, ρ = ${rho.toFixed(2)}. Agreement here does not mean "no relationship": both miss a U-shape.`;
+  } else if(gap>0.15){
+    v.className='verdict warn';
+    if(curved) v.textContent=`Gap = ${gap.toFixed(2)}. Large divergence. The curved pattern produces a monotone association Spearman detects (ρ = ${rho.toFixed(2)}) that Pearson misses (r = ${r.toFixed(2)}).`;
+    else if(outlierOn) v.textContent=`Gap = ${gap.toFixed(2)}. Large divergence. The outlier is pulling Pearson's r. Spearman's ρ = ${rho.toFixed(2)} gives the more stable picture of the remaining pattern.`;
+    else v.textContent=`Gap = ${gap.toFixed(2)}. Pearson and Spearman disagree — inspect the plot for outliers or curvature.`;
+  } else if(gap>0.06){
+    v.className='verdict info';
+    v.textContent=`Gap = ${gap.toFixed(2)}. Modest divergence. Both measures tell broadly the same story.`;
+  } else {
+    v.className='verdict good';
+    v.textContent=`Gap = ${gap.toFixed(2)}. Pearson and Spearman agree closely — no sign of an outlier or a monotone curve. Confirm with the plot.`;
+  }
+}
+
+/* ═══════════════════════════════════
+   PLOTLY
+═══════════════════════════════════ */
+function drawPlotNormal() {
+  const fit=ols(points);
+  const xs=points.map(p=>p.x), ys=points.map(p=>p.y);
+  const xMax=Math.max(...xs), yMax=Math.max(...ys), yMin=Math.min(...ys);
+  const xRange=[0,Math.max(28,xMax+3)];
+  const yRange=[Math.min(0,yMin-4),Math.max(45,yMax+5)];
+  const base=points.filter(p=>!p.isOutlier), outlier=points.filter(p=>p.isOutlier);
+  const traces=[];
+
+  traces.push({
+    x:base.map(p=>p.x), y:base.map(p=>p.y),
+    mode:'markers', type:'scatter', name:'Data',
+    marker:{color:'#2563eb',size:8,opacity:0.75,line:{color:'#1e40af',width:1}},
+    hovertemplate:'(%{x:.2f}, %{y:.2f})<extra>Data</extra>'
+  });
+
+  if(outlier.length) traces.push({
+    x:outlier.map(p=>p.x), y:outlier.map(p=>p.y),
+    mode:'markers', type:'scatter', name:'Outlier',
+    marker:{color:'#dc2626',size:14,symbol:'diamond',line:{color:'#7f1d1d',width:1.5}},
+    hovertemplate:'(%{x:.2f}, %{y:.2f})<extra>Outlier</extra>'
+  });
+
+  if(document.getElementById('cbFit').checked){
+    const [x0,x1]=xRange;
+    traces.push({
+      x:[x0,x1], y:[fit.intercept+fit.slope*x0, fit.intercept+fit.slope*x1],
+      mode:'lines', type:'scatter', name:'Regression line',
+      line:{color:'#111827',width:2}, hoverinfo:'none'
+    });
+  }
+
+  Plotly.react(document.getElementById('plot'),traces,{
+    margin:{t:16,r:16,b:48,l:52},
+    xaxis:{title:'X',range:xRange},
+    yaxis:{title:'Y',range:yRange},
+    showlegend:true,
+    legend:{orientation:'h',x:0,y:1.06,xanchor:'left',yanchor:'bottom'},
+    uirevision:'keep'
+  },{responsive:true});
+
+  updateStatsNormal();
+}
+
+function drawPlotPartial() {
+  const data=partialData;
+  if(!data||!data.length) return;
+
+  // Color points by Z value (blue=low, red=high)
+  const zVals=data.map(p=>p.z);
+  const zMin=Math.min(...zVals), zMax=Math.max(...zVals);
+  const zNorm=zVals.map(z=>zMax>zMin?(z-zMin)/(zMax-zMin):0.5);
+
+  // Interpolate low-Z (blue #3b82f6) → high-Z (red #ef4444)
+  const colors=zNorm.map(t=>{
+    const r=Math.round(59+t*(239-59));
+    const g=Math.round(130+t*(68-130));
+    const b=Math.round(246+t*(68-246));
+    return `rgb(${r},${g},${b})`;
+  });
+
+  const xs=data.map(p=>p.x), ys=data.map(p=>p.y);
+  const xRange=[Math.min(...xs)-2, Math.max(...xs)+2];
+  const yRange=[Math.min(...ys)-3, Math.max(...ys)+3];
+  const traces=[];
+
+  traces.push({
+    x:xs, y:ys,
+    mode:'markers', type:'scatter', name:'Data (color = Z)',
+    marker:{color:colors, size:9, opacity:0.85, line:{color:'rgba(0,0,0,0.2)',width:1}},
+    hovertemplate:('x=%{x:.2f}, y=%{y:.2f}<extra></extra>')
+  });
+
+  // Add a colorscale legend via a dummy trace
+  traces.push({
+    x:[null], y:[null], mode:'markers', type:'scatter',
+    name:'Low Z',
+    marker:{color:'#3b82f6',size:9,symbol:'circle'},showlegend:true
+  });
+  traces.push({
+    x:[null], y:[null], mode:'markers', type:'scatter',
+    name:'High Z',
+    marker:{color:'#ef4444',size:9,symbol:'circle'},showlegend:true
+  });
+
+  if(document.getElementById('cbFit').checked){
+    const fit=ols(data,'x','y');
+    traces.push({
+      x:[xRange[0],xRange[1]],
+      y:[fit.intercept+fit.slope*xRange[0], fit.intercept+fit.slope*xRange[1]],
+      mode:'lines', type:'scatter', name:'Regression line',
+      line:{color:'#111827',width:2}, hoverinfo:'none'
+    });
+  }
+
+  Plotly.react(document.getElementById('plot'),traces,{
+    margin:{t:16,r:16,b:48,l:52},
+    xaxis:{title:'X',range:xRange},
+    yaxis:{title:'Y',range:yRange},
+    showlegend:true,
+    legend:{orientation:'h',x:0,y:1.06,xanchor:'left',yanchor:'bottom'},
+    uirevision:'keep'
+  },{responsive:true});
+
+  updateStatsPartial();
+}
+
+/* ═══════════════════════════════════
+   LESSON SWITCHING
+═══════════════════════════════════ */
+function setLesson(key){
+  currentLesson=key;
+  const L=LESSONS[key];
+
+  // Rail
+  document.querySelectorAll('.lesson-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`.lesson-btn[data-lesson="${key}"]`).classList.add('active');
+
+  // Narrative
+  document.getElementById('lessonTitle').innerHTML=L.title;
+  document.getElementById('lessonBody').innerHTML=L.body;
+
+  // Spearman card
+  const sc=document.getElementById('spearmanCard');
+  sc.style.display=L.showSpearman?'block':'none';
+
+  // Partial panel
+  const pp=document.getElementById('partialPanel');
+  pp.style.display=L.showPartial?'block':'none';
+
+  // Show/hide partial controls vs scatter controls
+  const pc=document.getElementById('partialCtrl');
+  const scc=document.getElementById('scatterCard');
+  const dc=document.getElementById('dirSection');
+  const ov=document.getElementById('overlayCard');
+  if(L.showPartial){
+    pc.style.display='block'; scc.style.display='none';
+    dc.style.display='none';  ov.style.display='block';
+    // Show partial stat slot, hide Spearman slot
+    document.getElementById('cellRho').style.display='';
+    document.getElementById('cellPartial').style.display='';
+    document.getElementById('stat4name').childNodes[0].textContent='r(Y,Z) ';
+  } else {
+    pc.style.display='none'; scc.style.display='block';
+    dc.style.display='block'; ov.style.display='block';
+    document.getElementById('cellRho').style.display='';
+    document.getElementById('cellPartial').style.display='';
+    document.getElementById('stat4name').childNodes[0].textContent='R² ';
+    document.getElementById('partialVal').textContent='n/a';
+    document.getElementById('partialVal').style.color='var(--gray)';
+    document.getElementById('partialLabel').textContent='(Lesson 5 only)';
+  }
+
+  // Apply preset
+  const pr=L.preset;
+  document.querySelector(`input[name="dir"][value="${pr.dir}"]`).checked=true;
+  syncRadioChips();
+  document.getElementById('nSlider').value=pr.n;
+  document.getElementById('noiseSlider').value=pr.noise;
+  document.getElementById('cbCurve').checked=pr.curve;
+  document.getElementById('curveShape').value='mono';
+  document.getElementById('cbOutlier').checked=pr.outlier;
+  syncAllChips();
+  updateLabels();
+
+  if(L.showPartial){
+    document.getElementById('zxSlider').value=1.0;
+    document.getElementById('zySlider').value=1.0;
+    document.getElementById('xySlider').value=0.0;
+    document.getElementById('partialNoiseSlider').value=3.0;
+    updatePartialLabels();
+    partialData=generatePartialData();
+    drawPlotPartial();
+  } else {
+    regenerate();
+  }
+}
+
+/* ═══════════════════════════════════
+   ACTIONS
+═══════════════════════════════════ */
+function regenerate(){
+  if(currentLesson==='partial'){
+    partialData=generatePartialData();
+    drawPlotPartial();
+  } else {
+    newDraws();
+    basePoints=generateBaseData();
+    storedOutlier=generateOutlier();
+    points=buildPoints();
+    drawPlotNormal();
+  }
+}
+
+function rebuild(){   // same draws, new settings
+  if(currentLesson==='partial'){ regenerate(); return; }
+  basePoints=generateBaseData(); points=buildPoints(); drawPlotNormal();
+}
+function refreshDisplay(){
+  if(currentLesson==='partial'){ drawPlotPartial(); return; }
+  points=buildPoints(); drawPlotNormal();
+}
+
+function resetLesson(){ setLesson(currentLesson); }
+
+/* ═══════════════════════════════════
+   SYNC UI
+═══════════════════════════════════ */
+function syncRadioChips(){
+  document.querySelectorAll('#dirRow .radio-chip').forEach(chip=>{
+    chip.classList.toggle('checked',chip.querySelector('input').checked);
+  });
+}
+
+function syncToggleChip(cbId,chipId){
+  const cb=document.getElementById(cbId), chip=document.getElementById(chipId);
+  if(cb&&chip) chip.classList.toggle('checked',cb.checked);
+}
+
+function syncAllChips(){
+  syncToggleChip('cbCurve','chipCurve');
+  syncToggleChip('cbFit','chipFit');
+  syncToggleChip('cbOutlier','chipOutlier');
+}
+
+function updateLabels(){
+  const n=document.getElementById('nSlider').value;
+  const noise=(+document.getElementById('noiseSlider').value).toFixed(1);
+  document.getElementById('nLabel').textContent=`n = ${n}`;
+  document.getElementById('nDisp').textContent=n;
+  document.getElementById('noiseLabel').textContent=noise;
+  document.getElementById('noiseDisp').textContent=noise;
+}
+
+function updatePartialLabels(){
+  const zx=(+document.getElementById('zxSlider').value).toFixed(2);
+  const zy=(+document.getElementById('zySlider').value).toFixed(2);
+  const xy=(+document.getElementById('xySlider').value).toFixed(2);
+  const pn=(+document.getElementById('partialNoiseSlider').value).toFixed(1);
+  document.getElementById('zxLabel').textContent=zx; document.getElementById('zxDisp').textContent=zx;
+  document.getElementById('zyLabel').textContent=zy; document.getElementById('zyDisp').textContent=zy;
+  document.getElementById('xyLabel').textContent=xy; document.getElementById('xyDisp').textContent=xy;
+  document.getElementById('partialNoiseLabel').textContent=pn; document.getElementById('partialNoiseDisp').textContent=pn;
+}
+
+/* ═══════════════════════════════════
+   EVENT HANDLERS
+═══════════════════════════════════ */
+function onNChange() { updateLabels(); rebuild(); }
+function onNoiseChange() { updateLabels(); rebuild(); }
+function onDirChange()    { syncRadioChips(); regenerate(); }
+function onCurveChange() { syncToggleChip('cbCurve','chipCurve'); rebuild(); }
+function onFitChange()    { syncToggleChip('cbFit','chipFit'); refreshDisplay(); }
+function onOutlierChange(){ syncToggleChip('cbOutlier','chipOutlier'); refreshDisplay(); }
+function onPartialChange(which){
+  updatePartialLabels();
+  if(which==='noise') { partialData=generatePartialData(); drawPlotPartial(); }
+  else                { partialData=generatePartialData(); drawPlotPartial(); }
+}
+
+/* Guide & Reference toggles */
+document.getElementById('btnGuide').addEventListener('click',()=>{
+  const g=document.getElementById('guideSection');
+  const btn=document.getElementById('btnGuide');
+  const open=g.classList.toggle('open');
+  btn.textContent=open?'▲ Hide Guide':'▼ Quick-Start Guide';
+});
+
+document.getElementById('btnRef').addEventListener('click',()=>{
+  const rc=document.getElementById('refCard');
+  const btn=document.getElementById('btnRef');
+  const open=rc.classList.toggle('open');
+  btn.textContent=open?'▲ Hide Reference':'📖 Full Reference';
+});
+
+/* ═══════════════════════════════════
+   INIT
+═══════════════════════════════════ */
+updateLabels();
+setLesson('noise');
+</script>
+</body></html>

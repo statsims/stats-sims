@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Exploration Lab</title>
+<style>
+:root {
+  --bg:#f6f7f9; --card:#ffffff; --border:#d9dde3;
+  --text:#1f2937; --muted:#6b7280; --soft:#f3f4f6;
+  --blue:#2563eb; --red:#dc2626; --green:#16a34a;
+  --amber:#d97706; --gray:#9ca3af;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);padding:20px;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+
+/* Tab bar */
+.tab-bar{display:flex;align-items:center;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab-btn{padding:10px 18px;border:none;border-bottom:2px solid transparent;background:none;font-family:Arial,sans-serif;font-size:.85rem;font-weight:700;color:var(--muted);cursor:pointer;margin-bottom:-2px;white-space:nowrap}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-hint{font-size:.76rem;color:var(--gray);font-style:italic;margin-left:auto;padding-right:6px}
+
+/* Header */
+.intro-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.intro-title{flex:1 1 400px}
+.intro-title h2{margin:0 0 5px;font-size:1.2rem}
+.intro-subtitle{font-size:.9rem;color:var(--muted);margin:0;line-height:1.5}
+.header-btns{display:flex;flex-direction:column;gap:8px;flex-shrink:0;margin-top:2px}
+
+/* Concept strip */
+.concept-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.concept-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft)}
+.concept-label{font-weight:700;font-size:.84rem;color:var(--text)}
+.concept-desc{font-size:.76rem;color:var(--muted);margin-top:4px;line-height:1.4}
+
+/* Guide */
+.guide-section{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+.guide-section.open{display:block}
+.guide-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.guide-col h4{margin:0 0 7px;font-size:.9rem;color:var(--text)}
+.guide-col ul{padding-left:18px;margin:0}
+.guide-col li{font-size:.83rem;color:var(--muted);line-height:1.5;margin-bottom:3px}
+.guide-col li strong{color:var(--text)}
+
+/* Buttons */
+button{padding:8px 13px;border:1px solid #bfc6d1;border-radius:10px;background:white;cursor:pointer;font-family:Arial,sans-serif;font-size:.84rem;color:var(--text);transition:background .15s}
+button:hover{background:#f8fafc}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:white}
+.btn-primary:hover{background:#1d4ed8}
+
+/* Layouts */
+.two-panel{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.sc-tab-grid{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+
+/* Scenario cards */
+.sc-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft);cursor:pointer;transition:all .15s}
+.sc-card:hover{border-color:var(--blue);background:#eff6ff}
+.sc-card.active{border-color:var(--blue);background:#eff6ff}
+.sc-name{font-weight:700;font-size:.88rem;margin-bottom:4px}
+.sc-desc{font-size:.78rem;color:var(--muted);line-height:1.4}
+
+/* Controls */
+.control-box{background:var(--soft);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px}
+.control-title{font-size:.82rem;font-weight:700;display:block;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-family:Arial,sans-serif;font-size:.84rem;background:white}
+.val-display{font-size:.8rem;color:var(--muted);margin-top:3px}
+
+/* Panel header */
+.panel-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.panel-header h3{margin:0;font-size:1rem}
+.panel-badge{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--soft);color:var(--muted)}
+
+/* What-to-watch */
+.wtw{margin:0 0 10px;padding:9px 11px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;font-size:.82rem;color:#075985;line-height:1.45}
+.wtw strong{color:#0c4a6e}
+
+/* Metrics */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric{border:1px solid var(--border);background:var(--soft);border-radius:8px;padding:8px 10px}
+.metric-label{font-size:.72rem;color:var(--muted)}
+.metric-value{font-weight:700;font-size:.95rem;font-family:ui-monospace,monospace;margin-top:1px}
+
+/* Interpretation */
+.interp-box{padding:12px 14px;border:1px solid;border-left:5px solid;border-radius:10px;transition:all .35s;margin-bottom:10px}
+.interp-box.pending{background:#eff6ff;border-color:#c7d2fe;border-left-color:var(--blue)}
+.interp-box.not-sig{background:var(--soft);border-color:var(--border);border-left-color:var(--gray)}
+.interp-box.marginal{background:#fff7ed;border-color:#fdba74;border-left-color:var(--amber)}
+.interp-box.sig{background:#ecfdf5;border-color:#86efac;border-left-color:var(--green)}
+.interp-box.very-sig{background:#f0fdf4;border-color:#4ade80;border-left-color:#15803d}
+.interp-verdict{font-weight:700;margin-bottom:4px}
+.interp-ctx{font-size:.84rem;color:var(--muted)}
+
+/* Null value prominent control */
+.null-hero{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.null-hero-label{font-size:.82rem;font-weight:700;color:var(--text);display:block;margin-bottom:4px}
+.null-hero-val{font-size:1.5rem;font-weight:700;font-family:ui-monospace,monospace;margin:6px 0;text-align:center;padding:6px;border-radius:8px;transition:color .3s,background .3s}
+.null-hero-val.excludes{color:#15803d;background:#f0fdf4}
+.null-hero-val.includes{color:#b91c1c;background:#fef2f2}
+.null-hero-sub{font-size:.74rem;color:var(--muted);text-align:center;margin-top:4px}
+.null-preset-row{display:flex;gap:6px;margin-top:8px}
+.null-preset-row button{flex:1;font-size:.78rem;padding:5px 8px}
+
+/* SVG charts */
+.chart-wrap svg{width:100%;display:block}
+
+/* Help / reference */
+.help-card{display:none}
+.help-card.open{display:block}
+.help-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.help-section{margin-bottom:18px}
+.help-section h4{margin:0 0 6px;font-size:.93rem;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:4px}
+.help-section p,.help-section li{font-size:.86rem;color:var(--muted);line-height:1.5;margin:4px 0}
+.help-section ul{padding-left:18px;margin:6px 0}
+.help-section li strong{color:var(--text)}
+.formula-box{background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-family:ui-monospace,monospace;font-size:.82rem;color:var(--text);margin:6px 0;line-height:1.7}
+
+@media(max-width:900px){
+  .two-panel,.sc-tab-grid,.guide-cols,.scenario-grid,.help-2col,.concept-row,.metric-grid{grid-template-columns:1fr}
+}
+@media(max-width:800px){.tab-hint{display:none}.tab-bar{flex-wrap:wrap}}
+/* Lab additions */
+h3{font-size:1rem}
+.lead{font-size:.84rem;color:var(--muted);margin:4px 0 10px}
+.step-row{display:flex;gap:8px;flex-wrap:wrap}
+.step-row button{flex:1 1 120px}
+.q{font-weight:700;font-size:.9rem;margin-bottom:8px}
+.opts{display:grid;gap:7px}
+.opts.row{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.opts button{text-align:left}
+.opts.row button{text-align:center}
+.opts button.right{background:#ecfdf5;border-color:#16a34a;color:#14532d}
+.opts button.wrong{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.fb{margin-top:10px}
+.fb:empty{display:none}
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+table{border-collapse:collapse;font-size:.8rem;width:100%}
+th,td{padding:6px 9px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th{background:var(--soft);text-align:left;font-weight:700}
+tr:last-child td{border-bottom:0}
+.grid-t th{padding:0}
+.grid-t th button{border:0;border-radius:0;background:none;width:100%;font-size:.78rem;font-weight:700;padding:8px 9px;text-align:right;color:var(--blue)}
+.grid-t th button.on{background:#dbeafe}
+.grid-t td.on{background:#eff6ff}
+.grid-t td.na{color:var(--gray);font-style:italic}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:.84rem;padding:5px 0;cursor:pointer}
+.ck input{margin-top:3px;accent-color:var(--blue);flex:none}
+.two-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=number]{width:100%;padding:7px 8px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:.88rem;background:#fff}
+textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.88rem;resize:vertical}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.see{font-size:.8rem;margin-top:10px;color:var(--muted)}
+.see a{color:var(--blue)}
+.log{font-size:.8rem;color:var(--muted);padding-left:18px;margin-top:6px}
+.log li{margin-bottom:2px}
+[hidden]{display:none!important}
+.task{border-color:#bfdbfe}
+.task h3{margin-bottom:3px}
+.task .why{font-size:.88rem;color:var(--text);margin-bottom:10px;max-width:90ch}
+.steps{list-style:none;display:grid;gap:6px}
+.steps button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border-color:var(--border);line-height:1.45}
+.steps i{flex:none;width:20px;height:20px;border:2px solid #9ca3af;border-radius:50%;font-style:normal;font-size:12px;line-height:16px;text-align:center;color:#fff;font-weight:700}
+.steps .ok{background:#f0fdf4;border-color:#bbf7d0}
+.steps .ok i{background:var(--green);border-color:var(--green)}
+.steps small{display:block;color:var(--muted);font-size:.78rem}
+.take{margin-top:10px}
+.part{font-size:1rem;margin:4px 0 10px}
+.term{border:0;border-bottom:1.5px dotted var(--blue);border-radius:0;background:none;padding:0;font:inherit;color:inherit;display:inline;text-align:inherit}
+.term:hover{background:#eff6ff}
+#pop{position:absolute;z-index:30;width:min(320px,calc(100vw - 24px));background:#1f2937;color:#fff;border-radius:10px;padding:12px 14px;font-size:.84rem;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#pop strong{display:block;margin-bottom:2px}
+.flash{outline:3px solid #93c5fd;outline-offset:2px}
+.chips{display:grid;gap:7px}
+.chips button{text-align:left}
+.chips button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.chips button.ok::after{content:' \2713';color:var(--green);font-weight:700}
+.ex td,.ex th{white-space:normal}
+.good{padding-left:18px;font-size:.84rem;color:var(--muted)}
+.good strong{color:var(--text)}
+button:disabled{opacity:.5;cursor:default}
+.opts button.right:disabled,.opts button.on:disabled{opacity:1}
+.tab-btn{margin-bottom:0;border-radius:0}
+.tab-btn:focus-visible{outline-offset:-3px}
+#flagged td{text-align:left}
+.next{margin-top:2px;margin-bottom:16px;width:100%}
+.dim{opacity:.55}
+svg text{font-family:Arial,sans-serif}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tab-bar{overflow-x:auto;overflow-y:hidden}
+.two-panel>*,.guide-cols>*{min-width:0}
+@media(max-width:900px){.metric-grid{grid-template-columns:1fr 1fr}.header-btns{flex-direction:row}.ctl-first>*:last-child{order:-1}}
+@media(max-width:800px){.tab-bar{flex-wrap:nowrap}.tab-btn{padding:10px 12px}body{padding:12px}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="card">
+  <div class="intro-header">
+    <div class="intro-title">
+      <h2>Data Exploration Lab</h2>
+      <p class="intro-subtitle">A university offered a seminar to new students before classes began. Did it help? You will take a file of 1,000 fictitious students from first look to a short written conclusion, one step at a time. You need no software and no statistics background beyond averages and percentages.</p>
+    </div>
+    <div class="header-btns">
+      <button id="btnGuide" aria-expanded="false">&#9660; Quick-Start Guide</button>
+      <button id="btnRef" aria-expanded="false">&#128218; Full Reference</button>
+    </div>
+  </div>
+  <div class="concept-row">
+    <div class="concept-card"><div class="concept-label">The Story</div><div class="concept-desc">A computer picked about half of the new students at random to take the seminar. The file follows everyone: their <button class="term" data-term="gpa">GPA</button> after one year, whether they came back, and whether they graduated.</div></div>
+    <div class="concept-card"><div class="concept-label">What You Will Do</div><div class="concept-desc">Six tabs, each with a short task list that ticks itself as you go. At the end you will have a paragraph that says whether the seminar helped, how much, and how sure you can be.</div></div>
+    <div class="concept-card"><div class="concept-label">If a Word Is New</div><div class="concept-desc">Select any word with a <button class="term" data-term="demo">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</div></div>
+  </div>
+  <div class="guide-section" id="guideSection">
+    <div class="guide-cols">
+      <div class="guide-col"><h4>Start Here</h4><ul>
+        <li>Follow the task list at the top of each tab. Select a step to jump to it.</li>
+        <li>Stuck? You can move on at any time and come back. No tab is locked.</li>
+        <li>This is practice. Nothing is scored or sent anywhere. Your ticks are remembered in this browser only. <button id="wipe" style="padding:3px 9px;font-size:.78rem">Clear them</button></li></ul></div>
+      <div class="guide-col"><h4>What You Will Do</h4><ul>
+        <li><strong>Meet</strong> the data and <strong>Check</strong> it for errors and gaps.</li>
+        <li><strong>Describe</strong> single variables and build survey scales.</li>
+        <li><strong>Compare</strong> groups, then <strong>Explain</strong> what other variables change.</li>
+        <li><strong>Conclude</strong> with a claim, evidence and limits.</li></ul></div>
+      <div class="guide-col"><h4>Keep in Mind</h4><ul>
+        <li>Check the number of students behind every result. It changes when answers are missing.</li>
+        <li>Report the size of a difference and its interval, not only the <em>p</em>-value.</li>
+        <li>These data are made up. Results are not findings about real students.</li></ul></div>
+    </div>
+  </div>
+</div>
+
+<div class="tab-bar" id="tabs"></div>
+
+<!-- 1 MEET -->
+<div class="tab-content" data-t="0">
+  <div class="card task" id="task0"></div>
+  <div class="two-panel">
+    <div>
+      <div class="card">
+        <div class="panel-header"><h3>The First Rows</h3><span class="panel-badge">1,000 rows, 26 columns</span></div>
+        <p class="wtw"><strong>What to do:</strong> select any column name to see what it records. A dot means there is no answer.</p>
+        <div class="scroll"><table class="grid-t" id="gridT"></table></div>
+        <div class="step-row" style="margin-top:10px"><button id="rowsNew">Show other rows</button></div>
+      </div>
+      <div class="card">
+        <div class="panel-header"><h3>How the Variables Fit Together</h3></div>
+        <p class="lead">Traits and the seminar come first. They shape the first year, and the first year shapes who returns and graduates.</p>
+        <div class="chart-wrap" id="frame"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="dict"></div>
+      <div class="card"><div id="rowQ"></div></div>
+      <div class="card">
+        <div class="panel-header"><h3>What Type Is It?</h3><span class="panel-badge" id="typeBadge"></span></div>
+        <p class="lead">A variable's type decides which graphs, summaries and tests fit it.</p>
+        <div id="typeQ"></div>
+      </div>
+    </div>
+  </div>
+  <button class="btn-primary next" data-go="1">Next: Check the Data</button>
+</div>
+
+<!-- 2 CHECK -->
+<div class="tab-content" data-t="1" hidden>
+  <div class="card task" id="task1"></div>
+  <h2 class="part">Part A. Fix what is wrong</h2>
+  <div class="two-panel">
+    <div>
+      <div class="card">
+        <div class="panel-header"><h3>Find the Errors</h3><span class="panel-badge" id="errBadge"></span></div>
+        <p class="wtw"><strong>What you see:</strong> one dot for every value in a practice copy that has mistakes planted in it. Values you flag turn red and are listed below.</p>
+        <div class="chart-wrap" id="strip"></div>
+        <div id="flagged"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3 style="margin-bottom:10px">Range Check</h3>
+        <div class="control-box"><label class="control-title" for="cv">Variable</label><select id="cv"></select><div class="val-display" id="cvRule"></div></div>
+        <div class="control-box"><div class="two-in"><div><label class="control-title" for="lo">Lowest allowed</label><input type="number" id="lo" step="any"></div><div><label class="control-title" for="hi">Highest allowed</label><input type="number" id="hi" step="any"></div></div></div>
+        <button class="btn-primary" id="flagBtn" style="width:100%">Flag values outside this range</button>
+        <div class="fb" id="flagFb" aria-live="polite"></div><button id="hint" style="width:100%;margin-top:8px">Give me a hint</button><div id="hintT" class="val-display"></div>
+        <div class="control-box" style="margin-top:14px"><span class="control-title">Repeated records</span><button id="dupBtn" style="width:100%">Check for repeated IDs</button><div id="dupFb" class="val-display"></div></div>
+        <div class="metric-grid">
+          <div class="metric"><div class="metric-label">Mean, before fixes</div><div class="metric-value" id="mRaw"></div></div>
+          <div class="metric"><div class="metric-label">Mean, now</div><div class="metric-value" id="mNow"></div></div>
+          <div class="metric"><div class="metric-label">SD, before fixes</div><div class="metric-value" id="sRaw"></div></div>
+          <div class="metric"><div class="metric-label">SD, now</div><div class="metric-value" id="sNow"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <h2 class="part">Part B. Ask what is missing</h2>
+  <p class="lead">Now use the corrected file. Some answers are simply not there, and the reason matters.</p>
+  <div class="two-panel">
+    <div>
+      <div class="card">
+        <div class="panel-header"><h3>Who Is Missing?</h3><span class="panel-badge">clean data</span></div>
+        <p class="wtw"><strong>What to look for:</strong> most questions have a similar share of gaps. Which two do not?</p>
+        <div class="chart-wrap" id="missBars"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3 style="margin-bottom:10px">Compare Skip Rates</h3>
+        <div class="control-box"><label class="control-title" for="mv">Question</label><select id="mv"></select></div>
+        <div class="control-box"><label class="control-title" for="mg">Compare</label><select id="mg"><option value="firstgen">First-generation and other students</option><option value="seminar">Seminar and no seminar</option><option value="pell">Pell and no Pell</option><option value="lowgpa">Lower and higher GPA (split at the median)</option></select></div>
+        <div class="chart-wrap" id="skipBars"></div>
+        <div class="fb" id="skipFb"></div>
+      </div>
+      <div class="card"><div id="missQ"></div></div>
+    </div>
+  </div>
+  <button class="btn-primary next" data-go="2">Next: Describe It</button>
+</div>
+
+<!-- 3 DESCRIBE -->
+<div class="tab-content" data-t="2" hidden>
+  <div class="card task" id="task2"></div>
+  <div class="two-panel">
+    <div class="card">
+      <div class="panel-header"><h3 id="dTitle"></h3><span class="panel-badge" id="dBadge"></span></div>
+      <p class="wtw"><strong>What to look for:</strong> where the values pile up, how far they spread, and anything a single average would hide.</p>
+      <div class="chart-wrap" id="hist"></div>
+      <div class="three" id="dStats" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:10px">Choose What to Describe</h3>
+      <div class="control-box"><label class="control-title" for="dv">Variable</label><select id="dv"></select></div>
+      <div class="control-box"><label class="control-title" for="dg">Split by</label><select id="dg"><option value="">Everyone together</option><option value="seminar">Seminar</option><option value="firstgen">First generation</option><option value="pell">Pell grant</option><option value="female">Female</option></select></div>
+      <div class="control-box" id="binBox"><label class="control-title" for="bins">Number of bars</label><input type="range" id="bins" min="5" max="40" value="20"><div class="val-display" id="binsVal"></div></div>
+      <div id="sumQ"></div>
+      <p class="see">Practice the idea: <a data-sim="centers8">Descriptive Statistics Lab</a></p>
+    </div>
+  </div>
+  <div class="two-panel">
+    <div class="card">
+      <div class="panel-header"><h3>Build a Survey Scale</h3><span class="panel-badge" id="scBadge"></span></div>
+      <p class="wtw"><strong>What to look for:</strong> darker cells are stronger correlations. Items that measure the same idea should go together more strongly than items that do not.</p>
+      <div class="chart-wrap" id="heat"></div>
+    </div>
+    <div class="card">
+      <h3>Choose the Items</h3>
+      <p class="lead">Every item runs from 1 (never) to 5 (very often). A student's score is the average of the answers they gave.</p>
+      <div id="items"></div>
+      <div class="control-box" style="margin-top:8px"><label class="control-title" for="minA">Answers needed for a score</label><input type="range" id="minA" min="1" max="3" value="1"><div class="val-display" id="minAVal"></div></div>
+      <div class="metric-grid"><div class="metric"><div class="metric-label"><button class="term" data-term="alpha">Cronbach's alpha</button></div><div class="metric-value" id="alphaV"></div></div><div class="metric"><div class="metric-label">Students with a score</div><div class="metric-value" id="scoreN"></div></div></div>
+      <div class="fb" id="scFb"></div>
+    </div>
+  </div>
+  <button class="btn-primary next" data-go="3">Next: Compare Groups</button>
+</div>
+
+<!-- 4 COMPARE -->
+<div class="tab-content" data-t="3" hidden>
+  <div class="card task" id="task3"></div>
+  <div class="two-panel ctl-first">
+    <div>
+      <div class="card">
+        <div class="panel-header"><h3 id="cTitle"></h3><span class="panel-badge" id="cBadge"></span></div>
+        <p class="wtw" id="cHint"></p>
+        <div class="chart-wrap" id="cPlot"></div>
+        <label class="ck" id="bandBox"><input type="checkbox" id="bands"><span>Show the average outcome in bands. This can reveal a bend that a straight line hides.</span></label>
+      </div>
+      <div class="card" id="resCard">
+        <h3 style="margin-bottom:10px">Result</h3>
+        <div id="res"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3 style="margin-bottom:10px">1. Ask a Question</h3>
+        <p class="lead">Try these three first, or choose your own below.</p>
+        <div class="chips" id="sug" style="margin-bottom:12px"></div>
+        <div class="control-box"><label class="control-title" for="oy">Outcome</label><select id="oy"></select></div>
+        <div class="control-box"><label class="control-title" for="ox">Compare or relate it to</label><select id="ox"></select></div>
+      </div>
+      <div class="card"><h3 style="margin-bottom:3px">2. Choose a Method</h3><p class="lead">Which one is built for your two variables? Look back at their types: groups, or numbers?</p><div class="opts" id="meth"></div><div class="fb" id="methFb"></div></div>
+      <div class="card" id="predCard"><h3 style="margin-bottom:10px">3. Predict, Then Reveal</h3><div class="opts" id="pred"></div><button class="btn-primary" id="reveal" style="width:100%;margin-top:10px" disabled>Reveal the result</button></div>
+      <div class="card"><h3>Tests You Have Run</h3><p class="lead" id="logTxt"></p><ol class="log" id="log"></ol></div>
+    </div>
+  </div>
+  <button class="btn-primary next" data-go="4">Next: Explain It</button>
+</div>
+
+<!-- 5 EXPLAIN -->
+<div class="tab-content" data-t="4" hidden>
+  <div class="card task" id="task4"></div>
+  <div class="card" id="exCard">
+    <h3>A Worked Example First: Does Tutoring Help?</h3>
+    <p class="lead">These numbers are invented to show the idea. They are not from the student file.</p>
+    <div class="help-2col">
+      <div>
+        <p style="font-size:.86rem;margin-bottom:8px">Tutored students average <strong>80</strong> on a test and the others average <strong>72</strong>. Tutoring looks worth 8 points. But most tutored students were already strong:</p>
+        <div class="scroll"><table class="ex"><thead><tr><th>Earlier grades</th><th>Tutored</th><th>Not tutored</th><th>Gap</th></tr></thead><tbody>
+          <tr><td style="text-align:left">Strong</td><td>82 (80 students)</td><td>80 (20 students)</td><td><strong>2</strong></td></tr>
+          <tr><td style="text-align:left">Weak</td><td>72 (20 students)</td><td>70 (80 students)</td><td><strong>2</strong></td></tr>
+          <tr><td style="text-align:left">Everyone</td><td>80</td><td>72</td><td><strong>8</strong></td></tr></tbody></table></div>
+        <p style="font-size:.86rem;margin-top:8px">Among students with the <em>same</em> earlier grades, the gap is only 2. The other 6 points were a head start.</p>
+      </div>
+      <div>
+        <div class="interp-box sig"><div class="interp-verdict">Came before? Safe to add</div><div class="interp-ctx">Earlier grades existed before tutoring, so comparing students with the same earlier grades removes the head start. Statisticians call this adjusting for a <button class="term" data-term="conf">confounder</button>.</div></div>
+        <div class="interp-box marginal"><div class="interp-verdict">A step in between? Think twice</div><div class="interp-ctx">Suppose tutoring works by getting students to study more. If you compare only students who study the same amount, you hide the very thing that helped. That step is a <button class="term" data-term="med">mediator</button>.</div></div>
+        <p class="see" style="margin-top:0">Below, "add a block" means the same thing: compare students who are alike on those variables. Before you add one, ask whether it came before the seminar or after it.</p>
+      </div>
+    </div>
+  </div>
+  <div class="two-panel">
+    <div class="card">
+      <div class="panel-header"><h3>The Seminar Estimate, Model by Model</h3><span class="panel-badge" id="eBadge"></span></div>
+      <p class="wtw"><strong>What to look for:</strong> does the estimate move when you add variables? Dots are estimates and lines are 95% confidence intervals. Watch the number of students too.</p>
+      <div class="chart-wrap" id="coef"></div>
+      <div class="fb" id="eFb"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:10px">Build a Model</h3>
+      <div class="control-box"><label class="control-title" for="ey">Outcome</label><select id="ey"><option value="gpa">First-year GPA</option><option value="persist">Returned for the second year</option><option value="grad6">Graduated within six years</option></select></div>
+      <div class="control-box"><span class="control-title">Compare students with the same&hellip;</span><div id="blocks"></div></div>
+      <label class="ck"><input type="checkbox" id="same"><span>Use the same students in every model (only those with all the answers)</span></label>
+      <button id="eReset" style="width:100%;margin:6px 0 12px">Clear the models</button>
+      <div id="exQ"></div>
+    </div>
+  </div>
+  <div class="two-panel">
+    <div class="card">
+      <div class="panel-header"><h3>What If Students Had Chosen the Seminar?</h3><span class="panel-badge" id="sBadge"></span></div>
+      <p class="wtw"><strong>What to look for:</strong> as sign-up depends more on preparation, the simple comparison drifts away from the random-assignment answer. Adjusting for ACT brings it most of the way back, because here ACT is what drove sign-up.</p>
+      <div class="chart-wrap" id="selPlot"></div>
+      <div class="fb" id="selFb"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:10px">Self-Selection</h3>
+      <div class="control-box"><label class="control-title" for="sel">How strongly better-prepared students favor the seminar</label><input type="range" id="sel" min="0" max="2" step="0.25" value="0"><div class="val-display" id="selVal"></div></div>
+      <button class="btn-primary" id="selNew" style="width:100%">Draw another group</button>
+      <p class="see">This keeps some of the 1,000 students and leaves out others, so that seminar takers tend to have higher ACT scores. No GPA is changed.</p>
+      <p class="see">Practice the idea: <a data-sim="dag9">DAG Explorer</a>, <a data-sim="linearmodel7">Linear Model Explorer</a></p>
+    </div>
+  </div>
+  <button class="btn-primary next" data-go="5">Next: Conclude</button>
+</div>
+
+<!-- 6 CONCLUDE -->
+<div class="tab-content" data-t="5" hidden>
+  <div class="card task" id="task5"></div>
+  <div class="two-panel">
+    <div class="card">
+      <div class="panel-header"><h3>What If the Study Had Been Smaller?</h3><span class="panel-badge">200 repeated studies</span></div>
+      <p class="wtw"><strong>What to look for:</strong> each study draws students at random from these 1,000 and compares GPA. Small studies miss a real difference often, and the ones that do reach significance tend to exaggerate it.</p>
+      <div class="chart-wrap" id="powPlot"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:10px">Study Size</h3>
+      <div class="control-box"><label class="control-title" for="pn">Students in each study</label><input type="range" id="pn" min="50" max="1000" step="50" value="200"><div class="val-display" id="pnVal"></div></div>
+      <button class="btn-primary" id="pNew" style="width:100%;margin-bottom:10px">Repeat 200 studies</button>
+      <div class="metric-grid"><div class="metric"><div class="metric-label">Found a difference (<button class="term" data-term="p">p</button> &lt; 0.05)</div><div class="metric-value" id="pSig"></div></div><div class="metric"><div class="metric-label">Average significant estimate</div><div class="metric-value" id="pAvg"></div></div></div>
+      <p class="see" id="pFb"></p>
+      <p class="see">Practice the idea: <a data-sim="effect12">Effect Size, Significance &amp; Power Lab</a></p>
+    </div>
+  </div>
+  <div class="two-panel">
+    <div class="card">
+      <h3>Build Your Conclusion</h3>
+      <p class="lead">Did the seminar help first-year GPA? Choose one claim, then tick the evidence and limits that belong with it. Some options are traps.</p>
+      <div class="wtw"><strong>A good conclusion has four parts:</strong> a claim no stronger than the study allows, the size of the difference with its <button class="term" data-term="ci">95% interval</button>, how many people it rests on, and what it cannot tell you.</div>
+      <div class="control-box"><span class="control-title">Claim</span><div id="claim"></div></div>
+      <div class="control-box"><span class="control-title">Evidence</span><div id="evid"></div></div>
+      <div class="control-box"><span class="control-title">Limits</span><div id="lims"></div></div>
+      <button class="btn-primary" id="chk" style="width:100%">Check my conclusion</button>
+    </div>
+    <div>
+      <div class="card"><h3 style="margin-bottom:10px">Feedback</h3><div id="conFb"><p class="lead">Your feedback appears here after you check.</p></div></div>
+      <div class="card"><h3 style="margin-bottom:8px">Your Conclusion</h3><textarea id="out" aria-label="Your conclusion" placeholder="Check your choices to get a draft here, then rewrite it in your own words, as if for a friend who has not seen the data."></textarea><button id="copy" style="width:100%;margin-top:8px">Copy the text</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- REFERENCE -->
+<div class="card help-card" id="refCard">
+  <h3 style="margin-bottom:14px">Full Reference</h3>
+  <div class="help-2col">
+    <div>
+      <div class="help-section"><h4>Which Method Fits?</h4><ul>
+        <li><strong>Two groups, number outcome:</strong> <em>t</em> test. Report the difference in means.</li>
+        <li><strong>Three or more groups, number outcome:</strong> analysis of variance (ANOVA). It asks whether any of the means differ.</li>
+        <li><strong>Groups, yes/no outcome:</strong> chi-squared test. Compare percentages.</li>
+        <li><strong>Two numbers:</strong> correlation, always with a scatterplot.</li>
+        <li><strong>Number predictor, yes/no outcome:</strong> logistic regression. Report the odds ratio.</li></ul></div>
+      <div class="help-section"><h4>Two Kinds of Missing</h4><ul>
+        <li><strong>Not applicable:</strong> the question was never asked. There is no answer to recover.</li>
+        <li><strong>Skipped:</strong> the student could have answered. If some groups skip more than others, the students who answered may not represent everyone.</li></ul></div>
+      <div class="help-section"><h4>US College Terms</h4><ul>
+        <li><strong>GPA:</strong> grade point average. Course grades averaged on a scale from 0 to 4, where 4 is the best.</li>
+        <li><strong>ACT:</strong> a test many US students take before college, scored from 1 to 36.</li>
+        <li><strong>Pell grant:</strong> US government aid for students whose families have low incomes. It does not have to be repaid.</li>
+        <li><strong>First-generation student:</strong> neither parent has a bachelor's degree, the usual four-year university degree.</li></ul></div>
+      <div class="help-section"><h4>Handling a Suspicious Value</h4><ul>
+        <li>Impossible values are errors. Go back to the source, correct them if you can, and otherwise set them to missing.</li>
+        <li>Unusual values may be real. Keep them unless you have a reason beyond their size.</li>
+        <li>Keep the original file and write down every change.</li></ul></div>
+    </div>
+    <div>
+      <div class="help-section"><h4>Terms</h4><ul>
+        <li><strong>Confidence interval:</strong> a range of plausible values for the true effect, given the sample. A wide interval means the estimate is uncertain.</li>
+        <li><strong><em>p</em>-value:</strong> how often a difference at least this large would appear by chance if there were truly no effect. It does not measure importance.</li>
+        <li><strong>Cohen's <em>d</em>:</strong> a difference between two means, in standard deviations. About 0.2 is commonly called small.</li>
+        <li><strong>Eta squared:</strong> the share of the outcome's variation that group membership accounts for.</li>
+        <li><strong>Odds ratio:</strong> compares the odds of a yes/no outcome. 1 means no difference.</li>
+        <li><strong>Cronbach's alpha:</strong> how consistently a set of items goes together. Many researchers look for at least 0.70. It rises when you add items, even if they measure different things.</li>
+        <li><strong>Confounder:</strong> something that influences both the predictor and the outcome, and so can create a misleading link.</li>
+        <li><strong>Mediator:</strong> a step in between. The seminar may raise engagement, which in turn raises GPA.</li></ul></div>
+      <div class="help-section"><h4>How These Results Are Calculated</h4><ul>
+        <li><em>t</em> tests assume equal variances. Intervals are 95%.</li>
+        <li>Each result uses every student with answers to the questions it needs.</li>
+        <li>Scales average whatever answers a student gave.</li></ul></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script type="text/plain" id="csv">id,seminar,female,black,hispanic,other,pell,firstgen,parent_educ,act,work_hrs,studyhrs,sleephrs,missed_class,extracurricular_hrs,q1,q2,q3,q4,q5,q6,q7,q8,gpa,persist,grad6
+1,0,1,0,0,0,1,1,2,19,10.5,15.5,60.5,0,0,4,5,3,5,,5,,,2.03,0,0
+2,0,0,0,0,0,1,1,2,28,0,,40,0,0,2,2,3,3,,3,,,2.31,1,1
+3,1,1,0,0,0,1,1,1,14,28,7,,0,9.5,3,5,5,,3,4,4,5,2.45,1,1
+4,0,1,1,0,0,0,0,4,20,20.5,12.5,48,1,,2,,3,,4,1,,,2.14,0,0
+5,0,1,0,0,0,1,1,3,27,,,,2,7,3,2,4,4,4,4,,,1.36,0,0
+6,0,0,0,0,0,0,0,5,31,0,25,48,0,9,3,3,2,1,2,2,,,2.89,1,1
+7,0,0,0,0,0,1,1,2,24,0,21,,,0.5,4,5,5,4,4,4,,,3.89,1,1
+8,1,1,0,1,0,0,1,2,15,0,40,54,0,4,,,3,4,3,3,3,4,2.45,1,0
+9,1,0,0,0,0,1,1,,17,15,19.5,65.5,2,2,2,,1,3,5,,2,3,1.61,0,0
+10,0,0,0,0,0,0,0,4,17,0,9,43.5,2,,3,4,2,3,,,,,1.86,1,0
+11,0,0,0,0,0,0,0,4,20,0,23.5,47,,3,4,4,3,4,,3,,,4,1,1
+12,0,1,1,0,0,0,1,2,19,23,4.5,55,,2.5,2,,3,4,5,5,,,2.56,1,0
+13,1,1,1,0,0,0,1,2,22,9,10,41.5,0,5.5,4,3,3,5,5,5,3,5,3.47,1,1
+14,1,0,0,0,0,0,0,4,23,24.5,14,73,0,10.5,3,4,4,3,4,4,2,5,3.28,1,1
+15,1,0,0,0,0,0,1,2,29,13.5,10.5,41,0,3,5,3,3,3,2,4,2,3,3.09,1,1
+16,1,1,0,0,0,0,0,5,14,0,2.5,64,0,8.5,3,3,3,3,3,4,2,4,3.82,1,1
+17,0,1,0,0,0,0,1,3,18,0,18.5,49.5,0,0,5,3,5,4,4,5,,,3.07,1,1
+18,1,0,1,0,0,0,0,5,26,9,9,49,1,4.5,2,2,,3,2,3,2,3,2.43,1,1
+19,0,1,0,0,0,0,1,1,14,0,24.5,,0,,4,2,2,,3,5,,,2.21,1,0
+20,1,1,0,0,0,0,0,5,17,16.5,,40,,6,3,3,4,5,4,5,4,4,4,1,1
+21,1,1,0,0,0,0,1,,12,,18.5,54.5,2,10,2,1,2,,,2,3,2,2.08,1,1
+22,1,0,0,0,0,0,0,5,25,20,27,50.5,0,10.5,4,4,4,2,4,3,3,4,4,1,1
+23,0,1,1,0,0,0,1,2,27,,,66.5,0,6,4,4,4,,2,2,,,3.64,1,1
+24,1,1,0,0,0,0,0,4,13,0,7,30.5,1,3.5,,,3,4,3,4,3,3,2.13,0,0
+25,0,1,0,1,0,0,0,4,16,0,20,51,2,6.5,3,3,3,2,3,4,,,2.14,1,1
+26,0,1,0,0,0,0,0,4,14,19,7,,2,8,4,3,3,3,,4,,,1.79,1,0
+27,1,1,0,0,0,0,0,5,23,0,17,42.5,0,7.5,5,,3,4,4,,3,3,3.54,1,1
+28,1,1,0,0,0,0,0,5,18,0,16,50.5,0,10,2,2,2,4,2,3,3,4,2.97,1,1
+29,1,0,0,0,0,1,0,4,23,0,15,34.5,0,10.5,5,4,4,4,3,4,4,3,3.45,1,1
+30,1,0,0,1,0,1,1,,20,31.5,21.5,53,0,8.5,3,3,,4,,4,3,4,2.3,1,1
+31,0,1,0,0,0,0,1,1,19,24,5.5,39,2,,1,1,1,2,2,2,,,0.73,0,0
+32,0,1,0,0,0,0,0,5,27,0,5,42.5,1,0,,1,1,4,5,4,,,3.53,1,1
+33,0,0,0,1,0,0,0,4,20,9.5,3.5,44.5,1,12.5,4,3,2,,3,3,,,2.86,1,1
+34,0,0,0,1,0,0,0,4,25,0,14.5,53.5,1,14.5,5,4,5,4,4,4,,,3.08,1,1
+35,1,1,0,0,0,0,0,5,17,7.5,0.5,53,1,6,3,1,3,3,,2,2,2,1.98,0,0
+36,1,1,0,0,1,0,0,4,19,0,7,31.5,1,0,3,3,2,4,3,4,3,3,3.2,1,0
+37,1,0,0,0,1,0,0,5,21,23,15.5,45,0,1,4,5,4,4,,5,4,5,3.41,1,1
+38,1,0,0,0,0,0,0,5,25,0,40,41.5,0,13,3,2,3,5,5,5,3,5,4,1,1
+39,0,1,0,0,0,0,0,4,24,16.5,,38.5,0,3,2,3,2,4,5,4,,,3.12,0,0
+40,0,0,0,0,0,0,1,2,15,0,23.5,55.5,0,0,2,3,3,4,4,4,,,1.82,1,1
+41,1,1,0,0,0,0,0,4,25,0,13.5,57.5,0,7.5,5,3,3,4,4,4,5,4,3.81,1,1
+42,0,1,1,0,0,0,0,4,18,18.5,13.5,63,0,11.5,2,4,3,3,3,3,,,2.8,1,1
+43,0,0,0,0,0,0,1,2,15,18.5,31,49.5,0,,4,3,3,4,3,4,,,3.6,1,1
+44,0,0,0,1,0,1,1,2,26,13,21,62.5,2,6.5,,2,3,3,4,3,,,2.28,0,0
+45,1,1,0,0,0,0,1,3,14,,4.5,27,0,2.5,2,2,3,2,2,3,4,2,1.64,1,1
+46,0,0,0,0,1,0,0,5,12,23.5,20,45,1,5.5,2,3,1,,2,2,,,0.92,0,0
+47,1,1,0,0,0,0,0,4,20,19.5,7.5,,0,6,5,5,4,4,4,4,4,4,2.82,1,1
+48,1,0,0,1,0,1,0,4,20,0,8.5,58.5,1,5.5,4,2,4,4,5,5,3,5,2.45,1,1
+49,0,0,0,0,0,0,0,5,25,1.5,,48,0,7.5,4,4,3,3,2,,,,4,1,1
+50,1,1,0,0,0,0,1,1,21,12.5,12.5,69,0,11,5,4,5,3,5,3,5,3,3.13,1,1
+51,0,0,0,1,0,0,0,5,20,25,10,60.5,0,8.5,,4,4,5,5,5,,,3.4,1,1
+52,0,0,0,0,0,1,1,3,21,0,6,56.5,1,2,2,1,,2,3,3,,,2.53,1,1
+53,0,1,0,1,0,1,0,4,20,0,7,32.5,0,6,3,4,2,,,3,,,2.14,1,0
+54,1,0,0,1,0,1,0,,21,16.5,20,62,0,,3,4,3,3,2,,5,3,3.05,1,1
+55,1,1,0,0,0,0,0,,19,0,16,43.5,0,3,,3,3,2,3,3,3,3,4,1,1
+56,1,0,0,0,0,1,1,3,23,14,7,60.5,0,5.5,4,5,5,3,2,4,5,3,3.74,1,1
+57,1,1,0,0,0,0,0,4,28,0,16,49,0,10.5,3,4,4,4,4,3,4,4,4,1,1
+58,1,0,0,0,1,1,1,,19,16,16,59.5,0,14,4,5,5,5,5,5,5,5,2.83,1,1
+59,0,0,0,0,0,0,0,5,24,0,21.5,34,0,9.5,5,4,5,4,4,4,,,2.71,1,1
+60,0,1,0,0,0,0,0,,14,0,11,,2,0,3,3,1,3,,,,,1.76,0,0
+61,0,1,0,0,1,0,0,4,18,,7.5,61,0,1.5,3,3,3,,4,,,,4,1,1
+62,1,0,0,0,0,0,0,5,20,0,11.5,72.5,0,11,,4,4,4,3,5,5,3,3.3,1,1
+63,1,0,0,1,0,1,1,2,34,24,13,45.5,0,,4,3,2,2,3,3,3,3,4,1,1
+64,1,0,0,0,0,0,1,2,26,17,13,53.5,1,4,5,3,5,2,3,3,5,3,3.46,0,0
+65,0,1,0,0,0,0,0,4,22,18,9,36.5,,0.5,2,3,3,4,,3,,,2.89,1,0
+66,1,1,0,0,0,1,0,5,26,24,15,38.5,2,3.5,4,4,4,,3,3,4,3,2.54,1,1
+67,1,1,0,0,0,0,0,4,30,0,8.5,48,,2,3,5,4,5,4,3,4,4,3.7,1,1
+68,0,0,0,0,0,0,0,4,25,26,39,64,0,7.5,5,5,5,4,4,3,,,4,1,1
+69,0,0,0,0,0,1,1,1,16,0,7,53.5,0,4,4,3,3,3,2,2,,,2.56,1,1
+70,1,1,1,0,0,0,0,4,18,0,10,42,0,,2,3,3,5,,5,3,4,2.05,0,0
+71,0,1,0,1,0,1,1,2,25,4.5,6.5,61.5,0,7,4,5,4,3,3,3,,,3.32,1,1
+72,0,0,0,0,0,0,0,5,16,0,8.5,47,0,8,1,2,3,3,4,5,,,2.59,1,1
+73,0,0,0,1,0,0,0,4,23,14,40,58,1,11,,4,,2,2,2,,,3.31,1,1
+74,1,0,0,1,0,0,1,3,22,22,10.5,40,0,6,3,4,3,4,2,3,3,3,2.53,1,1
+75,1,1,0,1,0,0,1,2,23,17,25,,0,7.5,5,4,,,2,3,5,3,2.5,1,1
+76,1,0,0,0,0,1,0,4,27,23.5,21.5,,0,3,,3,3,5,5,5,4,5,3.12,1,1
+77,1,1,0,0,1,0,1,1,30,18.5,12,41.5,0,2.5,2,2,3,2,2,2,2,3,2.92,1,1
+78,0,0,0,0,1,0,0,5,19,0,11,55,1,9.5,1,,1,3,3,4,,,2.94,1,1
+79,0,1,0,0,0,0,0,5,27,0,24.5,,0,8,3,4,4,3,3,,,,2.7,0,0
+80,1,0,0,1,0,0,1,3,18,0,5,59.5,0,2,3,3,5,4,4,4,2,4,2.86,0,0
+81,1,0,0,0,1,0,1,2,24,20,12.5,,0,13,5,5,,5,5,4,5,5,3.59,1,1
+82,0,1,0,0,0,0,1,2,22,0,21,48,0,1.5,4,,4,5,4,4,,,3.78,1,1
+83,0,0,0,1,0,0,0,4,19,18,40,75,0,8,5,,5,2,2,3,,,2.77,0,0
+84,0,0,0,0,0,0,1,,22,,14.5,51,1,3.5,5,5,4,4,4,3,,,2.99,1,1
+85,1,1,1,0,0,0,1,3,21,11.5,8,60,0,4,2,2,3,2,2,4,2,3,2.94,1,1
+86,0,1,0,1,0,1,1,3,25,0,16.5,55.5,0,,1,2,2,3,3,3,,,2.81,1,0
+87,0,1,0,0,0,1,1,3,23,0,6.5,48,0,6.5,3,2,3,5,4,3,,,2.55,0,0
+88,0,1,0,0,0,1,1,2,23,,11.5,,2,,4,5,4,3,3,4,,,1.62,0,0
+89,0,0,0,0,0,0,1,2,20,29.5,,56,0,9,4,4,4,3,3,3,,,2.63,1,1
+90,1,1,0,0,0,0,0,4,19,19.5,17.5,45,0,7,4,4,4,4,4,4,3,4,3.53,1,1
+91,0,1,1,0,0,0,0,5,14,0,,58,1,5,3,3,4,3,3,2,,,2.34,1,1
+92,0,1,0,0,0,0,0,5,22,24,2.5,25,0,7.5,2,,,3,3,4,,,2.46,1,1
+93,0,1,0,0,1,0,1,1,24,15.5,3,,2,7.5,3,2,3,1,2,1,,,2.86,1,1
+94,1,1,0,0,0,0,1,2,15,12,40,38,0,14,4,3,5,4,5,5,4,5,3.21,1,0
+95,0,1,0,0,0,0,0,4,30,0,19.5,39,0,14,4,5,5,5,4,5,,,3.7,1,1
+96,0,1,0,0,0,0,0,,16,,40,48,0,,3,3,3,5,5,4,,,3.5,1,1
+97,1,0,0,1,0,0,0,4,21,0,10,41.5,0,7,5,3,,4,4,4,4,3,3.17,1,1
+98,0,1,0,0,0,1,1,2,23,16.5,22.5,56.5,0,12.5,,3,3,,3,3,,,2.75,1,1
+99,1,1,0,0,0,0,0,5,27,21.5,25,38.5,0,0.5,4,2,3,4,,3,4,4,3.32,1,1
+100,1,1,0,0,0,1,0,,17,24,14.5,49,0,1.5,,3,4,4,4,5,5,3,3.04,1,1
+101,1,1,1,0,0,0,1,1,14,18.5,40,52.5,0,0,1,3,2,4,3,4,2,3,2.54,1,0
+102,0,0,1,0,0,1,0,4,18,29,,48,1,10.5,,,3,,,4,,,1.93,1,0
+103,1,1,0,1,0,0,0,4,20,,12.5,67.5,0,,,5,4,3,3,4,4,2,3.87,1,1
+104,0,0,0,0,1,0,1,3,13,0,0.5,41.5,0,0,1,1,1,3,3,4,,,2.06,1,0
+105,0,1,0,0,0,0,0,4,23,31.5,6,45,0,4.5,3,,3,3,3,3,,,2.55,1,1
+106,1,1,0,0,0,0,0,4,25,,19,54,0,5.5,4,5,5,3,2,3,5,3,3.14,1,1
+107,1,0,0,0,0,0,0,5,15,34.5,20.5,65,0,3,5,5,5,5,4,4,5,4,2.87,1,1
+108,1,1,0,1,0,1,0,4,22,,20.5,51,0,3,5,5,4,5,4,5,5,5,3.13,1,1
+109,0,1,0,0,0,1,1,2,18,13,,52.5,,1,5,3,4,1,2,1,,,3.09,1,1
+110,0,1,0,0,0,0,1,1,17,0,15.5,,1,1.5,,,2,3,3,3,,,2.43,1,1
+111,1,0,0,1,0,0,0,4,25,0,6.5,34.5,2,2,2,2,3,,,3,3,4,2.04,1,1
+112,0,1,1,0,0,0,0,4,12,18.5,24.5,34.5,0,0,4,4,2,,,4,,,2.92,1,1
+113,1,0,0,0,0,1,1,,21,34.5,19.5,43,0,11,5,5,5,5,5,5,5,5,2.11,1,0
+114,1,1,0,1,0,0,0,5,20,0,23,64.5,1,4,5,4,3,2,4,2,4,3,2.75,0,0
+115,0,0,0,0,0,0,0,4,14,37.5,0,52,2,8,2,1,2,1,1,2,,,0.69,0,0
+116,0,0,0,0,0,0,0,4,30,0,20.5,45,0,6.5,4,3,4,3,3,,,,3.23,1,1
+117,0,1,1,0,0,0,1,2,17,21,18,38.5,2,12,3,3,3,,4,4,,,1.67,1,0
+118,0,1,0,0,0,0,0,4,28,0,11.5,43.5,0,6,4,2,,4,3,3,,,2.95,0,0
+119,1,0,1,0,0,0,0,5,23,26.5,13.5,50.5,2,8,3,4,3,3,3,3,4,2,1.9,1,1
+120,1,1,0,1,0,1,0,5,22,27,4.5,42.5,0,,4,3,3,2,4,5,3,2,3.22,1,1
+121,1,1,0,0,1,1,1,2,15,9.5,15,55,0,10.5,4,5,5,5,4,5,4,4,3.85,1,1
+122,0,0,1,0,0,0,1,2,13,0,32,46.5,2,8.5,2,2,2,3,2,,,,1.73,1,1
+123,0,0,0,0,0,0,1,,21,17,26,60.5,,6,,2,3,3,2,2,,,2.35,1,0
+124,0,1,1,0,0,0,0,4,13,27.5,,56.5,0,4.5,2,2,,3,3,3,,,1.45,0,0
+125,1,1,0,0,0,0,1,3,23,0,31.5,49,0,11.5,3,4,5,4,4,4,4,3,2.65,1,0
+126,1,1,0,0,0,0,1,2,28,9.5,12.5,52,0,6.5,5,4,3,3,2,4,3,3,3.49,1,1
+127,1,0,1,0,0,0,0,5,20,24.5,10.5,58.5,2,4,,4,2,3,2,3,2,2,2.22,1,0
+128,0,1,0,0,0,0,1,3,15,10,16.5,58.5,0,9,4,3,4,4,,3,,,3.14,1,1
+129,1,0,0,0,0,0,0,5,17,12.5,11.5,48,0,14.5,5,4,5,5,4,4,4,3,3.1,1,1
+130,1,0,1,0,0,1,1,2,14,26,2,53.5,0,4,2,1,1,3,3,4,2,3,1.64,0,0
+131,0,1,0,0,0,0,0,4,27,0,17,49.5,0,6.5,,3,3,3,4,3,,,2.63,1,1
+132,0,1,0,0,0,0,0,4,21,0,23.5,55,0,3,3,3,3,2,4,3,,,3.35,1,1
+133,1,0,0,0,0,0,0,5,14,0,10.5,45.5,0,,3,3,4,3,3,2,3,3,3.15,1,1
+134,1,1,0,0,0,0,0,4,19,18,10.5,53.5,0,8,3,3,2,4,3,3,3,4,3,1,1
+135,1,0,0,0,0,0,1,3,15,28.5,28,62.5,0,0,3,3,3,,2,,4,3,2.16,1,0
+136,1,1,0,0,0,0,0,4,20,20.5,4,55,0,6,2,3,3,3,3,4,3,3,3.04,1,1
+137,0,0,0,0,0,1,0,4,30,15.5,9.5,43,0,3.5,4,3,3,,5,5,,,2.62,1,1
+138,1,1,0,0,0,1,0,5,13,0,13,45,0,6.5,3,3,3,5,4,4,3,4,2.73,0,0
+139,1,1,0,0,0,1,1,2,16,0,37,44.5,0,,3,4,5,4,5,5,5,4,3.26,1,1
+140,1,1,0,1,0,0,0,4,22,16,20.5,45,0,11.5,3,4,,3,3,,3,3,3.28,1,1
+141,1,1,0,0,0,1,1,,23,0,10.5,37,1,6,1,3,2,,3,3,2,2,2.78,1,1
+142,0,1,0,0,0,0,0,4,18,,9.5,45,2,1,2,,2,,3,2,,,1.72,0,0
+143,1,0,0,1,0,1,0,4,22,25.5,11.5,43.5,0,,2,3,3,3,2,3,3,3,2.82,1,1
+144,1,1,0,0,0,1,0,4,18,13,,43,1,2.5,1,3,3,3,4,4,4,3,2.81,0,0
+145,0,0,0,0,0,0,0,4,31,27,26.5,34.5,2,5,2,3,2,2,,3,,,2.47,1,0
+146,1,1,0,0,0,0,0,,23,,15.5,49.5,0,5.5,3,3,3,2,3,2,3,2,3.65,1,0
+147,0,0,0,0,0,1,1,1,21,15.5,22,58.5,2,2,4,4,,2,,4,,,1.38,0,0
+148,1,0,0,0,0,0,0,5,25,0,27,43.5,1,6,5,5,5,4,4,5,5,3,2.96,1,1
+149,0,0,0,0,0,1,1,,14,5.5,29,40.5,2,10,2,2,4,4,2,,,,1.55,0,0
+150,0,1,0,0,0,1,1,1,21,9.5,0,47.5,1,3,1,,1,3,3,2,,,1.28,0,0
+151,1,1,1,0,0,1,0,5,21,15,13,47,1,1,4,3,4,3,2,3,3,2,3.24,1,1
+152,0,0,0,0,1,1,1,2,19,12.5,22,,1,8.5,3,3,3,3,4,3,,,2.38,1,1
+153,1,1,0,0,0,1,1,,18,0,9,43.5,1,0,2,1,2,3,4,3,2,3,1.32,0,0
+154,1,1,0,0,0,0,0,5,24,0,17.5,45.5,0,5,4,4,,3,2,3,4,2,4,1,1
+155,1,0,0,0,0,0,1,2,15,,3,38,2,3.5,2,2,3,,3,2,3,2,2.21,0,0
+156,0,1,0,0,0,0,1,3,19,0,7.5,42,0,4.5,2,,3,3,3,3,,,3.01,1,0
+157,0,1,0,0,0,0,0,5,23,15,2.5,50,0,8.5,,3,,,1,2,,,2.21,0,0
+158,0,0,0,0,0,0,1,,22,16.5,12.5,,0,,4,3,4,2,3,2,,,4,1,1
+159,1,1,0,0,0,0,0,5,15,27.5,3.5,48,1,0,1,3,2,,3,2,3,2,2.32,1,1
+160,1,0,0,0,1,1,0,5,17,0,11.5,28,0,2.5,2,3,4,4,4,5,3,3,2.27,1,0
+161,0,1,0,0,0,1,0,4,19,0,19.5,52.5,0,0,,3,3,2,2,,,,2.39,0,1
+162,0,0,1,0,0,0,0,5,21,11.5,8,61,0,6,4,4,5,3,3,2,,,3.27,1,1
+163,0,0,0,0,0,0,0,4,21,30.5,12,47.5,,1.5,2,4,4,,4,3,,,3.24,1,1
+164,0,1,0,0,0,1,0,4,22,18.5,3,47.5,2,0.5,2,,2,,5,4,,,1.89,0,0
+165,0,0,0,1,0,0,0,4,24,0,14.5,,0,8.5,,5,5,5,4,4,,,2.81,1,1
+166,0,1,0,0,0,1,1,1,24,,,64,0,2.5,3,3,2,1,2,,,,2.45,1,0
+167,0,1,0,1,0,0,1,2,15,,16.5,,0,,4,4,,4,5,5,,,3.1,1,1
+168,0,1,0,0,1,0,0,,15,0,25.5,58.5,0,,5,5,5,5,,5,,,3.33,1,1
+169,1,1,0,1,0,1,0,4,25,0,3.5,24,1,0.5,3,2,2,3,3,4,2,3,2.29,1,1
+170,1,1,0,0,0,0,0,5,23,10.5,6.5,31,0,1,3,2,2,5,3,5,3,3,3.12,1,1
+171,1,1,0,0,1,0,0,5,17,19,23.5,49.5,0,4,,3,3,3,2,2,5,1,2,0,0
+172,1,1,0,0,0,0,0,5,19,7.5,15,34.5,0,4,3,4,4,4,2,3,4,2,3.82,1,1
+173,1,0,0,0,0,0,1,2,19,,9.5,,0,2.5,3,4,2,,3,3,2,3,2.42,1,1
+174,1,1,0,0,0,1,1,3,21,0,12,45.5,,1,2,2,3,4,4,4,3,2,3.31,1,1
+175,0,1,0,0,0,0,0,5,21,,18.5,49,0,,3,3,3,3,4,3,,,2.82,1,1
+176,1,1,0,0,1,0,0,5,25,15.5,3,57.5,1,5,2,2,2,4,3,4,3,3,2.64,1,1
+177,0,1,0,0,0,1,1,,23,0,12,,0,3.5,4,4,2,2,3,2,,,3.27,1,1
+178,0,1,0,0,0,1,0,4,16,10.5,6.5,61.5,0,,3,4,,3,3,,,,2.47,1,0
+179,1,0,0,0,0,0,1,,23,28,,61,0,0.5,3,3,3,4,5,4,3,5,3.08,1,1
+180,0,1,0,0,1,0,0,4,14,0,10,45,,0,3,3,3,4,2,5,,,2.63,1,1
+181,0,0,0,0,0,1,1,,18,0,21.5,59.5,,5.5,4,3,3,2,3,,,,3.96,1,1
+182,1,0,1,0,0,0,0,4,15,17,8.5,46.5,0,8.5,4,3,4,5,4,5,5,3,2.54,1,1
+183,1,1,0,0,0,0,1,1,15,9.5,17.5,44.5,0,0,3,2,4,4,3,3,3,3,2.02,1,1
+184,1,1,0,0,0,0,1,2,23,0,13,44.5,,0,4,4,3,3,3,3,4,3,2.95,1,1
+185,0,1,0,0,0,1,1,2,16,0,18,,0,0,4,4,4,3,4,3,,,3.79,1,1
+186,1,0,1,0,0,0,0,4,29,11,15.5,37.5,0,4,5,5,5,3,4,2,5,4,3.8,1,1
+187,1,1,0,0,0,1,1,2,24,9.5,17,,0,9.5,4,5,5,4,4,5,5,4,2.97,1,0
+188,0,0,0,0,1,1,0,5,18,18.5,,,2,4,3,3,1,4,2,1,,,1.79,0,0
+189,1,1,0,0,0,1,1,,23,,24,39.5,,3,3,2,2,3,3,3,3,4,3.29,1,1
+190,0,0,0,1,0,0,0,4,21,26,16.5,41.5,0,4,5,,5,4,3,3,,,3.41,1,1
+191,1,0,0,0,0,1,0,4,28,14.5,3.5,47,2,0,3,3,2,2,3,,2,3,2.2,1,1
+192,0,1,0,0,0,0,0,5,30,0,19.5,45.5,0,,3,,5,4,4,,,,3.46,1,1
+193,0,1,0,1,0,0,1,2,24,10.5,2,55.5,0,5.5,3,,3,4,3,3,,,3.02,0,0
+194,1,1,0,0,0,1,1,2,29,0,20.5,56,0,8,3,4,3,4,,2,4,4,3.91,1,1
+195,0,1,0,0,0,1,1,2,28,26,11.5,44,0,,3,5,3,5,5,4,,,3.51,1,1
+196,1,0,0,0,0,1,1,3,23,13,17.5,44.5,0,16,5,5,5,4,3,4,5,4,3.17,1,1
+197,0,0,0,0,1,0,0,4,25,0,20,59.5,,11.5,,4,4,2,2,3,,,3.89,1,1
+198,1,1,0,1,0,0,0,5,16,0,5.5,58,2,12.5,3,3,3,3,2,3,2,3,2.93,1,1
+199,1,1,0,0,0,0,0,5,24,10,25.5,56,0,10.5,5,3,4,3,5,4,5,4,3.73,1,1
+200,1,0,0,0,0,0,1,,12,13,4,42.5,0,5,3,2,1,2,4,3,2,3,1.74,0,0
+201,1,1,0,0,0,1,1,1,22,16,16,47.5,1,0,3,2,3,,4,4,3,4,1.96,1,1
+202,1,1,0,0,0,0,0,5,21,0,6,48,1,8.5,3,3,3,2,2,2,2,2,3.17,1,1
+203,0,1,0,0,0,0,0,4,20,0,5,,0,11,3,,2,3,3,4,,,3.32,1,1
+204,1,1,0,0,0,1,1,1,29,20,6.5,,1,0,3,3,4,4,,5,3,3,2.4,1,1
+205,0,1,0,0,0,0,1,2,20,,9,,,2,5,4,4,2,3,2,,,2.82,1,1
+206,0,1,0,1,0,1,1,3,19,0,,37,,1.5,2,,3,,3,3,,,2.57,1,1
+207,0,0,0,0,0,0,0,4,29,34,27.5,51,0,5,5,5,5,3,,2,,,3.96,1,1
+208,0,1,0,0,0,1,1,2,23,0,,43.5,0,4,,3,4,2,2,2,,,2.96,1,0
+209,1,0,0,0,0,0,0,4,27,0,5,48,2,8.5,3,4,3,3,2,3,3,3,3.36,1,1
+210,1,0,0,0,0,0,1,,24,0,14,,0,8,5,5,5,4,5,5,5,3,4,1,1
+211,0,1,0,0,0,0,0,,24,18,10.5,,,3.5,,3,1,3,3,2,,,2.64,1,1
+212,0,1,0,0,0,0,0,4,19,16.5,,55.5,1,2.5,4,2,3,3,4,5,,,3.18,1,1
+213,1,0,0,0,0,0,0,5,18,10,11,59.5,0,0,5,,4,3,3,3,4,4,2.76,1,1
+214,1,0,0,0,0,1,1,3,18,0,14,53,0,9,3,3,3,2,3,,2,2,1.41,0,0
+215,1,1,0,1,0,0,0,5,19,40,,54,1,9.5,4,4,4,4,4,5,4,5,2.48,1,1
+216,0,1,0,0,0,1,1,2,20,0,12,40.5,0,,4,,4,1,2,2,,,2.99,1,1
+217,0,1,1,0,0,1,0,5,29,0,14,52,,4,2,2,3,3,4,4,,,2.99,1,1
+218,0,1,0,0,0,0,0,4,23,0,30,44.5,1,,,2,2,2,1,2,,,2.7,0,0
+219,1,1,0,0,0,0,0,4,14,28,,56.5,1,3.5,4,5,4,,3,3,3,4,2.18,0,0
+220,1,1,0,0,0,0,0,5,15,28.5,11.5,66,0,1.5,,3,3,3,3,2,3,1,2.41,1,1
+221,1,0,0,0,1,1,0,4,25,16.5,12,42,1,5.5,5,3,4,3,4,4,3,2,3.28,1,1
+222,1,0,0,1,0,1,0,4,19,0,18,51,0,5.5,5,4,,3,4,,4,4,3.73,0,0
+223,0,0,0,0,0,0,0,5,33,0,10,46,,5.5,4,4,3,4,3,5,,,3.4,1,1
+224,1,1,0,0,1,0,1,,15,14.5,36.5,44,0,5.5,3,3,3,5,5,4,2,4,2.93,1,1
+225,1,0,0,0,0,0,0,4,24,9,30,50.5,0,8,3,3,4,4,2,4,4,4,3.83,1,1
+226,0,1,0,0,0,0,0,4,21,0,,66.5,0,10.5,3,4,4,5,5,5,,,3.92,1,1
+227,1,1,0,1,0,0,0,4,21,11,6.5,50.5,1,1.5,3,4,,5,5,5,3,5,2.83,1,1
+228,0,1,0,1,0,1,0,5,22,0,3.5,34,0,1,3,2,2,4,3,3,,,3.3,1,1
+229,1,1,0,0,0,0,0,5,24,0,27.5,55,0,13,3,3,4,4,,4,5,4,4,0,0
+230,1,1,0,0,0,0,0,4,12,,7.5,49.5,0,12.5,5,4,3,5,5,4,4,5,3.15,1,1
+231,1,0,0,0,0,0,1,,17,,18,44,0,4,4,4,5,3,3,4,4,3,2.78,0,0
+232,1,0,0,0,0,0,0,4,28,30.5,6,48.5,0,1,3,3,4,3,2,3,4,3,2.85,1,1
+233,0,0,0,0,0,1,1,,19,,,54.5,0,3.5,3,3,1,,3,3,,,2.79,1,1
+234,0,0,0,0,0,0,0,4,17,15,2.5,46.5,0,8.5,4,3,3,2,2,,,,2.8,0,0
+235,1,0,0,0,0,1,1,3,25,25,11,43.5,2,4,,1,1,,3,1,1,2,1.63,0,0
+236,0,1,0,0,0,0,1,2,22,0,12.5,41.5,1,,4,3,3,3,2,3,,,2.75,0,0
+237,0,0,0,0,0,0,0,5,17,23,11,56,0,7,3,2,2,,4,,,,2.21,1,1
+238,0,0,0,0,1,1,1,2,20,33.5,,47,1,0,2,2,2,3,2,2,,,2.08,1,1
+239,1,1,0,0,0,0,1,2,27,0,21,40.5,1,6.5,3,3,4,3,3,3,4,3,3.25,1,1
+240,0,0,0,0,0,1,0,4,16,0,34.5,,1,8.5,4,4,4,3,3,3,,,2.59,1,1
+241,0,1,0,0,0,1,0,4,29,23.5,,50,0,3.5,2,3,2,3,3,3,,,3,1,1
+242,0,0,1,0,0,0,0,5,19,0,1.5,43,0,9,3,3,2,3,3,,,,4,1,1
+243,0,1,0,1,0,1,0,4,24,,7,35.5,0,5,,3,2,3,3,3,,,2.61,0,0
+244,1,1,1,0,0,0,0,4,22,18,,69,0,2,2,3,3,4,3,3,3,3,2.8,0,0
+245,1,0,0,0,0,0,1,3,18,22.5,11,39,1,5.5,2,3,,3,2,2,4,2,2.17,1,0
+246,1,1,0,0,0,0,0,5,27,0,20,65.5,0,2,3,2,3,3,3,3,3,3,4,1,1
+247,1,1,0,0,0,1,1,3,23,20,,50,0,0,5,4,,3,,4,4,3,3.34,1,1
+248,1,1,0,0,0,0,1,2,12,17.5,5,47.5,0,3.5,3,4,3,,3,3,3,3,2.52,1,1
+249,0,1,1,0,0,1,1,,20,24.5,31,47.5,0,6.5,3,,4,3,4,5,,,3.53,1,1
+250,0,0,0,0,1,1,1,3,22,,,,0,1,3,,3,5,5,5,,,2.61,1,1
+251,0,0,0,0,0,0,0,5,24,,,46,1,1,,2,3,3,3,4,,,2.64,1,1
+252,0,1,0,0,0,0,0,5,28,0,26,44.5,0,5.5,3,3,3,2,2,,,,3.89,1,1
+253,1,0,0,0,1,0,1,2,20,15.5,40,42.5,0,0,5,4,5,3,3,4,5,4,3.68,1,1
+254,0,0,0,0,0,0,1,,15,,8,44.5,1,7.5,1,2,1,1,2,,,,1.95,0,0
+255,0,1,1,0,0,0,0,4,31,,25,49.5,0,2.5,5,5,5,3,3,3,,,3.68,1,1
+256,1,0,0,0,0,1,0,4,22,19.5,22,54,2,0.5,4,4,4,4,,5,3,4,2.51,0,0
+257,0,0,0,0,0,0,0,4,21,20,11,52.5,1,4.5,2,2,4,,4,3,,,3.45,1,1
+258,1,0,1,0,0,0,1,,27,24.5,10,48,,5.5,4,4,4,5,5,4,4,4,2.88,1,1
+259,1,0,0,1,0,0,1,3,18,0,11.5,43,0,0,3,3,2,3,2,3,2,2,3.47,1,1
+260,0,0,1,0,0,1,1,2,17,0,14.5,48,0,3,3,4,4,3,1,2,,,1.92,0,0
+261,1,1,0,1,0,0,0,5,19,0,6.5,,0,9.5,4,3,3,4,,5,3,5,2.48,0,0
+262,0,1,0,0,0,0,0,4,27,19,4,42.5,1,0,1,,1,3,3,2,,,2.13,0,0
+263,0,1,1,0,0,1,0,4,23,27.5,10,,0,10.5,3,3,3,4,,3,,,2.15,1,1
+264,1,0,0,0,0,0,1,3,18,12.5,10,66,0,12.5,4,5,5,4,4,5,4,4,3.41,1,1
+265,0,1,0,0,0,0,0,4,14,12.5,15.5,56,0,,3,2,2,3,2,2,,,2.88,1,1
+266,1,0,0,0,0,0,0,5,29,0,3.5,42,0,6,3,3,4,3,3,,3,4,4,1,1
+267,0,0,0,0,0,0,1,3,23,25.5,39,66.5,0,12,5,5,5,,5,3,,,3.38,1,1
+268,0,1,0,0,0,0,0,5,15,0,12,,0,6,3,2,3,,,4,,,2.82,1,1
+269,0,1,0,0,0,0,0,5,25,0,13.5,52.5,0,6.5,5,,4,4,4,,,,3.54,1,1
+270,0,0,0,0,0,0,0,5,12,0,,59.5,0,8,5,5,5,5,5,5,,,3.7,1,1
+271,0,1,0,1,0,1,0,4,20,9,21.5,54,2,0.5,3,4,3,2,,4,,,1.93,0,0
+272,0,1,0,1,0,0,1,2,20,0,,65,0,,5,5,,4,4,3,,,2.56,1,1
+273,0,1,0,0,0,0,0,4,13,12,9,61.5,0,5,2,2,4,4,5,2,,,3.19,1,1
+274,1,0,0,0,0,0,0,5,19,15,16.5,,2,4.5,3,3,4,3,4,4,3,3,2.51,1,1
+275,0,1,0,0,0,1,1,3,21,0,31.5,68,0,0,,3,3,3,2,3,,,3.73,1,1
+276,0,1,0,0,0,0,0,4,24,0,6.5,,0,0,4,5,5,3,3,3,,,2.91,1,1
+277,0,0,0,0,0,0,0,5,27,8,13.5,46.5,0,4,4,4,4,,3,5,,,3.87,1,1
+278,0,1,0,0,0,0,0,5,24,,18.5,43.5,0,7.5,3,3,,3,2,3,,,2.53,0,0
+279,0,0,0,0,0,0,1,3,25,0,4.5,,2,2.5,2,2,3,,,,,,1.75,0,0
+280,1,0,0,0,0,0,0,4,24,0,25.5,52,0,9.5,5,5,5,4,4,4,5,5,3.6,1,1
+281,1,0,0,1,0,0,0,4,28,18.5,13,40.5,2,0,1,1,1,3,2,,1,3,2.48,1,1
+282,1,1,0,0,0,1,1,1,16,0,11.5,38.5,0,6.5,4,3,3,2,2,3,2,2,2.63,0,0
+283,0,0,1,0,0,0,0,4,22,19.5,13,53.5,0,1.5,4,4,4,4,5,4,,,3.71,1,1
+284,0,1,0,0,0,0,1,2,32,25,31,43.5,0,6.5,,3,2,,4,5,,,3.29,1,1
+285,0,1,0,1,0,0,0,4,29,0,17.5,47.5,1,4.5,3,3,3,5,5,3,,,3.29,1,1
+286,0,1,0,0,1,0,0,5,26,0,20,52.5,,2,2,1,3,2,2,3,,,2.82,1,0
+287,1,1,0,0,0,0,1,,30,17,12.5,49.5,0,3.5,5,5,4,3,3,3,5,3,4,1,1
+288,0,1,0,0,0,0,0,5,16,0,10.5,,0,3.5,2,3,3,2,3,4,,,2.98,1,1
+289,0,0,1,0,0,0,1,3,23,0,11.5,50.5,2,8,3,,4,3,,3,,,1.85,1,1
+290,0,0,1,0,0,0,1,2,22,0,,,0,4,4,5,3,4,3,4,,,2.62,1,0
+291,0,0,0,1,0,0,1,3,23,17.5,,43,0,1.5,3,4,2,2,3,3,,,2.91,1,1
+292,1,0,0,0,0,0,0,5,19,11,1,39,0,8.5,1,1,1,2,5,3,2,2,2.82,0,0
+293,0,0,0,1,0,1,0,4,20,0,14,51.5,0,0,5,,5,4,4,5,,,2.95,0,0
+294,1,1,0,0,0,0,0,4,22,0,11.5,67.5,0,3.5,3,3,3,4,2,3,3,3,3.27,1,1
+295,0,0,0,0,0,0,0,5,16,,40,43,0,14.5,5,5,5,,4,4,,,2.38,0,0
+296,1,1,0,0,0,0,0,4,21,24.5,17,36,1,5,3,3,3,3,3,2,3,3,1.74,0,0
+297,1,1,0,0,0,1,0,4,21,8,11.5,53,0,11,3,,3,4,3,4,3,4,3.07,1,1
+298,1,0,1,0,0,1,1,1,20,5.5,40,27.5,0,12.5,,4,3,4,2,3,4,4,3.22,1,1
+299,1,1,0,0,0,0,0,5,18,11,9.5,35,0,10,3,3,4,3,2,2,3,3,3.4,1,1
+300,0,1,0,0,0,0,0,5,27,0,,61,0,3,3,3,2,4,3,2,,,3.81,1,1
+301,0,0,0,0,0,1,1,3,20,12.5,12.5,41,1,0,3,3,,2,3,,,,1.74,1,0
+302,0,1,0,1,0,1,0,5,23,0,7.5,63.5,0,4,3,3,3,3,2,3,,,3.23,1,1
+303,1,1,0,1,0,0,1,,18,,16,28.5,,0,2,,2,3,3,2,3,4,1.88,1,1
+304,1,0,0,0,0,1,1,2,16,17,9,42.5,2,2,,2,3,3,4,,3,3,1.16,1,0
+305,1,1,0,0,1,0,0,4,22,0,28.5,57,0,6,4,,3,4,3,5,3,3,3.85,1,1
+306,0,0,0,0,0,0,0,4,12,25,4,69.5,1,0,3,3,2,3,3,3,,,2.14,0,0
+307,0,1,0,0,0,0,0,4,14,0,7,43,1,,5,5,4,4,4,3,,,3.15,1,1
+308,1,1,0,0,0,0,0,4,20,14,9.5,51.5,0,0,5,3,3,2,3,3,4,3,3.2,1,1
+309,1,1,0,0,0,0,1,3,21,0,6,52,,4.5,4,5,4,5,4,3,3,4,3.21,1,0
+310,1,1,0,0,0,1,1,2,12,0,27.5,40,,7.5,1,3,4,3,3,3,3,3,3.13,1,1
+311,1,0,0,0,1,0,1,2,22,,5.5,41,0,,4,4,4,5,4,4,4,3,2.99,1,1
+312,1,1,0,0,0,0,0,5,22,0,20.5,58.5,1,0,5,4,5,4,5,4,4,4,3.29,1,1
+313,0,1,0,0,0,1,1,2,18,14,12,44.5,2,0,3,2,,,4,5,,,1.39,0,0
+314,1,1,0,0,0,0,0,4,24,0,8.5,43.5,0,4.5,3,3,2,3,3,4,2,4,3.22,1,1
+315,1,1,0,0,0,0,0,5,31,22.5,7.5,54,0,16.5,5,5,3,3,4,3,4,5,3.24,1,1
+316,1,1,0,0,0,0,0,5,24,24,7.5,51.5,0,8,3,3,3,3,2,4,4,3,3.59,1,1
+317,0,1,0,1,0,0,0,4,33,0,10.5,51,0,4,4,3,4,3,4,2,,,3.49,1,1
+318,1,1,0,1,0,1,1,2,23,31.5,,42,0,,2,4,2,3,4,,2,2,2.7,1,1
+319,1,1,0,1,0,1,0,5,26,26,18.5,48.5,0,8,5,5,4,5,4,5,5,5,3.33,1,1
+320,0,0,0,0,0,1,1,3,32,,40,42.5,2,,3,,2,3,1,2,,,2.61,1,1
+321,1,0,0,0,0,1,1,3,29,15.5,,56,,11,3,3,3,5,3,5,2,4,3.24,1,1
+322,0,1,0,1,0,0,0,4,25,10.5,7,33,0,,3,3,3,3,3,3,,,2.89,0,0
+323,1,0,0,0,0,0,1,2,20,28.5,13,51,0,7,3,5,,3,4,5,4,5,3.05,1,1
+324,1,1,0,0,0,0,0,4,27,8,20,51.5,,6,5,5,5,,4,3,5,3,3.87,1,1
+325,0,1,0,0,0,0,0,4,22,12.5,6.5,56,2,,2,3,2,,3,2,,,2.88,1,1
+326,0,0,0,0,0,0,0,4,28,0,4.5,56,0,0,,4,4,3,3,2,,,3.85,1,1
+327,0,1,0,0,0,0,0,5,21,27.5,12.5,50,0,4.5,5,5,5,4,4,4,,,2.57,1,1
+328,0,0,0,1,0,1,0,5,22,0,7.5,53,0,5,4,4,4,5,5,5,,,2.29,1,1
+329,0,1,0,0,0,0,0,4,20,15,18,51,0,7.5,5,5,5,,2,,,,3.68,1,1
+330,1,1,0,1,0,0,0,5,26,0,16.5,43,0,3,5,5,4,,2,4,5,4,3.29,0,0
+331,0,1,1,0,0,0,1,2,19,4.5,,56.5,0,11,3,4,4,4,4,5,,,2.63,0,0
+332,1,1,0,0,0,0,0,5,17,7.5,2,46.5,2,2.5,3,,2,1,2,,2,2,2.38,0,0
+333,1,0,0,0,0,0,0,4,20,15.5,10.5,32,0,0.5,2,3,5,3,3,3,4,4,3.31,1,1
+334,1,0,0,0,0,1,1,1,18,21.5,14,43,2,1,2,2,2,3,4,2,3,2,1.76,1,1
+335,1,1,1,0,0,0,0,5,19,28.5,13.5,47.5,0,3,3,,2,3,3,2,3,4,2.18,0,0
+336,1,1,0,0,0,0,0,5,22,35.5,3,45.5,0,11,3,3,4,3,4,2,3,3,4,1,1
+337,0,0,0,0,0,0,1,2,20,0,4,47,1,,4,3,3,3,4,3,,,3.1,1,1
+338,1,1,0,0,0,1,1,,24,7,6,46,0,,,3,3,3,4,3,4,3,2.83,1,0
+339,1,1,1,0,0,1,1,,19,0,,,1,11,2,2,2,3,3,2,3,2,2.25,0,0
+340,1,1,0,0,0,0,0,4,20,0,40,38,0,0,3,3,4,2,2,1,4,3,3.75,1,1
+341,0,1,0,0,1,0,0,4,26,0,10.5,59,2,7,2,2,1,3,2,1,,,3.07,1,1
+342,0,1,0,0,0,0,0,4,16,25.5,20,29.5,0,1.5,4,2,3,5,4,4,,,1.71,0,0
+343,1,1,0,0,0,0,0,,22,0,12.5,56,0,4,5,4,4,5,4,,4,4,3.95,1,1
+344,1,0,0,0,0,0,0,4,19,15,4.5,,0,6.5,4,4,4,3,4,4,3,4,3.75,1,1
+345,1,0,0,1,0,0,0,,21,22.5,24,36.5,0,5.5,3,4,4,,3,2,3,3,2.38,1,1
+346,1,1,0,1,0,1,0,,17,0,20,41,0,2,4,4,4,4,3,4,3,4,2.97,1,1
+347,1,1,0,0,0,1,0,4,13,16,11,77,0,4.5,3,4,4,4,5,5,5,5,3.26,1,1
+348,1,1,0,0,0,0,1,1,21,15.5,29,,0,2,3,4,3,4,3,4,2,3,3.82,1,1
+349,0,1,0,1,0,1,1,2,27,0,16,41.5,,,4,3,4,3,3,4,,,4,1,1
+350,1,0,0,1,0,0,0,4,20,24,36.5,53.5,2,13,3,4,4,5,4,3,4,4,3.07,1,1
+351,0,1,0,1,0,0,1,2,36,0,14.5,54.5,0,5,4,4,4,3,2,3,,,3.33,1,1
+352,0,1,0,0,0,0,1,2,19,0,12.5,,1,4.5,5,4,5,,5,5,,,3.08,0,0
+353,1,1,0,0,1,1,1,2,23,14.5,21.5,53,0,13,,4,5,4,4,3,4,2,3.87,1,1
+354,0,0,0,0,0,1,1,3,21,0,8,50,2,,,2,,,5,5,,,2.4,1,0
+355,0,0,0,0,0,0,0,5,24,,11.5,53.5,0,5,5,4,4,5,5,3,,,3.51,0,0
+356,0,1,0,0,0,1,1,2,24,32,11.5,55,2,4,,3,4,,3,3,,,3.26,1,1
+357,0,0,0,0,0,0,0,5,16,0,3,38.5,0,14.5,2,2,2,2,2,2,,,2.45,1,1
+358,0,1,0,0,0,1,1,2,23,,11,45,0,8.5,,3,3,,3,,,,3.71,1,0
+359,1,1,0,0,0,1,1,,21,8,,55,0,14.5,3,4,,4,3,5,3,4,3.32,1,1
+360,0,1,1,0,0,1,1,2,29,19,13,46.5,0,,3,3,2,,4,4,,,2.85,1,1
+361,1,0,1,0,0,0,0,5,16,29,10.5,57,0,11.5,4,3,3,4,3,2,3,3,2.93,1,1
+362,1,0,0,0,1,1,0,5,29,21,23.5,54,2,0,3,2,3,2,3,3,4,1,2.69,1,0
+363,1,0,0,0,0,1,1,,17,28.5,9,46.5,0,5,5,3,5,5,,4,5,5,1.94,1,1
+364,1,1,0,0,0,0,0,4,23,25,14,56.5,0,,3,5,,3,,3,4,3,3.44,1,1
+365,1,0,1,0,0,0,0,4,19,0,13,62,0,12,4,4,5,4,5,4,4,4,4,0,0
+366,1,0,0,1,0,0,0,4,24,29.5,11,,0,2,4,4,4,3,4,5,3,3,3.24,1,1
+367,1,1,0,0,0,0,0,4,21,19,20.5,44.5,0,6,,3,2,4,3,3,2,4,3.17,1,1
+368,1,0,0,0,1,1,1,1,23,0,18.5,53.5,0,2,4,3,4,3,3,4,3,3,3.23,0,0
+369,0,0,0,0,1,0,0,4,15,,2,38,0,3.5,3,2,2,1,3,3,,,2.5,1,1
+370,1,1,0,0,0,0,1,2,26,,12.5,43,2,9,3,3,3,4,4,5,3,5,2.64,1,1
+371,1,1,1,0,0,1,0,4,23,,12,45,1,6,3,3,4,1,2,3,4,3,3.18,1,1
+372,1,0,0,0,0,1,1,3,23,0,16.5,54,0,,3,3,3,3,,4,2,3,2.58,1,0
+373,1,0,0,1,0,0,0,5,20,0,32,58,0,1,,3,4,5,4,3,3,4,3.91,1,1
+374,0,1,0,1,0,0,0,4,18,4.5,15.5,53.5,0,9.5,,3,3,3,4,3,,,2.56,1,0
+375,0,1,1,0,0,1,1,2,24,,1,46,2,8,3,2,2,4,4,2,,,1.03,1,0
+376,1,0,0,1,0,1,1,2,25,0,16.5,,0,,3,3,3,2,1,2,3,1,2.54,1,1
+377,1,0,0,0,0,1,1,2,24,15,17.5,65.5,,13.5,4,4,5,5,,,4,4,2.93,0,1
+378,1,1,0,0,1,0,1,2,20,21,6.5,48,1,3.5,1,2,3,4,3,2,2,2,3.24,1,1
+379,0,0,0,0,0,1,1,,13,12.5,8,,0,5,4,,3,4,3,3,,,2.49,1,0
+380,0,0,0,1,0,1,1,2,32,0,8,,,0.5,3,2,2,2,1,3,,,2.31,0,0
+381,0,0,1,0,0,1,1,,29,0,17.5,56.5,0,,3,3,3,3,2,3,,,3.11,1,1
+382,0,0,0,0,0,0,1,2,30,,5.5,52,,,2,3,2,3,2,3,,,3.27,1,1
+383,1,1,0,0,0,0,0,5,29,0,21.5,32,0,7.5,5,5,5,4,5,5,5,5,4,1,1
+384,1,1,1,0,0,1,1,,18,13,13.5,61,0,7,3,,,3,3,3,4,2,2.35,1,1
+385,1,1,0,0,0,1,1,1,27,12.5,12,52.5,0,,4,4,4,4,,3,3,5,2.43,1,1
+386,0,0,0,1,0,1,0,5,29,10,20.5,54.5,0,14.5,5,,5,3,4,4,,,3.78,1,1
+387,0,1,0,0,0,1,0,5,25,0,28,42.5,,4.5,3,4,3,3,3,4,,,3.6,0,0
+388,1,0,0,0,0,1,1,1,19,,5,43,1,10.5,3,3,2,2,3,3,3,1,2.28,1,1
+389,1,1,0,1,0,1,1,2,30,12.5,,34.5,0,8,5,4,4,4,4,3,3,3,3.35,1,1
+390,1,1,1,0,0,0,0,4,23,24,1.5,49.5,1,6,3,,2,,3,3,2,3,1.9,1,1
+391,0,0,0,0,0,0,0,4,30,,18.5,48,0,7.5,4,4,4,4,4,4,,,4,1,1
+392,1,1,0,1,0,0,0,5,36,0,5.5,31,1,0.5,4,2,3,2,3,2,3,1,3.15,1,1
+393,0,1,0,0,0,0,1,3,30,8.5,28,,2,7,1,1,1,1,1,1,,,3.06,1,0
+394,1,0,0,0,0,0,0,5,14,,14,52,0,10,4,5,4,4,4,5,5,4,2.78,1,1
+395,1,1,1,0,0,1,0,4,22,0,15.5,70.5,2,2.5,5,4,4,3,4,4,3,5,2.58,1,1
+396,0,1,0,0,0,0,0,4,28,0,8.5,47.5,0,8.5,4,3,3,3,3,2,,,3.7,0,1
+397,1,0,0,0,0,0,0,5,28,20,2.5,48.5,0,6.5,3,3,3,4,4,3,3,3,2.4,1,1
+398,1,0,0,0,0,0,0,4,21,0,8,41,2,2.5,3,2,3,3,3,3,3,3,2.95,1,0
+399,1,0,1,0,0,0,0,5,20,0,3,54.5,0,,3,3,3,2,3,4,3,5,2.81,1,1
+400,1,1,0,0,0,0,0,4,16,17,10.5,53.5,2,9.5,3,3,,2,1,3,2,2,2.3,1,0
+401,1,1,0,1,0,1,1,3,32,0,14.5,37,0,6.5,4,,3,3,3,3,4,4,3.55,1,1
+402,0,1,0,0,0,1,0,4,22,0,9,56,0,1,4,,4,4,4,4,,,2.8,1,1
+403,0,1,0,0,1,0,0,4,15,0,2.5,45.5,2,3.5,3,2,2,4,4,4,,,2.4,1,1
+404,1,1,0,0,0,0,0,5,22,8.5,20,46,0,1,4,4,5,2,2,3,4,2,3.89,1,1
+405,0,1,0,0,0,0,1,2,16,0,,45.5,0,5,3,2,3,5,3,2,,,3.19,1,1
+406,0,0,0,0,0,1,0,4,21,,6.5,49,1,6,5,5,5,5,,5,,,3.19,1,1
+407,1,0,0,0,1,0,0,4,32,0,18,39.5,0,11.5,5,5,5,,4,5,4,3,4,1,1
+408,1,1,0,0,1,1,1,1,20,0,,62,2,,3,2,3,4,4,4,3,4,3.01,1,1
+409,0,1,0,0,0,0,1,1,36,16,30,52.5,0,5.5,4,5,3,3,3,2,,,2.96,1,0
+410,0,1,0,0,1,0,0,4,17,10,12.5,41,0,,3,3,3,,2,,,,2.03,0,0
+411,0,1,0,0,0,0,0,,19,12,5,40,0,2,3,4,3,4,3,4,,,3.44,1,1
+412,0,0,0,0,0,0,0,4,27,18,27.5,48,2,6.5,3,,3,3,3,,,,2.37,1,0
+413,0,1,0,0,0,1,1,,19,0,10.5,45,,5.5,5,,5,3,4,3,,,3.26,1,1
+414,0,1,0,1,0,0,0,4,26,15.5,20.5,,0,4,4,3,3,,4,4,,,2.68,1,1
+415,0,1,1,0,0,1,1,2,24,25.5,,43.5,0,,4,4,5,4,,4,,,2.67,1,0
+416,0,0,0,0,0,0,0,5,20,0,28,41,2,0,3,5,3,4,4,3,,,2.25,0,0
+417,1,1,0,0,0,1,1,3,15,17.5,,61,0,6.5,,,4,,3,3,4,3,2.4,1,0
+418,1,1,0,0,0,0,0,4,24,12,19.5,62.5,0,4,5,4,5,3,5,3,4,4,3.33,1,1
+419,0,1,1,0,0,0,0,4,17,25,15,48.5,2,,,4,3,4,,4,,,2.11,1,1
+420,1,1,0,0,0,0,0,5,33,,9,45.5,2,8,3,4,3,3,3,2,3,4,1.85,1,1
+421,0,1,0,0,0,0,1,3,19,0,40,31.5,0,0,3,3,3,,4,2,,,3.26,1,0
+422,1,0,0,0,0,0,1,,20,11,15,54,0,0,,2,1,,,3,3,3,2.48,1,1
+423,1,1,0,0,0,0,0,4,19,0,10.5,33.5,2,2,3,3,3,3,3,3,3,3,3.07,1,1
+424,0,1,0,1,0,0,0,,28,21,6,41,0,9,2,2,1,4,4,5,,,3.81,1,1
+425,1,1,0,0,0,0,0,,23,0,27,63.5,0,15.5,5,3,3,3,4,4,4,3,3.82,1,1
+426,1,0,0,0,0,1,1,1,21,0,14.5,53,0,,3,4,3,3,4,3,5,4,2.79,1,0
+427,1,1,0,0,0,0,0,5,22,0,1,,0,4.5,2,3,3,5,5,4,3,3,3.35,1,1
+428,1,1,1,0,0,0,1,3,22,0,15.5,60,0,4,5,4,,3,3,3,5,2,3.2,1,1
+429,1,0,0,0,0,1,0,5,18,15.5,9.5,45.5,0,6.5,4,3,4,5,5,5,3,5,2.63,1,1
+430,1,0,0,1,0,0,1,1,19,23.5,10,46.5,0,6,5,3,4,4,3,3,3,3,3.13,1,1
+431,0,1,0,0,0,1,1,3,18,,16,62.5,2,5,3,3,2,2,,2,,,2,1,1
+432,1,1,0,0,0,1,0,4,17,14.5,14.5,32,0,,2,3,3,3,3,3,1,4,3.56,1,1
+433,0,1,0,0,0,0,0,4,12,0,4.5,54,,2.5,3,4,4,4,,,,,3.09,1,1
+434,0,1,1,0,0,0,0,5,14,23.5,39.5,46,1,0,4,3,4,4,4,4,,,2.03,1,1
+435,1,0,0,0,0,1,1,2,17,0,14.5,,0,2,4,5,4,5,5,5,4,5,2.66,1,1
+436,0,0,0,0,0,1,1,1,24,23,9.5,,0,9,4,3,5,4,4,4,,,3.44,1,1
+437,1,1,0,0,0,1,0,5,18,15,8,,0,0,2,3,,3,3,2,2,3,2.38,1,0
+438,1,1,0,1,0,1,0,4,12,0,6,44.5,0,3,2,3,3,2,2,2,3,2,3.39,1,1
+439,1,1,0,0,0,1,1,,25,0,8.5,47,0,3.5,4,4,4,4,4,4,5,5,3.64,1,1
+440,1,1,0,0,0,1,1,2,19,23.5,17.5,64,0,8.5,3,4,4,3,4,4,3,3,2.27,1,0
+441,0,1,0,0,0,0,0,4,20,0,8,50.5,0,,4,3,4,4,4,4,,,3.15,1,1
+442,0,0,0,0,0,0,0,5,25,20,14.5,49,0,1.5,3,3,3,2,3,4,,,2.64,0,0
+443,1,1,0,1,0,1,0,4,14,0,13,50,1,7.5,2,2,3,,4,3,2,3,2.97,1,1
+444,1,1,0,1,0,1,1,2,32,0,,38.5,1,3,4,5,4,5,5,,4,5,3.77,1,1
+445,0,0,1,0,0,1,0,4,24,0,14,43,0,9,5,5,4,3,3,4,,,3.67,1,1
+446,1,0,0,0,0,0,0,4,17,16.5,8,46.5,1,7.5,3,3,3,3,3,3,5,3,3.49,0,0
+447,1,0,0,0,0,0,1,2,21,11,19.5,49.5,0,0,3,2,4,4,3,4,4,5,3.05,1,0
+448,0,1,0,0,0,0,0,4,14,15.5,11.5,48.5,0,8,,4,3,,2,2,,,2.29,1,1
+449,0,1,1,0,0,0,1,1,13,0,,47.5,0,1,,5,,5,5,4,,,2.32,1,0
+450,1,1,0,0,0,0,0,,22,17.5,11.5,45.5,1,9.5,4,4,4,4,4,5,3,5,3.44,1,1
+451,0,1,0,0,0,0,0,5,16,23,26,58.5,1,,2,3,3,3,2,2,,,2.68,0,0
+452,0,1,0,0,0,0,0,4,25,9,7.5,45,1,,2,4,,,,2,,,3.15,0,0
+453,0,1,0,0,0,0,1,2,21,0,12,62,0,4.5,4,3,3,4,2,4,,,3.04,1,1
+454,0,0,0,1,0,0,0,5,19,16,7.5,42.5,0,4,2,1,2,2,3,3,,,3.03,1,1
+455,1,0,0,0,0,1,1,3,15,10.5,6,,1,6,4,3,4,2,2,3,3,2,2.67,1,1
+456,1,0,0,0,1,0,1,2,23,0,,41.5,,7.5,3,5,5,4,4,5,4,4,2.92,1,1
+457,1,0,0,0,0,0,1,,15,21.5,25.5,43.5,0,7,4,4,3,3,2,1,4,4,1.95,0,0
+458,1,1,0,0,1,1,1,2,18,15.5,13.5,,0,5,3,3,3,1,3,3,5,2,2.93,1,1
+459,1,1,0,1,0,0,1,2,20,0,18.5,,0,12.5,5,5,5,5,4,,4,4,2.85,1,1
+460,1,0,0,0,0,1,1,1,25,0,6.5,50,1,,4,3,3,3,4,4,3,4,2.51,1,1
+461,0,1,1,0,0,1,0,5,19,12,14.5,59,,1,5,5,5,4,3,2,,,3.04,1,0
+462,0,0,0,0,0,0,1,2,15,24.5,34,47.5,0,8,4,3,5,3,1,3,,,3.01,1,1
+463,0,1,0,0,0,0,0,4,18,0,14,55,0,0.5,3,4,4,4,5,5,,,4,1,1
+464,1,1,0,1,0,0,0,,26,,3,40,2,7.5,2,3,3,3,5,3,2,3,1.89,1,0
+465,0,0,0,0,0,0,1,3,22,0,27,45,1,7.5,,3,3,3,4,,,,2.86,1,1
+466,0,1,0,0,0,0,0,5,23,0,14,,0,,4,4,4,3,2,,,,3.56,1,1
+467,1,1,0,0,0,1,1,3,18,0,,43.5,1,6.5,3,3,4,3,4,,4,4,2.4,1,1
+468,0,1,1,0,0,0,0,,15,0,25,42.5,0,7.5,3,3,2,,2,3,,,3.04,1,1
+469,0,1,0,0,0,0,1,2,25,0,9,54,0,9.5,4,3,4,2,2,2,,,3.69,1,1
+470,0,1,0,0,0,0,0,5,26,14.5,14.5,37.5,1,9,3,3,,3,2,3,,,3.04,1,1
+471,1,1,0,0,0,0,0,5,28,0,11.5,,1,3,2,3,3,2,2,4,3,2,2.96,1,1
+472,0,1,0,0,0,1,1,2,18,0,9.5,,0,5,3,5,4,2,,2,,,3.08,1,1
+473,0,0,0,0,0,0,1,2,21,22,22,,0,10,4,4,,5,,4,,,2.34,1,1
+474,1,0,0,0,0,0,1,2,17,20.5,7.5,49.5,1,4,5,4,3,3,3,3,5,5,3.14,1,1
+475,1,0,0,1,0,0,0,4,21,0,4,47,1,6,,,2,2,,3,2,2,2.39,0,0
+476,0,0,0,0,0,0,0,,27,0,29,,,12,,5,4,4,5,4,,,3.73,1,1
+477,0,0,0,0,0,1,1,2,22,9,15,51.5,0,,5,5,,,3,3,,,3.49,1,1
+478,0,1,1,0,0,0,0,5,12,17,0,,2,8,2,2,2,,2,1,,,2.23,1,1
+479,1,0,0,0,0,0,0,5,26,6,32,34,0,1.5,3,3,4,3,2,3,3,1,4,1,1
+480,1,1,0,1,0,1,1,,19,25,,48,2,,,2,3,2,3,3,2,3,1.66,0,1
+481,0,0,1,0,0,0,0,5,15,39,3,53,,0,2,4,,4,,5,,,1.38,1,1
+482,1,0,0,1,0,0,0,5,28,0,26,48.5,0,1,3,2,3,3,5,4,2,4,4,1,1
+483,1,0,0,0,0,0,1,2,29,0,12.5,,0,8.5,5,4,4,3,4,5,5,3,4,1,1
+484,0,1,0,0,0,1,1,3,28,,19.5,49,1,10.5,5,3,5,3,4,4,,,2.95,1,0
+485,0,1,1,0,0,1,1,1,30,,,47,0,5,3,3,3,3,4,4,,,2.41,1,1
+486,0,0,0,0,0,0,0,5,19,20.5,40,44,0,0,,4,5,2,3,4,,,2.95,1,1
+487,0,0,0,0,0,0,0,4,19,0,0.5,55,0,0,3,2,3,3,4,3,,,2.83,0,0
+488,1,0,0,0,0,0,0,5,24,22.5,7.5,49.5,0,7,2,3,2,2,3,,4,3,3.11,1,1
+489,1,1,0,0,0,0,0,4,18,11.5,27.5,47,1,6,3,2,,5,5,4,4,5,2.53,1,1
+490,0,1,0,0,0,1,1,1,30,13.5,2.5,43.5,0,10,2,3,2,,3,4,,,2.79,1,1
+491,1,1,0,0,1,0,0,4,19,40,22.5,45.5,0,3.5,2,2,3,5,3,4,4,4,2.62,0,0
+492,0,1,0,0,0,0,0,5,25,0,25.5,42,0,6.5,3,2,3,2,2,2,,,3.31,1,1
+493,0,1,0,0,1,1,1,2,23,0,18.5,50,0,11,4,4,4,5,4,5,,,3.82,1,1
+494,0,1,1,0,0,0,1,2,28,16,5,53,2,0,2,2,2,3,4,,,,2.65,1,0
+495,0,1,0,0,1,0,0,4,21,18.5,1.5,50,2,1.5,3,3,2,3,3,4,,,1.97,1,1
+496,1,0,0,1,0,0,0,5,16,,19.5,51.5,2,5.5,,5,3,5,3,5,3,5,2.57,1,0
+497,0,1,0,0,0,0,0,5,12,0,17,54.5,0,6.5,5,4,4,4,5,5,,,2.95,1,1
+498,1,1,0,1,0,0,0,4,22,19,13.5,39.5,0,11,5,5,4,3,3,4,5,4,4,1,1
+499,0,0,0,1,0,1,1,3,13,17,23,44.5,1,6,4,3,2,5,3,4,,,2.11,0,0
+500,1,1,0,0,0,0,0,4,23,31,8,57,0,3,3,4,,4,3,4,3,2,2.49,0,0
+501,1,1,0,0,0,1,0,4,20,0,22.5,,0,9,5,,4,5,4,5,4,5,4,1,1
+502,0,0,0,0,0,0,0,4,15,,8,44.5,0,2.5,5,,4,3,3,2,,,2.85,1,1
+503,0,0,0,1,0,1,1,3,24,16.5,16,48,2,0,2,5,4,3,4,4,,,1.56,0,0
+504,1,1,0,0,0,1,0,5,26,2,,49,0,5,3,2,2,3,3,3,1,3,3.37,0,0
+505,0,1,0,0,0,0,0,5,20,9.5,10,37,0,4.5,2,2,3,3,4,4,,,3.71,1,1
+506,0,1,0,1,0,1,1,3,25,13.5,,38,2,5,4,3,2,,,4,,,2.23,1,1
+507,0,1,0,0,0,0,0,5,22,21,26,51,0,6,4,3,3,3,3,4,,,4,1,1
+508,0,1,0,0,0,0,0,4,19,9,16.5,26.5,0,,3,4,,3,3,3,,,2.86,1,1
+509,0,1,0,0,0,0,0,5,15,,21.5,60.5,0,0,3,3,3,4,3,3,,,2.55,1,0
+510,1,0,1,0,0,0,1,,21,28,28.5,53,0,4.5,3,4,3,,3,4,3,3,2.61,1,1
+511,0,0,1,0,0,0,0,4,30,33.5,,62,0,7,3,2,3,2,,2,,,2.55,1,1
+512,1,1,0,1,0,0,0,5,22,0,7.5,58.5,0,4.5,3,4,4,5,3,,5,3,3.62,1,1
+513,1,1,0,0,0,0,0,4,21,0,10.5,45.5,0,6,3,4,4,3,,3,2,4,2.54,0,0
+514,0,0,0,1,0,0,0,5,22,6.5,11.5,31,2,6,,,1,4,3,,,,2.36,1,1
+515,0,0,0,0,0,1,0,5,17,,23.5,40,0,,3,3,,4,4,5,,,2.8,1,0
+516,0,1,0,0,0,0,0,4,28,25.5,10,41,0,10,4,3,3,4,2,2,,,3.21,1,1
+517,1,1,0,0,0,0,0,5,20,5.5,16,52.5,0,,2,2,2,2,3,4,2,4,2.69,1,1
+518,0,0,0,1,0,1,1,,27,18,32,58,,1.5,3,5,5,,4,3,,,2.23,1,1
+519,0,1,0,0,0,0,0,4,23,0,22.5,43.5,2,0.5,3,2,2,3,3,4,,,2.69,0,0
+520,0,1,1,0,0,0,0,4,20,20.5,26,,0,17,5,5,5,4,,3,,,3.7,1,1
+521,0,1,0,0,0,1,1,3,20,0,11,46,0,5.5,4,3,4,2,2,4,,,3.02,1,0
+522,1,0,0,1,0,0,0,4,19,22,22.5,51.5,0,1,1,4,5,3,5,3,3,4,3.53,1,1
+523,0,1,0,0,0,0,0,4,22,0,15.5,,2,5.5,4,4,4,,4,4,,,2.77,1,1
+524,1,0,0,1,0,1,1,2,25,0,12.5,44.5,0,0.5,5,5,5,3,,4,5,5,3.58,1,1
+525,0,1,0,1,0,1,0,4,21,25.5,4,41.5,1,0,1,1,2,3,3,3,,,1.47,1,0
+526,0,0,0,0,0,0,0,4,22,8.5,14.5,51.5,0,0,3,3,3,2,2,3,,,2.85,1,0
+527,1,1,0,0,0,1,1,3,14,16,10.5,51.5,0,13.5,3,3,3,,3,2,3,2,2.08,1,1
+528,0,0,0,0,0,0,0,4,21,5,9.5,56.5,0,,,2,,3,3,2,,,3.08,1,1
+529,0,0,0,0,0,1,0,5,18,17.5,18,51.5,0,6,4,2,3,,4,5,,,3.56,1,1
+530,1,1,0,0,0,0,0,4,27,0,6,31.5,2,6.5,3,3,4,4,4,5,4,5,2.64,1,0
+531,1,0,0,0,0,0,0,4,36,0,21,42.5,1,7.5,4,3,5,,4,5,3,5,3.7,1,1
+532,1,1,0,0,0,0,1,3,22,0,10,50,0,7,3,2,3,3,,3,2,3,3.61,1,1
+533,1,0,0,0,1,1,1,2,19,0,,65.5,,5,2,2,1,,5,3,3,4,2.02,1,0
+534,1,1,0,0,0,0,0,4,23,0,9.5,41,1,11,2,3,3,3,,1,4,1,2.61,1,0
+535,0,0,0,0,1,1,1,2,23,25.5,7,53.5,,3,,3,3,4,3,,,,2.46,0,0
+536,0,0,1,0,0,1,0,5,19,24.5,8.5,52.5,0,0,3,3,4,5,4,4,,,3.26,1,1
+537,0,1,0,0,0,0,0,5,22,21.5,27.5,63.5,0,4.5,5,3,4,4,3,5,,,3.56,1,1
+538,1,1,0,0,0,0,0,5,24,0,4,41.5,2,3.5,2,2,1,3,,3,1,4,1.94,0,0
+539,0,0,0,1,0,0,0,4,17,14,19,49.5,,3.5,4,3,4,3,3,3,,,2.63,0,0
+540,0,1,0,1,0,0,0,5,21,,3,42,0,2.5,5,3,2,1,1,1,,,2.76,1,1
+541,0,1,0,0,0,0,0,4,24,18.5,17.5,39.5,0,5,4,3,4,3,4,4,,,2.61,1,1
+542,1,0,0,0,0,1,1,2,21,7,19,60.5,,5.5,5,5,5,3,4,3,4,3,2.66,1,1
+543,0,1,1,0,0,0,1,2,21,29,8,46.5,1,6,4,4,3,4,4,3,,,2.45,1,0
+544,0,1,0,0,0,0,0,4,14,0,20.5,57.5,1,,3,3,2,2,2,1,,,2.85,1,1
+545,1,1,0,0,0,0,0,4,18,0,13.5,50.5,2,3,3,3,,2,,2,2,2,2.67,1,0
+546,0,0,0,0,0,1,0,5,25,,9.5,52.5,0,5.5,3,5,3,3,4,3,,,2.84,0,0
+547,1,0,0,0,0,0,0,5,30,,9.5,,0,0.5,2,4,4,5,5,5,4,5,3.69,1,1
+548,0,1,1,0,0,0,0,4,25,25.5,,54,1,9,3,2,2,3,3,3,,,3.36,1,1
+549,0,0,1,0,0,1,0,5,17,0,9,53.5,0,11,,3,4,4,2,2,,,2.61,1,1
+550,0,0,0,0,0,0,1,,24,,15,55.5,0,2,3,5,,2,,,,,2.22,1,1
+551,0,1,1,0,0,0,0,5,23,39,9,42.5,0,7.5,4,4,5,4,3,4,,,3.25,0,1
+552,1,0,0,1,0,1,1,,18,22.5,15,51,0,5,3,1,1,3,4,,1,4,2.24,0,0
+553,1,1,0,1,0,0,0,5,27,16.5,8,56.5,0,13.5,1,3,3,4,3,3,1,3,3.11,1,0
+554,0,0,1,0,0,1,1,2,21,20,16,47.5,0,3,3,3,,5,3,5,,,3,1,1
+555,0,1,0,0,0,0,0,4,12,0,8,42.5,2,12,3,3,3,3,3,,,,2.31,1,0
+556,0,1,0,0,0,0,1,2,23,19,19.5,49,2,0,3,3,4,3,3,2,,,2.91,1,1
+557,0,1,0,1,0,1,1,,19,5.5,2.5,,2,2.5,2,1,2,,2,,,,1.63,0,0
+558,0,1,0,1,0,0,0,5,25,,10.5,34.5,0,3,3,2,3,3,2,2,,,4,1,1
+559,1,0,0,0,0,0,1,2,19,0,17.5,50,0,1.5,4,2,3,4,3,5,2,3,3.04,1,1
+560,0,1,0,0,0,1,0,5,22,0,,32,0,0,3,3,3,4,3,3,,,2.89,0,1
+561,0,0,0,0,0,0,0,4,18,20,18.5,42.5,0,5.5,5,2,1,5,,4,,,2.76,0,0
+562,1,0,0,0,0,0,0,5,28,0,16,48,0,10,,5,5,,,5,5,3,4,1,1
+563,1,0,0,0,0,1,1,3,16,0,13.5,44.5,0,0.5,4,4,5,5,5,3,5,5,2.73,1,1
+564,1,1,0,0,0,0,0,,29,0,7.5,50.5,0,2.5,3,2,2,3,4,,2,3,3.96,1,1
+565,0,0,0,1,0,1,1,2,24,0,7.5,57,,5,1,3,2,3,4,4,,,2.64,1,1
+566,0,1,0,0,0,1,0,4,18,0,19,63.5,0,8.5,5,4,5,4,4,5,,,3.59,1,1
+567,1,1,0,0,0,1,1,2,30,26,13.5,35,0,6.5,4,3,3,4,4,3,3,4,3.59,1,1
+568,1,1,1,0,0,0,0,5,21,18.5,11,54,0,9.5,5,5,5,5,4,4,5,4,3.44,1,1
+569,0,0,0,0,0,0,1,3,14,,15.5,27.5,0,0,3,2,,,3,4,,,1.91,1,1
+570,1,0,0,1,0,1,0,4,19,0,21,56,0,9,3,2,4,4,4,,3,4,2.49,1,1
+571,0,0,0,1,0,0,0,4,20,0,12.5,47,0,16,5,5,,4,2,4,,,3.1,1,1
+572,0,0,0,1,0,0,0,5,22,0,16,54.5,2,6.5,,3,3,2,,,,,1.34,0,0
+573,0,0,0,1,0,1,1,1,26,,19,43,0,6,3,,4,4,4,4,,,3.74,1,1
+574,1,1,0,0,1,0,1,2,25,,7,44,0,4.5,3,5,3,2,4,3,3,4,3.92,0,0
+575,1,0,1,0,0,1,1,3,22,22,12,51.5,,12,5,5,5,5,,4,4,5,2.42,1,1
+576,1,0,0,0,0,0,0,5,22,23,8,40.5,0,9.5,5,,5,4,5,5,5,4,3.25,1,1
+577,0,1,0,0,0,1,1,,16,,13.5,54,0,9,5,,5,5,5,4,,,3.31,1,1
+578,1,1,0,0,1,0,0,4,21,0,16,48,2,12.5,4,,2,3,4,3,3,3,2.34,1,1
+579,1,0,0,0,0,1,0,5,25,7,4.5,51.5,0,7,2,3,3,3,3,2,3,3,2.69,1,1
+580,1,1,1,0,0,0,0,4,23,16.5,32,49.5,2,12.5,5,5,5,,4,4,5,4,2.84,1,1
+581,0,1,0,0,0,1,1,3,24,12.5,,50,2,4,3,,3,2,3,2,,,2.22,1,1
+582,1,0,0,0,0,0,0,5,23,17.5,25,54,0,,5,4,5,4,5,4,4,3,3.85,1,1
+583,0,0,0,1,0,0,0,4,25,6,11,50,0,5,4,5,3,4,5,4,,,3.41,1,1
+584,0,0,1,0,0,0,0,4,19,0,13,,0,6.5,3,4,5,4,3,,,,2.37,1,1
+585,1,0,0,0,0,1,0,5,19,0,8,41,1,2.5,2,2,2,,3,,2,3,2.47,0,0
+586,1,1,0,1,0,1,1,2,27,27,9.5,55.5,0,,3,5,2,3,3,2,4,3,2.69,1,1
+587,1,1,0,1,0,0,1,2,26,23,8,46,0,0,3,3,3,,3,4,2,3,2.69,1,0
+588,0,0,0,0,0,0,1,1,18,12,7,,0,,5,3,3,3,3,2,,,3.4,1,1
+589,1,1,0,0,0,0,0,5,25,24.5,6,57.5,0,6.5,4,5,4,3,3,4,3,2,3.16,1,1
+590,1,1,0,0,0,1,1,3,22,0,14,41.5,1,1,3,3,3,3,3,4,3,3,2.76,1,1
+591,1,1,0,0,0,1,1,2,17,15,25.5,44.5,0,0,5,4,5,5,5,5,4,5,3.17,1,1
+592,0,1,0,0,0,1,1,3,26,28,14,,2,,2,1,1,,3,3,,,1.84,0,0
+593,1,1,0,0,0,0,0,4,31,17.5,10.5,,0,6,3,3,4,3,3,3,4,4,3.63,0,0
+594,1,1,0,0,0,0,0,5,26,0,21.5,47,1,5,3,3,3,4,4,5,4,4,3.35,1,1
+595,0,1,0,0,0,0,0,5,21,19.5,22,37,0,2,3,3,4,3,,4,,,3.57,1,0
+596,1,1,0,0,0,1,0,4,20,0,14,58,0,0,3,4,4,2,3,3,4,4,2.71,1,1
+597,1,1,0,0,0,1,1,,24,25,10.5,40,0,2.5,2,3,3,3,3,3,2,3,2.71,1,1
+598,1,0,0,0,0,0,1,2,25,0,11,42.5,0,,5,4,5,5,4,5,4,5,3.81,1,1
+599,1,1,1,0,0,1,1,2,29,16,20.5,35.5,2,,2,2,3,5,,2,3,3,2.24,1,1
+600,1,0,0,0,0,1,0,5,23,0,22.5,46.5,0,0.5,5,5,4,5,5,5,5,5,3.64,1,1
+601,0,1,0,0,0,0,0,4,23,25,29.5,59,1,4,3,3,,3,3,2,,,3.1,1,1
+602,0,1,0,1,0,0,1,3,15,19,14,42.5,0,4,4,4,4,4,3,3,,,3.28,1,1
+603,1,1,0,0,0,1,1,2,21,,12.5,37,0,2.5,3,2,3,3,3,4,3,4,3.04,1,1
+604,0,1,0,0,0,1,1,3,25,40,4,49.5,0,2.5,4,3,4,4,4,3,,,2.1,1,1
+605,0,0,0,0,0,1,1,3,19,26,20.5,53.5,,2,3,3,4,,2,2,,,2.61,1,1
+606,1,0,0,0,0,0,1,3,17,16.5,19.5,49.5,0,9,5,3,5,4,3,5,5,5,3.94,1,1
+607,1,1,1,0,0,0,0,5,14,0,7,60.5,2,5.5,,4,3,4,5,4,5,5,2.11,1,1
+608,1,1,0,0,0,1,1,3,13,19,3.5,52.5,2,,,2,1,3,,3,2,3,0.51,0,0
+609,0,1,0,0,0,0,1,,22,0,26.5,49.5,0,2.5,3,4,5,5,4,4,,,3.37,1,1
+610,1,1,1,0,0,0,0,4,18,8.5,7.5,53.5,0,0.5,3,4,3,3,1,3,2,1,3.25,1,1
+611,1,1,0,0,0,1,1,,12,22.5,16.5,46.5,0,3.5,4,4,4,4,5,4,4,5,2.88,1,1
+612,0,0,0,0,0,0,0,4,22,,38.5,44.5,2,8,5,5,3,3,3,,,,2.48,1,1
+613,1,1,0,0,0,0,1,2,23,23,14.5,31.5,0,2.5,4,3,3,2,4,1,4,2,2.83,1,1
+614,0,1,0,0,0,1,0,4,24,0,12.5,36,0,2,4,4,3,3,3,3,,,3,0,0
+615,0,0,0,1,0,1,0,4,20,,9,44.5,1,,2,,3,4,,4,,,1.92,1,1
+616,1,0,0,1,0,1,0,5,22,14.5,40,,1,0,3,4,4,3,5,3,3,3,3.71,1,1
+617,1,1,0,0,0,0,0,5,19,13,18.5,44.5,0,2,5,3,3,5,,5,4,3,3.19,1,1
+618,0,1,0,0,0,0,1,2,22,0,28,44.5,0,9,4,3,3,1,2,1,,,3.06,1,1
+619,1,1,0,0,0,1,0,5,17,0,16,59,0,9,4,3,4,5,5,4,3,5,2.65,1,1
+620,0,1,0,0,0,0,0,4,19,0,9.5,36,0,1.5,,2,3,5,3,,,,3.17,0,1
+621,0,0,0,0,0,0,0,4,23,10.5,5.5,37.5,2,0,2,,1,3,,1,,,1.74,0,0
+622,0,0,0,0,0,0,0,4,17,23,,59.5,0,5.5,3,2,,3,3,2,,,1.87,1,0
+623,0,0,0,1,0,0,0,5,18,20.5,32,58.5,0,,5,4,5,2,3,4,,,3.56,1,1
+624,1,0,0,0,0,0,1,1,22,18,10.5,51,1,13.5,4,3,2,3,4,4,2,5,2.53,1,1
+625,0,1,1,0,0,0,0,4,20,0,9.5,56.5,0,8,2,4,4,5,4,4,,,3.07,1,1
+626,0,1,0,0,0,0,0,4,27,0,18.5,43.5,0,7,3,4,,5,,4,,,3.51,1,1
+627,0,1,0,0,0,0,0,5,29,0,3,51,0,0,2,2,2,2,3,,,,2.82,0,0
+628,0,0,0,0,0,0,1,3,12,,13,56,0,11,3,5,4,3,3,2,,,3.14,1,1
+629,0,0,0,0,0,1,1,,24,,14,41.5,1,6.5,,4,5,3,3,,,,2.24,0,0
+630,0,1,0,1,0,0,0,5,28,29,5,,0,3,4,4,5,,4,,,,2.28,0,0
+631,0,0,0,0,0,1,0,4,20,23,8,,0,1.5,3,3,2,4,,5,,,2.97,1,1
+632,1,1,0,1,0,1,0,4,28,31.5,7,53.5,,4.5,4,4,,3,4,4,4,4,3.68,1,1
+633,0,1,1,0,0,1,1,2,17,,8.5,44,0,6.5,4,4,,4,,5,,,2.75,1,1
+634,0,1,0,1,0,1,1,,24,10.5,10,48.5,0,0,3,4,5,5,5,5,,,2.71,1,1
+635,0,0,0,0,0,0,1,2,12,0,6,56.5,0,6,3,2,3,2,1,2,,,2.14,0,0
+636,1,1,0,0,0,0,1,2,28,0,7,54.5,0,1,2,1,1,2,,3,2,2,3.43,1,1
+637,0,1,0,0,0,0,0,4,22,32,11,58,2,15,3,3,2,5,,4,,,2.1,1,0
+638,1,0,0,0,0,1,1,2,21,26,,43.5,0,7,4,4,5,4,5,5,5,4,3.1,1,1
+639,0,0,0,0,0,0,0,4,21,23,14,49,0,7.5,3,4,4,2,3,1,,,2.89,1,1
+640,0,0,0,1,0,1,1,,25,0,14,47.5,0,3.5,3,4,2,3,4,4,,,3.46,1,1
+641,1,0,0,1,0,1,1,3,17,20,7.5,66.5,0,5.5,3,3,4,3,4,3,4,3,2.77,1,1
+642,0,1,0,0,0,0,0,5,15,,11,48,1,5,4,3,3,3,3,2,,,2.97,0,0
+643,0,1,0,1,0,1,0,4,24,19.5,19.5,44.5,0,,3,3,3,5,4,3,,,2.98,1,1
+644,0,1,0,0,0,0,0,4,17,,2.5,56,,2,,3,,1,3,2,,,2.3,0,0
+645,1,1,0,0,1,1,0,,22,0,9,55,1,11.5,3,3,4,3,3,2,2,3,2.56,1,1
+646,0,1,0,0,0,1,0,4,17,0,31.5,33.5,0,3.5,4,5,5,5,5,5,,,2.81,1,1
+647,1,0,0,0,0,1,1,3,24,23.5,14,46,0,7,,2,3,3,3,2,2,2,2.44,0,0
+648,1,1,0,1,0,0,0,5,14,0,,40,2,9,3,4,4,3,3,4,3,3,2.69,1,1
+649,1,1,0,0,0,0,0,4,16,21.5,39.5,44.5,0,4,3,4,3,3,4,3,3,2,2.87,1,1
+650,0,0,0,0,0,1,1,3,30,0,16.5,,,11,5,5,4,,,4,,,3.27,1,1
+651,1,0,0,1,0,1,0,4,22,14,11.5,51.5,0,5.5,3,3,1,4,3,3,4,4,3.17,1,1
+652,0,0,0,0,0,0,0,5,25,21.5,6,,0,2,4,2,4,4,4,3,,,3.55,1,0
+653,1,0,0,0,0,0,0,4,27,17,10,47,,3,4,3,5,5,5,3,4,3,4,1,1
+654,0,1,0,1,0,1,0,4,17,2.5,13,47,0,1,2,3,3,3,4,3,,,3.8,1,1
+655,1,0,0,0,1,0,0,5,22,24,17.5,56.5,0,5,5,5,3,3,3,3,5,3,3.65,1,1
+656,1,1,0,0,0,1,1,3,24,0,11.5,,0,2,4,,4,3,4,3,4,2,3.33,1,1
+657,0,0,0,0,0,0,0,5,23,7.5,11,39,0,0,3,4,5,4,,3,,,4,1,1
+658,0,1,0,0,0,1,1,1,29,0,11,56,0,4,4,4,5,5,4,4,,,3.21,0,0
+659,0,0,0,0,1,0,0,4,19,34,2,51,0,9,5,4,4,4,3,3,,,2.63,0,0
+660,1,0,1,0,0,0,0,4,12,0,2,64.5,1,5,2,2,2,3,4,5,2,3,2.99,1,1
+661,1,0,0,0,0,0,1,3,20,0,,33.5,0,1.5,3,4,4,5,5,5,5,3,2.25,1,0
+662,0,1,0,0,0,0,0,4,23,0,21.5,46.5,0,8,3,4,,3,5,3,,,3.52,1,0
+663,1,0,0,0,0,0,0,5,14,25,16,51,0,5.5,5,3,4,3,5,4,3,3,2.83,1,1
+664,1,1,0,0,0,0,1,3,20,27,17,,0,17,5,5,5,3,3,3,4,4,2.96,1,1
+665,1,1,0,0,0,1,1,2,25,37,10,40.5,0,7,5,5,5,5,3,5,5,4,3.76,1,1
+666,1,1,1,0,0,0,1,2,18,24.5,14,33.5,,3,3,2,2,3,4,4,2,3,2.9,0,0
+667,0,1,0,0,0,1,1,,14,32.5,10.5,47,1,1,2,2,3,3,2,3,,,2.06,0,0
+668,1,1,0,0,0,0,1,3,30,0,25.5,,0,4,2,2,2,4,3,4,1,4,3.74,1,1
+669,1,0,1,0,0,0,0,4,26,0,31.5,56.5,0,,4,5,3,2,3,1,5,2,3.4,0,0
+670,1,0,0,0,0,1,0,4,27,0,20.5,46.5,0,13.5,5,5,5,,2,3,5,3,3.56,1,1
+671,1,1,1,0,0,0,1,3,30,25.5,16,53.5,1,14.5,5,,4,2,3,4,4,4,2.95,1,0
+672,0,0,0,0,0,0,0,5,28,0,10.5,66.5,0,9,3,,3,3,3,3,,,4,1,1
+673,1,1,1,0,0,1,0,4,24,6,6,50.5,0,5.5,4,,3,4,5,4,3,5,2.82,1,1
+674,0,1,0,0,0,0,0,4,27,0,11.5,60.5,0,15,3,4,,5,5,5,,,3.04,1,1
+675,1,0,0,0,0,1,1,,16,21.5,13.5,48,1,4.5,5,3,,,,4,4,4,1.74,1,1
+676,1,0,1,0,0,1,0,,23,0,30,52,0,6,4,5,5,4,3,4,5,5,4,1,1
+677,0,1,0,0,0,1,0,4,19,0,14,34.5,1,6,3,4,3,3,2,4,,,3.22,1,1
+678,0,1,0,0,0,1,1,2,18,0,2.5,,1,2.5,3,3,2,2,,3,,,2.62,1,0
+679,1,1,0,0,0,1,1,,26,,,58,0,,2,3,,,3,3,2,4,3.75,1,1
+680,0,0,0,0,0,1,0,4,16,6,13.5,52.5,0,10,4,4,5,5,5,5,,,3.61,1,1
+681,1,1,0,0,0,0,1,3,16,15.5,6,63,,6.5,4,4,,3,4,3,4,3,2.01,1,1
+682,1,1,0,0,0,1,1,2,25,9.5,21.5,56,,3.5,4,2,3,4,3,3,2,3,3.23,1,1
+683,1,1,0,0,0,1,0,5,23,0,21.5,41,0,3.5,5,5,4,2,2,2,4,3,2.93,1,0
+684,0,0,0,0,0,1,1,3,22,0,3,33.5,0,0.5,2,2,3,3,,2,,,2.94,1,1
+685,1,1,0,0,0,0,0,4,20,23,12.5,43.5,0,3.5,4,3,2,4,3,3,4,3,3.79,1,1
+686,1,0,1,0,0,1,0,4,28,23.5,17,38.5,0,9,5,,5,4,3,4,5,5,2.64,1,1
+687,1,1,0,1,0,1,0,5,23,0,12.5,40,1,11,4,3,4,3,4,3,3,4,2.52,0,0
+688,1,0,0,1,0,1,1,2,25,0,16,57,0,6.5,5,4,5,5,5,3,4,5,3.39,1,1
+689,1,1,0,1,0,0,0,,32,19.5,8.5,49,0,7,4,4,4,5,4,5,3,4,2.95,1,1
+690,1,0,0,0,0,1,0,4,22,0,2.5,47,2,0.5,3,4,,3,3,3,3,3,1.9,1,1
+691,1,1,1,0,0,0,1,2,20,,19.5,57.5,,0,4,3,2,4,4,3,3,4,2.33,1,1
+692,1,1,1,0,0,0,0,4,20,6,14,57,0,6,3,4,3,3,3,3,5,4,3.86,1,1
+693,0,0,0,0,1,0,0,5,21,0,6.5,53,0,4.5,3,3,,4,4,4,,,2.71,1,1
+694,0,1,1,0,0,1,0,4,13,22.5,7,40.5,0,0.5,2,,2,3,4,4,,,1.99,1,1
+695,0,0,0,1,0,1,0,4,21,21.5,10,47,0,3,,3,2,5,5,5,,,1.86,1,1
+696,0,0,0,1,0,0,0,4,12,0,23.5,46.5,0,9,3,5,4,3,3,3,,,2.58,1,1
+697,1,0,0,1,0,0,0,5,12,13,5.5,45,1,3,2,4,1,3,3,3,3,2,2.54,1,1
+698,0,0,0,0,0,0,0,5,22,21,7,43.5,,8.5,,3,3,4,,5,,,3.16,1,1
+699,1,1,0,0,1,1,1,1,21,24.5,20.5,47,,9.5,3,4,3,3,2,2,4,1,2.91,1,0
+700,0,0,0,0,0,0,0,5,27,0,6.5,43.5,1,4.5,4,5,3,3,2,2,,,4,1,1
+701,1,0,0,0,0,0,0,4,29,22.5,16,41.5,0,,3,3,2,3,4,,3,3,2.62,1,1
+702,0,0,0,0,0,0,1,2,21,0,6.5,39.5,2,0,4,5,3,2,3,3,,,3.95,1,1
+703,0,0,0,0,0,0,0,5,14,26,17,52.5,,,3,3,2,5,5,4,,,2.61,1,1
+704,0,1,1,0,0,1,0,5,14,,15,51.5,0,9,3,4,3,4,,4,,,1.69,0,0
+705,0,1,0,0,0,0,1,3,26,,10.5,45,0,0,3,3,3,2,2,3,,,2.84,0,0
+706,0,0,1,0,0,0,0,4,16,3.5,38.5,,1,6.5,2,2,2,2,2,3,,,2.53,1,1
+707,1,1,0,0,0,0,0,4,19,0,8,53.5,1,7.5,3,4,4,2,,3,3,4,2.81,1,0
+708,1,1,1,0,0,1,1,,21,13,8,55,,6,5,4,3,5,4,5,5,5,3.46,1,0
+709,0,1,0,0,0,0,0,4,13,0,18,,0,6,4,5,5,,4,5,,,3.45,1,1
+710,1,0,0,0,0,1,1,,19,18,6,48.5,0,3.5,3,3,2,3,4,4,3,2,3.33,1,1
+711,1,1,0,1,0,1,0,4,21,3,14,47,0,3,3,2,3,3,3,2,4,2,2.55,1,1
+712,1,1,0,1,0,0,0,4,17,8.5,12.5,61,0,,3,3,3,4,2,3,4,3,2.56,1,0
+713,1,1,1,0,0,0,0,4,12,0,13,67.5,0,0,2,1,3,2,4,2,1,3,2.15,0,0
+714,1,0,0,0,0,0,0,4,19,7.5,7,47,0,5,5,4,4,5,,3,4,5,3.18,1,1
+715,1,0,0,0,0,0,0,4,13,25,15,59.5,2,7,3,,4,4,5,4,3,4,2.86,1,1
+716,0,1,1,0,0,0,1,2,26,,15.5,46,1,5.5,4,,3,4,4,5,,,2.29,1,0
+717,1,0,0,0,0,0,0,5,12,19,11.5,45.5,2,5,3,3,4,,4,,3,3,2.34,1,1
+718,0,0,0,0,0,1,0,4,22,0,13,,1,,1,2,3,1,1,1,,,2.07,1,1
+719,1,1,0,0,0,0,0,4,15,12,34,36.5,0,8.5,5,3,5,5,4,3,4,5,3.75,1,1
+720,0,0,1,0,0,0,0,4,20,5.5,16.5,50.5,,,4,4,4,4,3,5,,,3.58,1,1
+721,0,0,0,0,0,0,0,5,17,20.5,19.5,47.5,0,11,5,5,5,3,4,4,,,3.3,1,0
+722,0,1,0,0,0,0,0,5,18,15.5,16,49.5,0,19.5,2,2,4,3,4,4,,,2.94,1,0
+723,1,0,0,0,0,0,1,1,17,,3,53,0,3,3,4,3,5,5,5,4,3,3.01,1,1
+724,0,1,0,0,0,0,0,4,13,0,8.5,35,2,0.5,2,2,3,3,3,2,,,1.54,0,0
+725,1,1,0,0,0,0,1,3,26,0,12.5,53,0,5,2,3,3,3,3,2,3,2,3.18,1,1
+726,1,0,0,0,0,0,0,4,24,0,39.5,57,0,8,3,4,3,4,2,3,3,2,4,1,1
+727,0,1,0,0,0,1,1,2,27,15,36.5,52.5,1,7,4,5,4,5,5,5,,,2.54,1,1
+728,1,1,0,1,0,0,0,5,20,11,9,58,0,8,3,4,4,4,4,4,4,4,3.27,1,1
+729,1,1,0,0,0,0,0,5,24,0,12.5,27.5,1,11,3,3,1,2,3,2,3,2,2.7,1,0
+730,0,1,0,0,0,0,1,3,25,15,23,,0,2,4,3,3,3,,3,,,3.09,1,1
+731,0,0,1,0,0,0,1,1,21,0,10,46,1,,3,2,2,4,,3,,,2.32,1,0
+732,1,0,1,0,0,0,0,5,27,12,5,39,0,5.5,3,2,3,5,5,2,3,4,2.9,1,1
+733,1,0,0,0,0,0,0,4,20,10,15.5,58,0,0,4,4,4,4,5,5,4,5,3.35,1,1
+734,0,1,0,0,0,0,0,4,27,0,19,51.5,0,6,3,4,5,4,3,3,,,4,1,1
+735,0,1,1,0,0,1,0,4,19,0,2.5,53.5,0,2.5,2,,1,4,,3,,,2.62,1,0
+736,1,1,0,0,0,0,0,5,19,29,5.5,48,1,8.5,4,5,3,5,4,5,3,4,3.64,1,1
+737,0,1,0,0,0,0,0,4,21,27,16,47.5,1,8.5,5,4,,4,3,2,,,3.12,1,1
+738,1,1,1,0,0,0,1,2,36,6.5,17,46.5,1,,4,4,5,4,4,4,5,4,3.13,1,1
+739,0,0,0,1,0,0,1,2,17,20,9,55,0,9.5,3,4,3,4,4,5,,,2.84,1,1
+740,0,1,1,0,0,0,0,4,23,0,37.5,52.5,0,0,4,4,4,2,2,3,,,2.76,1,1
+741,0,0,0,1,0,1,1,3,20,0,8,41.5,,7.5,3,,3,4,2,,,,1.27,1,1
+742,0,1,0,0,0,0,1,3,14,,20,50,0,10,3,3,3,3,4,4,,,2.88,1,1
+743,1,0,0,0,1,0,1,3,16,28.5,6.5,39.5,2,4,3,2,3,2,1,3,3,1,1.56,0,0
+744,1,0,0,1,0,0,1,3,17,29.5,6,54.5,0,5.5,2,3,,3,3,3,3,3,1.94,1,1
+745,1,1,0,0,0,1,0,4,27,0,10,51,0,,4,4,4,4,3,4,3,3,3.13,1,1
+746,0,1,0,1,0,0,0,4,14,0,4.5,56.5,0,0.5,3,3,3,4,,4,,,2.24,1,1
+747,1,0,0,0,0,0,0,4,19,17.5,4,47.5,0,6,3,3,,4,3,3,3,3,2.04,1,1
+748,0,0,0,0,0,0,0,4,19,0,9.5,47,0,5,,4,3,2,3,,,,2.64,1,0
+749,0,1,0,1,0,1,1,2,16,,,59,,10,,3,3,4,4,3,,,1.36,1,1
+750,1,1,1,0,0,1,1,3,24,6,17.5,52,0,3,3,3,3,4,4,4,3,4,3.56,1,1
+751,0,1,0,0,0,0,0,4,23,22.5,20.5,38.5,1,,1,,3,4,4,3,,,2.79,0,0
+752,1,0,0,0,0,1,0,4,29,0,12.5,54,0,12.5,4,4,4,3,3,3,4,4,4,1,1
+753,0,1,0,0,0,0,0,4,29,24,4.5,55,0,3,3,4,2,4,2,3,,,3.96,1,1
+754,1,1,1,0,0,1,1,2,21,20.5,17,37.5,,3.5,3,2,3,3,3,3,2,3,3.27,1,1
+755,0,1,0,1,0,1,1,,19,,11,50,0,8,3,3,3,,,3,,,2,1,1
+756,1,0,0,0,0,0,1,2,27,19.5,9,39,0,,4,3,2,3,3,5,3,4,2.58,1,1
+757,0,1,0,0,0,0,0,4,20,19,5.5,53,1,0,3,,3,1,1,2,,,3.49,1,1
+758,1,1,0,0,0,1,1,2,15,0,14,55.5,0,4,4,5,4,3,5,4,5,4,3.14,1,1
+759,1,1,0,0,0,0,1,1,20,20,13,47,0,5.5,3,4,3,,3,4,3,3,2.37,0,0
+760,1,0,0,0,0,0,0,4,27,12.5,6,43.5,1,5,2,,2,,2,,3,1,2.13,1,1
+761,0,0,0,1,0,0,0,5,31,0,15.5,48,0,1.5,2,,,,4,3,,,3.62,1,1
+762,0,0,0,1,0,1,1,3,21,0,7,50,,3.5,2,1,2,3,4,5,,,2.78,1,0
+763,1,1,0,0,0,1,1,,20,16,32.5,56,1,9.5,4,3,4,5,,5,4,5,2.42,1,0
+764,1,0,0,0,0,0,0,4,15,20,13.5,,1,5,4,3,3,4,3,3,3,2,3.61,1,1
+765,1,1,0,0,0,0,1,2,16,16.5,15.5,56,2,0,3,,4,1,3,2,4,3,2.26,0,0
+766,1,0,1,0,0,0,0,5,29,0,21,51.5,0,3,3,4,3,5,4,4,5,4,3.56,1,1
+767,0,1,0,0,1,0,1,,19,0,14.5,48.5,1,0,2,1,2,,,4,,,2.33,0,0
+768,0,1,0,1,0,1,0,4,19,29,2.5,57,0,6,1,2,2,2,1,2,,,2.41,1,1
+769,1,0,0,0,0,0,0,5,23,0,28,47,0,12,3,5,3,3,3,3,4,5,3.77,1,1
+770,1,1,0,1,0,0,0,4,24,17.5,16,57.5,2,3,5,3,4,3,2,4,4,4,2.88,1,1
+771,1,0,0,0,0,1,0,4,16,0,9,58.5,0,15,,4,3,3,5,5,3,4,2.79,1,1
+772,1,0,0,0,0,0,0,5,16,0,8,47.5,0,6,3,4,5,2,2,2,4,3,2.51,1,1
+773,0,1,0,0,0,0,1,2,13,0,20.5,51.5,0,12,5,5,5,4,3,3,,,2.66,1,1
+774,1,1,1,0,0,1,1,,22,,9,62,,,3,4,4,4,,5,4,5,3.7,1,1
+775,1,1,0,1,0,0,0,5,20,,11,39.5,0,10.5,,3,3,2,4,5,2,4,2.89,1,1
+776,0,0,0,0,0,0,0,4,15,6.5,,45.5,0,0,1,1,1,2,2,3,,,2.81,1,1
+777,0,1,0,1,0,0,0,4,26,31,5.5,53.5,2,,1,,1,,2,,,,1.5,1,0
+778,0,1,0,0,0,0,1,2,18,20.5,,55,,,2,2,3,4,2,,,,1.6,0,0
+779,0,1,0,1,0,0,1,2,16,0,21.5,46,0,1,3,3,,3,5,3,,,2.45,0,0
+780,0,1,0,1,0,0,0,5,20,10,15.5,45,1,5.5,4,,,3,3,3,,,2.25,1,1
+781,0,0,0,0,1,1,0,,17,0,12.5,42.5,0,2,5,5,5,4,4,3,,,2.84,1,1
+782,0,0,0,0,0,0,0,4,20,,24.5,66,0,2,5,5,4,5,,5,,,2.88,1,0
+783,0,0,0,0,0,1,1,2,21,13.5,5.5,45.5,,3,2,,2,,1,2,,,2.15,1,0
+784,1,1,1,0,0,1,1,3,20,14.5,12,,,7.5,4,4,4,2,2,1,3,2,2.77,1,1
+785,0,1,0,0,0,1,1,2,28,,,53.5,0,12,3,,4,3,3,3,,,2.96,1,1
+786,1,0,0,0,0,1,1,3,15,18.5,4,53.5,2,4,4,3,,2,3,2,2,3,0.92,0,0
+787,0,1,0,0,0,0,0,5,20,15,33.5,55,0,0,3,2,2,3,4,4,,,3.1,1,1
+788,1,1,0,0,0,1,1,2,19,0,,51.5,,7.5,4,3,4,3,3,5,3,3,2.89,1,1
+789,1,0,0,0,0,0,1,2,30,0,19.5,43.5,0,6,5,4,5,4,5,5,5,4,3.88,1,1
+790,1,1,0,0,0,1,1,2,23,0,23,38,0,7,2,2,2,3,4,4,2,3,3.04,1,1
+791,1,1,0,1,0,1,0,5,16,13,15,53.5,,0.5,5,3,4,4,5,4,5,4,3.48,1,1
+792,1,0,0,0,0,0,0,4,14,0,14,59.5,,7,4,5,5,3,3,2,5,3,3.37,1,1
+793,0,1,0,0,0,0,0,4,25,15.5,18,,0,8.5,5,4,4,4,3,4,,,3.38,1,1
+794,0,0,0,0,0,1,0,4,24,0,10,67,0,5.5,,2,3,3,3,3,,,3.02,1,1
+795,0,0,0,0,0,1,0,4,16,0,11,52,,5,,5,4,2,3,2,,,3.38,1,0
+796,0,0,0,0,0,0,0,5,15,12.5,11.5,57,0,3.5,5,4,4,3,3,4,,,3.97,1,1
+797,1,1,0,0,0,0,0,4,22,,9,,0,1,3,2,3,3,4,3,2,3,3.18,1,1
+798,0,1,0,0,0,0,1,,26,3.5,21,48.5,0,3,4,3,2,4,3,4,,,3.54,1,1
+799,0,0,0,0,0,0,0,4,17,0,11.5,48.5,0,7,,5,4,3,3,3,,,3.92,1,1
+800,0,1,0,0,0,0,0,5,27,0,33,64,0,3,5,4,5,4,3,3,,,4,1,1
+801,1,0,0,0,0,0,0,4,32,21,,42,1,0,1,1,2,1,2,1,1,1,2.51,1,1
+802,0,0,0,1,0,0,0,5,16,0,40,48.5,0,6,3,4,4,2,1,2,,,3.25,1,1
+803,1,0,0,1,0,0,1,3,12,28.5,6.5,43.5,,,,3,2,3,2,,3,2,1.74,1,1
+804,1,1,0,0,0,0,0,4,23,0,8,55,0,3,3,3,3,3,2,3,4,4,3.48,1,1
+805,0,1,0,1,0,0,0,4,15,30,6,32,0,6,1,3,4,3,3,3,,,2,1,1
+806,0,1,0,1,0,1,1,3,23,21,17,,0,9.5,5,3,4,4,,,,,3.14,1,1
+807,0,0,1,0,0,0,1,2,15,0,7,41.5,0,9,3,2,3,3,,4,,,1.69,1,1
+808,1,0,0,0,0,1,1,2,23,0,9.5,39.5,0,7.5,4,2,3,3,3,3,3,3,2.62,1,1
+809,0,0,0,0,0,0,0,5,12,0,3,48.5,,0.5,3,,3,4,,2,,,2.41,1,1
+810,0,1,1,0,0,1,1,,22,24,11,49.5,1,5,,2,2,,5,5,,,1.43,0,0
+811,0,1,0,0,0,0,1,2,32,0,18.5,,0,16,3,5,5,3,4,3,,,4,1,1
+812,0,1,0,1,0,1,1,2,24,18.5,12,39.5,0,10.5,4,3,4,3,2,3,,,3.37,1,1
+813,0,0,0,1,0,0,0,4,20,0,18,53,0,5.5,5,,5,4,4,5,,,3.19,1,1
+814,1,0,0,1,0,1,0,5,24,0,7,46,0,9.5,5,4,4,3,5,3,5,3,3.57,1,1
+815,0,0,0,0,0,1,1,2,19,9,18,51.5,0,7.5,5,4,4,4,3,3,,,3.06,0,0
+816,0,0,0,0,0,0,1,1,22,18.5,35,44,2,4,2,,3,2,3,4,,,2.64,1,1
+817,0,0,0,0,0,0,1,2,19,0,25.5,,0,5.5,5,4,4,4,4,3,,,2.35,1,1
+818,0,1,0,0,0,1,0,5,17,0,32,,0,,5,,5,4,3,4,,,3.73,1,1
+819,0,0,0,0,0,0,0,5,24,26.5,8,48.5,0,10,4,,3,4,4,3,,,3.21,1,1
+820,1,1,0,0,0,0,0,4,18,1,14,51,0,7.5,5,3,3,4,3,3,3,3,2.68,1,0
+821,1,1,0,0,0,1,1,,15,20,12,54,0,,4,3,4,4,3,4,5,5,2.52,0,0
+822,0,1,0,0,0,0,0,4,14,0,4.5,65.5,0,3.5,1,2,3,,3,2,,,2.4,0,0
+823,0,0,0,1,0,0,0,5,23,23.5,12,53,1,3.5,3,3,5,5,3,5,,,2.6,1,1
+824,1,1,0,0,0,1,1,2,22,0,19.5,,0,,3,3,3,4,2,4,3,2,3.29,1,1
+825,0,1,0,1,0,0,1,2,17,0,,,0,3.5,4,,5,3,4,5,,,2.73,1,1
+826,0,0,0,1,0,0,0,,17,0,27,39.5,2,4.5,3,,3,3,3,4,,,3.3,1,1
+827,1,0,0,0,0,1,1,2,27,16,21,29.5,,9,3,2,3,4,5,5,3,5,3.59,1,1
+828,1,1,0,0,0,0,0,4,24,22,18,60.5,,2.5,2,4,4,3,3,3,4,5,3.43,1,1
+829,1,0,0,0,0,1,1,2,22,,23,42,1,4.5,3,3,4,3,3,4,5,5,2.84,1,0
+830,1,0,0,0,0,1,1,3,35,11.5,,,0,7.5,4,3,4,3,3,4,3,3,3.63,1,1
+831,1,0,0,0,0,1,1,3,20,0,12.5,31.5,,8,4,,4,2,2,2,3,2,3.67,1,1
+832,0,0,0,0,0,0,0,4,22,40,11,38.5,2,,2,4,4,1,2,2,,,1.88,0,0
+833,1,0,0,0,0,0,0,4,27,20.5,13,38,0,4,4,4,3,3,2,2,4,2,4,1,1
+834,0,1,0,0,0,1,0,5,19,0,20,57,,13.5,,4,4,4,4,4,,,3.93,1,1
+835,1,1,0,0,0,1,1,1,28,,,55,0,1,4,4,4,5,3,4,4,4,3.64,1,1
+836,1,0,1,0,0,1,0,5,27,0,15.5,42.5,0,6,4,4,5,3,3,3,5,4,3.04,1,1
+837,0,0,0,1,0,0,1,2,22,30,,36.5,1,7.5,,,2,3,,4,,,2.38,0,0
+838,0,1,1,0,0,0,0,5,23,29,8.5,50.5,0,13,3,4,4,3,,3,,,3.86,1,1
+839,0,1,0,0,0,1,1,3,18,0,34.5,54,,9.5,3,2,2,3,2,3,,,2.19,1,1
+840,1,1,1,0,0,0,0,4,29,26,11,58,0,,4,5,5,4,3,3,4,2,3.48,1,1
+841,0,1,0,0,0,0,0,5,23,20,16.5,43,2,0,3,3,,3,,5,,,3.09,1,1
+842,1,0,0,1,0,0,0,4,32,0,8.5,36,0,3.5,4,3,3,3,4,,3,3,3.5,1,1
+843,0,0,0,0,0,1,1,3,24,21,13,42.5,0,0,3,5,4,4,3,2,,,1.83,1,1
+844,1,0,0,0,0,0,0,,19,0,14.5,,0,4,3,3,4,4,4,3,3,5,3.66,0,0
+845,0,1,0,0,0,1,0,4,21,,9,46,0,4.5,4,3,3,3,4,3,,,3.96,1,1
+846,0,1,0,1,0,0,0,5,25,0,17.5,36,0,4,3,2,3,4,3,4,,,2.75,1,1
+847,1,0,0,0,0,1,0,5,17,,11.5,,1,0,4,2,3,2,3,2,3,2,3.32,1,1
+848,1,1,0,0,0,1,1,2,15,,1.5,35.5,0,1,3,,3,5,4,4,3,5,2.1,1,1
+849,0,0,0,0,0,1,1,2,19,,4,39.5,0,6.5,3,2,2,3,3,3,,,2.25,1,1
+850,1,0,0,1,0,1,0,5,14,0,13.5,64.5,0,,3,4,3,3,4,4,3,5,2.5,0,0
+851,1,1,1,0,0,0,0,4,18,0,9,37.5,0,7,2,4,4,5,3,4,3,5,2.76,1,1
+852,0,0,0,0,1,0,0,4,28,0,9,40.5,0,6.5,3,3,3,4,4,3,,,3.89,1,1
+853,0,0,0,0,1,0,0,4,21,9.5,8.5,36,1,0,1,2,2,4,,2,,,1.55,1,1
+854,0,1,0,0,0,0,0,4,23,0,24,43,2,2.5,3,4,3,2,3,3,,,2.87,0,0
+855,0,0,1,0,0,1,1,1,19,,10,51,0,10.5,5,4,4,2,3,3,,,3.77,1,1
+856,0,1,0,0,0,0,1,2,18,0,12,50,0,7,3,3,3,4,4,4,,,2.94,1,1
+857,1,1,0,0,0,0,1,2,24,4.5,12.5,51,0,10.5,5,5,5,4,3,3,4,2,3.71,1,1
+858,0,0,0,0,0,0,0,4,22,0,23,42,2,4.5,4,3,4,,3,3,,,2.03,1,0
+859,1,0,0,0,0,1,1,3,26,0,6,54.5,2,0,3,,3,4,3,3,3,3,2.35,1,1
+860,0,0,0,0,1,1,0,5,22,16.5,15,42,0,0,3,2,2,5,,,,,2.96,1,1
+861,0,1,0,0,0,0,0,4,32,0,18,54.5,,2,2,3,3,2,3,3,,,4,1,1
+862,0,1,0,0,0,1,1,2,27,18.5,8,38,0,5.5,3,2,2,3,3,5,,,3.3,1,1
+863,1,0,0,0,0,1,0,,29,0,3.5,46,0,0,2,1,2,2,4,3,3,2,2.94,1,1
+864,0,0,0,1,0,1,0,5,33,9,10,54.5,0,1.5,3,4,3,4,4,2,,,3.58,1,1
+865,0,1,0,0,0,0,0,4,30,15,16.5,57,0,6,4,4,3,3,4,3,,,3.51,1,1
+866,0,1,0,0,0,1,1,3,22,0,3.5,46.5,0,,4,3,4,2,3,2,,,3.45,1,1
+867,1,1,0,0,0,0,0,5,21,0,,55,2,1,1,1,,2,2,1,2,1,2.46,0,0
+868,0,1,0,1,0,0,0,5,23,0,40,52,1,,5,,5,3,4,3,,,3.29,1,1
+869,1,1,0,0,0,1,1,3,21,0,32,45.5,,9.5,4,4,3,4,3,4,4,2,3.57,1,1
+870,1,1,0,0,0,1,0,,26,30,9.5,53.5,0,5.5,2,2,3,3,4,4,3,5,1.93,1,1
+871,0,1,0,0,1,1,1,3,12,0,2.5,58,1,9,3,1,2,4,3,,,,2.3,1,0
+872,0,0,0,0,0,0,1,,14,18.5,12.5,,0,9,4,4,,3,2,4,,,2.61,1,0
+873,1,0,0,0,1,0,1,2,13,26.5,2.5,49.5,2,4,2,1,1,4,3,3,1,2,1.52,0,0
+874,1,1,0,0,0,0,0,,26,0,22.5,47,0,5,5,3,3,4,5,5,4,3,3.59,1,1
+875,1,1,1,0,0,1,1,3,28,23,8.5,59,0,8,2,4,3,4,5,4,4,5,3.37,1,1
+876,1,0,1,0,0,0,1,2,17,10,8,48,1,9.5,3,3,,2,,2,2,2,2.43,1,0
+877,1,0,0,0,0,0,0,4,15,0,5.5,46.5,0,2.5,3,3,3,3,3,4,3,4,2.65,1,1
+878,1,0,0,0,0,0,0,4,12,21.5,14.5,53,0,0,3,2,3,2,2,,3,3,1.82,0,0
+879,1,1,1,0,0,0,1,2,18,16.5,9,40,2,8,2,2,3,,3,4,2,3,1.58,1,1
+880,1,1,0,0,0,0,1,3,23,13,14.5,43.5,0,5,4,4,4,3,3,3,3,3,2.56,1,1
+881,1,1,0,0,0,0,0,5,15,0,14,54.5,0,3.5,4,3,2,3,3,3,3,4,3.1,1,1
+882,0,0,0,1,0,1,0,4,18,29,13,51,,0,2,,4,3,,4,,,2.22,0,0
+883,1,0,0,0,0,0,1,2,15,16.5,4,53,1,1,3,2,5,3,3,3,3,4,2.09,1,0
+884,0,1,0,0,0,1,0,4,21,3.5,10.5,,0,0,,1,1,2,1,3,,,3.34,1,1
+885,1,0,1,0,0,0,0,4,18,33,14,38.5,0,2,4,5,5,4,4,4,3,5,3.21,1,1
+886,0,0,0,0,0,0,0,5,29,0,5,40.5,1,,3,1,3,2,2,2,,,3.05,1,0
+887,0,0,0,0,0,0,0,4,24,0,7,52,1,2,4,3,4,4,2,3,,,2.81,0,0
+888,0,0,0,0,1,1,1,2,15,22,,59,0,0.5,,4,5,3,4,3,,,2.37,1,0
+889,0,1,1,0,0,0,1,1,12,0,5,35.5,1,2,2,,2,3,2,3,,,2.35,1,1
+890,0,0,0,0,0,1,0,5,22,16,9.5,59,0,6.5,4,4,5,3,,3,,,3.03,1,1
+891,1,0,0,1,0,0,0,5,17,0,13.5,40,0,0,1,2,2,3,4,,1,4,2.63,1,0
+892,0,0,1,0,0,1,1,,15,0,14,43.5,1,1.5,3,4,3,3,4,,,,2.42,1,0
+893,1,0,0,0,0,0,0,5,16,26,12.5,53,,4,5,,4,3,5,5,5,5,3.05,1,1
+894,0,0,0,0,0,0,1,3,20,9,13,43,0,,3,3,4,3,4,3,,,3.49,1,1
+895,1,1,0,0,0,0,0,5,27,,40,52,0,10,4,4,4,3,2,3,4,2,4,1,1
+896,0,0,0,0,0,0,0,4,20,0,9,59.5,0,7.5,5,4,3,,4,4,,,2.43,1,1
+897,0,1,0,0,0,0,1,3,22,22.5,39.5,33,2,5.5,4,5,4,,1,3,,,2.15,1,1
+898,0,1,0,1,0,1,1,,25,6,20,,,9,3,3,3,4,4,4,,,2.31,0,0
+899,0,1,0,1,0,1,0,4,15,10,16.5,45,0,5.5,3,4,4,3,3,3,,,3.24,1,1
+900,1,1,0,0,0,0,1,,31,0,15.5,55,0,8,5,5,4,3,,4,5,4,3.48,1,1
+901,0,1,0,0,1,0,0,4,25,0,15,57.5,2,7.5,3,,,3,3,2,,,3.13,1,1
+902,1,1,1,0,0,1,0,4,12,15,10.5,58.5,0,6,5,4,4,5,5,5,5,5,3,1,1
+903,1,0,1,0,0,1,1,3,19,32,24.5,58,2,10,5,5,4,,4,4,4,3,1.49,0,0
+904,0,1,0,0,0,0,1,2,26,,23.5,48.5,1,6,3,4,4,4,4,4,,,3.15,0,0
+905,1,0,0,0,1,1,1,2,19,0,6.5,45.5,2,10,,3,4,4,5,4,3,5,1.51,1,1
+906,1,0,0,0,0,1,0,5,18,0.5,,34,0,0,3,3,2,3,4,4,2,4,3.03,1,1
+907,1,1,0,0,0,0,0,5,29,0,16.5,42.5,0,11,4,5,4,3,3,3,4,4,3.98,1,1
+908,1,0,0,0,0,1,1,2,18,25,39,53.5,0,,5,4,5,5,5,5,4,4,2.58,1,1
+909,1,0,0,0,0,0,0,4,17,13.5,6,36.5,2,3.5,2,4,2,3,3,4,3,2,2.97,1,1
+910,0,1,0,0,0,0,0,,25,24.5,17,52.5,,2.5,4,3,4,4,4,3,,,3.8,1,1
+911,1,0,0,0,0,0,0,5,21,21.5,5,46.5,0,5.5,3,3,3,3,3,4,4,3,3.38,1,1
+912,0,1,0,0,1,1,1,2,17,19,6,42,0,17,3,4,,5,3,3,,,1.65,0,0
+913,1,1,0,0,0,1,0,4,22,18,40,58.5,1,9,,4,3,,3,3,3,2,3.91,1,1
+914,1,0,0,0,0,1,0,4,21,21.5,15,49,0,9.5,5,4,3,3,4,4,3,4,3.41,1,1
+915,1,1,0,1,0,0,0,4,23,15.5,7.5,63.5,,4.5,4,3,3,5,5,4,5,4,4,0,1
+916,0,1,0,0,1,1,1,,21,9.5,,36.5,1,,,3,2,,3,2,,,3.04,1,1
+917,0,0,0,0,0,0,1,2,22,0,,,0,7,,5,,,4,3,,,3.3,1,1
+918,1,0,0,0,0,0,0,4,18,0,5,52,0,2,2,3,2,2,2,2,2,2,2.42,0,0
+919,1,0,0,1,0,1,0,5,25,19.5,17,55,0,,5,4,5,4,4,5,4,5,2.95,1,1
+920,1,0,0,0,0,0,0,4,20,0,1,48,0,3.5,4,2,2,2,2,2,1,2,2.66,1,1
+921,0,1,0,0,0,1,0,5,20,31,33.5,37,0,8,,3,3,2,1,2,,,1.72,0,0
+922,0,1,0,0,0,0,1,3,21,,23,58,0,,4,,5,5,5,5,,,2.93,1,1
+923,1,0,0,0,0,0,0,4,18,0,10,53.5,0,3.5,3,4,4,4,4,4,3,3,3.51,1,1
+924,1,0,1,0,0,0,0,4,17,15,15.5,53.5,2,0,2,2,,3,2,2,2,3,2.13,1,1
+925,1,0,0,0,0,0,0,4,22,0,7,54,0,2.5,3,3,,3,3,3,4,3,3.13,1,1
+926,1,1,0,0,0,1,1,2,13,32,,47.5,0,2,2,,2,,4,5,1,4,1.41,1,1
+927,0,1,0,0,1,0,1,,23,17.5,7,44,1,7.5,2,3,3,3,,,,,1.52,0,0
+928,0,1,0,0,0,0,0,5,22,11.5,15.5,53,1,0,3,3,2,4,3,4,,,3.15,0,0
+929,0,1,0,1,0,1,1,3,29,0,,36.5,0,4.5,2,2,3,5,,3,,,3.14,1,1
+930,0,0,0,1,0,0,0,4,19,16,10.5,48,0,6.5,4,3,3,3,3,4,,,3.61,1,1
+931,1,1,0,0,0,0,0,5,21,0,13.5,43.5,0,2.5,5,4,3,4,3,5,4,4,4,1,1
+932,1,1,0,0,0,0,1,,17,,6,52,2,2.5,2,2,1,,4,3,2,3,1.46,1,1
+933,1,1,0,1,0,1,1,3,29,25,,44.5,0,12.5,,5,3,3,4,4,4,5,2.25,1,1
+934,1,1,0,0,0,0,1,,24,,14.5,30,0,0,4,3,3,3,3,4,4,3,3.97,1,1
+935,0,1,0,1,0,0,1,,24,,6.5,59,2,5.5,3,3,3,4,3,,,,2.51,1,1
+936,0,0,0,1,0,0,0,5,19,15,9.5,68,0,1,4,3,4,4,5,3,,,3.75,1,1
+937,1,1,1,0,0,0,0,5,12,0,17,56.5,1,1,3,4,2,3,,2,3,3,2.19,0,0
+938,1,1,0,0,0,0,1,1,24,0,,56,0,9,5,4,3,2,3,4,5,4,3.72,1,1
+939,0,0,0,0,1,0,0,4,18,13.5,7,40,2,4.5,1,,2,3,,,,,2.15,1,0
+940,1,0,0,0,0,0,0,4,26,16,30.5,48,0,4.5,4,4,3,3,2,3,3,5,3.4,1,1
+941,0,0,0,0,0,1,0,4,15,6,6.5,48.5,,11,3,4,,3,2,3,,,2.35,1,1
+942,1,1,0,0,0,1,0,5,26,0,11,51,0,1,,3,3,4,3,3,4,2,3.22,1,1
+943,0,0,0,1,0,0,0,4,24,25,6,,1,6.5,3,3,2,4,3,4,,,2.43,1,1
+944,0,1,0,1,0,0,0,5,18,0,26,,0,5,3,4,2,2,3,3,,,3.68,1,1
+945,0,0,0,0,0,0,0,4,26,0,5,57,0,8,3,2,3,2,2,2,,,3.66,1,1
+946,0,1,0,0,0,0,0,4,19,28,11.5,49,0,7.5,3,1,2,3,,3,,,2.18,1,1
+947,0,0,1,0,0,0,1,1,19,,19.5,61.5,1,3.5,,,4,2,5,5,,,1.73,0,0
+948,0,1,0,1,0,0,0,4,26,0,7.5,57.5,0,11,5,,,5,3,4,,,3.21,1,1
+949,0,1,0,0,0,0,0,4,27,0,8,51.5,2,4.5,2,3,2,4,,3,,,2.83,1,1
+950,0,1,0,0,0,0,0,4,22,0,,55.5,0,11,3,3,3,4,3,3,,,3.58,1,1
+951,1,0,0,1,0,1,0,4,26,0,22,54.5,0,5.5,3,3,3,4,4,,2,3,3.23,1,1
+952,1,1,0,0,0,0,0,4,25,24.5,24.5,54,,3,4,,5,5,5,5,5,4,3.61,1,1
+953,0,0,0,0,0,0,0,5,12,0,2,39,2,0,1,1,1,3,4,5,,,1.74,0,0
+954,0,0,1,0,0,0,1,2,20,0,,43,,,4,4,4,3,5,4,,,2.68,1,1
+955,0,0,0,0,0,1,1,3,32,13,9.5,52.5,1,0.5,4,4,4,3,3,3,,,2.69,1,1
+956,1,1,0,0,0,0,0,4,20,0,11.5,38.5,0,5.5,3,2,3,2,3,3,2,2,3.08,1,1
+957,0,1,0,0,0,0,0,5,16,0,,61,,5,4,,5,2,1,2,,,2.95,1,1
+958,1,1,0,0,0,0,1,3,18,0,20,44,0,7,2,4,3,,,3,2,2,2.89,1,1
+959,0,0,0,0,1,1,1,3,31,29.5,10,40,0,5,,2,1,2,1,2,,,2.35,1,1
+960,1,1,0,0,1,0,0,4,20,0,10.5,46,0,3,3,1,1,3,3,3,3,3,3.4,1,1
+961,0,0,0,0,0,1,0,4,18,0,6,48,0,1,4,4,3,5,3,5,,,3.1,1,1
+962,1,1,0,0,0,0,0,4,24,12.5,21.5,36.5,2,3.5,3,2,3,5,5,4,3,4,2.62,1,1
+963,1,0,0,0,0,1,1,3,21,0,4.5,38,2,2.5,3,2,2,2,2,2,3,3,2.92,1,1
+964,1,0,0,0,1,0,1,3,15,,25,38,0,,2,3,3,2,,3,3,2,2.13,0,0
+965,1,0,0,0,0,0,1,2,20,,21.5,43.5,1,13.5,4,4,5,3,4,4,4,4,3.35,1,1
+966,0,0,0,1,0,1,0,5,24,0,10,56.5,0,11.5,5,3,4,5,5,5,,,3.7,1,1
+967,0,1,0,1,0,1,1,,17,,5.5,54.5,0,2.5,3,4,3,4,4,4,,,2.5,0,0
+968,0,1,0,0,0,0,0,4,24,25.5,2,37.5,0,2.5,,3,3,3,3,,,,2.27,1,1
+969,0,0,0,1,0,0,1,2,19,,2.5,60.5,1,4.5,3,3,3,,1,2,,,2.75,0,0
+970,0,0,0,0,0,0,0,4,23,18.5,,46.5,0,6.5,4,3,,,2,4,,,2.81,1,0
+971,1,1,0,0,0,1,1,1,17,0,3,56,0,4,3,1,,2,2,3,2,1,1.51,0,0
+972,0,0,0,0,0,0,0,4,12,0,17.5,66.5,,7.5,2,3,2,5,4,4,,,3.22,1,1
+973,1,0,0,0,0,0,0,4,12,27.5,5,46.5,0,11,3,2,2,3,4,2,3,3,2.08,0,0
+974,1,0,1,0,0,0,1,3,22,0,9.5,47.5,0,0,2,2,,2,3,3,2,4,2.67,1,1
+975,1,1,0,0,0,0,0,5,26,24.5,6.5,54,0,0,2,4,3,2,2,3,3,3,3.06,1,1
+976,0,1,0,0,0,0,0,4,25,0,18.5,58.5,2,,3,3,2,3,,3,,,2.56,0,0
+977,0,1,0,1,0,0,1,2,28,21,5.5,38.5,0,12.5,3,2,1,3,3,4,,,2.97,1,1
+978,1,1,0,0,1,1,0,,22,0,4,50.5,0,2,1,2,3,2,1,2,2,3,3.11,1,1
+979,1,0,0,0,0,1,1,3,16,0,,47,2,5.5,3,2,4,2,2,3,3,2,1.67,0,0
+980,0,1,0,0,0,0,1,3,26,0,,41,1,3.5,3,3,,4,3,,,,2.21,1,1
+981,1,1,0,1,0,0,0,4,18,0,16,56,0,2.5,4,2,4,4,3,3,2,3,3.18,0,0
+982,0,0,1,0,0,1,0,5,16,0,9,47,2,4,3,,3,2,3,3,,,1.9,0,0
+983,0,1,0,0,0,0,0,4,19,,13.5,,2,3,2,,2,3,3,3,,,2.87,0,0
+984,0,1,0,0,1,0,1,3,19,0,1,37.5,1,10.5,2,3,3,2,1,2,,,2.95,0,0
+985,1,0,0,0,0,1,1,2,21,0,12.5,34.5,0,7.5,3,5,4,2,1,2,3,1,3.61,1,1
+986,0,0,0,1,0,0,1,2,26,0,,56,1,5,3,3,4,,2,3,,,1.96,0,0
+987,0,1,0,0,0,0,0,4,30,11.5,14,52.5,2,4.5,4,5,3,3,4,4,,,2.7,0,0
+988,0,0,0,0,0,0,1,2,21,29,15,,0,7.5,4,5,4,3,,2,,,2.62,1,0
+989,0,1,0,0,0,1,1,,24,,6.5,55,0,0,3,5,4,4,4,5,,,3.92,1,1
+990,1,0,0,1,0,1,0,4,19,20.5,6.5,40.5,0,10,,4,3,2,2,,4,2,2.41,0,0
+991,1,1,0,0,0,1,1,1,24,,,69,0,0,4,3,3,4,3,4,4,4,3.35,1,1
+992,0,0,0,0,0,1,1,3,29,,18.5,62.5,0,9.5,,4,5,3,4,5,,,3.8,1,1
+993,1,1,0,0,1,1,1,3,22,0,11,58,2,3,2,,4,3,4,2,3,2,2.95,0,0
+994,1,0,0,1,0,0,0,4,32,0,12.5,,0,3.5,2,2,2,4,2,3,3,3,3.86,1,1
+995,1,1,0,0,0,0,0,5,22,21,3.5,47,0,10.5,3,,,3,3,3,3,3,3.44,1,1
+996,0,1,0,0,0,0,0,4,25,,27,,0,8,3,,,4,5,5,,,2.74,1,1
+997,1,1,0,0,0,0,0,4,12,0,,51.5,1,4.5,3,3,3,4,3,3,2,3,2.43,1,1
+998,0,1,0,0,0,1,0,5,30,,3.5,62,1,6,5,4,4,3,3,2,,,3.16,1,1
+999,1,1,0,0,0,1,1,2,27,0,13.5,54.5,1,,2,3,2,2,4,3,4,2,3.52,1,1
+1000,0,0,0,0,0,1,1,2,23,24,27,38,0,7.5,4,3,3,3,5,4,,,2.31,1,1</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), nf=(x,d=2)=>x==null||!isFinite(x)?'–':x.toFixed(d).replace(/^-(?=0\.?0*$)/,'').replace('-','−');
+const pf=p=>p<.001?'p < 0.001':'p = '+p.toFixed(3), pct=x=>(100*x).toFixed(1)+'%', cm=n=>n.toLocaleString('en-US');
+
+// ── Data ──
+const lines=$('csv').textContent.trim().split('\n'), cols=lines[0].split(',');
+const D=lines.slice(1).map(l=>{const o={};l.split(',').forEach((v,i)=>o[cols[i]]=v===''?null:+v);return o});
+const YN={0:'No',1:'Yes'}, FREQ={1:'Never',2:'Rarely',3:'Sometimes',4:'Often',5:'Very often'};
+const V={
+ id:{n:'Student identifier',k:'id',r:'1 to 1,000',d:'One number per student. Use it to find a record. Leave it out of every analysis.'},
+ seminar:{n:'Seminar',w:['students without the seminar','seminar students'],k:'bin',c:{0:'No seminar',1:'Seminar'},r:'0 = No seminar, 1 = Seminar',d:'The main predictor. Students were assigned at random, so apart from chance the two groups should be alike before it began.'},
+ female:{n:'Female',w:['other students','female students'],k:'bin',c:{0:'Not female',1:'Female'},r:'0 = No, 1 = Yes',d:'Whether the student identifies as female.'},
+ black:{n:'Black/African American',k:'bin',c:YN,r:'0 = No, 1 = Yes',d:'One of three race/ethnicity variables. A student with 0 on all three is White, the reference group.'},
+ hispanic:{n:'Hispanic/Latino',k:'bin',c:YN,r:'0 = No, 1 = Yes',d:'One of three race/ethnicity variables. A student with 0 on all three is White, the reference group.'},
+ other:{n:'Another race/ethnicity',k:'bin',c:YN,r:'0 = No, 1 = Yes',d:'One of three race/ethnicity variables. A student with 0 on all three is White, the reference group.'},
+ pell:{n:'Pell grant',w:['students without a Pell grant','Pell students'],k:'bin',c:{0:'No Pell',1:'Pell'},r:'0 = No, 1 = Yes',d:'US government aid for students whose families have low incomes, so researchers often use them as a stand-in for low family income.'},
+ firstgen:{n:'First generation',w:['other students','first-generation students'],k:'bin',c:{0:'Not first gen',1:'First gen'},r:'0 = No, 1 = Yes',d:"1 means that neither parent has a bachelor's degree, the usual four-year university degree."},
+ parent_educ:{n:"Parents' education",k:'ord',c:{1:'Less than HS',2:'High school',3:'Some college',4:"Bachelor's",5:'Graduate'},r:'1 = Less than high school to 5 = Graduate degree',d:'Highest education of either parent. First-generation students always have 1 to 3 and other students 4 or 5.'},
+ act:{n:'ACT score',k:'num',lo:12,hi:36,r:'12 to 36',d:'A US test taken before college. Higher scores suggest stronger preparation. In this file, scores run from 12 to 36.'},
+ work_hrs:{n:'Work hours per week',k:'num',lo:0,hi:40,r:'0 to 40; 0 = not employed',d:'Hours worked for pay, to the nearest half hour.'},
+ studyhrs:{n:'Study hours per week',k:'num',lo:0,hi:40,r:'0 to 40',d:'Hours studied, to the nearest half hour.'},
+ sleephrs:{n:'Sleep hours per week',k:'num',lo:0,hi:80,r:'0 to 80',d:'Hours slept per week. Divide by 7 for hours per night.'},
+ missed_class:{n:'Classes missed per week',k:'ord',c:{0:'Zero',1:'One',2:'Two or more'},lo:0,hi:2,r:'0 = Zero, 1 = One, 2 = Two or more',d:'The value 2 means "two or more," so it is not a true count.'},
+ extracurricular_hrs:{n:'Extracurricular hours per week',k:'num',lo:0,hi:30,r:'0 to 30',d:'Hours in clubs, sports and other activities.'},
+ q1:{n:'Q1 Class discussions',d:'How often do you participate in class discussions?'},
+ q2:{n:'Q2 Works with classmates',d:'How often do you work with classmates outside of class?'},
+ q3:{n:'Q3 Interacts with faculty',d:'How often do you interact with faculty outside of class?'},
+ q4:{n:'Q4 Belonging',d:'How often do you feel that you belong at this institution?'},
+ q5:{n:'Q5 Good fit',d:'How often do you feel this university is right for you?'},
+ q6:{n:'Q6 Committed to finishing',d:'How often do you feel committed to finishing here?'},
+ q7:{n:'Q7 Uses time strategies',d:"How often do you use the seminar's time strategies? Asked only of seminar students."},
+ q8:{n:'Q8 Uses seminar skills',d:'How often do you use seminar skills in your courses? Asked only of seminar students.'},
+ gpa:{n:'First-year GPA',k:'num',lo:0,hi:4,r:'0.00 to 4.00',d:'Average course grades after the first year, from 0 to 4, where 4 is the best. This is the main numeric outcome.'},
+ persist:{n:'Second-year return',k:'bin',c:{0:'Did not return',1:'Returned'},r:'0 = No, 1 = Yes',d:'Whether the student came back for a second year.'},
+ grad6:{n:'Six-year graduation',k:'bin',c:{0:'Did not graduate',1:'Graduated'},r:'0 = No, 1 = Yes',d:'Whether the student graduated within six years.'},
+ eng:{n:'Engagement scale (Q1–Q3)',k:'num',lo:1,hi:5}, adj:{n:'Adjustment scale (Q4–Q6)',k:'num',lo:1,hi:5}
+};
+for(let i=1;i<9;i++)Object.assign(V['q'+i],{k:'ord',c:FREQ,r:'1 = Never to 5 = Very often'});
+const ok=x=>x!=null, mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const vr=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)}, sd=a=>Math.sqrt(vr(a));
+const quant=(a,q)=>{const s=[...a].sort((x,y)=>x-y),h=(s.length-1)*q,l=Math.floor(h);return s[l]+(h-l)*((s[l+1]??s[l])-s[l])};
+const rowMean=(r,ks,min=1)=>{const v=ks.map(k=>r[k]).filter(ok);return v.length>=min&&v.length?mean(v):null};
+const medG=quant(D.map(r=>r.gpa),.5);
+D.forEach(r=>{r.eng=rowMean(r,['q1','q2','q3']);r.adj=rowMean(r,['q4','q5','q6']);r.lowgpa=r.gpa<medG?1:0;
+ r.m1=ok(r.missed_class)?+(r.missed_class===1):null;r.m2=ok(r.missed_class)?+(r.missed_class===2):null});
+
+// ── Statistics ──
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-5.395239384953e-6];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));
+ const cf=(x,a,b)=>{let c=1,d=1-(a+b)*x/(a+1);if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<400;m++){const m2=2*m;let n=m*(b-m)*x/((a+m2-1)*(a+m2));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;n=-(a+m)*(a+b+m)*x/((a+m2)*(a+m2+1));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const e=d*c;h*=e;if(Math.abs(e-1)<1e-12)break}return h};
+ return x<(a+1)/(a+b+2)?bt*cf(x,a,b)/a:1-bt*cf(1-x,b,a)/b}
+const tP=(t,df)=>ibeta(df/(df+t*t),df/2,.5), fP=(f,a,b)=>ibeta(b/(b+a*f),b/2,a/2);
+const tQ=df=>{let l=1,h=20;for(let i=0;i<60;i++){const m=(l+h)/2;tP(m,df)>.05?l=m:h=m}return l};
+const chiP=(x,k)=>{const a=k/2;x/=2;if(x<=0)return 1;let s=1/a,t=s;for(let n=1;n<600;n++){t*=x/(a+n);s+=t;if(t<s*1e-14)break}return Math.max(0,1-s*Math.exp(-x+a*Math.log(x)-lgam(a)))};
+const zP=z=>{z=Math.abs(z);return z>8?0:chiP(z*z,1)};
+function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...r.map((_,j)=>+(i===j))]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];const d=M[c][c];for(let j=0;j<2*n;j++)M[c][j]/=d;for(let r=0;r<n;r++)if(r!==c){const f=M[r][c];if(f)for(let j=0;j<2*n;j++)M[r][j]-=f*M[c][j]}}return M.map(r=>r.slice(n))}
+const cross=(X,w)=>{const k=X[0].length,A=Array.from({length:k},()=>Array(k).fill(0));X.forEach((x,i)=>{const q=w?w[i]:1;for(let a=0;a<k;a++)for(let b=0;b<k;b++)A[a][b]+=q*x[a]*x[b]});return A};
+const mv=(A,v)=>A.map(r=>r.reduce((s,x,i)=>s+x*v[i],0)), XtY=(X,y)=>X[0].map((_,j)=>X.reduce((s,x,i)=>s+x[j]*y[i],0));
+const full=(rows,ks)=>rows.filter(r=>ks.every(k=>ok(r[k])));
+function ols(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]),I=inv(cross(X)),b=mv(I,XtY(X,Y)),n=R.length,df=n-X[0].length;
+ let e=0,t=0;const m=mean(Y);X.forEach((x,i)=>{const f=x.reduce((s,v,j)=>s+v*b[j],0);e+=(Y[i]-f)**2;t+=(Y[i]-m)**2});const se=I.map((r,i)=>Math.sqrt(r[i]*e/df)),q=tQ(df);
+ return{n,b,se,r2:1-e/t,est:b[1],lo:b[1]-q*se[1],hi:b[1]+q*se[1],p:tP(b[1]/se[1],df)}}
+function logit(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]);let b=X[0].map(()=>0),I;
+ for(let it=0;it<30;it++){const m=X.map(x=>1/(1+Math.exp(-x.reduce((s,v,j)=>s+v*b[j],0))));I=inv(cross(X,m.map(p=>p*(1-p))));const st=mv(I,XtY(X,Y.map((v,i)=>v-m[i])));b=b.map((v,i)=>v+st[i]);if(Math.max(...st.map(Math.abs))<1e-9)break}
+ const se=I.map((r,i)=>Math.sqrt(r[i]));return{n:R.length,b,se,est:Math.exp(b[1]),lo:Math.exp(b[1]-1.96*se[1]),hi:Math.exp(b[1]+1.96*se[1]),p:zP(b[1]/se[1])}}
+function ttest(a,b){const n=a.length+b.length-2,s2=((a.length-1)*vr(a)+(b.length-1)*vr(b))/n,se=Math.sqrt(s2*(1/a.length+1/b.length)),d=mean(a)-mean(b),q=tQ(n);return{diff:d,se,lo:d-q*se,hi:d+q*se,t:d/se,p:tP(d/se,n),d:d/Math.sqrt(s2)}}
+const corr=(a,b)=>{const x=mean(a),y=mean(b);let u=0,v=0,w=0;a.forEach((p,i)=>{u+=(p-x)*(b[i]-y);v+=(p-x)**2;w+=(b[i]-y)**2});return u/Math.sqrt(v*w)};
+const pairR=(k,l)=>{const R=full(D,[k,l]);return corr(R.map(r=>r[k]),R.map(r=>r[l]))};
+const alpha=ks=>{let t=0,a=0;ks.forEach(k=>ks.forEach(l=>{const R=full(D,[k,l]),x=R.map(r=>r[k]),y=R.map(r=>r[l]),c=corr(x,y)*sd(x)*sd(y);a+=c;if(k===l)t+=c}));const n=ks.length;return n/(n-1)*(1-t/a)};
+
+// ── Drawing ──
+const B='#2563eb',A2='#d97706',G='#6b7280';
+const W=el=>Math.max(280,Math.min(900,$(el).clientWidth||560));
+const svg=(el,w,h,s,label)=>{$(el).innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${s}</svg>`};
+const T=(x,y,s,o='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="12" fill="${G}" ${o}>${s}</text>`;
+const L=(a,b,c,d,o='stroke="#9ca3af"')=>`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" ${o}/>`;
+const R_=(x,y,w,h,o)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" ${o}/>`;
+const C=(x,y,r,o)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" ${o}/>`;
+const ticks=(a,b,n=5)=>{const s=(b-a)/n,p=10**Math.floor(Math.log10(s)),m=[1,2,2.5,5,10].find(k=>k*p>=s-1e-9)*p,o=[];for(let v=Math.ceil(a/m-1e-9)*m;v<=b+1e-9;v+=m)o.push(+v.toFixed(6));return o};
+const xAxis=(sx,a,b,y,w,label,n=5)=>L(sx(a),y,sx(b),y)+ticks(a,b,n).map(v=>L(sx(v),y,sx(v),y+4)+T(sx(v),y+17,String(v).replace('-','−'),'text-anchor="middle"')).join('')+T((sx(a)+sx(b))/2,y+35,label,'text-anchor="middle"');
+const yAxis=(sy,a,b,x,w,label)=>ticks(a,b,4).map(v=>L(x,sy(v),w,sy(v),'stroke="#eef0f3"')+T(x-6,sy(v)+4,v,'text-anchor="end"')).join('')+T(4,13,label);
+let seed=1;const rng=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
+const box=(k,h,t)=>`<div class="interp-box ${k}" style="margin-bottom:0"><div class="interp-verdict">${h}</div><div class="interp-ctx">${t}</div></div>`;
+
+// ── Terms ──
+const TERMS={demo:['Just like this','Select a dotted word to open its meaning. Select anywhere else to close it.'],gpa:['GPA','Grade point average: course grades averaged on a US scale from 0 to 4, where 4 is the best.'],
+ p:['p-value','If there were truly no difference, how often would chance alone produce one at least this large? Small values make chance a poor explanation. It does not tell you how big or important the difference is.'],
+ ci:['95% interval','A range of plausible values for the true size, given these data. A narrow range means a more certain answer.'],
+ d:["Cohen's d",'The difference measured in standard deviations, so you can compare it across studies. About 0.2 is commonly called small, 0.5 medium and 0.8 large.'],
+ sd:['Standard deviation (SD)','How far values typically are from the average. A larger SD means more spread.'],med0:['Median','The middle value when everyone is lined up in order. Extreme values barely move it.'],mean:['Mean','The ordinary average: add up the values and divide by how many there are.'],
+ half:['Middle half','The range that holds the middle 50% of students. A quarter are below it and a quarter above.'],
+ alpha:["Cronbach's alpha",'How consistently a set of questions goes together, from about 0 to 1. Many researchers look for at least 0.70.'],
+ or:['Odds ratio','Compares the odds of a yes in two groups. 1 means no difference, and above 1 means higher odds.'],eta:['Eta squared','The share of the differences between students that goes with the groups they are in, from 0 to 1.'],
+ F:['F statistic','Compares the differences between groups with the differences inside them. Larger values mean the groups stand further apart.'],chi:['Chi-squared','Measures how far the percentages are from what you would see if the groups were all the same.'],
+ r:['Correlation (r)','How closely two numbers follow a straight line. It runs from −1 through 0 (no line) to 1.'],r2:['r squared','The share of the variation in one variable that a straight line on the other accounts for.'],
+ conf:['Confounder','Something that affects both the thing you are testing and the outcome, so it can create a misleading link.'],med:['Mediator','A step in between: A changes B, and B changes C.'],
+ type:['Variable type','What kind of values a variable holds: yes or no, ordered categories, a number, or just an identifier.'],adj:['Adjusting','Comparing people who are alike on some other variable, so that it cannot explain the difference.']};
+const LT={'p-value':'p','95% interval':'ci',"Cohen's d":'d',SD:'sd',Median:'med0',Mean:'mean','Middle half':'half','Odds ratio':'or','Eta squared':'eta','F statistic':'F','Chi-squared':'chi','Correlation r':'r','r squared':'r2'};
+const tm=(t,k)=>`<button class="term" data-term="${k}">${t}</button>`, lab=l=>LT[l]?tm(l,LT[l]):l;
+const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','status');document.body.append(pop);
+document.addEventListener('click',e=>{const b=e.target.closest('.term');if(!b){pop.hidden=true;return}e.preventDefault();const t=TERMS[b.dataset.term];pop.innerHTML=`<strong>${t[0]}</strong>${t[1]}`;pop.hidden=false;const q=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(12,Math.min(innerWidth-w-12,q.left))+'px';pop.style.top=scrollY+(q.bottom+h+12>innerHeight&&q.top>h+12?q.top-h-8:q.bottom+8)+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.hidden=true});
+
+// ── Task lists ──
+const TASKS=[
+ {t:'Get to know the file',w:'Before you calculate anything, find out what a row is and what each column holds.',s:[['row','Answer the question: what does one row represent?','rowQ'],['cols','Look up three columns by selecting their names in the table.','gridT'],['type','Sort all eight variables by '+tm('type','type')+'.','typeQ']],k:'Each row is one student, and every variable has a type. In tab 4, the types will tell you which method to use.'},
+ {t:'Make sure you can trust the file',w:'Real files contain typing mistakes and gaps. Fix the impossible values in Part A, then find out who did not answer in Part B.',s:[['flag','Try GPA first. It runs from 0 to 4, so type 0 and 4, then flag what falls outside.','cv'],['all','Handle all nine problems: look up each flagged record, decide what to do, try the other variables, and check for repeated IDs.','cv'],['skip','Compare skip rates for two different pairs of groups. Does everyone skip equally often?','mg'],['q7','Decide what to do about the answers missing from Q7.','missQ']],k:'A handful of bad values can badly distort an average. And before you trust a result, ask who is missing from it and why.'},
+ {t:'See what is typical, and what varies',w:'Look at one variable at a time. You are looking for its shape, its center and its spread.',s:[['sum','Choose the best summary for three variables. GPA, study hours and work hours each have a different shape.','dv'],['split','Split one variable into two groups and compare their shapes.','dg'],['mix','Build a scale from Q1 to Q3, then add one of Q4 to Q6. Watch '+tm('alpha','alpha')+' and the note below it.','items']],k:'The shape decides which summary is honest. And several questions about one idea give a steadier score than a single question.'},
+ {t:'Test your hunches',w:'Ask whether two things go together. For each question, choose a method, commit to a prediction, and only then look at the result.',s:[['q1','Did seminar students earn higher grades?','sug'],['q2','Do grades differ with classes missed?','sug'],['q3','Were the two groups alike <em>before</em> the seminar?','sug'],['own','Ask one question of your own.','oy']],k:'You now have the main result. A clear difference can still be small, and only the seminar was assigned at random, so only the seminar result can be read as cause and effect.'},
+ {t:'Find out what the seminar result can and cannot survive',w:'Would the answer change if you compared more similar students? Sometimes that corrects a comparison, and sometimes it spoils one. Read the example, then try both.',s:[['pre','Add pre-college traits, which came <em>before</em> the seminar. Does the estimate move?','blocks'],['post','Add engagement or first-year behaviors, which came <em>after</em> it. Does it move now?','blocks'],['why','Answer the question: what should you leave out?','exQ'],['sel','Move the self-selection slider to at least halfway. What happens to the simple comparison?','sel']],k:'Random assignment is why the simple comparison was fair. Without it, you would have to adjust for whatever drove the choice, and hope you had measured it.'},
+ {t:'Say what you found',w:'See how much luck one study involves, then write a conclusion that a skeptical reader would accept.',s:[['small','Repeat the study with 100 students or fewer, then with all 1,000. How often does each find a difference?','pn'],['chk','Build a conclusion in which claim, evidence and limits are all green.','claim'],['own','Rewrite the draft in your own words.','out']],k:'You have taken a file from first look to a defensible conclusion. The same six steps work on any data: meet, check, describe, compare, explain, conclude.'}];
+const MEM='statssims-explore';let prog={},had=false;try{prog=JSON.parse(localStorage.getItem(MEM)||'{}')||{};had=Object.keys(prog).length>0}catch(e){}
+const doneT=i=>TASKS[i].s.every(q=>prog[i+q[0]]);
+function task(i){const t=TASKS[i],n=t.s.filter(q=>prog[i+q[0]]).length;$('task'+i).innerHTML=`<div class="panel-header" style="margin-bottom:0"><h3>Your Task: ${t.t}</h3><span class="panel-badge">${n} of ${t.s.length} done</span></div><p class="why">${t.w}</p><ul class="steps">${t.s.map(q=>{const o=prog[i+q[0]];return `<li><button data-to="${q[2]}" class="${o?'ok':''}"><i aria-hidden="true">${o?'✓':''}</i><span>${q[1].replace(/<button[^>]*>|<\/button>/g,'')}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${o?' (done)':''}</span></span></button></li>`}).join('')}</ul>${n===t.s.length&&i===5?`<div class="take">${box('very-sig','Finished',t.k)}</div>`:''}`;
+ const b=$('tabs').children[i];if(b)b.textContent=names[i]+(n===t.s.length?' ✓':'');foot(i)}
+function tick(i,k){if(prog[i+k])return;prog[i+k]=1;try{localStorage.setItem(MEM,JSON.stringify(prog))}catch(e){}task(i)}
+function foot(i){if(doneT(i)){const n=document.querySelector(`[data-t="${i}"] .next`);if(n){let d=n.previousElementSibling;if(!d||!d.classList.contains('take2')){d=document.createElement('div');d.className='take2';d.style.marginBottom='12px';n.before(d)}d.innerHTML=box('very-sig','Task complete. What to take with you',TASKS[i].k)}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const c=$(b.dataset.to).closest('.card')||$(b.dataset.to);c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600)});
+
+// ── Multiple choice ──
+function mcq(el,q,opts,row,win){const h=$(el);h.innerHTML=`<div class="q">${q}</div><div class="opts${row?' row':''}">${opts.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+ h.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=opts[b.dataset.i];h.querySelectorAll('.opts button').forEach(x=>x.classList.remove('wrong','right'));b.classList.add(o[1]?'right':'wrong');h.querySelector('.fb').innerHTML=box(o[1]?'sig':'marginal',o[1]?'Yes':'Not quite',o[2]);if(o[1]&&win)win()}}
+
+// ── Tabs ──
+const names=['1. Meet','2. Check','3. Describe','4. Compare','5. Explain','6. Conclude'];let tab=0;const draw=[];
+$('tabs').innerHTML=names.map((n,i)=>`<button class="tab-btn${i?'':' active'}" data-go="${i}">${n}</button>`).join('')+'<span class="tab-hint">Work from left to right.</span>';
+$('wipe').onclick=()=>{prog={};try{localStorage.removeItem(MEM)}catch(e){}TASKS.forEach((_,i)=>task(i));document.querySelectorAll('.take2').forEach(d=>d.remove())};
+TASKS.forEach((_,i)=>task(i));
+if(had)$('task0').insertAdjacentHTML('beforebegin','<p class="lead">Welcome back. Your ticks were kept, but the activities start fresh.</p>');
+function go(i){tab=i;document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==i);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-current',j===i?'step':'false')});const tb=$('tabs').children[i];$('tabs').scrollLeft=tb.offsetLeft-60;draw[i]()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(+b.dataset.go);if(b.classList.contains('next'))$('tabs').scrollIntoView()}});
+[['btnGuide','guideSection'],['btnRef','refCard']].forEach(([b,s])=>$(b).onclick=()=>{const o=$(s).classList.toggle('open');$(b).setAttribute('aria-expanded',o);if(o&&b==='btnRef')$(s).scrollIntoView({block:'start'})});
+document.querySelectorAll('[data-sim]').forEach(a=>{const id=a.dataset.sim;a.href=id+'.html';a.onclick=e=>{if(window.parent!==window){e.preventDefault();window.parent.postMessage({type:'statssims-open',id},'*')}}});
+
+// ══ 1 Meet ══
+let col='seminar',row0=0;const seenC=new Set();const disp=(k,v)=>!ok(v)?'.':k==='gpa'?v.toFixed(2):v;
+function grid(){$('gridT').innerHTML='<thead><tr>'+cols.map(c=>`<th><button data-c="${c}" class="${c===col?'on':''}">${c}</button></th>`).join('')+'</tr></thead><tbody>'+D.slice(row0,row0+8).map(r=>'<tr>'+cols.map(c=>`<td class="${c===col?'on':''} ${ok(r[c])?'':'na'}">${disp(c,r[c])}</td>`).join('')+'</tr>').join('')+'</tbody>';
+ const v=V[col],m=D.filter(r=>!ok(r[col])).length;
+ $('dict').innerHTML=`<div class="panel-header"><h3>${v.n}</h3><span class="panel-badge">${col}</span></div><p class="lead" style="margin-top:0">${v.d}</p><div class="metric-grid"><div class="metric" style="grid-column:span 2"><div class="metric-label">Allowed values</div><div style="font-size:.86rem;font-weight:700;margin-top:2px">${v.r}</div></div><div class="metric"><div class="metric-label">Students with a value</div><div class="metric-value">${cm(1000-m)}</div></div><div class="metric"><div class="metric-label">Missing</div><div class="metric-value">${pct(m/1000)}</div></div></div>`}
+$('gridT').onclick=e=>{const b=e.target.closest('[data-c]');if(b){seenC.add(b.dataset.c);if(seenC.size>=3)tick(0,'cols');const s=$('gridT').parentNode.scrollLeft;col=b.dataset.c;grid();$('gridT').parentNode.scrollLeft=s}};
+$('rowsNew').onclick=()=>{row0=Math.floor(Math.random()*992);grid()};
+mcq('rowQ','What does one row of this file represent?',[['One student',1,'Each row is one student, and each column is one variable. "n" will always count students.'],['One seminar class',0,'Look at the id column. Every row has its own student number.'],['One university',0,'All the students attend the same university. Rows describe something smaller.'],['One semester',0,'Each student appears once, with first-year GPA and later outcomes side by side.']],0,()=>tick(0,'row'));
+const KN={id:'Identifier',bin:'Yes/no',ord:'Ordered categories',num:'Number'};
+const TQ=[['seminar','Only two values are possible: took it or did not.'],['gpa','GPA is measured on a scale where differences have meaning: 3.5 is 0.5 above 3.0.'],['parent_educ',"The values have an order, but the step from 1 to 2 need not equal the step from 4 to 5."],['missed_class','The value 2 stands for "two or more," so these are ordered categories, not a count.'],['id','It only names a student. An average id means nothing.'],['studyhrs','Hours can be added, averaged and compared.'],['q4','The answers run from never to very often. A single item is ordered categories; averaging several items gives something closer to a number.'],['persist','The student returned or did not.']];
+let tq=0,tr=0,first=true;
+function typeQ(){$('typeBadge').textContent=tq<TQ.length?`${tq+1} of ${TQ.length}`:'Done';if(tq>=TQ.length){tick(0,'type');$('typeQ').innerHTML=box('sig',`${tr} of ${TQ.length} right on the first try`,'You will use these types in tab 4, where they decide which method fits.')+'<button style="width:100%;margin-top:10px" id="tqAgain">Start over</button>';$('tqAgain').onclick=()=>{tq=tr=0;typeQ()};return}
+ const [k,why]=TQ[tq];first=true;$('typeQ').innerHTML=`<div class="q">${V[k].n}<br><span style="font-weight:400;color:var(--muted);font-size:.82rem">Values: ${V[k].r}</span></div><div class="opts row">${Object.keys(KN).map(t=>`<button data-k="${t}">${KN[t]}</button>`).join('')}</div><div class="fb" aria-live="polite"></div><button class="btn-primary" style="width:100%;margin-top:10px" id="tqNext" disabled>Next variable</button>`;
+ $('typeQ').querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=b.dataset.k===V[k].k;if(r&&first)tr++;first=false;b.classList.add(r?'right':'wrong');$('typeQ').querySelector('.fb').innerHTML=r?box('sig','Yes, '+KN[V[k].k].toLowerCase(),why):box('marginal','Not quite','Look at the values it can take, and ask whether adding or averaging them would mean anything.');if(r){$('typeQ').querySelectorAll('.opts button').forEach(x=>x.disabled=true);$('tqNext').disabled=false;if(tq===TQ.length-1)$('tqNext').textContent='Finish'}};
+ $('tqNext').onclick=()=>{tq++;typeQ()}}
+function frame(){const w=W('frame'),nar=w<520,bx=(x,y,bw,bh,t,ls)=>R_(x,y,bw,bh,'rx="8" fill="#eff6ff" stroke="#bfdbfe"')+`<text x="${x+bw/2}" y="${y+20}" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2937">${t}</text>`+ls.map((l,i)=>T(x+bw/2,y+38+i*16,l,'text-anchor="middle"')).join('');
+ const ar=(a,b,c,d)=>L(a,b,c,d,'stroke="#2563eb" stroke-width="2" marker-end="url(#ah)"'),df='<defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#2563eb"/></marker></defs>';
+ if(nar){const m=w/2;svg('frame',w,372,df+bx(0,0,m-8,112,'Traits',['ACT, Pell','First generation','Parent education','Sex, race/ethnicity'])+bx(m+8,0,m-8,112,'Seminar',['Assigned','at random'])+ar(m/2,112,m-30,146)+ar(m*1.5,112,m+30,146)+bx(m-95,150,190,96,'First year',['Engagement','Adjustment','GPA'])+ar(m,246,m,280)+bx(m-95,284,190,80,'College success',['Second-year return','Graduation']),'Traits and seminar lead to the first year, which leads to college success');return}
+ const b=(w-100)/3,x2=b+50,x3=2*b+100;svg('frame',w,226,df+bx(0,2,b,112,'Pre-college traits',['ACT, Pell','First generation','Parent education','Sex, race/ethnicity'])+bx(0,152,b,68,'Seminar',['Assigned at random'])+bx(x2,62,b,96,'First year',['Engagement','Adjustment','GPA'])+bx(x3,70,b,80,'College success',['Second-year return','Graduation'])+ar(b,58,x2-3,96)+ar(b,184,x2-3,126)+ar(x2+b,110,x3-3,110),'Traits and seminar lead to the first year, which leads to college success')}
+draw[0]=()=>{grid();frame()};typeQ();
+
+// ══ 2 Check ══
+const PL=[[82,'gpa',37.8],[421,'gpa',32.6],[300,'act',72],[733,'work_hrs',100],[905,'studyhrs',-6.5],[150,'sleephrs',475],[512,'sleephrs',585],[268,'missed_class',7]];
+const raw=D.map(r=>({...r})),done=new Set();PL.forEach(([i,k,b])=>raw[i-1][k]=b);const DUP=[145,388,702];let dupLeft=true;let rows2=[...raw,...DUP.map(i=>({...raw[i-1],copy:1}))];const orig=rows2.map(r=>({...r}));
+const CV=['gpa','act','work_hrs','studyhrs','sleephrs','extracurricular_hrs','missed_class'];$('cv').innerHTML=CV.map(k=>`<option value="${k}">${V[k].n}</option>`).join('');let flags=[],looked={};
+function errs(){const n=done.size+(dupLeft?0:1);$('errBadge').textContent=`${n} of ${PL.length+1} problems handled`;return n}
+function strip(){const k=$('cv').value,v=rows2.map(r=>r[k]).filter(ok),w=W('strip'),h=130,a=Math.min(0,...v),b=Math.max(...v)*1.02,sx=x=>14+(x-a)/(b-a)*(w-34),r=rng(7);
+ svg('strip',w,h,rows2.filter(r=>ok(r[k])).map(q=>{const f=flags.includes(q);return C(sx(q[k]),48+(r()-.5)*56,f?5:2.6,`fill="${f?'#dc2626':B}" fill-opacity="${f?1:.35}"`)}).join('')+xAxis(sx,a,b,92,w,V[k].n),`Every value of ${V[k].n}`);
+ const o=orig.map(r=>r[k]).filter(ok);$('mRaw').textContent=nf(mean(o));$('mNow').textContent=nf(mean(v));$('sRaw').textContent=nf(sd(o));$('sNow').textContent=nf(sd(v));$('cvRule').textContent='Allowed values: '+V[k].r;errs()}
+function flagT(){const k=$('cv').value;$('flagged').innerHTML=flags.length?`<div class="scroll" style="margin-top:10px"><table><thead><tr><th>Student</th><th>Value in file</th><th>Source record</th><th>Your decision</th></tr></thead><tbody>${flags.slice(0,12).map((r,i)=>{const t=D[r.id-1][k],l=looked[r.id+k];return `<tr><td>${r.id}${r.copy?' (copy)':''}</td><td>${r[k]}</td><td>${l?t:`<button data-look="${i}">Look up</button>`}</td><td>${!l?'':r[k]===t?`Record matches <button data-keep="${i}">Keep it</button>`:`<button data-fix="${i}">Correct to ${t}</button> <button data-na="${i}">Set to missing</button>`}</td></tr>`}).join('')}</tbody></table></div>${flags.length>12?`<p class="see">Showing 12 of ${flags.length} flagged values.</p>`:''}`:''}
+function fresh2(){flags=[];$('flagFb').innerHTML='';$('lo').value=$('hi').value='';flagT();strip()}
+$('cv').onchange=fresh2;
+$('flagBtn').onclick=()=>{const k=$('cv').value,lo=parseFloat($('lo').value),hi=parseFloat($('hi').value),v=V[k];if(isNaN(lo)||isNaN(hi)||lo>=hi){$('flagFb').innerHTML=box('marginal','Set both limits first','The allowed values are listed under the variable name. For GPA, type 0 and 4.');return}
+ flags=rows2.filter(r=>ok(r[k])&&(r[k]<lo||r[k]>hi));const exact=lo===v.lo&&hi===v.hi;if(exact&&flags.length)tick(1,'flag');
+ $('flagFb').innerHTML=flags.length?(exact?box('not-sig',`${flags.length} impossible ${flags.length>1?'values':'value'}`,'These cannot be right. Look up the source record before you decide.'):box('marginal',`${flags.length} flagged, but check your limits`,`The allowed range is ${v.r.split(';')[0]}. Narrower limits flag real students; wider ones miss errors.`)):(exact?box('sig','Nothing outside the range','A range check only finds impossible values. A wrong value that is still possible would pass.'):box('marginal','Nothing flagged, but check your limits',`The allowed range is ${v.r.split(';')[0]}.`));flagT();strip();if(innerWidth<=900&&flags.length)$('strip').scrollIntoView({block:'start'})};
+$('flagged').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=$('cv').value,g=n=>b.dataset[n]!==undefined?flags[+b.dataset[n]]:null;let r;
+ if(r=g('look')){looked[r.id+k]=1;flagT();return}
+ if(r=g('keep')){flags=flags.filter(x=>x!==r);$('flagFb').innerHTML=box('sig','Kept, and rightly so','The value is unusual but real. Being far from the others is not a reason to delete it.')}
+ if(r=g('fix')){r[k]=D[r.id-1][k];flags=flags.filter(x=>x!==r);done.add(r.id+k);$('flagFb').innerHTML=box('sig','Corrected','You replaced it with the value in the source record. In a real project, note the change.')}
+ if(r=g('na')){r[k]=null;flags=flags.filter(x=>x!==r);done.add(r.id+k);$('flagFb').innerHTML=box('marginal','Set to missing','That is safe, but the record had the right value, so you lost an answer you could have kept.')}
+ flagT();strip();if(errs()===PL.length+1)allOk()};
+function allOk(){tick(1,'all');$('flagFb').innerHTML=box('very-sig','All nine problems handled','Compare the mean and SD before and after. A few bad values can change both a great deal. The other tabs use the clean file.')}
+$('dupBtn').onclick=()=>{if(!dupLeft)return;$('dupFb').innerHTML=`IDs ${DUP.join(', ')} appear twice, and both copies match. <button id="dupFix" style="margin-top:6px;width:100%">Remove the second copies</button>`;$('dupFix').onclick=()=>{dupLeft=false;rows2=rows2.filter(r=>!r.copy);flags=flags.filter(r=>!r.copy);$('dupFb').textContent='Removed. The file has 1,000 students again.';flagT();strip();if(errs()===PL.length+1)allOk()}};
+const MISS=cols.filter(c=>D.some(r=>!ok(r[c])));
+$('mv').innerHTML=MISS.map(k=>`<option value="${k}">${V[k].n}</option>`).join('');$('mv').value='studyhrs';
+function missP(){const w=W('missBars'),lw=Math.min(210,w*.58),h=MISS.length*24+8,mx=.56,s=x=>x/mx*(w-lw-52),cur=$('mv').value;
+ svg('missBars',w,h,MISS.map((k,i)=>{const p=D.filter(r=>!ok(r[k])).length/1000,y=i*24+4;return T(lw-8,y+13,V[k].n,`text-anchor="end" ${k===cur?'font-weight="700" style="fill:#1f2937"':''}`)+R_(lw,y,s(p),17,`rx="3" fill="${p>.4?A2:B}" fill-opacity="${k===cur?1:.55}"`)+T(lw+s(p)+6,y+13,pct(p))}).join(''),'Percent missing for each variable');
+ const g=$('mg').value,nm={lowgpa:{0:'Higher GPA',1:'Lower GPA'}}[g]||V[g].c,sk=[1,0].map(j=>{const R=D.filter(r=>r[g]===j);return{n:R.length,m:R.filter(r=>!ok(r[cur])).length,l:nm[j]}}),w2=W('skipBars'),lw2=105,s2=x=>x*(w2-lw2-60)/Math.max(.2,...sk.map(q=>q.m/q.n));
+ svg('skipBars',w2,72,sk.map((q,i)=>T(lw2-8,i*32+23,q.l,'text-anchor="end"')+R_(lw2,i*32+8,s2(q.m/q.n),22,`rx="3" fill="${i?G:B}"`)+T(lw2+s2(q.m/q.n)+6,i*32+23,pct(q.m/q.n))).join(''),'Skip rate in each group');
+ const [a,b]=sk,p=(a.m+b.m)/(a.n+b.n),z=(a.m/a.n-b.m/b.n)/Math.sqrt(p*(1-p)*(1/a.n+1/b.n)),sig=zP(z)<.05;
+ $('skipFb').innerHTML=(cur==='q7'||cur==='q8')?box('not-sig','Not a skipped question','Only seminar students were asked. Every gap belongs to a student with nothing to answer, so study this item for seminar students only.'):sig?box('marginal',`${g==='lowgpa'?(a.m/a.n>b.m/b.n?'Lower-GPA students':'Higher-GPA students'):cap(V[g].w[a.m/a.n>b.m/b.n?1:0])} skipped more often`,'The students who answered do not mirror the whole class. A result that uses this question leans toward those who answered.'):box('not-sig','No clear difference in skipping','On this comparison, the students who answered look like the ones who did not. Another comparison might differ.')}
+const cmpd=new Set(['firstgen']);$('mv').onchange=$('mg').onchange=()=>{missP();cmpd.add($('mg').value);if(cmpd.size>1)tick(1,'skip')};
+$('hint').onclick=()=>{const l=CV.map(k=>[k,PL.filter(([i,q])=>q===k&&!done.has(i+k)).length]).filter(q=>q[1]);$('hintT').textContent=l.length?'Impossible values are left in: '+l.map(q=>`${V[q[0]].n} (${q[1]})`).join(', ')+'.'+(dupLeft?' Some IDs are also repeated.':''):dupLeft?'Only the repeated IDs are left. Use the button below.':'Nothing is left to find.'};
+mcq('missQ','About half the answers to Q7 are missing. What should you do?',[['Fill them in with the average',0,'That would invent answers for students who never took the seminar.'],['Analyze Q7 for seminar students only',1,'The other students were never asked, so there is no answer to recover.'],['Drop every student without a Q7 answer from all analyses',0,'That would remove the whole comparison group and leave no way to judge the seminar.']],0,()=>tick(1,'q7'));
+draw[1]=()=>{strip();flagT();missP()};
+
+// ══ 3 Describe ══
+const DV=['gpa','studyhrs','work_hrs','act','sleephrs','extracurricular_hrs','eng','adj','missed_class','parent_educ','seminar','persist','grad6'];$('dv').innerHTML=DV.map(k=>`<option value="${k}">${V[k].n}</option>`).join('');
+let lastDV='';
+function hist(){const k=$('dv').value,g=$('dg').value===k?'':$('dg').value,v=V[k],w=W('hist'),h=300,num=v.k==='num',base=h-48;
+ const all=D.filter(r=>ok(r[k])),gr=g?[0,1].map(j=>({l:V[g].c[j],a:all.filter(r=>r[g]===j).map(r=>r[k]),f:j?B:A2})):[{l:'Everyone',a:all.map(r=>r[k]),f:B}];
+ $('dTitle').textContent=v.n;$('dBadge').textContent=`${cm(all.length)} students`;$('binBox').hidden=!num;let s='';
+ if(num){const nb=+$('bins').value;$('binsVal').textContent=nb+' bars';const a=v.lo,b=v.hi,bw=(b-a)/nb,cnt=gr.map(q=>{const c=Array(nb).fill(0);q.a.forEach(x=>c[Math.min(nb-1,Math.floor((x-a)/bw+1e-9))]++);return c.map(x=>100*x/q.a.length)}),mx=Math.max(...cnt.flat())*1.12,sx=x=>44+(x-a)/(b-a)*(w-58),sy=y=>base-y/mx*(base-28);
+  s=yAxis(sy,0,mx,44,w-14,'Percent of students')+cnt.map((c,j)=>c.map((y,i)=>R_(sx(a+i*bw)+.5,sy(y),sx(a+bw)-sx(a)-1,base-sy(y),`fill="${gr[j].f}" fill-opacity="${g?.5:.7}"`)).join('')).join('')+xAxis(sx,a,b,base,w,v.n)
+   +gr.map(q=>L(sx(mean(q.a)),24,sx(mean(q.a)),base,`stroke="${g?q.f:'#dc2626'}" stroke-width="2.5"`)+L(sx(quant(q.a,.5)),24,sx(quant(q.a,.5)),base,`stroke="${g?q.f:'#1f2937'}" stroke-width="2" stroke-dasharray="5 4"`)).join('')}
+ else{const ks=Object.keys(v.c),gw=(w-58)/ks.length,ps=gr.map(q=>ks.map(c=>100*q.a.filter(x=>x==c).length/q.a.length)),mx=Math.max(...ps.flat())*1.15,sy=y=>base-y/mx*(base-28),bw=gw*.7/gr.length;
+  s=yAxis(sy,0,mx,44,w-14,'Percent of students')+L(44,base,w-14,base)+ks.map((c,i)=>T(44+gw*(i+.5),base+18,w<480&&ks.length>3?c:v.c[c],'text-anchor="middle"')+gr.map((q,j)=>{const x=44+gw*(i+.15)+j*bw;return R_(x,sy(ps[j][i]),bw-2,base-sy(ps[j][i]),`rx="3" fill="${q.f}" fill-opacity=".75"`)+T(x+bw/2-1,sy(ps[j][i])-5,ps[j][i].toFixed(0)+'%','text-anchor="middle"')}).join('')).join('')}
+ svg('hist',w,h,s,'Distribution of '+v.n);
+ const key=num?(g?'Solid lines are means and dashed lines are medians.':'<span style="color:#dc2626">Red line: mean.</span> Dashed line: median.'):'';
+ const leg=(g?gr.map(q=>`<span style="color:${q.f==A2?'#b45309':q.f};font-weight:700">■ ${q.l}</span>`).join(' &nbsp; ')+' &nbsp; ':'')+key;
+ const M=(l,x)=>`<div class="metric"><div class="metric-label">${lab(l)}</div><div class="metric-value">${x}</div></div>`;
+ $('dStats').innerHTML=`<div class="see" style="grid-column:1/-1;margin:0">${leg}</div>`+(num?gr.map(q=>(g?`<div style="grid-column:1/-1;font-weight:700;font-size:.82rem">${q.l} (${cm(q.a.length)})</div>`:'')+M('Mean',nf(mean(q.a)))+M('Median',nf(quant(q.a,.5)))+M('SD',nf(sd(q.a)))+(g?'':M('Middle half',nf(quant(q.a,.25),1)+' to '+nf(quant(q.a,.75),1))+M('Range',nf(Math.min(...q.a),k==='gpa'?2:1)+' to '+nf(Math.max(...q.a),k==='gpa'?2:1))+M('Missing',1000-all.length))).join(''):'');
+ if(k!==lastDV){lastDV=k;const a=gr.flatMap(q=>q.a),sk=num?a.reduce((t,x)=>t+((x-mean(a))/sd(a))**3,0)/a.length:0,z=num?a.filter(x=>x===0).length/a.length:0;
+  const best=!num?2:z>.25?3:Math.abs(sk)>.8?1:0;
+  const why=['The values are roughly balanced around the center, so the mean and SD describe them well.','A long tail pulls the mean away from the typical student. The median and middle half resist it.','These are categories. Report the percent in each one.',`About ${Math.round(z*100)}% of students are at zero and the rest form a separate hump. Report the percent at zero, then describe the others on their own.`];
+  mcq('sumQ','Which summary fits this variable best?',['Mean and SD','Median and middle half','Percent in each category','Percent at zero, then the rest'].map((o,i)=>[o,i===best,i===best?why[best]:!num?why[2]:i===2?'This variable is a number, so categories would throw away detail.':best===3?'Look at the bar at zero. One center cannot describe two separate groups.':i===3?'There is no large separate group at zero here.':best===1?'Compare the mean with the median. A long tail has separated them.':'That would work, but there is no long tail here, so the mean and SD use more of the information.']),0,()=>{sumOk.add(k);if(sumOk.size>=3)tick(2,'sum')})}}
+const sumOk=new Set();
+['dv','dg','bins'].forEach(i=>$(i).oninput=()=>{hist();if($('dg').value&&$('dg').value!==$('dv').value)tick(2,'split')});
+const Q6=['q1','q2','q3','q4','q5','q6'];$('items').innerHTML=Q6.map((q,i)=>`<label class="ck"><input type="checkbox" value="${q}" ${i<3?'checked':''}><span><strong>${q.toUpperCase()}</strong> ${V[q].d}</span></label>`).join('');
+const RM=Q6.map(a=>Q6.map(b=>pairR(a,b)));
+function scale(){const on=[...$('items').querySelectorAll('input:checked')].map(i=>i.value);$('minA').max=Math.max(1,on.length);const mn=Math.min(+$('minA').value,Math.max(1,on.length));$('minAVal').textContent=`At least ${mn} of ${on.length} items`;
+ const w=W('heat'),lw=w<480?34:170,c=Math.min(64,(w-lw-6)/6),h=c*.72,o=26;
+ svg('heat',w,o+h*6+4,Q6.map((q,j)=>T(lw+c*(j+.5),17,q.toUpperCase(),`text-anchor="middle" ${on.includes(q)?'font-weight="700" style="fill:#1e40af"':''}`)).join('')+Q6.map((a,i)=>T(lw-8,o+h*(i+.6),w<480?a.toUpperCase():V[a].n,`text-anchor="end" ${on.includes(a)?'font-weight="700" style="fill:#1e40af"':''}`)+Q6.map((b,j)=>{const r=RM[i][j];return i===j?R_(lw+c*j+1,o+h*i+1,c-2,h-2,'fill="#f3f4f6"'):R_(lw+c*j+1,o+h*i+1,c-2,h-2,`fill="${B}" fill-opacity="${(r*1.15).toFixed(2)}"`)+`<text x="${lw+c*(j+.5)}" y="${o+h*(i+.6)}" text-anchor="middle" font-size="12" font-weight="700" fill="${r>.42?'#fff':'#1f2937'}">${r.toFixed(2)}</text>`}).join('')).join(''),'Correlations among the six survey items');
+ $('scBadge').textContent=on.length+' items chosen';const a=on.length>1?alpha(on):null;$('alphaV').textContent=a==null?'–':a.toFixed(2);$('scoreN').textContent=on.length?cm(D.filter(r=>rowMean(r,on,mn)!=null).length):'–';
+ const e=on.filter(q=>q<'q4').length,s=on.length-e;
+ $('scFb').innerHTML=on.length<2?box('not-sig','Choose at least two items','Alpha compares items with one another.'):e&&s?box('marginal','These items mix two ideas',`Alpha is ${a.toFixed(2)}${a>=.7?', which looks acceptable, but':'.'} Q1 to Q3 ask about engagement and Q4 to Q6 about adjustment. The items correlate more strongly within each set. Alpha cannot tell you that a scale measures one thing.`):on.length===3?box('sig',`${e?'Engagement':'Adjustment'} scale, alpha ${a.toFixed(2)}`,'The three items ask about one idea and go together well. Requiring more answers gives steadier scores for fewer students.'):box('not-sig',`Two ${e?'engagement':'adjustment'} items, alpha ${a.toFixed(2)}`,'They share one idea, but fewer items make a less dependable score. Try all three.')}
+$('items').onchange=()=>{scale();const o=[...$('items').querySelectorAll('input:checked')].map(i=>i.value);if(['q1','q2','q3'].every(q=>o.includes(q))&&o.length>3)tick(2,'mix')};$('minA').oninput=scale;
+draw[2]=()=>{hist();scale()};
+
+// ══ 4 Compare ══
+const OY=['gpa','persist','grad6','eng','adj','studyhrs','act'],OX=['seminar','firstgen','pell','female','missed_class','parent_educ','act','studyhrs','work_hrs','sleephrs','extracurricular_hrs','eng','adj','gpa'];
+const op=l=>l.map(k=>`<option value="${k}">${V[k].n}</option>`).join('');$('oy').innerHTML=op(OY);$('ox').innerHTML=op(OX);
+const SG=[['gpa','seminar','Did seminar students earn higher grades?','q1'],['gpa','missed_class','Do grades differ with classes missed?','q2'],['act','seminar','Were the two groups alike before the seminar?','q3']];
+const sugs=()=>$('sug').innerHTML=SG.map((q,i)=>`<button data-s="${i}" class="${$('oy').value===q[0]&&$('ox').value===q[1]?'on ':''}${prog['3'+q[3]]?'ok':''}">${q[2]}</button>`).join('');
+$('sug').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=SG[b.dataset.s];$('oy').value=q[0];$('ox').value=q[1];cReset()};
+const MT={t:'t test (compare two means)',aov:'ANOVA (compare three or more means)',chi:'Chi-squared test (compare percentages)',cor:'Correlation (two numbers)',log:'Logistic regression (yes/no outcome, number predictor)'};
+let chosen='',guess='',shown=false;const hist4=[];
+const cap=t=>t[0].toUpperCase()+t.slice(1);
+const need=(y,x)=>{const a=V[y].k==='bin',b=V[x].k;return a?(b==='num'?'log':'chi'):b==='bin'?'t':b==='ord'?'aov':'cor'};
+function cReset(){const y=$('oy').value;[...$('ox').options].forEach(o=>o.disabled=o.value===y||(y==='grad6'&&0));if($('ox').value===y)$('ox').value='seminar';chosen=guess='';shown=false;$('bands').checked=false;$('methFb').innerHTML='';cDraw()}
+function cDraw(){sugs();const y=$('oy').value,x=$('ox').value,m=need(y,x),Y=V[y],X=V[x],R=full(D,[y,x]),w=W('cPlot'),h=320,base=h-48;
+ $('cTitle').textContent=`${Y.n} by ${X.n}`;$('cBadge').textContent=`${cm(R.length)} students`;$('bandBox').hidden=!(m==='cor');
+ $('cHint').innerHTML='<strong>What to look for:</strong> '+({t:'how much the two groups overlap, and how far apart the group means are. The dark bars show each mean and its 95% interval.',aov:'whether the group means step up or down, and how much the groups overlap. The dark bars show each mean and its 95% interval.',chi:'the gap between the percentages, and how many students are in each group.',cor:'direction, how tightly the points follow a line, and any bend.',log:'whether the percentage rises or falls from left to right. Each dot is a band of students.'})[m];
+ let s='';
+ if(m==='t'||m==='aov'){const ks=Object.keys(X.c),a=Y.lo,b=Y.hi,sy=v=>base-(v-a)/(b-a)*(base-26),gw=(w-58)/ks.length,r=rng(11);s=yAxis(sy,a,b,44,w-14,Y.n);
+  ks.forEach((c,i)=>{const v=R.filter(q=>q[x]==c).map(q=>q[y]),cx=44+gw*(i+.5),mm=mean(v),q=tQ(v.length-1)*sd(v)/Math.sqrt(v.length);s+=v.map(t=>C(cx+(r()-.5)*gw*.62,sy(t),2.4,`fill="${m==='t'?(i?B:A2):B}" fill-opacity=".28"`)).join('')+R_(cx-gw*.3,sy(mm+q),gw*.6,Math.max(3,sy(mm-q)-sy(mm+q)),'fill="#1f2937"')+T(cx,base+18,w<520&&ks.length>3?({1:'< HS',2:'HS',3:'Some',4:"Bach.",5:'Grad'})[c]:X.c[c],'text-anchor="middle"')+T(cx,base+35,`n = ${v.length}`,'text-anchor="middle"')})}
+ else if(m==='chi'){const ks=Object.keys(X.c),sy=v=>base-v/100*(base-26),gw=(w-58)/ks.length;s=yAxis(sy,0,100,44,w-14,`Percent: ${Y.c[1].toLowerCase()}`)+L(44,base,w-14,base);ks.forEach((c,i)=>{const v=R.filter(q=>q[x]==c).map(q=>q[y]),p=100*mean(v),cx=44+gw*(i+.5);s+=R_(cx-gw*.3,sy(p),gw*.6,base-sy(p),`rx="4" fill="${ks.length===2?(i?B:A2):B}" fill-opacity=".8"`)+T(cx,sy(p)-6,p.toFixed(1)+'%','text-anchor="middle" font-weight="700"')+T(cx,base+18,w<520&&ks.length>3?({1:'< HS',2:'HS',3:'Some',4:"Bach.",5:'Grad'})[c]:X.c[c],'text-anchor="middle"')+T(cx,base+35,`n = ${v.length}`,'text-anchor="middle"')})}
+ else{const a=X.lo,b=X.hi,sx=v=>44+(v-a)/(b-a)*(w-58),lg=m==='log',c=lg?0:Y.lo,d=lg?100:Y.hi,sy=v=>base-(v-c)/(d-c)*(base-26);s=yAxis(sy,c,d,44,w-14,lg?`Percent: ${Y.c[1].toLowerCase()}`:Y.n)+xAxis(sx,a,b,base,w,X.n);
+  const bd=()=>{const o=[],k=8,z=(b-a)/k;for(let i=0;i<k;i++){const q=R.filter(r=>r[x]>=a+i*z&&(i===k-1?r[x]<=b:r[x]<a+(i+1)*z));if(q.length>=10)o.push([mean(q.map(r=>r[x])),mean(q.map(r=>r[y])),q.length])}return o};
+  if(lg){s+=bd().map(q=>C(sx(q[0]),sy(100*q[1]),3+Math.sqrt(q[2])/3,`fill="${A2}" fill-opacity=".8"`)).join('');if(shown){const f=logit(R,y,[x]);let p='';for(let i=0;i<=60;i++){const v=a+(b-a)*i/60;p+=(i?'L':'M')+sx(v).toFixed(1)+' '+sy(100/(1+Math.exp(-f.b[0]-f.b[1]*v))).toFixed(1)}s+=`<path d="${p}" fill="none" stroke="${B}" stroke-width="3"/>`}}
+  else{s+=R.map(r=>C(sx(r[x]),sy(r[y]),2.6,`fill="${B}" fill-opacity=".3"`)).join('');if(shown){const f=ols(R,y,[x]),yy=v=>sy(Math.max(c,Math.min(d,f.b[0]+f.b[1]*v)));s+=L(sx(a),yy(a),sx(b),yy(b),'stroke="#1f2937" stroke-width="3"')}if($('bands').checked){const o=bd();s+=`<path d="${o.map((q,i)=>(i?'L':'M')+sx(q[0]).toFixed(1)+' '+sy(q[1]).toFixed(1)).join('')}" fill="none" stroke="${A2}" stroke-width="2.5"/>`+o.map(q=>C(sx(q[0]),sy(q[1]),6,`fill="${A2}" stroke="#fff" stroke-width="1.5"`)).join('')}}}
+ svg('cPlot',w,h,s,`${Y.n} by ${X.n}`);
+ $('meth').innerHTML=Object.keys(MT).map(k=>`<button data-m="${k}" class="${chosen===k?(k===m?'right':'wrong'):''}">${MT[k]}</button>`).join('');
+ const right=chosen===m;$('predCard').classList.toggle('dim',!right);const n1=X.k==='bin'?X.c[1]:'';
+ const O=X.k==='bin'?[['up',`${n1}: higher`],['no','No clear difference'],['dn',`${n1}: lower`]]:X.k==='ord'?[['any','Some groups differ'],['no','No clear difference']]:[['up','Rises together'],['no','No clear relationship'],['dn','One rises as the other falls']];
+ $('pred').innerHTML=O.map(o=>`<button data-g="${o[0]}" class="${guess===o[0]?'on':''}" ${right&&!shown?'':'disabled'}>${o[1]}</button>`).join('');$('reveal').disabled=!(right&&guess)||shown;
+ $('res').innerHTML=shown?result(y,x,m,R):'<p class="lead" style="margin:0">Choose a method and make a prediction to see the result.</p>';
+ const n=hist4.length;$('log').innerHTML=hist4.map(q=>`<li>${q.t}: ${pf(q.p)}</li>`).join('');$('logTxt').textContent=n?`${n} ${n>1?'tests':'test'} so far. Even if nothing were going on, about 1 test in 20 would fall below 0.05 by chance.`:'Every extra test is another chance to be fooled. Your tests are counted here.'}
+$('meth').onclick=e=>{const b=e.target.closest('button');if(!b||shown)return;chosen=b.dataset.m;const y=$('oy').value,x=$('ox').value,m=need(y,x),a=V[y].k==='bin'?'yes/no':'a number',c=V[x].k==='bin'?'two groups':V[x].k==='ord'?Object.keys(V[x].c).length+' ordered groups':'a number';
+ $('methFb').innerHTML=chosen===m?box('sig','That fits',`The outcome is ${a}, and you are relating it to ${c}.`):box('marginal','Check the variable types',`The outcome is ${a}, and you are relating it to ${c}. Which method is built for that pair?`);guess='';cDraw()};
+$('pred').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){guess=b.dataset.g;cDraw()}};
+const nar=()=>innerWidth<=900;$('reveal').onclick=()=>{shown=true;const q=SG.find(z=>z[0]===$('oy').value&&z[1]===$('ox').value);tick(3,q?q[3]:'own');cDraw();if(nar())$('cPlot').scrollIntoView({block:'start'})};
+$('oy').onchange=cReset;$('ox').onchange=cReset;$('bands').onchange=cDraw;
+function result(y,x,m,R){const Y=V[y],X=V[x],g=k=>R.filter(r=>r[x]==k).map(r=>r[y]),M=(l,v)=>`<div class="metric"><div class="metric-label">${lab(l)}</div><div class="metric-value">${v}</div></div>`;let p,dir,big='',ms='',size='';const dec=['gpa','eng','adj'].includes(y)?2:1;
+ if(m==='t'){const a=g(1),b=g(0),t=ttest(a,b);p=t.p;dir=Math.sign(t.diff);const d=Math.abs(t.d);big=`${cap(X.w[1])} averaged ${nf(mean(a),dec)} and ${X.w[0]} averaged ${nf(mean(b),dec)}: a difference of ${nf(t.diff,dec)} (95% interval ${nf(t.lo,dec)} to ${nf(t.hi,dec)}).`;size=d<.1?'very small':d<.35?'small':d<.65?'medium':'large';ms=M('Difference',nf(t.diff,dec))+M('95% interval',nf(t.lo,dec)+' to '+nf(t.hi,dec))+M("Cohen's d",nf(t.d))+M('p-value',pf(p).replace(/^p =? ?/,''))}
+ if(m==='aov'){const ks=Object.keys(X.c),gs=ks.map(g),all=R.map(r=>r[y]),mm=mean(all),sb=gs.reduce((s,v)=>s+v.length*(mean(v)-mm)**2,0),sw=gs.reduce((s,v)=>s+(v.length-1)*vr(v),0),a=ks.length-1,b=all.length-ks.length,F=(sb/a)/(sw/b),e=sb/(sb+sw);p=fP(F,a,b);dir=2;big=`Group means: ${ks.map((k,i)=>`${X.c[k]} ${nf(mean(gs[i]),dec)}`).join(', ')}. Groups account for ${pct(e)} of the variation. The test says whether any means differ, not which ones.`;size=e<.01?'very small':e<.06?'small':e<.14?'medium':'large';ms=M('F statistic',nf(F,1))+M('Eta squared',nf(e,3))+M('Students',cm(all.length))+M('p-value',pf(p).replace(/^p =? ?/,''))}
+ if(m==='chi'){const ks=Object.keys(X.c),gs=ks.map(g),P=mean(R.map(r=>r[y])),c=gs.reduce((s,v)=>s+v.length*(mean(v)-P)**2/(P*(1-P)),0);p=chiP(c,ks.length-1);if(ks.length===2){const a=mean(gs[1]),b=mean(gs[0]),se=Math.sqrt(a*(1-a)/gs[1].length+b*(1-b)/gs[0].length),d=a-b;dir=Math.sign(d);big=`${pct(a)} of ${X.w[1]} against ${pct(b)} of ${X.w[0]}: a gap of ${nf(100*d,1)} percentage points, calculated before rounding (95% interval ${nf(100*(d-1.96*se),1)} to ${nf(100*(d+1.96*se),1)}).`;ms=M('Gap, points',nf(100*d,1))+M('Odds ratio',nf(a/(1-a)/(b/(1-b))))}else{dir=2;big=`Percentages: ${ks.map((k,i)=>`${X.c[k]} ${pct(mean(gs[i]))}`).join(', ')}. The test says whether any differ, not which ones.`;ms=M('Largest gap, points',nf(100*(Math.max(...gs.map(mean))-Math.min(...gs.map(mean))),1))+M('Students',cm(R.length))}ms+=M('Chi-squared',nf(c,1))+M('p-value',pf(p).replace(/^p =? ?/,''))}
+ if(m==='cor'){const r=corr(R.map(q=>q[x]),R.map(q=>q[y])),n=R.length,t=r*Math.sqrt((n-2)/(1-r*r)),z=Math.atanh(r),se=1.96/Math.sqrt(n-3);p=tP(t,n-2);dir=Math.sign(r);size=Math.abs(r)<.1?'very weak':Math.abs(r)<.3?'weak':Math.abs(r)<.5?'moderate':'strong';big=`The correlation is ${nf(r)} (95% interval ${nf(Math.tanh(z-se))} to ${nf(Math.tanh(z+se))}). A straight line accounts for ${pct(r*r)} of the variation.`;ms=M('Correlation r',nf(r))+M('r squared',nf(r*r,3))+M('Students',cm(n))+M('p-value',pf(p).replace(/^p =? ?/,''))}
+ if(m==='log'){const f=logit(R,y,[x]);p=f.p;dir=Math.sign(f.b[1]);big=`For each extra ${x==='gpa'?'GPA point':x==='act'?'ACT point':['eng','adj'].includes(x)?'point on the scale':'hour per week'}, the odds are multiplied by ${nf(f.est)} (95% interval ${nf(f.lo)} to ${nf(f.hi)}).`;ms=M('Odds ratio',nf(f.est))+M('95% interval',nf(f.lo)+' to '+nf(f.hi))+M('Students',cm(f.n))+M('p-value',pf(p).replace(/^p =? ?/,''))}
+ const sig=p<.05,act=!sig?'no':dir===2?'any':dir>0?'up':'dn',t=`${Y.n} by ${X.n}`;if(!hist4.some(q=>q.t===t))hist4.push({t,p});
+ const why=x==='seminar'?(y==='act'?'ACT was taken before the seminar, so any gap here is luck. This is a check that random assignment gave you similar groups.':'Students were assigned to the seminar at random, so you can read a difference as an effect of the seminar.'):'Students were not assigned to this at random. This is an association, and something else could explain it.';
+ return `<div class="interp-box ${sig?'sig':'not-sig'}"><div class="interp-verdict">${guess===act?'Your prediction held.':'Not what you predicted.'} ${sig?`There is a clear ${m==='cor'||m==='log'?'relationship':'difference'}${size?`, and it is ${size}`:''}.`:`There is no clear ${m==='cor'||m==='log'?'relationship':'difference'}.`}</div><div class="interp-ctx">${big}${sig?'':' The data cannot rule out zero. That is not proof that there is no difference.'}</div></div><div class="metric-grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">${ms}</div><p class="see"><strong>What you can claim:</strong> ${why}</p><p class="see">Practice the idea: <a href="${({t:'hypothesis3',aov:'effect12',chi:'hypothesis3',cor:'corr3',log:'linearmodel7'})[m]}.html" data-s="${({t:'hypothesis3',aov:'effect12',chi:'hypothesis3',cor:'corr3',log:'linearmodel7'})[m]}">${({t:'Hypothesis Testing Explorer',aov:'Effect Size, Significance & Power Lab',chi:'Hypothesis Testing Explorer',cor:'Correlation Explorer',log:'Linear Model Explorer'})[m]}</a></p>`}
+$('res').onclick=e=>{const a=e.target.closest('[data-s]');if(a&&window.parent!==window){e.preventDefault();window.parent.postMessage({type:'statssims-open',id:a.dataset.s},'*')}};
+draw[3]=cDraw;$('oy').value='gpa';$('ox').value='seminar';
+
+// ══ 5 Explain ══
+const BL={pre:['Pre-college traits',['firstgen','pell','female','black','hispanic','other','act'],'ACT, Pell, first generation, sex, race/ethnicity'],beh:['First-year behaviors',['studyhrs','sleephrs','work_hrs','m1','m2'],'study, sleep and work hours, missed classes'],eng:['Engagement scale',['eng'],'average of Q1 to Q3'],gpa:['First-year GPA',['gpa'],'only for return and graduation']};
+$('blocks').innerHTML=Object.entries(BL).map(([k,b])=>`<label class="ck" data-b="${k}"><input type="checkbox" value="${k}"><span><strong>${b[0]}</strong><br><span style="color:var(--muted);font-size:.78rem">${b[2]}</span></span></label>`).join('');
+let tried=[''];
+function expl(){const y=$('ey').value,bin=y!=='gpa',same=$('same').checked;const gb=$('blocks').querySelector('[data-b=gpa]');gb.hidden=!bin;if(!bin)gb.querySelector('input').checked=false;
+ const cur=[...$('blocks').querySelectorAll('input:checked')].map(i=>i.value).join('+');if(cur==='pre')tick(4,'pre');if(/beh|eng/.test(cur))tick(4,'post');if(!tried.includes(cur))tried.push(cur);if(!bin)tried=tried.filter(t=>!t.includes('gpa'));if(tried.length>6)tried.splice(1,tried.length-6);
+ const xs=t=>t?t.split('+').flatMap(k=>BL[k][1]):[],pool=same?full(D,[...new Set(tried.flatMap(xs))]):D,fit=t=>(bin?logit:ols)(pool,y,['seminar',...xs(t)]);
+ const F=tried.map(t=>({t,f:fit(t)})),me=F.find(q=>q.t===cur)||F[0],b0=F[0].f,nul=bin?1:0,w=W('coef'),lw=w<560?0:220,rh=w<560?68:46,h=F.length*rh+58,a=Math.min(nul-(bin?.1:.05),...F.map(q=>q.f.lo)),b=Math.max(...F.map(q=>q.f.hi))+(bin?.1:.02),sx=v=>lw+14+(v-a)/(b-a)*(w-lw-28);
+ svg('coef',w,h,L(sx(nul),0,sx(nul),h-50,'stroke="#9ca3af" stroke-dasharray="4 4"')+F.map((q,i)=>{const y0=i*rh+(lw?rh/2:48),nm=q.t?'+ '+q.t.split('+').map(k=>BL[k][0].toLowerCase()).join(', '):'Seminar only',on=q===me,cl=on?B:G,parts=nm.length>34&&lw?[nm.slice(0,nm.lastIndexOf(',',34)+1||34),nm.slice(nm.lastIndexOf(',',34)+1||34).trim()]:[nm];
+   return (on?R_(0,i*rh+2,w,rh-4,'rx="6" fill="#eff6ff"'):'')+parts.map((s,j)=>T(8,lw?y0-(parts.length>1?9:2)+j*13:i*rh+18,s,on?'font-weight="700" style="fill:#1e40af"':'')).join('')+T(lw?8:w-8,lw?y0+(parts.length>1?17:14):i*rh+18,`n = ${cm(q.f.n)}`,`${lw?'':'text-anchor="end"'} style="font-size:11px"`)+L(sx(q.f.lo),y0,sx(q.f.hi),y0,`stroke="${cl}" stroke-width="3"`)+C(sx(q.f.est),y0,6,`fill="${cl}"`)+T(sx(q.f.est),y0-10,nf(q.f.est,bin?2:3),`text-anchor="middle" font-weight="700" style="fill:${on?'#1e40af':'#374151'}"`)}).join('')+xAxis(sx,a,b,h-44,w,bin?'Odds ratio for the seminar (1 = no difference)':'Seminar effect on GPA, in points (0 = no difference)'),'Seminar estimates from each model');
+ $('eBadge').textContent=bin?'odds ratios':'GPA points';
+ const c=me.f,ch=`The estimate went from ${nf(b0.est,bin?2:3)} to ${nf(c.est,bin?2:3)}, with ${cm(c.n)} students.`,med=/beh|eng|gpa/.test(me.t),drop=c.n<b0.n;let t='';
+ if(!me.t)t=box('not-sig',`Seminar only: ${nf(c.est,bin?2:3)}`,`This is the simple comparison (95% interval ${nf(c.lo,bin?2:3)} to ${nf(c.hi,bin?2:3)}). Add a block and watch what moves.`);
+ else if(!med)t=box('sig','It barely moves, and that is what random assignment should do',`${ch} Traits did not decide who got the seminar, so there is little to adjust away.${bin?' Odds ratios can also shift slightly just because a strong predictor was added.':` They do sharpen the estimate: the standard error goes from ${nf(b0.se[1],3)} to ${nf(c.se[1],3)}.`}`);
+ else t=box('marginal','A smaller estimate is not a better one',`${ch} These things happened after the seminar, and the seminar can change them. Holding them fixed hides part of what it did.${drop&&!same?` The model also lost ${cm(b0.n-c.n)} students with missing answers. Turn on "same students" to separate the two reasons.`:''}`);
+ $('eFb').innerHTML=t}
+$('blocks').onchange=$('same').onchange=()=>expl();$('ey').onchange=()=>{tried=[''];$('blocks').querySelectorAll('input').forEach(i=>i.checked=false);expl()};$('eReset').onclick=$('ey').onchange;
+mcq('exQ','You want the whole effect of the seminar on GPA. What should you leave out?',[['Pre-college traits',0,'They came before the seminar, so holding them fixed is safe, and it makes the estimate more precise.'],['Engagement and first-year behaviors',1,'They are steps between the seminar and GPA. Include them only to ask how the seminar works, not whether it does.'],['Nothing. More controls are always better',0,'A control that sits between cause and outcome removes part of the effect you are trying to measure.']],0,()=>tick(4,'why'));
+const actM=mean(D.map(r=>r.act)),actS=sd(D.map(r=>r.act)),bench=ols(D,'gpa',['seminar']);let selSeed=5;
+const pickS=(s,r)=>D.filter(q=>r()<1/(1+Math.exp(-(q.seminar?1:-1)*s*(q.act-actM)/actS)));
+function selP(){const s=+$('sel').value,G0=pickS(s,rng(selSeed)),a=ols(G0,'gpa',['seminar']),b=ols(G0,'gpa',['seminar','act']),gap=mean(G0.filter(r=>r.seminar).map(r=>r.act))-mean(G0.filter(r=>!r.seminar).map(r=>r.act));
+ $('selVal').textContent=s===0?'Not at all: like random assignment':s<.75?'A little':s<1.5?'Quite strongly':'Very strongly';$('sBadge').textContent=`${G0.length} students`;
+ const F=[['Everyone, random assignment',bench,G],['Self-selected, simple comparison',a,A2],['Self-selected, same ACT score',b,B]],w=W('selPlot'),lw=w<560?0:220,rh=w<560?68:44,h=3*rh+56,lo=Math.min(-.2,...F.map(q=>q[1].lo)),hi=Math.max(.6,...F.map(q=>q[1].hi)),sx=v=>lw+14+(v-lo)/(hi-lo)*(w-lw-28);
+ svg('selPlot',w,h,L(sx(0),0,sx(0),h-50,'stroke="#9ca3af" stroke-dasharray="4 4"')+L(sx(bench.est),0,sx(bench.est),h-50,'stroke="#d1d5db" stroke-width="2"')+F.map(([n,f,c],i)=>{const y=i*rh+(lw?rh/2:48);return T(8,lw?y+4:i*rh+18,n)+L(sx(f.lo),y,sx(f.hi),y,`stroke="${c}" stroke-width="3"`)+C(sx(f.est),y,6,`fill="${c}"`)+T(sx(f.est),y-10,nf(f.est),'text-anchor="middle" font-weight="700" style="fill:#374151"')}).join('')+xAxis(sx,lo,hi,h-44,w,'Seminar effect on GPA, in points'),'Seminar effect with and without self-selection');
+ let ma=0,mb=0;const K=60,r=rng(selSeed+99);for(let i=0;i<K;i++){const g=pickS(s,r);ma+=ols(g,'gpa',['seminar']).est/K;mb+=ols(g,'gpa',['seminar','act']).est/K}
+ $('selFb').innerHTML=box(s>=.5?'marginal':'not-sig',`Seminar students scored ${nf(gap,1)} ACT points ${gap<0?'lower':'higher'} in this group`.replace('−',''),`One draw is noisy. Over ${K} draws, the simple comparison averages ${nf(ma)} and the adjusted one ${nf(mb)}, against ${nf(bench.est)} with random assignment. ${s>=.5?'In real life you rarely know everything that drove the choice, so adjustment is seldom this complete.':'Move the slider to let preparation drive the choice.'}`)}
+$('sel').oninput=()=>{selP();if(+$('sel').value>=1)tick(4,'sel')};$('selNew').onclick=()=>{selSeed=1+Math.floor(Math.random()*1e6);selP()};
+draw[4]=()=>{expl();selP()};
+
+// ══ 6 Conclude ══
+let pw=null;const S1=D.filter(r=>r.seminar).map(r=>r.gpa),S0=D.filter(r=>!r.seminar).map(r=>r.gpa),TT=ttest(S1,S0);
+function runP(){const n=+$('pn').value,o=[];const pk=(a,k)=>Array.from({length:k},()=>a[Math.floor(Math.random()*a.length)]);for(let i=0;i<200;i++){const t=ttest(pk(S1,n/2),pk(S0,n/2));o.push([t.diff,t.p<.05])}pw=o}
+function powP(){if(!pw)runP();const n=+$('pn').value,w=W('powPlot'),h=250,base=h-48,a=-.6,b=.9,nb=30,bw=(b-a)/nb,ct=Array.from({length:nb},()=>[0,0]);pw.forEach(([d,s])=>ct[Math.max(0,Math.min(nb-1,Math.floor((d-a)/bw)))][+s]++);const mx=Math.max(...ct.map(c=>c[0]+c[1]))*1.15,sx=v=>14+(v-a)/(b-a)*(w-28),sy=v=>base-v/mx*(base-34);
+ svg('powPlot',w,h,ct.map((c,i)=>R_(sx(a+i*bw)+.5,sy(c[1]),sx(a+bw)-sx(a)-1,base-sy(c[1]),`fill="${B}"`)+R_(sx(a+i*bw)+.5,sy(c[0]+c[1]),sx(a+bw)-sx(a)-1,sy(c[1])-sy(c[0]+c[1]),'fill="#cbd5e1"')).join('')+L(sx(TT.diff),22,sx(TT.diff),base,'stroke="#dc2626" stroke-width="2"')+T(sx(TT.diff)+6,18,`All 1,000: ${nf(TT.diff)}`)+xAxis(sx,a,b,base,w,'Difference in mean GPA found by each study'),'Estimates from 200 repeated studies');
+ const s=pw.filter(q=>q[1]);$('pnVal').textContent=`${cm(n)} students (${n/2} per group)`;$('pSig').textContent=pct(s.length/200);$('pAvg').textContent=s.length?nf(mean(s.map(q=>q[0]))):'–';
+ $('pFb').innerHTML=`<span style="color:${B};font-weight:700">■ Significant</span> &nbsp; <span style="color:#64748b;font-weight:700">■ Not significant</span><br>${s.length<100?'Most studies of this size would miss a difference of this size.':s.length<160?'Studies of this size catch the difference more often than not, but still miss it regularly.':'Studies of this size usually catch the difference.'}`}
+const sz=new Set();$('pn').oninput=()=>{runP();powP()};$('pn').onchange=()=>{const n=+$('pn').value;if(n<=100)sz.add('s');if(n===1000)sz.add('l');if(sz.size>1)tick(5,'small')};$('pNew').onclick=()=>{runP();powP()};
+const CL=[['The seminar raised first-year GPA by a small amount in this group of students.',1,'This matches the evidence: random assignment supports "raised," and the effect is small.'],['The seminar is proven to raise GPA.',0,'One study can support a claim but not prove it. The interval shows how uncertain the size is.'],['Seminar students had higher GPAs, but we can say nothing about cause.',0,'Too cautious. Students were assigned at random, so the seminar is the most likely reason for the difference.'],['The seminar had a large effect, because the p-value is very small.',0,'The p-value does not measure size. The difference is about a fifth of a standard deviation, which is small.']];
+const EV=[[`GPA averaged ${nf(mean(S1))} with the seminar and ${nf(mean(S0))} without it, a difference of ${nf(TT.diff)} points (95% interval ${nf(TT.lo)} to ${nf(TT.hi)}).`,1,'the size of the difference and its interval'],[`The difference is ${nf(TT.d)} standard deviations.`,1,'how big that is in standard terms'],[`The comparison includes all 1,000 students, ${S1.length} with the seminar and ${S0.length} without.`,1,'how many students it rests on'],[`A difference this large would rarely appear by chance alone (${pf(TT.p)}).`,2,''],[`GPA rises with ACT score (correlation ${nf(pairR('gpa','act'))}).`,0,'The ACT correlation is true, but it says nothing about the seminar.'],['Students who miss fewer classes have higher GPAs.',0,'Attendance is related to GPA, but it does not show that the seminar worked.']];
+const LI=[['The students are fictitious, so this says nothing about real programs.',1,'that the data are made up'],['The result covers one program at one university.',1,'that it covers one program'],['GPA cannot go above 4.00, which may hide some differences among top students.',2,''],['Students chose whether to take the seminar, so the groups may differ.',0,'Students did not choose. They were assigned at random.'],['Many students skipped the study-hours question, so this comparison is unreliable.',0,'This comparison does not use study hours. GPA and seminar have no missing values.']];
+const mk=(el,l,t)=>$(el).innerHTML=l.map((o,i)=>`<label class="ck"><input type="${t}" name="${el}" value="${i}"><span>${o[0]}</span></label>`).join('');mk('claim',CL,'radio');mk('evid',EV,'checkbox');mk('lims',LI,'checkbox');
+const got=el=>[...$(el).querySelectorAll('input:checked')].map(i=>+i.value);
+$('chk').onclick=()=>{const c=got('claim')[0],e=got('evid'),l=got('lims');if(c==null){$('conFb').innerHTML=box('marginal','Choose a claim first','Then add the evidence and limits that belong with it.');return}
+ const part=(n,L2,g)=>{const bad=g.filter(i=>!L2[i][1]).map(i=>L2[i][2]),miss=L2.filter((o,i)=>o[1]===1&&!g.includes(i)).map(o=>o[2]);return box(bad.length||miss.length?'marginal':'sig',n,(bad.join(' ')+(miss.length?` Add ${miss.join(', and ')}.`:'')).trim()||'Complete, with nothing that does not belong.')};
+ $('conFb').innerHTML='<div style="display:grid;gap:10px">'+box(CL[c][1]?'sig':'marginal','Claim',CL[c][2])+part('Evidence',EV,e)+part('Limits',LI,l)+(hist4.length>5?box('not-sig','Be open about your search',`You ran ${hist4.length} tests in tab 4. If you report only the interesting ones, say how many you tried.`):'')+'</div>';
+ const g=[...$('conFb').querySelectorAll('.interp-box')].slice(0,3);if(g.length===3&&g.every(q=>q.classList.contains('sig')))tick(5,'chk');
+ $('out').value=[CL[c][0],...e.map(i=>EV[i][0]),...l.map(i=>LI[i][0])].join(' ')};
+$('out').oninput=()=>{if($('out').value.trim().length>60)tick(5,'own')};
+$('copy').onclick=async()=>{const t=$('out');if(!t.value)return;let d=false;try{await navigator.clipboard.writeText(t.value);d=true}catch(x){t.focus();t.select();try{d=document.execCommand('copy')}catch(y){}}$('copy').textContent=d?'Copied':'Text selected. Press Ctrl or Cmd + C';setTimeout(()=>$('copy').textContent='Copy the text',2500)};
+draw[5]=powP;
+
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>draw[tab](),120)});
+strip();go(0);
+</script>
+</body>
+</html>

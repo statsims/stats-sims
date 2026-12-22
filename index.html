@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stats Sims</title>
+<meta name="claude:search" content="Stats Sims: a library of interactive statistics simulations in learning order, covering distributions, sampling, confidence intervals, hypothesis tests, Bayesian inference, effect size and power, regression, causal diagrams, panel models, clustering and a guided data exploration lab. A live dot pile of sample means opens the page on a cobalt field; below it, pick an illustrated tile, or search or filter by topic, to open a simulation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--blue:#2340d9;--deep:#14247f;--tint:#e4e9ff;--mid:#a9b7ff;--coral:#ff6b4a;--ink:#10163a;--soft:#535a7d;--line:#d5daee}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scroll-behavior:smooth}
+body{background:#fff;color:var(--ink);font:16px/1.5 'Instrument Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Familjen Grotesk','Instrument Sans',system-ui,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.015em;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.pad{padding-inline:max(16px,min(5vw,64px))}
+.in{max-width:1240px;margin-inline:auto}
+
+.hero{background:var(--blue);color:#fff}
+.hero .in{position:relative;padding-top:22px}
+.brand{font:700 22px/1 'Familjen Grotesk',system-ui,sans-serif;letter-spacing:-.01em}
+.say{margin-left:47%;margin-top:44px;position:relative;z-index:1}
+h1{font-size:clamp(34px,4.6vw,56px)}
+.say p{margin-top:16px;max-width:46ch;font-size:17px;color:#e3e8ff}
+.go{display:inline-block;margin-top:22px;background:#fff;color:var(--deep);font-weight:600;text-decoration:none;padding:12px 20px;border-radius:6px}
+.go:hover{background:var(--tint)}
+.pile{margin-top:-190px;height:400px}
+canvas{display:block;width:100%;height:100%}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:16px 22px}
+.ctl p{flex:1 1 300px;color:#e3e8ff;font-size:15px}
+.ctl b{color:#fff}
+fieldset{border:0;padding:0;display:flex;align-items:center;gap:10px}
+fieldset legend{float:left;font-size:15px;padding:0}
+.seg{display:flex;border:1.5px solid #fff;border-radius:6px;overflow:hidden}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-width:48px;height:42px;font-weight:600}
+.seg input:checked+span{background:#fff;color:var(--deep)}
+.seg input:focus-visible+span{outline:3px solid var(--coral);outline-offset:-3px}
+.ctl button{background:var(--coral);color:#260a02;border:0;border-radius:6px;font-weight:600;padding:0 18px;height:45px}
+.ctl button:hover{background:#ff8266}
+
+.find{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.find .in{display:flex;align-items:center;gap:12px 24px;padding-block:12px}
+.find input{flex:0 1 300px;height:44px;padding:0 14px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;font-size:16px}
+.find input::placeholder{color:var(--soft);opacity:1}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;border:0;background:none;height:44px;padding:0 14px;border-radius:6px;font-weight:500;color:var(--soft)}
+.tabs button:hover{color:var(--ink);background:var(--tint)}
+.tabs button[aria-pressed=true]{background:var(--blue);color:#fff}
+
+section{padding-top:56px;scroll-margin-top:60px}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:22px}
+h2{font-size:clamp(27px,3vw,36px)}
+.head p{color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:34px 24px}
+.sim{color:inherit;text-decoration:none;display:block;border-radius:8px}
+.pic{display:block;background:var(--tint);border-radius:8px;overflow:hidden;transition:background .15s}
+.pic svg{display:block;width:100%;height:auto}
+.sim:hover .pic{background:#cfd8ff}
+.sim h3{font-size:20px;line-height:1.15;margin-top:14px}
+.sim:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.sim p{color:var(--soft);margin-top:5px;font-size:15px;max-width:44ch}
+.sim small{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:var(--blue)}
+#none{padding:64px 0;font-size:18px}
+#none button{border:0;background:none;color:var(--blue);font-weight:600;text-decoration:underline;padding:10px 4px}
+.solo .sim,.write{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:24px;align-items:center;color:inherit;text-decoration:none}
+.write .pic{background:#1b1204}.write:hover .pic{background:#2a1c07}
+.solo h3,.write h3{margin-top:0}.solo .grid{display:block}
+footer{margin-top:72px;background:var(--deep);color:#dfe5ff;padding-block:28px;font-size:15px}
+[hidden]{display:none!important}
+
+.b{fill:var(--blue)}.m{fill:var(--mid)}.c{fill:var(--coral)}.w{fill:#fff}
+.sb,.sm,.sc,.sk{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.sb{stroke:var(--blue)}.sm{stroke:var(--mid)}.sc{stroke:var(--coral)}.sk{stroke:var(--ink);stroke-width:2}
+
+.viewer{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:#f6f7f9}
+.bar{display:flex;align-items:center;gap:6px;background:var(--blue);color:#fff;padding:0 8px}
+.bar a{color:#fff;text-decoration:none;font-weight:600;padding:12px 10px;white-space:nowrap;border-radius:6px}
+.bar a:hover{text-decoration:underline}
+.bar :focus-visible{outline-color:#fff;outline-offset:-4px}
+.bar strong{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.viewer iframe{flex:1;width:100%;border:0;background:#f6f7f9}
+
+@media(max-width:860px){
+ .say{margin:26px 0 0}.pile{margin-top:14px;height:260px}
+ .find .in{flex-direction:column;align-items:stretch;gap:8px}.find input{flex:none;width:100%}
+}
+@media(max-width:560px){
+ .grid{gap:28px}.bar strong{display:none}.bar .mid{flex:1}
+ .solo .sim,.write{grid-template-columns:1fr;gap:14px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pic{transition:none}}
+</style>
+</head>
+<body>
+<div id="home">
+<header class="hero pad"><div class="in">
+  <div class="brand">Stats Sims</div>
+  <div class="say">
+    <h1>Move a slider and watch the statistic change</h1>
+    <p>Sixteen simulations for quantitative methods, in learning order. Start with this one: every dot is the average of one random sample.</p>
+    <a class="go" href="#library" data-jump>Browse all simulations</a>
+  </div>
+  <div class="pile"><canvas id="pile" role="img" aria-label="Dot pile of sample means"></canvas></div>
+  <div class="ctl">
+    <fieldset id="ns"><legend>People in each sample</legend><div class="seg">
+      <label><input type="radio" name="n" value="1"><span>1</span></label>
+      <label><input type="radio" name="n" value="4" checked><span>4</span></label>
+      <label><input type="radio" name="n" value="16"><span>16</span></label>
+    </div></fieldset>
+    <button id="again" type="button">Draw 200 new samples</button>
+    <p id="note" aria-live="polite"></p>
+  </div>
+</div></header>
+
+<nav class="find pad" id="library" aria-label="Find a simulation"><div class="in">
+  <input id="q" type="search" placeholder="Search, such as p-value or outlier" aria-label="Search simulations" autocomplete="off">
+  <div class="tabs" id="tabs"></div>
+</div></nav>
+
+<main class="pad"><div class="in">
+  <div id="list"></div>
+  <p id="none" hidden>No simulation matches that search. <button type="button" id="clear">Show all simulations</button></p>
+  <section id="writeup"><a class="write sim" href="#textedit15"><span class="pic" id="tpic"></span><span><h3>AmberDOS Text Editor</h3><p>Write up what you found. A retro plain-text editor with a built-in calculator for checking your numbers.</p></span></a></section>
+</div></main>
+<footer class="pad"><div class="in">Stats Sims. All data in these simulations is generated in your browser.</div></footer>
+</div>
+
+<div class="viewer" id="viewer" hidden>
+  <div class="bar"><a href="#home" id="back">All simulations</a><strong id="vt"></strong><span class="mid"></span><a id="prev">Previous</a><a id="next">Next</a></div>
+  <iframe id="simFrame" title="Simulation"></iframe>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const reg=(k)=>{let s=k;return()=>(s=(s*16807)%2147483647)/2147483647};           // fixed seeds: the tile art never changes
+const gauss=r=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(6.2832*r());
+const f1=x=>x.toFixed(1);
+const bell=(m,s,h,base=118,a=12,b=228)=>{let d='';for(let x=a;x<=b;x+=3)d+=(d?'L':'M')+x+' '+f1(base-h*Math.exp(-((x-m)**2)/(2*s*s)));return d};
+const area=(m,s,h,a,b,base=118)=>bell(m,s,h,base,a,b)+`L${b} ${base}L${a} ${base}Z`;
+const dot=(x,y,c='b',r=4)=>`<circle class="${c}" cx="${f1(x)}" cy="${f1(y)}" r="${r}"/>`;
+const ln=(x1,y1,x2,y2,c='sb',e='')=>`<path class="${c}" d="M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}" ${e}/>`;
+const base=ln(12,118,228,118,'sk');
+
+const art={
+ dists3(){let s='';for(let i=0;i<13;i++){const x=22+i*15.5,h=84*Math.exp(-((i-6)**2)/11)*(1+[.05,-.1,.12,-.06,.08,-.1,.03,.07,-.09,.1,-.08,.1,.1][i]);s+=`<rect class="m" x="${x}" y="${f1(118-h)}" width="13" height="${f1(h)}"/>`}return s+`<path class="sb" d="${bell(121,36,84)}"/>`+base},
+ centers8(){let s='';[1,2,4,5,4,3,2,1].forEach((k,i)=>{for(let j=0;j<k;j++)s+=dot(40+i*14,74-j*11,'b',4.6)});return s+dot(212,74,'c',4.6)+ln(38,104,60,104,'sk')+ln(108,104,140,104,'sk')+`<rect class="w" x="60" y="92" width="48" height="24" stroke="#10163a" stroke-width="2"/>`+ln(83,92,83,116,'sc')+dot(212,104,'c',4.6)},
+ corr3(){const r=reg(77);let s='';for(let i=0;i<30;i++){const x=24+r()*150;s+=dot(x,112-(x-24)*.5+gauss(r)*9)}return ln(18,115,196,27,'sk')+s+dot(212,112,'c',6)},
+ sampdist6(){return `<path class="m" d="${area(120,48,34,12,228)}"/><path class="b" d="${area(120,15,96,66,174)}"/>`+ln(120,14,120,118,'sc')+base},
+ ci12(){const c=[4,-9,14,-3,46,-12,7,2,-6];let s='';c.forEach((d,i)=>{const y=16+i*13.5,k=Math.abs(d)>30?'c':'b';s+=ln(118+d-34,y,118+d+34,y,'s'+k)+dot(118+d,y,k,4)});return ln(118,6,118,134,'sk')+s},
+ hypothesis3(){return `<path class="m" d="${area(120,38,92,48,192)}"/><path class="c" d="${area(120,38,92,12,48)}"/><path class="c" d="${area(120,38,92,192,228)}"/><path class="sb" d="${bell(120,38,92)}"/>`+base},
+ cisig6(){return ln(62,14,62,126,'sc','stroke-dasharray="1 8"')+ln(96,70,212,70)+ln(96,56,96,84)+ln(212,56,212,84)+dot(154,70,'b',9)},
+ UnlikelyOutcome18(){let s='';[1,2,4,6,8,8,6,4,2,1].forEach((k,i)=>{for(let j=0;j<k;j++)s+=dot(34+i*13,112-j*11.5,'m',5)});return s+dot(206,112,'c',7)+ln(206,92,206,34,'sc')+base},
+ bayes1(){return `<path class="m" d="${area(92,42,42,12,228)}"/><path class="sb" d="${bell(150,17,96)}"/>`+`<path class="sc" d="${bell(168,24,62)}" stroke-dasharray="1 7"/>`+base},
+ effect12(){return `<path class="m" d="${area(92,30,82,12,200)}"/><path class="b" fill-opacity=".85" d="${area(146,30,82,50,228)}"/>`+ln(92,22,146,22,'sc')+ln(92,16,92,28,'sc')+ln(146,16,146,28,'sc')+base},
+ ols4(){const p=[[44,96],[74,76],[104,92],[136,50],[170,64],[202,26]],y=x=>112-(x-30)*.42;let s='';p.forEach(([x,v])=>{const e=Math.abs(v-y(x));s+=`<rect class="c" fill-opacity=".5" x="${f1(x)}" y="${f1(Math.min(v,y(x)))}" width="${f1(e)}" height="${f1(e)}"/>`});return s+ln(18,y(18),226,y(226))+p.map(a=>dot(a[0],a[1],'b',5)).join('')},
+ linearmodel7(){return [[42,34,18],[94,62,17],[146,76,16],[198,90,14]].map(([x,y,h],i)=>ln(x,y-h,x,y+h,i==3?'sc':'sb')+dot(x,y,i==3?'c':'b',7)).join('')+`<path class="sk" stroke-dasharray="1 6" d="M42 34L94 62L146 76L198 90"/>`+ln(18,124,226,124,'sk')},
+ dag9(){const ar=(x1,y1,x2,y2,c)=>{const a=Math.atan2(y2-y1,x2-x1),L=Math.cos,S=Math.sin,X1=x1+22*L(a),Y1=y1+22*S(a),X=x2-24*L(a),Y=y2-24*S(a);return ln(X1,Y1,X,Y,c)+`<path class="${c}" d="M${f1(X-9*L(a-.5))} ${f1(Y-9*S(a-.5))}L${f1(X)} ${f1(Y)}L${f1(X-9*L(a+.5))} ${f1(Y-9*S(a+.5))}"/>`},n=(x,y,t,c)=>`<circle class="${c}" cx="${x}" cy="${y}" r="17"/><text x="${x}" y="${y+6}" text-anchor="middle" fill="#fff" font-size="17" font-weight="600">${t}</text>`;return ar(120,32,50,106,'sc')+ar(120,32,190,106,'sc')+ar(50,106,190,106,'sb')+n(120,32,'Z','c')+n(50,106,'X','b')+n(190,106,'Y','b')},
+ advreg2(){let s='';[[46,100],[92,76],[138,50],[184,28]].forEach(([x,y])=>{for(let i=-2;i<3;i++)s+=dot(x+i*9,y-i*2.4+[4,-5,3,-4,4][i+2],'m',4);s+=ln(x-22,y+6,x+22,y-6)});return ln(18,116,222,10,'sc','stroke-dasharray="1 8"')+s},
+ clustering1(){const r=reg(9);let s='';for(let i=0;i<24;i++){const a=Math.PI*i/23;s+=dot(94+52*Math.cos(a)+gauss(r)*2.5,82-52*Math.sin(a)+gauss(r)*2.5,'b',4.5)+dot(146-52*Math.cos(a)+gauss(r)*2.5,58+52*Math.sin(a)+gauss(r)*2.5,'c',4.5)}return s}
+};
+art.explore1=()=>{const h=[30,52,74,60,38];let s='<rect class="w" x="20" y="18" width="104" height="104" rx="5"/><rect class="m" x="72" y="18" width="26" height="104"/>';for(let i=1;i<6;i++)s+=ln(20,18+i*17.3,124,18+i*17.3,'sm','style="stroke-width:1.5"');for(let i=1;i<4;i++)s+=ln(20+i*26,18,20+i*26,122,'sm','style="stroke-width:1.5"');s+='<rect class="c" x="73" y="71" width="24" height="16"/>';h.forEach((v,i)=>s+=`<rect class="b" x="${146+i*16}" y="${122-v}" width="13" height="${v}"/>`);return s+ln(142,122,228,122,'sk')};
+const svg=k=>`<svg viewBox="0 0 240 140" aria-hidden="true">${k()}</svg>`;
+
+const topics=[
+ ['Describe data','What the numbers look like before you test anything.',[
+  ['dists3','Random Numbers and Distribution Explorer','Draw random values and watch them fill in the shape they came from.','normal binomial uniform cdf percentile q-q law of large numbers histogram'],
+  ['centers8','Descriptive Statistics Lab','Find out which averages an outlier drags and which hold still.','mean median mode sd iqr mad skew box plot outlier spread range'],
+  ['corr3','Correlation Explorer','See what r measures, and the patterns it misses.','pearson spearman scatter nonlinear outlier partial correlation p-value']]],
+ ['Draw conclusions','From one sample to a claim about everyone.',[
+  ['sampdist6','Sampling Distribution Explorer','Take sample after sample and see where the averages land.','central limit theorem clt standard error mean'],
+  ['ci12','Confidence Interval Explorer','Build a hundred intervals and count how many catch the truth.','coverage width t z level'],
+  ['hypothesis3','Hypothesis Testing Explorer','Follow a test from null hypothesis to decision, errors included.','p-value critical value type i ii error alpha power z t one two tailed'],
+  ['cisig6','Confidence Intervals & Significance','Slide the null value in and out of the interval and watch p respond.','p-value null'],
+  ['UnlikelyOutcome18','Permutation Test Explorer','Shuffle the group labels to see what chance alone can do.','randomization p-value null distribution'],
+  ['bayes1','Bayesian vs. Frequentist','Give the same coin flips to two schools of thought.','p-value prior posterior credible interval binomial probability'],
+  ['effect12','Effect Size, Significance & Power Lab','Tell a detectable difference from one that matters.',"p-value cohen's d practical significance sample size"]]],
+ ['Model relationships','Regression, and what it can say about cause.',[
+  ['ols4','OLS Regression Explorer','Draw your own line, then see how far least squares beats it.','ordinary least squares residual sse line orthogonal'],
+  ['linearmodel7','Linear Model Explorer','Add predictors in blocks and track what happens to one slope.','multiple regression mediation covariates r-squared f-change cronbach nested coefficient'],
+  ['dag9','DAG Explorer','Choose what to control for, and find out when controlling hurts.','causal confounder mediator collider adjustment bias'],
+  ['advreg2','Panel Models Lab','Compare fixed, random and pooled estimates on the same groups.','fixed effects random effects clustered standard errors within between longitudinal']]],
+ ['Find groups','Looking for structure nobody has labelled.',[
+  ['clustering1','Clustering & Pattern Discovery Lab','Run four methods on one set of points and see where they disagree.','k-means hierarchical dbscan gaussian mixture gmm silhouette unsupervised']]],
+ ['Put it together','One dataset, from first look to conclusion.',[
+  ['explore1','Data Exploration Lab','Did a seminar help 1,000 students? Check the data, test your predictions and build a conclusion.','missing data cleaning errors outlier variable types scale cronbach alpha t test anova chi-squared correlation regression logistic odds ratio mediator confounder p-value']]]
+];
+const sims=topics.flatMap(t=>t[2]);
+const esc=s=>s.replace(/&/g,'&amp;');
+let seen=[];try{seen=JSON.parse(localStorage.getItem('statssims-opened')||'[]')}catch(e){}
+$('list').innerHTML=topics.map(([t,d,s],i)=>`<section data-t="${i}"${s.length<2?' class="solo"':''}><div class="head"><h2>${t}</h2><p>${d}</p></div><div class="grid">${s.map(([id,n,p])=>`<a class="sim" id="card-${id}" href="#${id}"><span class="pic">${svg(art[id])}</span><span><h3>${esc(n)}</h3><p>${p}</p><small hidden>Opened</small></span></a>`).join('')}</div></section>`).join('');
+$('tpic').innerHTML='<svg viewBox="0 0 240 140" aria-hidden="true"><g fill="#ffb000"><rect x="24" y="26" width="120" height="8"/><rect x="24" y="48" width="176" height="8" opacity=".7"/><rect x="24" y="66" width="150" height="8" opacity=".7"/><rect x="24" y="84" width="92" height="8" opacity=".7"/><rect x="24" y="106" width="12" height="16"/></g></svg>';
+const marks=()=>sims.forEach(s=>$('card-'+s[0]).querySelector('small').hidden=!seen.includes(s[0]));
+marks();
+
+let topic=-1;
+$('tabs').innerHTML=['All',...topics.map(t=>t[0])].map((t,i)=>`<button type="button" data-i="${i-1}" aria-pressed="${!i}">${t}</button>`).join('');
+function filter(){
+ const words=$('q').value.toLowerCase().trim().split(/\s+/).filter(Boolean);let hits=0;
+ document.querySelectorAll('#list section').forEach((sec,i)=>{let k=0;
+  topics[i][2].forEach(s=>{const hay=(topics[i][0]+' '+s.slice(1).join(' ')).toLowerCase();const ok=(topic<0||topic===i)&&words.every(w=>hay.includes(w));$('card-'+s[0]).hidden=!ok;k+=ok});
+  sec.hidden=!k;hits+=k});
+ $('none').hidden=hits>0;$('writeup').hidden=topic>=0||words.length>0;
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===topic));
+}
+const toList=()=>{const y=$('list').getBoundingClientRect().top;if(y<0)window.scrollBy(0,y-$('library').offsetHeight)};
+$('q').addEventListener('input',()=>{filter();toList()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){topic=+b.dataset.i;filter();toList()}});
+$('clear').addEventListener('click',()=>{topic=-1;$('q').value='';filter();$('q').focus()});
+document.querySelector('[data-jump]').addEventListener('click',e=>{e.preventDefault();$('library').scrollIntoView()});
+
+// Viewer: each tile links to #name and sims/name.html opens in the frame. Order follows the page.
+const order=[...sims.map(s=>[s[0],s[1]]),['textedit15','AmberDOS Text Editor']];
+let frame=$('simFrame'),y0=0,last='';
+function route(){
+ const id=location.hash.slice(1),i=order.findIndex(o=>o[0]===id),fresh=frame.cloneNode(false);  // a new frame, so Back returns to the list
+ if(i>=0){
+  if($('viewer').hidden)y0=scrollY;
+  fresh.src='sims/'+id+'.html';fresh.title=order[i][1];$('vt').textContent=order[i][1];last=id;
+  [['prev',-1],['next',1]].forEach(([k,d])=>{const o=order[i+d],a=$(k);a.style.visibility=o?'':'hidden';if(o){a.href='#'+o[0];a.title=o[1]}});
+  $('viewer').hidden=false;$('home').inert=true;document.body.style.overflow='hidden';
+  if(!seen.includes(id)){seen.push(id);try{localStorage.setItem('statssims-opened',JSON.stringify(seen))}catch(e){}marks()}
+ }else{
+  fresh.removeAttribute('src');const was=!$('viewer').hidden;$('viewer').hidden=true;$('home').inert=false;document.body.style.overflow='';
+  if(was){window.scrollTo({top:y0,behavior:'instant'});const c=document.querySelector(`a[href="#${last}"].sim`);if(c)c.focus({preventScroll:true})}
+ }
+ frame.replaceWith(fresh);frame=fresh;
+}
+addEventListener('hashchange',route);
+
+// The text editor asks this page to save its file, because the frame it runs in may not be allowed to.
+let downloads=null;
+if(window.claude&&claude.use)claude.use('downloads').then(d=>downloads=d,()=>{});
+addEventListener('message',async e=>{
+ const m=e.data;if(e.source!==frame.contentWindow||!m)return;
+ if(m.type==='statssims-open'&&order.some(o=>o[0]===m.id)){location.hash=m.id;return}
+ if(m.type!=='statssims-save')return;
+ const reply=(type,result)=>e.source.postMessage({type,id:m.id,result},'*');
+ if(!downloads)return reply('statssims-saved','unavailable');
+ reply('statssims-saving');
+ try{await downloads.save({filename:String(m.filename),data:String(m.data)});reply('statssims-saved','saved')}
+ catch(err){reply('statssims-saved',err&&/declin|cancel|denied/i.test(err.code+' '+err.message)?'declined':'unavailable')}
+});
+
+// Hero: 200 sample means from a right-skewed population (gamma, shape 2, mean 10 minutes).
+const cv=$('pile'),cx=cv.getContext('2d'),MAX=40,K=200,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let means=[],n=4,t0=0,raf=0;
+const drawOne=()=>-5*Math.log((1-Math.random())*(1-Math.random()));
+function sample(){means=Array.from({length:K},()=>{let s=0;for(let i=0;i<n;i++)s+=drawOne();return s/n});
+ const m=means.reduce((a,b)=>a+b)/K,sd=Math.sqrt(means.reduce((a,b)=>a+(b-m)**2,0)/(K-1));
+ $('note').innerHTML=`Waiting times average 10 minutes. These 200 sample averages have a typical spread of <b>${sd.toFixed(1)} minutes</b>. ${n===1?'With one person per sample, you just see the lopsided population.':n===4?'Try 16 to see them pull in.':'Bigger samples land closer to the truth and look more bell-shaped.'}`}
+function paint(now){
+ const W=cv.clientWidth,H=cv.clientHeight,dp=Math.min(devicePixelRatio||1,2);if(!W)return;
+ if(cv.width!==Math.round(W*dp)||cv.height!==Math.round(H*dp)){cv.width=Math.round(W*dp);cv.height=Math.round(H*dp)}
+ cx.setTransform(dp,0,0,dp,0,0);cx.clearRect(0,0,W,H);
+ const step=W<620?1:.5,bins=MAX/step,cw=W/bins,floor=H-30,count=Array(bins).fill(0);
+ const slot=means.map(v=>{const b=Math.min(bins-1,Math.floor(v/step));return[b,count[b]++]});
+ const gap=Math.min(cw,(floor-34)/Math.max(...count));let busy=false;
+ cx.strokeStyle='#ff6b4a';cx.lineWidth=3;cx.beginPath();cx.moveTo(W*10/MAX,20);cx.lineTo(W*10/MAX,floor);cx.stroke();
+ cx.font='600 14px "Instrument Sans",system-ui,sans-serif';cx.fillStyle='#fff';cx.textAlign='left';cx.fillText('True average, 10',W*10/MAX+9,28);
+ slot.forEach(([b,j],i)=>{
+  const y=floor-gap*(j+.5)-1,x=cw*(b+.5);let Y=y;
+  if(t0){const t=(now-t0-i*3.2)/520;if(t<1){busy=true;if(t<0)return;Y=y-(1-t*t)*(y+12)}}
+  cx.beginPath();cx.arc(x,Y,cw*.43,0,7);cx.fill()});
+ cx.fillRect(0,floor,W,2);cx.font='500 14px "Instrument Sans",system-ui,sans-serif';
+ for(let v=0;v<=MAX;v+=10){cx.textAlign=v?v===MAX?'right':'center':'left';cx.fillText(v===MAX?(W<460?'40+ min':'40+ minutes'):v,W*v/MAX,H-8)}
+ if(busy)raf=requestAnimationFrame(paint);else t0=0;
+}
+const go=()=>{sample();cancelAnimationFrame(raf);t0=calm?0:performance.now();paint(performance.now())};
+$('ns').addEventListener('change',e=>{n=+e.target.value;go()});
+$('again').addEventListener('click',go);
+sample();
+const ro=new ResizeObserver(()=>paint(performance.now()));ro.observe(cv);
+if(document.fonts)document.fonts.ready.then(()=>paint(performance.now()));
+route();
+}
+</script>
+</body>
+</html>
