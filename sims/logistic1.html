@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<!-- (c) 2026. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logistic Regression Explorer</title>
+<style>
+
+:root {
+  --bg:#f6f7f9; --card:#ffffff; --border:#d9dde3;
+  --text:#1f2937; --muted:#6b7280; --soft:#f3f4f6;
+  --blue:#2563eb; --red:#dc2626; --green:#16a34a;
+  --amber:#d97706; --gray:#9ca3af;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);padding:20px;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+
+/* Tab bar */
+.tab-bar{display:flex;align-items:center;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab-btn{padding:10px 18px;border:none;border-bottom:2px solid transparent;background:none;font-family:Arial,sans-serif;font-size:.85rem;font-weight:700;color:var(--muted);cursor:pointer;margin-bottom:-2px;white-space:nowrap}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-hint{font-size:.76rem;color:var(--gray);font-style:italic;margin-left:auto;padding-right:6px}
+
+/* Header */
+.intro-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.intro-title{flex:1 1 400px}
+.intro-title h2{margin:0 0 5px;font-size:1.2rem}
+.intro-subtitle{font-size:.9rem;color:var(--muted);margin:0;line-height:1.5}
+.header-btns{display:flex;flex-direction:column;gap:8px;flex-shrink:0;margin-top:2px}
+
+/* Concept strip */
+.concept-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.concept-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft)}
+.concept-label{font-weight:700;font-size:.84rem;color:var(--text)}
+.concept-desc{font-size:.76rem;color:var(--muted);margin-top:4px;line-height:1.4}
+
+/* Guide */
+.guide-section{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+.guide-section.open{display:block}
+.guide-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.guide-col h4{margin:0 0 7px;font-size:.9rem;color:var(--text)}
+.guide-col ul{padding-left:18px;margin:0}
+.guide-col li{font-size:.83rem;color:var(--muted);line-height:1.5;margin-bottom:3px}
+.guide-col li strong{color:var(--text)}
+
+/* Buttons */
+button{padding:8px 13px;border:1px solid #bfc6d1;border-radius:10px;background:white;cursor:pointer;font-family:Arial,sans-serif;font-size:.84rem;color:var(--text);transition:background .15s}
+button:hover{background:#f8fafc}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:white}
+.btn-primary:hover{background:#1d4ed8}
+
+/* Layouts */
+.two-panel{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.sc-tab-grid{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+
+/* Scenario cards */
+.sc-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft);cursor:pointer;transition:all .15s}
+.sc-card:hover{border-color:var(--blue);background:#eff6ff}
+.sc-card.active{border-color:var(--blue);background:#eff6ff}
+.sc-name{font-weight:700;font-size:.88rem;margin-bottom:4px}
+.sc-desc{font-size:.78rem;color:var(--muted);line-height:1.4}
+
+/* Controls */
+.control-box{background:var(--soft);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px}
+.control-title{font-size:.82rem;font-weight:700;display:block;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-family:Arial,sans-serif;font-size:.84rem;background:white}
+.val-display{font-size:.8rem;color:var(--muted);margin-top:3px}
+
+/* Panel header */
+.panel-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.panel-header h3{margin:0;font-size:1rem}
+.panel-badge{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--soft);color:var(--muted)}
+
+/* What-to-watch */
+.wtw{margin:0 0 10px;padding:9px 11px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;font-size:.82rem;color:#075985;line-height:1.45}
+.wtw strong{color:#0c4a6e}
+
+/* Metrics */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric{border:1px solid var(--border);background:var(--soft);border-radius:8px;padding:8px 10px}
+.metric-label{font-size:.72rem;color:var(--muted)}
+.metric-value{font-weight:700;font-size:.95rem;font-family:ui-monospace,monospace;margin-top:1px}
+
+/* Interpretation */
+.interp-box{padding:12px 14px;border:1px solid;border-left:5px solid;border-radius:10px;transition:all .35s;margin-bottom:10px}
+.interp-box.pending{background:#eff6ff;border-color:#c7d2fe;border-left-color:var(--blue)}
+.interp-box.not-sig{background:var(--soft);border-color:var(--border);border-left-color:var(--gray)}
+.interp-box.marginal{background:#fff7ed;border-color:#fdba74;border-left-color:var(--amber)}
+.interp-box.sig{background:#ecfdf5;border-color:#86efac;border-left-color:var(--green)}
+.interp-box.very-sig{background:#f0fdf4;border-color:#4ade80;border-left-color:#15803d}
+.interp-verdict{font-weight:700;margin-bottom:4px}
+.interp-ctx{font-size:.84rem;color:var(--muted)}
+
+/* Null value prominent control */
+.null-hero{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.null-hero-label{font-size:.82rem;font-weight:700;color:var(--text);display:block;margin-bottom:4px}
+.null-hero-val{font-size:1.5rem;font-weight:700;font-family:ui-monospace,monospace;margin:6px 0;text-align:center;padding:6px;border-radius:8px;transition:color .3s,background .3s}
+.null-hero-val.excludes{color:#15803d;background:#f0fdf4}
+.null-hero-val.includes{color:#b91c1c;background:#fef2f2}
+.null-hero-sub{font-size:.74rem;color:var(--muted);text-align:center;margin-top:4px}
+.null-preset-row{display:flex;gap:6px;margin-top:8px}
+.null-preset-row button{flex:1;font-size:.78rem;padding:5px 8px}
+
+/* SVG charts */
+.chart-wrap svg{width:100%;display:block}
+
+/* Help / reference */
+.help-card{display:none}
+.help-card.open{display:block}
+.help-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.help-section{margin-bottom:18px}
+.help-section h4{margin:0 0 6px;font-size:.93rem;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:4px}
+.help-section p,.help-section li{font-size:.86rem;color:var(--muted);line-height:1.5;margin:4px 0}
+.help-section ul{padding-left:18px;margin:6px 0}
+.help-section li strong{color:var(--text)}
+.formula-box{background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-family:ui-monospace,monospace;font-size:.82rem;color:var(--text);margin:6px 0;line-height:1.7}
+
+@media(max-width:900px){
+  .two-panel,.sc-tab-grid,.guide-cols,.scenario-grid,.help-2col,.concept-row,.metric-grid{grid-template-columns:1fr}
+}
+@media(max-width:800px){.tab-hint{display:none}.tab-bar{flex-wrap:wrap}}
+/* Lab additions */
+h3{font-size:1rem}
+.lead{font-size:.84rem;color:var(--muted);margin:4px 0 10px}
+.step-row{display:flex;gap:8px;flex-wrap:wrap}
+.step-row button{flex:1 1 120px}
+.q{font-weight:700;font-size:.9rem;margin-bottom:8px}
+.opts{display:grid;gap:7px}
+.opts.row{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.opts button{text-align:left}
+.opts.row button{text-align:center}
+.opts button.right{background:#ecfdf5;border-color:#16a34a;color:#14532d}
+.opts button.wrong{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.fb{margin-top:10px}
+.fb:empty{display:none}
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+table{border-collapse:collapse;font-size:.8rem;width:100%}
+th,td{padding:6px 9px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th{background:var(--soft);text-align:left;font-weight:700}
+tr:last-child td{border-bottom:0}
+.grid-t th{padding:0}
+.grid-t th button{border:0;border-radius:0;background:none;width:100%;font-size:.78rem;font-weight:700;padding:8px 9px;text-align:right;color:var(--blue)}
+.grid-t th button.on{background:#dbeafe}
+.grid-t td.on{background:#eff6ff}
+.grid-t td.na{color:var(--gray);font-style:italic}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:.84rem;padding:5px 0;cursor:pointer}
+.ck input{margin-top:3px;accent-color:var(--blue);flex:none}
+.two-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=number]{width:100%;padding:7px 8px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:.88rem;background:#fff}
+textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.88rem;resize:vertical}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.see{font-size:.8rem;margin-top:10px;color:var(--muted)}
+.see a{color:var(--blue)}
+.log{font-size:.8rem;color:var(--muted);padding-left:18px;margin-top:6px}
+.log li{margin-bottom:2px}
+[hidden]{display:none!important}
+.task{border-color:#bfdbfe}
+.task h3{margin-bottom:3px}
+.task .why{font-size:.88rem;color:var(--text);margin-bottom:10px;max-width:90ch}
+.steps{list-style:none;display:grid;gap:6px}
+.steps button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border-color:var(--border);line-height:1.45}
+.steps i{flex:none;width:20px;height:20px;border:2px solid #9ca3af;border-radius:50%;font-style:normal;font-size:12px;line-height:16px;text-align:center;color:#fff;font-weight:700}
+.steps .ok{background:#f0fdf4;border-color:#bbf7d0}
+.steps .ok i{background:var(--green);border-color:var(--green)}
+.steps small{display:block;color:var(--muted);font-size:.78rem}
+.take{margin-top:10px}
+.part{font-size:1rem;margin:4px 0 10px}
+.term{border:0;border-bottom:1.5px dotted var(--blue);border-radius:0;background:none;padding:0;font:inherit;color:inherit;display:inline;text-align:inherit}
+.term:hover{background:#eff6ff}
+#pop{position:absolute;z-index:30;width:min(320px,calc(100vw - 24px));background:#1f2937;color:#fff;border-radius:10px;padding:12px 14px;font-size:.84rem;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#pop strong{display:block;margin-bottom:2px}
+.flash{outline:3px solid #93c5fd;outline-offset:2px}
+.chips{display:grid;gap:7px}
+.chips button{text-align:left}
+.chips button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.chips button.ok::after{content:' \2713';color:var(--green);font-weight:700}
+.ex td,.ex th{white-space:normal}
+.good{padding-left:18px;font-size:.84rem;color:var(--muted)}
+.good strong{color:var(--text)}
+button:disabled{opacity:.5;cursor:default}
+.opts button.right:disabled,.opts button.on:disabled{opacity:1}
+.tab-btn{margin-bottom:0;border-radius:0}
+.tab-btn:focus-visible{outline-offset:-3px}
+#flagged td{text-align:left}
+.next{margin-top:2px;margin-bottom:16px;width:100%}
+.dim{opacity:.55}
+svg text{font-family:Arial,sans-serif}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tab-bar{overflow-x:auto;overflow-y:hidden}
+.two-panel>*,.guide-cols>*{min-width:0}
+@media(max-width:900px){.metric-grid{grid-template-columns:1fr 1fr}.header-btns{flex-direction:row}.ctl-first>*:last-child{order:-1}}
+@media(max-width:800px){.tab-bar{flex-wrap:nowrap}.tab-btn{padding:10px 12px}body{padding:12px}}
+
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--muted);margin-top:8px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.seg4{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px}
+.seg4 button.on,.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.tall td{text-align:left;white-space:normal}
+canvas{display:block;width:100%}
+.metric-grid+button,.metric-grid+.ck{margin-top:10px}
+div:has(>.metric-grid)+button{margin-top:10px}
+.stack>*+*{margin-top:10px}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+  <div class="intro-header">
+    <div class="intro-title"><h2>Logistic Regression Explorer</h2><p class="intro-subtitle">Will a student pass the exam? The answer is yes or no, so a straight line will not do. Bend a curve that stays between 0% and 100%, and learn to read the odds behind it.</p></div>
+    <div class="header-btns"><button id="btnGuide" aria-expanded="false">&#9660; Quick-Start Guide</button><button id="btnRef" aria-expanded="false">&#128218; Full Reference</button></div>
+  </div>
+  <div class="concept-row"><div class="concept-card"><div class="concept-label">The Question</div><div class="concept-desc">Each student studied for some number of hours and then passed or failed. We want the chance of passing at any number of hours.</div></div><div class="concept-card"><div class="concept-label">The Catch</div><div class="concept-desc">Logistic regression reports <button class="term" data-term="or">odds ratios</button>. They are easy to misread as "times more likely." Tab 3 shows the difference.</div></div><div class="concept-card"><div class="concept-label">If a Word Is New</div><div class="concept-desc">Select any word with a <button class="term" data-term="demo">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</div></div></div>
+  <div class="guide-section" id="guideSection"><div class="guide-cols"><div class="guide-col"><h4>Start Here</h4><ul><li>Follow the task list at the top of each tab. Select a step to jump to it.</li><li>You can move between tabs at any time.</li><li>Nothing is scored or sent anywhere. Your ticks are remembered in this browser only. <button id="wipe" style="padding:3px 9px;font-size:.78rem">Clear them</button></li></ul></div><div class="guide-col"><h4>What You Will Do</h4><ul><li><strong>Bend</strong> the curve and see chance, odds and log odds move together.</li><li><strong>Fit</strong> a curve to data by hand, then compare it with the best one.</li><li><strong>Translate</strong> an odds ratio into people.</li></ul></div><div class="guide-col"><h4>Keep in Mind</h4><ul><li>The same odds ratio can mean a big change or a tiny one. It depends on where you start.</li><li>Report chances alongside odds ratios. Readers understand them better.</li></ul></div></div></div>
+</div>
+<div class="tab-bar" id="tabs"></div>
+<div class="tab-content" data-t="0">
+<div class="card task" id="task0"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Chance of Passing by Hours Studied</h3><span class="panel-badge" id="cb"></span></div><p class="wtw"><strong>What to look for:</strong> one extra hour always multiplies the odds by the same number. The change in the <em>chance</em> is large in the middle and small at the ends.</p><div class="chart-wrap" id="cv"></div><div class="fb" id="cfb"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Shape the Curve</h3></div><div class="control-box"><span class="control-title">Show the curve as</span><div id="vw"></div></div><div class="control-box"><label class="control-title" for="or">Each extra hour multiplies the odds by</label><input type="range" id="or" min="0.5" max="4" step="0.1" value="2"><div class="val-display" id="orV"></div></div><div class="control-box"><label class="control-title" for="mid">Hours needed for a 50% chance</label><input type="range" id="mid" min="1" max="9" step="0.5" value="5"><div class="val-display" id="midV"></div></div><div class="control-box"><label class="control-title" for="hr">Look at a student who studied</label><input type="range" id="hr" min="0" max="9" step="0.5" value="5"><div class="val-display" id="hrV"></div></div><div class="scroll"><table class="tall" id="ct"></table></div></div>
+<div class="card"><div id="q1"></div></div></div></div>
+<button class="btn-primary next" data-go="1">Next: Fit It to Data</button>
+</div>
+<div class="tab-content" data-t="1" hidden>
+<div class="card task" id="task1"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Who Passed?</h3><span class="panel-badge" id="fb1"></span></div><p class="wtw"><strong>What to look for:</strong> dots at the top passed and dots at the bottom failed. A good curve is high where most passed and low where most failed.</p><div class="chart-wrap" id="fd"></div><div id="fk"></div><div class="fb" id="ffb" aria-live="polite"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Your Curve</h3></div><div class="control-box"><label class="control-title" for="fo">Each extra hour multiplies the odds by</label><input type="range" id="fo" min="0.5" max="4" step="0.1" value="1.2"><div class="val-display" id="foV"></div></div><div class="control-box"><label class="control-title" for="fm">Hours needed for a 50% chance</label><input type="range" id="fm" min="1" max="9" step="0.25" value="3"><div class="val-display" id="fmV"></div></div><div id="sc"></div><button type="button" id="best" class="btn-primary" style="width:100%;margin-bottom:10px">Show the best-fitting curve</button><label class="ck"><input type="checkbox" id="ln" ><span>Show a straight line instead</span></label><button type="button" id="nd" class="" style="width:100%;margin-bottom:10px">New students</button></div>
+<div class="card"><div id="q2"></div></div></div></div>
+<button class="btn-primary next" data-go="2">Next: Read the Odds Ratio</button>
+</div>
+<div class="tab-content" data-t="2" hidden>
+<div class="card task" id="task2"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>What an Odds Ratio Means for 100 People</h3></div><p class="wtw"><strong>What to look for:</strong> compare the odds ratio with how many times more people pass. When are they close, and when are they far apart?</p><div class="chart-wrap" id="ppl"></div><div class="fb" id="pfb"></div></div>
+<div class="card"><div class="panel-header"><h3>Odds Ratio and Risk Ratio, Side by Side</h3></div><p class="wtw"><strong>What to look for:</strong> the gap between the two lines as the starting chance grows.</p><div class="chart-wrap" id="rr"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><label class="control-title" for="bp">Chance of passing without the course</label><input type="range" id="bp" min="1" max="90" step="1" value="50"><div class="val-display" id="bpV"></div></div><div class="control-box"><label class="control-title" for="po">Odds ratio for taking the course</label><input type="range" id="po" min="1" max="10" step="0.5" value="3"><div class="val-display" id="poV"></div></div><div id="pm"></div></div>
+<div class="card"><div id="q3"></div><p class="see">Practice the idea: <a data-sim="ols4">OLS Regression Explorer</a>, <a data-sim="explore1">Data Exploration Lab</a></p></div></div></div>
+
+</div>
+<div class="card help-card" id="refCard"><h3 style="margin-bottom:14px">Full Reference</h3><div class="help-2col"><div><div class="help-section"><h4>Three Ways to Say the Same Thing</h4><ul><li><strong>Chance:</strong> 75% of students like this pass.</li><li><strong>Odds:</strong> chance of yes divided by chance of no. 75% is odds of 3, or "3 to 1."</li><li><strong>Log odds:</strong> the logarithm of the odds. On this scale the curve becomes a straight line, which is why the model uses it.</li></ul></div><div class="help-section"><h4>Odds Ratio</h4><ul><li>How many times the odds change for one more unit, or between two groups.</li><li>1 means no change. Below 1 means lower odds.</li><li>It is close to the risk ratio only when the outcome is rare, roughly under 10%.</li></ul></div></div><div><div class="help-section"><h4>Why Not a Straight Line?</h4><ul><li>It can predict chances below 0% or above 100%.</li><li>It assumes one more hour adds the same amount at every point, which cannot be true near the ends.</li></ul></div><div class="help-section"><h4>Reporting</h4><ul><li>Give the odds ratio with its 95% interval.</li><li>Add the predicted chance at two or three realistic values.</li><li>Say what one unit means. "Per hour" and "per 10 hours" give very different numbers.</li></ul></div></div></div></div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), nf=(x,d=2)=>x==null||!isFinite(x)?'–':x.toFixed(d).replace(/^-(?=0\.?0*$)/,'').replace('-','−');
+const pf=p=>p<.001?'p < 0.001':'p = '+p.toFixed(3), pct=x=>(100*x).toFixed(1)+'%', cm=n=>n.toLocaleString('en-US');
+
+const ok=x=>x!=null, mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const vr=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)}, sd=a=>Math.sqrt(vr(a));
+const quant=(a,q)=>{const s=[...a].sort((x,y)=>x-y),h=(s.length-1)*q,l=Math.floor(h);return s[l]+(h-l)*((s[l+1]??s[l])-s[l])};
+// ── Statistics ──
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-5.395239384953e-6];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));
+ const cf=(x,a,b)=>{let c=1,d=1-(a+b)*x/(a+1);if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<400;m++){const m2=2*m;let n=m*(b-m)*x/((a+m2-1)*(a+m2));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;n=-(a+m)*(a+b+m)*x/((a+m2)*(a+m2+1));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const e=d*c;h*=e;if(Math.abs(e-1)<1e-12)break}return h};
+ return x<(a+1)/(a+b+2)?bt*cf(x,a,b)/a:1-bt*cf(1-x,b,a)/b}
+const tP=(t,df)=>ibeta(df/(df+t*t),df/2,.5), fP=(f,a,b)=>ibeta(b/(b+a*f),b/2,a/2);
+const tQ=df=>{let l=1,h=20;for(let i=0;i<60;i++){const m=(l+h)/2;tP(m,df)>.05?l=m:h=m}return l};
+const chiP=(x,k)=>{const a=k/2;x/=2;if(x<=0)return 1;let s=1/a,t=s;for(let n=1;n<600;n++){t*=x/(a+n);s+=t;if(t<s*1e-14)break}return Math.max(0,1-s*Math.exp(-x+a*Math.log(x)-lgam(a)))};
+const zP=z=>{z=Math.abs(z);return z>8?0:chiP(z*z,1)};
+function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...r.map((_,j)=>+(i===j))]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];const d=M[c][c];for(let j=0;j<2*n;j++)M[c][j]/=d;for(let r=0;r<n;r++)if(r!==c){const f=M[r][c];if(f)for(let j=0;j<2*n;j++)M[r][j]-=f*M[c][j]}}return M.map(r=>r.slice(n))}
+const cross=(X,w)=>{const k=X[0].length,A=Array.from({length:k},()=>Array(k).fill(0));X.forEach((x,i)=>{const q=w?w[i]:1;for(let a=0;a<k;a++)for(let b=0;b<k;b++)A[a][b]+=q*x[a]*x[b]});return A};
+const mv=(A,v)=>A.map(r=>r.reduce((s,x,i)=>s+x*v[i],0)), XtY=(X,y)=>X[0].map((_,j)=>X.reduce((s,x,i)=>s+x[j]*y[i],0));
+const full=(rows,ks)=>rows.filter(r=>ks.every(k=>ok(r[k])));
+function ols(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]),I=inv(cross(X)),b=mv(I,XtY(X,Y)),n=R.length,df=n-X[0].length;
+ let e=0,t=0;const m=mean(Y);X.forEach((x,i)=>{const f=x.reduce((s,v,j)=>s+v*b[j],0);e+=(Y[i]-f)**2;t+=(Y[i]-m)**2});const se=I.map((r,i)=>Math.sqrt(r[i]*e/df)),q=tQ(df);
+ return{n,b,se,r2:1-e/t,est:b[1],lo:b[1]-q*se[1],hi:b[1]+q*se[1],p:tP(b[1]/se[1],df)}}
+function logit(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]);let b=X[0].map(()=>0),I;
+ for(let it=0;it<30;it++){const m=X.map(x=>1/(1+Math.exp(-x.reduce((s,v,j)=>s+v*b[j],0))));I=inv(cross(X,m.map(p=>p*(1-p))));const st=mv(I,XtY(X,Y.map((v,i)=>v-m[i])));b=b.map((v,i)=>v+st[i]);if(Math.max(...st.map(Math.abs))<1e-9)break}
+ const se=I.map((r,i)=>Math.sqrt(r[i]));return{n:R.length,b,se,est:Math.exp(b[1]),lo:Math.exp(b[1]-1.96*se[1]),hi:Math.exp(b[1]+1.96*se[1]),p:zP(b[1]/se[1])}}
+function ttest(a,b){const n=a.length+b.length-2,s2=((a.length-1)*vr(a)+(b.length-1)*vr(b))/n,se=Math.sqrt(s2*(1/a.length+1/b.length)),d=mean(a)-mean(b),q=tQ(n);return{diff:d,se,lo:d-q*se,hi:d+q*se,t:d/se,p:tP(d/se,n),d:d/Math.sqrt(s2)}}
+const corr=(a,b)=>{const x=mean(a),y=mean(b);let u=0,v=0,w=0;a.forEach((p,i)=>{u+=(p-x)*(b[i]-y);v+=(p-x)**2;w+=(b[i]-y)**2});return u/Math.sqrt(v*w)};
+// ── Drawing ──
+const B='#2563eb',A2='#d97706',G='#6b7280';
+const W=el=>Math.max(280,Math.min(900,$(el).clientWidth||560));
+const svg=(el,w,h,s,label)=>{$(el).innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${s}</svg>`};
+const T=(x,y,s,o='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="12" fill="${G}" ${o}>${s}</text>`;
+const L=(a,b,c,d,o='stroke="#9ca3af"')=>`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" ${o}/>`;
+const R_=(x,y,w,h,o)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" ${o}/>`;
+const C=(x,y,r,o)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" ${o}/>`;
+const ticks=(a,b,n=5)=>{const s=(b-a)/n,p=10**Math.floor(Math.log10(s)),m=[1,2,2.5,5,10].find(k=>k*p>=s-1e-9)*p,o=[];for(let v=Math.ceil(a/m-1e-9)*m;v<=b+1e-9;v+=m)o.push(+v.toFixed(6));return o};
+const xAxis=(sx,a,b,y,w,label,n=5)=>L(sx(a),y,sx(b),y)+ticks(a,b,n).map(v=>L(sx(v),y,sx(v),y+4)+T(sx(v),y+17,String(v).replace('-','−'),'text-anchor="middle"')).join('')+T((sx(a)+sx(b))/2,y+35,label,'text-anchor="middle"');
+const yAxis=(sy,a,b,x,w,label)=>ticks(a,b,4).map(v=>L(x,sy(v),w,sy(v),'stroke="#eef0f3"')+T(x-6,sy(v)+4,v,'text-anchor="end"')).join('')+T(4,13,label);
+const rng=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
+const box=(k,h,t)=>`<div class="interp-box ${k}" style="margin-bottom:0"><div class="interp-verdict">${h}</div><div class="interp-ctx">${t}</div></div>`;
+// ── Terms ──
+const TERMS={demo:['Just like this','Select a dotted word to open its meaning. Select anywhere else to close it.'],gpa:['GPA','Grade point average: course grades averaged on a US scale from 0 to 4, where 4 is the best.'],
+ p:['p-value','If there were truly no difference, how often would chance alone produce one at least this large? Small values make chance a poor explanation. It does not tell you how big or important the difference is.'],
+ ci:['95% interval','A range of plausible values for the true size, given these data. A narrow range means a more certain answer.'],
+ d:["Cohen's d",'The difference measured in standard deviations, so you can compare it across studies. About 0.2 is commonly called small, 0.5 medium and 0.8 large.'],
+ sd:['Standard deviation (SD)','How far values typically are from the average. A larger SD means more spread.'],med0:['Median','The middle value when everyone is lined up in order. Extreme values barely move it.'],mean:['Mean','The ordinary average: add up the values and divide by how many there are.'],
+ half:['Middle half','The range that holds the middle 50% of students. A quarter are below it and a quarter above.'],
+ alpha:["Cronbach's alpha",'How consistently a set of questions goes together, from about 0 to 1. Many researchers look for at least 0.70.'],
+ or:['Odds ratio','Compares the odds of a yes in two groups. 1 means no difference, and above 1 means higher odds.'],eta:['Eta squared','The share of the differences between students that goes with the groups they are in, from 0 to 1.'],
+ F:['F statistic','Compares the differences between groups with the differences inside them. Larger values mean the groups stand further apart.'],chi:['Chi-squared','Measures how far the percentages are from what you would see if the groups were all the same.'],
+ r:['Correlation (r)','How closely two numbers follow a straight line. It runs from −1 through 0 (no line) to 1.'],r2:['r squared','The share of the variation in one variable that a straight line on the other accounts for.'],
+ conf:['Confounder','Something that affects both the thing you are testing and the outcome, so it can create a misleading link.'],med:['Mediator','A step in between: A changes B, and B changes C.'],
+ type:['Variable type','What kind of values a variable holds: yes or no, ordered categories, a number, or just an identifier.'],adj:['Adjusting','Comparing people who are alike on some other variable, so that it cannot explain the difference.']};
+const LT={'p-value':'p','95% interval':'ci',"Cohen's d":'d',SD:'sd',Median:'med0',Mean:'mean','Middle half':'half','Odds ratio':'or','Eta squared':'eta','F statistic':'F','Chi-squared':'chi','Correlation r':'r','r squared':'r2'};
+const tm=(t,k)=>`<button class="term" data-term="${k}">${t}</button>`, lab=l=>LT[l]?tm(l,LT[l]):l;
+const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','status');document.body.append(pop);
+document.addEventListener('click',e=>{const b=e.target.closest('.term');if(!b){pop.hidden=true;return}e.preventDefault();const t=TERMS[b.dataset.term];pop.innerHTML=`<strong>${t[0]}</strong>${t[1]}`;pop.hidden=false;const q=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(12,Math.min(innerWidth-w-12,q.left))+'px';pop.style.top=scrollY+(q.bottom+h+12>innerHeight&&q.top>h+12?q.top-h-8:q.bottom+8)+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.hidden=true});
+
+// ── Task lists ──
+const MEM='statssims-logistic1';let prog={},had=false;try{prog=JSON.parse(localStorage.getItem(MEM)||'{}')||{};had=Object.keys(prog).length>0}catch(e){}
+const doneT=i=>TASKS[i].s.every(q=>prog[i+q[0]]);
+function task(i){const t=TASKS[i],n=t.s.filter(q=>prog[i+q[0]]).length;$('task'+i).innerHTML=`<div class="panel-header" style="margin-bottom:0"><h3>Your Task: ${t.t}</h3><span class="panel-badge">${n} of ${t.s.length} done</span></div><p class="why">${t.w}</p><ul class="steps">${t.s.map(q=>{const o=prog[i+q[0]];return `<li><button data-to="${q[2]}" class="${o?'ok':''}"><i aria-hidden="true">${o?'✓':''}</i><span>${q[1].replace(/<button[^>]*>|<\/button>/g,'')}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${o?' (done)':''}</span></span></button></li>`}).join('')}</ul>${n===t.s.length&&i===TASKS.length-1?`<div class="take">${box('very-sig','Finished',t.k)}</div>`:''}`;
+ const b=$('tabs').children[i];if(b)b.textContent=names[i]+(n===t.s.length?' ✓':'');foot(i)}
+function tick(i,k){if(prog[i+k]||!TASKS[i].s.some(q=>q[0]===k))return;prog[i+k]=1;try{localStorage.setItem(MEM,JSON.stringify(prog))}catch(e){}task(i)}
+function foot(i){if(doneT(i)){const n=document.querySelector(`[data-t="${i}"] .next`);if(n){let d=n.previousElementSibling;if(!d||!d.classList.contains('take2')){d=document.createElement('div');d.className='take2';d.style.marginBottom='12px';n.before(d)}d.innerHTML=box('very-sig','Task complete. What to take with you',TASKS[i].k)}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const c=$(b.dataset.to).closest('.card')||$(b.dataset.to);c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600)});
+
+// ── Multiple choice ──
+function mcq(el,q,opts,row,win){const h=$(el);h.innerHTML=`<div class="q">${q}</div><div class="opts${row?' row':''}">${opts.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+ h.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=opts[b.dataset.i];h.querySelectorAll('.opts button').forEach(x=>x.classList.remove('wrong','right'));b.classList.add(o[1]?'right':'wrong');h.querySelector('.fb').innerHTML=box(o[1]?'sig':'marginal',o[1]?'Yes':'Not quite',o[2]);if(o[1]&&win)win()}}
+
+
+// ── Tabs ──
+let tab=0;const draw=[];
+function go(i){tab=i;document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==i);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-current',j===i?'step':'false')});const tb=$('tabs').children[i];$('tabs').scrollLeft=tb.offsetLeft-60;draw[i]()}
+function boot(){
+ $('tabs').innerHTML=names.map((n,i)=>`<button class="tab-btn${i?'':' active'}" data-go="${i}">${n}</button>`).join('')+'<span class="tab-hint">Work from left to right.</span>';
+ $('wipe').onclick=()=>{prog={};try{localStorage.removeItem(MEM)}catch(e){}TASKS.forEach((_,i)=>task(i));document.querySelectorAll('.take2').forEach(d=>d.remove())};
+ TASKS.forEach((_,i)=>task(i));if(had)$('task0').insertAdjacentHTML('beforebegin','<p class="lead">Welcome back. Your ticks were kept, but the activities start fresh.</p>');go(0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(+b.dataset.go);if(b.classList.contains('next'))$('tabs').scrollIntoView()}});
+[['btnGuide','guideSection'],['btnRef','refCard']].forEach(([b,s])=>$(b).onclick=()=>{const o=$(s).classList.toggle('open');$(b).setAttribute('aria-expanded',o);if(b==='btnGuide')$(b).innerHTML=(o?'▲':'▼')+' Quick-Start Guide';if(o&&b==='btnRef')$(s).scrollIntoView({block:'start'})});
+document.querySelectorAll('[data-sim]').forEach(a=>{const id=a.dataset.sim;a.href=id+'.html';a.onclick=e=>{if(window.parent!==window){e.preventDefault();window.parent.postMessage({type:'statssims-open',id},'*')}}});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>draw[tab](),120)});
+
+// ── Small helpers ──
+const val=id=>+$(id).value, OR='#d97706', RED='#dc2626', GN='#16a34a';
+const rn=(r=Math.random)=>Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());
+function sl(id,fmt,fn){const e=$(id),s=()=>{$(id+'V').textContent=fmt(+e.value)};e.addEventListener('input',()=>{s();if(fn)fn()});s();return s}
+const key=a=>'<div class="key">'+a.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')+'</div>';
+const M=(l,v)=>`<div class="metric"><div class="metric-label">${lab(l)}</div><div class="metric-value">${v}</div></div>`;
+const Ms=a=>`<div class="metric-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${a.map(q=>M(...q)).join('')}</div>`;
+function pick(el,opts,fn,cur=0){const h=$(el);h.classList.add('seg4');h.innerHTML=opts.map((o,i)=>`<button type="button" data-i="${i}" class="${i===cur?'on':''}" aria-pressed="${i===cur}">${o}</button>`).join('');h.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(+b.dataset.i);fn(+b.dataset.i)};const set=i=>h.querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-pressed',j===i)});return set}
+const tQa=(df,a)=>{let l=0,h=200;for(let i=0;i<80;i++){const m=(l+h)/2;tP(m,df)>a?l=m:h=m}return l};
+const poly=(p,o)=>`<path d="${p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')}" fill="none" ${o}/>`;
+const bold='font-weight="700" style="fill:#1f2937"';
+
+const names=['1. Bend the Curve', '2. Fit It to Data', '3. Read the Odds Ratio'];
+
+Object.assign(TERMS,{odds:['Odds','The chance of yes divided by the chance of no. A 75% chance is odds of 3.'],lo:['Log odds','The logarithm of the odds. A 50% chance has log odds of 0.'],rr:['Risk ratio','How many times larger one chance is than another: 40% against 20% is a risk ratio of 2.'],fitm:['Fit score','The typical chance your curve gave to what each student actually did. Higher is better. A coin flip scores 50%.']});
+Object.assign(LT,{'Risk ratio':'rr','Your fit score':'fitm','Best possible':'fitm'});
+const TASKS=[
+ {t:'Connect chance, odds and log odds',w:'The model works with odds, but people think in chances. Learn to move between them.',s:[['views','Look at the curve as a chance, as odds and as log odds.','vw'],['ends','Compare a student at 5 hours with one at 9. How much does one more hour add for each?','hr'],['half','Set the odds multiplier below 1. What happens to the curve?','or'],['q','Answer the question about one extra hour.','q1']],k:'The odds multiply by the same number at every step. The chance does not, because it has to stay between 0% and 100%.'},
+ {t:'Find the best curve',w:'The computer picks the curve that makes the actual results most likely. Try to beat it by hand first.',s:[['near','Move the sliders until your fit score is within 1 point of the best.','fo'],['best','Show the best-fitting curve and compare.','best'],['line','Show a straight line. Where does it break?','ln'],['q','Answer the question about the straight line.','q2']],k:'Fitting means choosing the curve under which the results you saw are least surprising.'},
+ {t:'Turn an odds ratio into people',w:'"An odds ratio of 3" sounds like three times as many. Check whether it is.',s:[['mid','With a starting chance of 50%, compare the odds ratio with the risk ratio.','po'],['rare','Lower the starting chance to 5% or less. What happens to the two numbers?','bp'],['q','Answer the question about the headline.','q3']],k:'An odds ratio is not a "times more likely" number unless the outcome is rare. Give the chances and let readers see the change.'}];
+const lgt=(o,m,x)=>1/(1+Math.exp(-Math.log(o)*(x-m))),fm=x=>x>=100?x.toFixed(0):x>=10?x.toFixed(1):x.toFixed(2);let vw=0;const VS=new Set([0]),HS=new Set();
+function t1(){const o=val('or'),m=val('mid'),h=val('hr'),w=W('cv'),p=x=>lgt(o,m,x),F=[x=>100*p(x),x=>p(x)/(1-p(x)),x=>Math.log(o)*(x-m)][vw],ys=Array.from({length:101},(_,i)=>F(i/10)),lo=vw===2?Math.min(-1,...ys):0,hi=vw===0?100:Math.max(1,...(vw===1?ys.map(y=>Math.min(y,40)):ys)),sx=v=>50+v/10*(w-64),sy=v=>282-(Math.min(Math.max(v,lo),hi)-lo)/(hi-lo)*256;
+ svg('cv',w,330,yAxis(sy,lo,hi,50,w-14,['Chance of passing, %','Odds of passing','Log odds of passing'][vw])+poly(ys.map((y,i)=>[sx(i/10),sy(y)]).filter((q,i)=>vw!==1||ys[i]<=hi),`stroke="${B}" stroke-width="4"`)+[h,h+1].map((x,i)=>F(x)<=hi?L(sx(x),sy(lo),sx(x),sy(F(x)),`stroke="${i?GN:OR}" stroke-width="2" stroke-dasharray="4 3"`)+C(sx(x),sy(F(x)),7,`fill="${i?GN:OR}"`):'').join('')+xAxis(sx,0,10,282,w,'Hours studied'),'The curve');
+ const a=p(h),b=p(h+1);$('cb').textContent=['chance','odds','log odds'][vw];$('ct').innerHTML=`<thead><tr><th></th><th style="color:#b45309">${h} hours</th><th style="color:#166534">${h+1} hours</th><th>Change</th></tr></thead><tbody><tr><td>${tm('Chance','demo').replace('demo','ch')}</td><td>${pct(a)}</td><td>${pct(b)}</td><td>${b>=a?'+':'−'}${Math.abs(100*(b-a)).toFixed(1)} points</td></tr><tr><td>${tm('Odds','odds')}</td><td>${fm(a/(1-a))}</td><td>${fm(b/(1-b))}</td><td><strong>× ${o.toFixed(1)}</strong></td></tr><tr><td>${tm('Log odds','lo')}</td><td>${nf(Math.log(o)*(h-m))}</td><td>${nf(Math.log(o)*(h+1-m))}</td><td>${Math.log(o)>=0?'+':''}${nf(Math.log(o))}</td></tr></tbody>`;
+ $('cfb').innerHTML=box('not-sig',`From ${h} to ${h+1} hours, the chance goes from ${pct(a)} to ${pct(b)}`,o===1?'With a multiplier of 1, studying makes no difference.':`The odds are multiplied by ${o.toFixed(1)}, as they are for every extra hour. The chance changes most near ${m} hours, where it is a toss-up.`)}
+TERMS.ch=['Chance','Also called probability. The percent of similar students you would expect to pass.'];
+pick('vw',['Chance','Odds','Log odds'],i=>{vw=i;VS.add(i);if(VS.size>2)tick(0,'views');t1()});sl('or',v=>'× '+v.toFixed(1),()=>{if(val('or')<1)tick(0,'half');t1()});sl('mid',v=>v+' hours',t1);sl('hr',v=>v+' hours',()=>{HS.add(val('hr'));if(val('hr')===9)tick(0,'ends');t1()});draw[0]=t1;
+mcq('q1','Each extra hour doubles the odds of passing. Does it double the chance of passing?',[['Yes, that is what doubling means',0,'If the chance were 80%, doubling it would give 160%, which is impossible.'],['No. The change depends on where the student starts',1,'From 50%, doubling the odds gives 67%. From 90%, it gives 95%.'],['Only for students who studied very little',0,'Close. When the chance is tiny, doubling the odds nearly doubles the chance. But this is a useful approximation, not a rule for students in general.']],0,()=>tick(0,'q'));
+let dt=null,bf=null;function gd(){for(let k=0;k<50;k++){dt=Array.from({length:60},()=>{const x=Math.random()*10;return{x,y:+(Math.random()<lgt(2.1,5,x)),j:Math.random()}});const s=dt.reduce((a,q)=>a+q.y,0);if(s<8||s>52)continue;bf=logit(dt,'y',['x']);if(bf.b[1]>.3&&bf.b[1]<1.3)break}}
+const sco=f=>Math.exp(mean(dt.map(q=>{const p=Math.min(1-1e-9,Math.max(1e-9,f(q.x)));return Math.log(q.y?p:1-p)})));let bs=false;
+function t2(){if(!dt)gd();const o=val('fo'),m=val('fm'),w=W('fd'),sx=v=>50+v/10*(w-64),ln=$('ln').checked,sy=v=>ln?272-(v+20)/140*246:282-v/100*256,f=x=>lgt(o,m,x),g=x=>1/(1+Math.exp(-bf.b[0]-bf.b[1]*x)),l=ols(dt,'y',['x']),me=sco(f),be=sco(g),cu=(k,c,e='')=>poly(Array.from({length:101},(_,i)=>[sx(i/10),sy(100*k(i/10))]),`stroke="${c}" stroke-width="3.5" ${e}`);
+ svg('fd',w,330,(ln?R_(50,sy(120),w-64,sy(100)-sy(120),'fill="#fee2e2"')+R_(50,sy(0),w-64,sy(-20)-sy(0),'fill="#fee2e2"'):'')+yAxis(sy,ln?-20:0,ln?120:100,50,w-14,'Chance of passing, %')+dt.map(q=>C(sx(q.x),sy(q.y?100:0)+(q.y?1:-1)*(4+q.j*20),4,`fill="${q.y?B:OR}" fill-opacity=".55"`)).join('')+(bs?cu(g,GN,'stroke-dasharray="7 4"'):'')+(ln?L(sx(0),sy(100*l.b[0]),sx(10),sy(100*(l.b[0]+10*l.b[1])),`stroke="${RED}" stroke-width="3.5"`):cu(f,B))+xAxis(sx,0,10,282,w,'Hours studied'),'Students with fitted curves');
+ $('fk').innerHTML=key([...(ln?[[RED,'Straight line']]:[[B,'Your curve']]),...(bs?[[GN,'Best curve']]:[]),[B,'Passed'],[OR,'Failed']]);$('fb1').textContent='60 students';$('sc').innerHTML=Ms([['Your fit score',(100*me).toFixed(1)+'%'],['Best possible',(100*be).toFixed(1)+'%']]);const near=be-me<.01;if(near)tick(1,'near');
+ $('ffb').innerHTML=ln?box('marginal','The straight line leaves the possible range',`At 0 hours it predicts ${(100*l.b[0]).toFixed(0).replace('-','−')}%, and at 10 hours ${(100*(l.b[0]+10*l.b[1])).toFixed(0)}%. The red bands mark impossible chances.`):bs?box('sig',`Best curve: each hour multiplies the odds by ${nf(bf.est)}`,`95% interval ${nf(bf.lo)} to ${nf(bf.hi)}. These students were drawn from a curve where the multiplier is 2.1, so the estimate misses by luck.`):near?box('sig','Your curve is about as good as the best one','Now show the best curve to compare.'):box('not-sig','Keep adjusting',`Your curve gave a typical chance of ${(100*me).toFixed(1)}% to what each student actually did. ${me<.5?'A coin flip would score 50%.':''}`)}
+sl('fo',v=>'× '+v.toFixed(1),t2);sl('fm',v=>v+' hours',t2);$('best').onclick=()=>{bs=!bs;$('best').textContent=bs?'Hide the best-fitting curve':'Show the best-fitting curve';if(bs)tick(1,'best');t2()};$('ln').onchange=()=>{if($('ln').checked)tick(1,'line');t2()};$('nd').onclick=()=>{dt=null;t2()};draw[1]=t2;
+mcq('q2','Why is a straight line a poor choice for a yes/no outcome?',[['It is harder to calculate',0,'It is easier to calculate. The trouble is what it predicts.'],['It can predict chances below 0% or above 100%',1,'It also claims that every hour adds the same amount, even for a student who is already nearly certain to pass.'],['It cannot use yes/no data at all',0,'You can fit one, and near the middle it is often close to the curve. It fails at the ends.']],0,()=>tick(1,'q'));
+function t3(){const p=val('bp')/100,o=val('po'),od=p/(1-p)*o,q=od/(1+od),r=q/p,w=W('ppl'),half=(w-24)/2,c=half/10,per=(x0,n,k,nm)=>T(x0+half/2,14,nm,`text-anchor="middle" ${bold}`)+Array.from({length:100},(_,i)=>{const cx=x0+(i%10+.5)*c,cy=26+(Math.floor(i/10)+.5)*Math.min(c,26),z=Math.min(c,26)*.17,on=i<n;return C(cx,cy-z*1.3,z,`fill="${on?k:'#d7dce4'}"`)+`<path d="M${(cx-z*1.6).toFixed(1)} ${(cy+z*2).toFixed(1)}a${(z*1.6).toFixed(1)} ${(z*2).toFixed(1)} 0 0 1 ${(z*3.2).toFixed(1)} 0Z" fill="${on?k:'#d7dce4'}"/>`}).join(''),H=34+10*Math.min(c,26);
+ svg('ppl',w,H,per(0,Math.round(100*p),OR,`Without the course: ${pct(p)}`)+per(half+24,Math.round(100*q),B,`With the course: ${pct(q)}`),'100 people in each group');
+ $('pm').innerHTML=Ms([['Odds ratio',o.toFixed(1)],['Risk ratio',nf(r)],['Extra passes per 100',(100*(q-p)).toFixed(1)]]);const cl=o===1||(r/o>.9);
+ $('pfb').innerHTML=o===1?box('not-sig','No difference','An odds ratio of 1 means that both groups have the same chance.'):cl?box('sig',`Here "${o.toFixed(1)} times as likely" is close enough`,`The chance goes from ${pct(p)} to ${pct(q)}, a risk ratio of ${nf(r)}. That works because passing is rare in this setting.`):box('marginal',`An odds ratio of ${o.toFixed(1)} does not mean ${o.toFixed(1)} times as many people`,`The chance goes from ${pct(p)} to ${pct(q)}, which is ${nf(r)} times as many.`);
+ const w2=W('rr'),sx=v=>44+v/90*(w2-60),sy=v=>172-(v-1)/Math.max(.5,o-1)*146,pts=Array.from({length:90},(_,i)=>{const a=(i+1)/100,d=a/(1-a)*o;return[sx(i+1),sy(d/(1+d)/a)]});svg('rr',w2,222,yAxis(sy,1,Math.max(1.5,o),44,w2-14,'Times larger')+L(sx(0),sy(o),sx(90),sy(o),`stroke="${RED}" stroke-width="3"`)+T(w2-18,sy(o)-7,'Odds ratio',`text-anchor="end" style="fill:#b91c1c;font-weight:700"`)+poly(pts,`stroke="${B}" stroke-width="3"`)+C(sx(100*p),sy(r),6,`fill="${B}"`)+T(sx(45),sy(1+(o-1)*.02)-6,'Risk ratio','style="fill:#1e40af;font-weight:700"')+xAxis(sx,0,90,172,w2,'Starting chance, %'),'Odds ratio against risk ratio')}
+sl('bp',v=>v+'%',()=>{if(val('bp')<=5&&val('po')>1)tick(2,'rare');t3()});sl('po',v=>v.toFixed(1),()=>{if(val('bp')>=40)tick(2,'mid');t3()});draw[2]=()=>{t3()};
+mcq('q3','In a study, 60% of the course group passed and 40% of the others did. The odds ratio is 2.25. Which sentence is right?',[['"Students on the course were 2.25 times as likely to pass"',0,'60% is 1.5 times 40%, not 2.25 times. This mistake is common in news reports.'],['"60% passed with the course and 40% without it"',1,'It is plain and exact. Add the odds ratio if your readers need it.'],['"The course raised the pass rate by 125%"',0,'That treats the odds ratio as if it were a ratio of chances.']],0,()=>tick(2,'q'));
+
+boot();
+</script>
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026. All rights reserved.</p>
+</body>
+</html>

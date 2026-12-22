@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- (c) 2026. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -123,6 +124,33 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
   .two-panel,.sc-tab-grid,.guide-cols,.scenario-grid,.help-2col,.concept-row,.metric-grid{grid-template-columns:1fr}
 }
 @media(max-width:800px){.tab-hint{display:none}.tab-bar{flex-wrap:wrap}}
+
+/* Shared look, the same in every simulation */
+.app-title{font-size:1.2rem!important;font-weight:700!important;line-height:1.3!important;margin:0 0 5px!important}
+.u-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.u-head>div:first-child{flex:1 1 420px;min-width:0}
+.u-head p{margin:0;font-size:.9rem;color:#6b7280;line-height:1.5}
+.u-btns{display:flex;flex-direction:column;gap:8px}
+.u-btns button,#btnGuide,#btnRef,#toggleGuide,#toggleHelp{font:400 .84rem/1.2 Arial,sans-serif!important;padding:9px 14px!important;border:1px solid #bfc6d1!important;border-radius:10px!important;background:#fff!important;color:#1f2937!important;white-space:nowrap;cursor:pointer;margin:0!important}
+.u-btns button:hover,#btnGuide:hover,#btnRef:hover,#toggleGuide:hover,#toggleHelp:hover{background:#f8fafc!important}
+.u-trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;border-top:1px solid #d7dce4;margin-top:14px;padding-top:14px}
+.u-trio>div{border:1px solid #d7dce4;border-radius:10px;background:#f3f4f6;padding:11px 13px;font-size:.82rem;line-height:1.5;color:#6b7280}
+.u-trio b{display:block;color:#1f2937;margin-bottom:4px;font-size:.87rem}
+.u-more{border-top:1px solid #d7dce4;margin-top:14px;padding-top:14px}
+.u-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px 26px}
+.u-cols h4{margin:0 0 7px;font-size:.92rem}
+.u-cols ul,.u-cols ol{margin:0;padding-left:18px;font-size:.86rem;line-height:1.55;color:#4b5563}
+.u-cols li{margin-bottom:5px}
+.u-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+button,select{font-family:Arial,sans-serif}
+select{padding:7px 9px!important;border:1px solid #bfc6d1!important;border-radius:8px!important;background:#fff;font-size:.86rem!important;max-width:100%}
+input[type=range]{accent-color:#2563eb}
+input[type=checkbox],input[type=radio]{accent-color:#2563eb}
+.card>h3:first-child,.card-body>h3:first-child{margin-top:0}
+.small.u-tight{margin-top:0}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+[hidden]{display:none!important}
+@media(max-width:640px){.u-btns{flex-direction:row;flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -132,8 +160,8 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
 <div class="card">
   <div class="intro-header">
     <div class="intro-title">
-      <h2>Confidence Intervals &amp; Significance</h2>
-      <p class="intro-subtitle">A confidence interval contains all null values the data cannot rule out at the matching level. When the null falls outside the interval, the result is "significant" — not because of a threshold, but because the data are incompatible with that null. This app makes that link visual and movable.</p>
+      <h2 class="app-title">Confidence Intervals &amp; Significance</h2>
+      <p class="intro-subtitle">A confidence interval contains all null values the data cannot rule out at the matching level. When the null falls outside the interval, the result is "significant", not because of a threshold, but because the data are incompatible with that null. This app makes that link visual and movable.</p>
     </div>
     <div class="header-btns">
       <button id="btnGuide">&#9660; Quick-Start Guide</button>
@@ -151,7 +179,7 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
     </div>
     <div class="concept-card">
       <div class="concept-label">The Null Slider</div>
-      <div class="concept-desc">Moving the null value doesn't change the data or the interval — only what you compare it to. The boundary of the interval is the exact significance threshold.</div>
+      <div class="concept-desc">Moving the null value doesn't change the data or the interval, only what you compare it to. The boundary of the interval is the exact significance threshold.</div>
     </div>
   </div>
   <div class="guide-section" id="guideSection">
@@ -161,7 +189,7 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
         <ul>
           <li>Go to <strong>Scenarios &amp; Controls</strong> and load a preset. Each one sets up a classic situation.</li>
           <li>Then switch to <strong>Explore the Interval</strong> to see both plots and the interpretation.</li>
-          <li>Drag the <strong>Null Value</strong> slider on the right. Watch the CI plot change colour as the null crosses the interval boundary.</li>
+          <li>Drag the <strong>Null Value</strong> slider on the right. Watch the CI plot change color as the null crosses the interval boundary.</li>
         </ul>
       </div>
       <div class="guide-col">
@@ -174,10 +202,10 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
         </ul>
       </div>
       <div class="guide-col">
-        <h4>The Key Insight</h4>
+        <h4>The Main Idea</h4>
         <ul>
           <li>The <strong>two boundaries of the interval</strong> are the exact null values at which significance flips.</li>
-          <li>Drag the null to the interval boundary — that is the <em>p</em> = α point.</li>
+          <li>Drag the null to the interval boundary. That is the <em>p</em> = α point.</li>
           <li>Increase n and the interval <strong>narrows</strong>. The same effect becomes "significant."</li>
           <li>Significance is about the null's position relative to the interval, not about the effect's size or importance.</li>
         </ul>
@@ -198,7 +226,7 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
   <div class="sc-tab-grid">
     <div class="card">
       <h3 style="margin-bottom:6px">Teaching Scenarios</h3>
-      <p style="font-size:.84rem;color:var(--muted);margin-bottom:0">Each scenario sets up a classic situation. Load one, then switch to the Explore tab. Try adjusting Group size after loading — watch the interval narrow without the true effect changing.</p>
+      <p style="font-size:.84rem;color:var(--muted);margin-bottom:0">Each scenario sets up a classic situation. Load one, then switch to the Explore tab. Try adjusting Group size after loading. Watch the interval narrow without the true effect changing.</p>
       <div class="scenario-grid" id="scenarioGrid"></div>
       <button class="btn-primary" onclick="switchToTab(1)" style="margin-top:14px;width:100%">→ Explore the Interval</button>
     </div>
@@ -264,7 +292,7 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
           <h3>Confidence Interval for the Difference in Means (B &minus; A)</h3>
           <span class="panel-badge" id="ciBadge">95% CI</span>
         </div>
-        <p class="wtw"><strong>What to look for:</strong> does the dashed null line cross the interval? Move the null slider on the right — the exact moment it crosses the boundary is where significance flips. The interval itself never moves when you drag the null.</p>
+        <p class="wtw"><strong>What to look for:</strong> does the dashed null line cross the interval? Move the null slider on the right: the exact moment it crosses the boundary is where significance flips. The interval itself never moves when you drag the null.</p>
         <div class="chart-wrap"><svg id="ciSvg" viewBox="0 0 560 160"></svg></div>
       </div>
     </div>
@@ -275,7 +303,7 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
         <span class="null-hero-label">Null value (hypothesized difference)</span>
         <input type="range" id="nullSlider" min="-20" max="20" step="0.1" value="0" style="width:100%;accent-color:var(--blue);margin:6px 0">
         <div class="null-hero-val includes" id="nullHeroVal">0.0</div>
-        <div class="null-hero-sub" id="nullHeroSub">Drag to change the null — the interval stays fixed</div>
+        <div class="null-hero-sub" id="nullHeroSub">Drag to change the null: the interval stays fixed</div>
         <div class="null-preset-row">
           <button id="btnNullZero">0 (no difference)</button>
           <button id="btnNullObs">Set to observed diff</button>
@@ -325,9 +353,9 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
       </div>
       <div class="help-section">
         <h4>The Significance Link</h4>
-        <p>A two-sided <em>α</em>-level test rejects the null when the null value falls outside the 1−α confidence interval. This is not a coincidence — they are algebraically equivalent. The CI boundary is the exact null value at which the test statistic equals the critical value.</p>
+        <p>A two-sided <em>α</em>-level test rejects the null when the null value falls outside the 1−α confidence interval. This is not a coincidence. They are algebraically equivalent. The CI boundary is the exact null value at which the test statistic equals the critical value.</p>
         <div class="formula-box">CI: x̄_diff ± t* · SE<br>Reject H₀ when: null &lt; lower OR null &gt; upper<br>Equivalent to: |t| &gt; t*  where α = 1 − confidence level</div>
-        <p><strong>Moving the null slider</strong> to an interval boundary shows you the exact significance threshold for your data — not a number from a table, but derived from what you observed.</p>
+        <p><strong>Moving the null slider</strong> to an interval boundary shows you the exact significance threshold for your data, not a number from a table, but derived from what you observed.</p>
       </div>
       <div class="help-section">
         <h4>Welch vs Pooled Interval</h4>
@@ -341,15 +369,15 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
         <ul>
           <li><strong>Sample size n:</strong> Two-sample SE = √(s²_A/n_A + s²_B/n_B). When n_A = n_B = n, this simplifies to ~s√(2/n). Doubling both group sizes shrinks SE by roughly √2 and narrows the interval.</li>
           <li><strong>Noise / spread:</strong> Higher variability → larger SE → wider interval.</li>
-          <li><strong>Confidence level:</strong> 99% CI is wider than 95% CI for the same data — more coverage requires more width.</li>
-          <li><strong>Effect size does not change width</strong> — only shifts the interval's location. A larger true difference does not make the interval narrower.</li>
+          <li><strong>Confidence level:</strong> 99% CI is wider than 95% CI for the same data: more coverage requires more width.</li>
+          <li><strong>Effect size does not change width</strong>. It only shifts the interval's location. A larger true difference does not make the interval narrower.</li>
         </ul>
       </div>
       <div class="help-section">
         <h4>Five Teaching Scenarios</h4>
         <ul>
           <li><strong>Clear signal:</strong> Large effect, ample n. CI sits well away from zero.</li>
-          <li><strong>Borderline:</strong> Real but small effect. CI just barely excludes or includes zero — a genuinely ambiguous result.</li>
+          <li><strong>Borderline:</strong> Real but small effect. CI just barely excludes or includes zero: a genuinely ambiguous result.</li>
           <li><strong>No effect:</strong> True difference is zero. CI spans zero comfortably.</li>
           <li><strong>Small n, wide CI:</strong> Genuine effect but tiny sample. The interval is wide enough to span zero.</li>
           <li><strong>Large n, tiny effect:</strong> Trivial difference becomes "significant" with enough observations. Significance without practical importance.</li>
@@ -358,9 +386,9 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
       <div class="help-section">
         <h4>Common Misinterpretations</h4>
         <ul>
-          <li><strong>Not</strong> "95% probability the true value is in this interval" — that is a Bayesian credible interval statement.</li>
-          <li><strong>Not</strong> "contains 95% of the data" — the CI is about the parameter, not individual observations.</li>
-          <li><strong>Not</strong> evidence of a large or important effect — only evidence the data are inconsistent with the null value. A very narrow CI around 0.001 is significant and trivial simultaneously.</li>
+          <li><strong>Not</strong> "95% probability the true value is in this interval". That is a Bayesian credible interval statement.</li>
+          <li><strong>Not</strong> "contains 95% of the data": the CI is about the parameter, not individual observations.</li>
+          <li><strong>Not</strong> evidence of a large or important effect, only evidence the data are inconsistent with the null value. A very narrow CI around 0.001 is significant and trivial simultaneously.</li>
           <li>Two overlapping 95% CIs (one per group) do <strong>not</strong> imply p &gt; 0.05. Non-overlap does imply p &lt; 0.05, but it is a stricter criterion than the test, so check the CI for the <em>difference</em> instead.</li>
         </ul>
       </div>
@@ -411,9 +439,9 @@ function fmt(v,d=2){return typeof v==='number'&&isFinite(v)?v.toFixed(d):'--';}
 // SCENARIOS
 // ══════════════════════════════════════════════════════
 const SCENARIOS = [
-  {id:'clear',     label:'Clear signal',       desc:'Large effect, ample n. The CI sits well away from zero — a straightforward result.',                          n:30, noise:4,   effect:6,   dir:'positive', conf:0.95},
-  {id:'border',    label:'Borderline',          desc:'Small effect, moderate n. Whether the CI excludes zero varies with the draw — genuine ambiguity.',             n:14, noise:4,   effect:2.2, dir:'positive', conf:0.95},
-  {id:'null',      label:'No effect',           desc:'True difference is zero. The CI will typically span zero comfortably — consistent with the null.',             n:25, noise:5,   effect:0,   dir:'positive', conf:0.95},
+  {id:'clear',     label:'Clear signal',       desc:'Large effect, ample n. The CI sits well away from zero: a straightforward result.',                          n:30, noise:4,   effect:6,   dir:'positive', conf:0.95},
+  {id:'border',    label:'Borderline',          desc:'Small effect, moderate n. Whether the CI excludes zero varies with the draw: genuine ambiguity.',             n:14, noise:4,   effect:2.2, dir:'positive', conf:0.95},
+  {id:'null',      label:'No effect',           desc:'True difference is zero. The CI will typically span zero comfortably: consistent with the null.',             n:25, noise:5,   effect:0,   dir:'positive', conf:0.95},
   {id:'smalln',    label:'Small n, wide CI',    desc:'A genuine effect, but so few observations the interval is wide enough to include zero.',                       n:6,  noise:5,   effect:4,   dir:'positive', conf:0.95},
   {id:'largeN',    label:'Large n, tiny effect',desc:'A trivial difference becomes statistically detectable at large n. Significance without practical importance.', n:80, noise:3,   effect:0.5, dir:'positive', conf:0.95},
 ];
@@ -456,7 +484,7 @@ function computeCI() {
     const sp2=((nA-1)*vA+(nB-1)*vB)/(nA+nB-2);
     se=Math.sqrt(sp2*(1/nA+1/nB)); df=nA+nB-2;
   }
-  const alpha=1-conf, crit=invT(1-alpha/2, df);  // pass raw df — Cornish-Fisher handles non-integers
+  const alpha=1-conf, crit=invT(1-alpha/2, df);  // pass raw df - Cornish-Fisher handles non-integers
   ciRes={mA,mB,diff,se,df,crit,lower:diff-crit*se,upper:diff+crit*se,conf};
 }
 
@@ -481,7 +509,7 @@ function getInterp(lower,upper,nullVal,conf) {
       ctx:`The null just falls outside the ${pct}% CI. The data are inconsistent with a difference of ${nStr} at this confidence level.`};
   } else {
     if(rel<0.15) return {cls:'marginal',
-      friendly:`Borderline result — the null (${nStr}) sits very close to the interval edge.`,
+      friendly:`Borderline result: the null (${nStr}) sits very close to the interval edge.`,
       verdict:'Null value is inside but near the boundary.',
       ctx:`Only ${(rel*100).toFixed(0)}% of the half-width separates the null from the boundary. A slightly larger sample or effect could flip this result.`};
     return {cls:'not-sig',
@@ -510,8 +538,8 @@ function updateInterpAndMetrics() {
   heroVal.textContent=nullVal.toFixed(1);
   heroVal.className=`null-hero-val ${excludes?'excludes':'includes'}`;
   document.getElementById('nullHeroSub').textContent=excludes
-    ? 'The null lies OUTSIDE the interval — inconsistent with the data'
-    : 'The null lies INSIDE the interval — consistent with the data';
+    ? 'The null lies OUTSIDE the interval: inconsistent with the data'
+    : 'The null lies INSIDE the interval: consistent with the data';
 
   // Metrics
   document.getElementById('mA').textContent=fmt(ciRes.mA);
@@ -574,13 +602,13 @@ function drawObservedSVG() {
   h+=`<path d="${normalCurvePath(ciRes.mA,sdA,xMin,xMax,xPx,yMidA,stripH*0.42)}" fill="rgba(37,99,235,0.10)" stroke="rgba(37,99,235,0.30)" stroke-width="1.2"/>`;
   h+=`<path d="${normalCurvePath(ciRes.mB,sdB,xMin,xMax,xPx,yMidB,stripH*0.42)}" fill="rgba(220,38,38,0.08)" stroke="rgba(220,38,38,0.25)" stroke-width="1.2"/>`;
 
-  // Dots — Group A
+  // Dots - Group A
   groupA.forEach(p=>{
     const x=xPx(p.value).toFixed(1);
     const y=(yMidA+p.jitter*(stripH*0.36)).toFixed(1);
     h+=`<circle cx="${x}" cy="${y}" r="4" fill="#2563eb" opacity="0.55" stroke="white" stroke-width="0.8"/>`;
   });
-  // Dots — Group B
+  // Dots - Group B
   groupB.forEach(p=>{
     const x=xPx(p.value).toFixed(1);
     const y=(yMidB+p.jitter*(stripH*0.36)).toFixed(1);
@@ -631,7 +659,7 @@ function drawCISVG() {
   const color=excludes?'#16a34a':'#dc2626';
   const fillColor=excludes?'rgba(22,163,74,0.07)':'rgba(220,38,38,0.05)';
 
-  // X range — show CI and null comfortably
+  // X range - show CI and null comfortably
   const ciMid=(lower+upper)/2;
   const span=Math.max(upper-lower,Math.abs(nullVal-ciMid)*2+1)*0.7+1;
   const xMin=Math.min(ciMid-span,nullVal)-0.8;
@@ -712,7 +740,7 @@ function newData() {
   switchToTab(1);
 }
 
-// CI-only redraw (null slider or confidence level change — no new data)
+// CI-only redraw (null slider or confidence level change - no new data)
 function redrawCI() {
   // Sync confidence selects
   syncConfLevel();
@@ -813,12 +841,12 @@ document.getElementById('btnNewDataExplore').addEventListener('click',newData);
 document.getElementById('btnGuide').addEventListener('click',()=>{
   const g=document.getElementById('guideSection'),btn=document.getElementById('btnGuide');
   const open=g.classList.toggle('open');
-  btn.textContent=open?'▲ Hide Guide':'▼ Quick-Start Guide';
+  btn.textContent=open?'▲ Quick-Start Guide':'▼ Quick-Start Guide';
 });
 document.getElementById('btnRef').addEventListener('click',()=>{
   const r=document.getElementById('refCard'),btn=document.getElementById('btnRef');
   r.classList.toggle('open');
-  btn.textContent=r.classList.contains('open')?'▲ Hide Reference':'📖 Full Reference';
+  btn.textContent=r.classList.contains('open')?'📚 Full Reference':'📚 Full Reference';
   if(r.classList.contains('open')) r.scrollIntoView({behavior:'smooth'});
 });
 
@@ -829,5 +857,6 @@ buildScenarioGrid();
 applyScenario('clear');
 switchToTab(0); // start on Scenarios tab
 </script>
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026. All rights reserved.</p>
 </body>
 </html>

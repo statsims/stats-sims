@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- (c) 2026. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -478,6 +479,10 @@ svg text{font-family:Arial,sans-serif}
       <div class="card"><h3 style="margin-bottom:10px">Feedback</h3><div id="conFb"><p class="lead">Your feedback appears here after you check.</p></div></div>
       <div class="card"><h3 style="margin-bottom:8px">Your Conclusion</h3><textarea id="out" aria-label="Your conclusion" placeholder="Check your choices to get a draft here, then rewrite it in your own words, as if for a friend who has not seen the data."></textarea><button id="copy" style="width:100%;margin-top:8px">Copy the text</button></div>
     </div>
+  </div>
+  <div class="card" id="sampleNote">
+    <h3 style="margin-bottom:8px">Where This Sample Came From</h3>
+    <p class="lead" style="margin:0">These students are not real. A computer generated samples one after another, and this one was kept because it shows clear seminar effects. Other samples made the same way sometimes show no significant effect at all. That is fine for practice. In real research, keeping only the sample that gives the answer you want would mislead everyone who reads it.</p>
   </div>
 </div>
 
@@ -1657,7 +1662,7 @@ TASKS.forEach((_,i)=>task(i));
 if(had)$('task0').insertAdjacentHTML('beforebegin','<p class="lead">Welcome back. Your ticks were kept, but the activities start fresh.</p>');
 function go(i){tab=i;document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==i);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-current',j===i?'step':'false')});const tb=$('tabs').children[i];$('tabs').scrollLeft=tb.offsetLeft-60;draw[i]()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(+b.dataset.go);if(b.classList.contains('next'))$('tabs').scrollIntoView()}});
-[['btnGuide','guideSection'],['btnRef','refCard']].forEach(([b,s])=>$(b).onclick=()=>{const o=$(s).classList.toggle('open');$(b).setAttribute('aria-expanded',o);if(o&&b==='btnRef')$(s).scrollIntoView({block:'start'})});
+[['btnGuide','guideSection'],['btnRef','refCard']].forEach(([b,s])=>$(b).onclick=()=>{const o=$(s).classList.toggle('open');$(b).setAttribute('aria-expanded',o);if(b==='btnGuide')$(b).innerHTML=(o?'▲':'▼')+' Quick-Start Guide';if(o&&b==='btnRef')$(s).scrollIntoView({block:'start'})});
 document.querySelectorAll('[data-sim]').forEach(a=>{const id=a.dataset.sim;a.href=id+'.html';a.onclick=e=>{if(window.parent!==window){e.preventDefault();window.parent.postMessage({type:'statssims-open',id},'*')}}});
 
 // ══ 1 Meet ══
@@ -1849,5 +1854,6 @@ draw[5]=powP;
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>draw[tab](),120)});
 strip();go(0);
 </script>
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026. All rights reserved.</p>
 </body>
 </html>

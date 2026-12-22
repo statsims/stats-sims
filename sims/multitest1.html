@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<!-- (c) 2026. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multiple Testing Lab</title>
+<style>
+
+:root {
+  --bg:#f6f7f9; --card:#ffffff; --border:#d9dde3;
+  --text:#1f2937; --muted:#6b7280; --soft:#f3f4f6;
+  --blue:#2563eb; --red:#dc2626; --green:#16a34a;
+  --amber:#d97706; --gray:#9ca3af;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);padding:20px;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+
+/* Tab bar */
+.tab-bar{display:flex;align-items:center;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab-btn{padding:10px 18px;border:none;border-bottom:2px solid transparent;background:none;font-family:Arial,sans-serif;font-size:.85rem;font-weight:700;color:var(--muted);cursor:pointer;margin-bottom:-2px;white-space:nowrap}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-hint{font-size:.76rem;color:var(--gray);font-style:italic;margin-left:auto;padding-right:6px}
+
+/* Header */
+.intro-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.intro-title{flex:1 1 400px}
+.intro-title h2{margin:0 0 5px;font-size:1.2rem}
+.intro-subtitle{font-size:.9rem;color:var(--muted);margin:0;line-height:1.5}
+.header-btns{display:flex;flex-direction:column;gap:8px;flex-shrink:0;margin-top:2px}
+
+/* Concept strip */
+.concept-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.concept-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft)}
+.concept-label{font-weight:700;font-size:.84rem;color:var(--text)}
+.concept-desc{font-size:.76rem;color:var(--muted);margin-top:4px;line-height:1.4}
+
+/* Guide */
+.guide-section{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+.guide-section.open{display:block}
+.guide-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.guide-col h4{margin:0 0 7px;font-size:.9rem;color:var(--text)}
+.guide-col ul{padding-left:18px;margin:0}
+.guide-col li{font-size:.83rem;color:var(--muted);line-height:1.5;margin-bottom:3px}
+.guide-col li strong{color:var(--text)}
+
+/* Buttons */
+button{padding:8px 13px;border:1px solid #bfc6d1;border-radius:10px;background:white;cursor:pointer;font-family:Arial,sans-serif;font-size:.84rem;color:var(--text);transition:background .15s}
+button:hover{background:#f8fafc}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:white}
+.btn-primary:hover{background:#1d4ed8}
+
+/* Layouts */
+.two-panel{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.sc-tab-grid{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+
+/* Scenario cards */
+.sc-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft);cursor:pointer;transition:all .15s}
+.sc-card:hover{border-color:var(--blue);background:#eff6ff}
+.sc-card.active{border-color:var(--blue);background:#eff6ff}
+.sc-name{font-weight:700;font-size:.88rem;margin-bottom:4px}
+.sc-desc{font-size:.78rem;color:var(--muted);line-height:1.4}
+
+/* Controls */
+.control-box{background:var(--soft);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px}
+.control-title{font-size:.82rem;font-weight:700;display:block;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-family:Arial,sans-serif;font-size:.84rem;background:white}
+.val-display{font-size:.8rem;color:var(--muted);margin-top:3px}
+
+/* Panel header */
+.panel-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.panel-header h3{margin:0;font-size:1rem}
+.panel-badge{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--soft);color:var(--muted)}
+
+/* What-to-watch */
+.wtw{margin:0 0 10px;padding:9px 11px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;font-size:.82rem;color:#075985;line-height:1.45}
+.wtw strong{color:#0c4a6e}
+
+/* Metrics */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric{border:1px solid var(--border);background:var(--soft);border-radius:8px;padding:8px 10px}
+.metric-label{font-size:.72rem;color:var(--muted)}
+.metric-value{font-weight:700;font-size:.95rem;font-family:ui-monospace,monospace;margin-top:1px}
+
+/* Interpretation */
+.interp-box{padding:12px 14px;border:1px solid;border-left:5px solid;border-radius:10px;transition:all .35s;margin-bottom:10px}
+.interp-box.pending{background:#eff6ff;border-color:#c7d2fe;border-left-color:var(--blue)}
+.interp-box.not-sig{background:var(--soft);border-color:var(--border);border-left-color:var(--gray)}
+.interp-box.marginal{background:#fff7ed;border-color:#fdba74;border-left-color:var(--amber)}
+.interp-box.sig{background:#ecfdf5;border-color:#86efac;border-left-color:var(--green)}
+.interp-box.very-sig{background:#f0fdf4;border-color:#4ade80;border-left-color:#15803d}
+.interp-verdict{font-weight:700;margin-bottom:4px}
+.interp-ctx{font-size:.84rem;color:var(--muted)}
+
+/* Null value prominent control */
+.null-hero{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.null-hero-label{font-size:.82rem;font-weight:700;color:var(--text);display:block;margin-bottom:4px}
+.null-hero-val{font-size:1.5rem;font-weight:700;font-family:ui-monospace,monospace;margin:6px 0;text-align:center;padding:6px;border-radius:8px;transition:color .3s,background .3s}
+.null-hero-val.excludes{color:#15803d;background:#f0fdf4}
+.null-hero-val.includes{color:#b91c1c;background:#fef2f2}
+.null-hero-sub{font-size:.74rem;color:var(--muted);text-align:center;margin-top:4px}
+.null-preset-row{display:flex;gap:6px;margin-top:8px}
+.null-preset-row button{flex:1;font-size:.78rem;padding:5px 8px}
+
+/* SVG charts */
+.chart-wrap svg{width:100%;display:block}
+
+/* Help / reference */
+.help-card{display:none}
+.help-card.open{display:block}
+.help-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.help-section{margin-bottom:18px}
+.help-section h4{margin:0 0 6px;font-size:.93rem;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:4px}
+.help-section p,.help-section li{font-size:.86rem;color:var(--muted);line-height:1.5;margin:4px 0}
+.help-section ul{padding-left:18px;margin:6px 0}
+.help-section li strong{color:var(--text)}
+.formula-box{background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-family:ui-monospace,monospace;font-size:.82rem;color:var(--text);margin:6px 0;line-height:1.7}
+
+@media(max-width:900px){
+  .two-panel,.sc-tab-grid,.guide-cols,.scenario-grid,.help-2col,.concept-row,.metric-grid{grid-template-columns:1fr}
+}
+@media(max-width:800px){.tab-hint{display:none}.tab-bar{flex-wrap:wrap}}
+/* Lab additions */
+h3{font-size:1rem}
+.lead{font-size:.84rem;color:var(--muted);margin:4px 0 10px}
+.step-row{display:flex;gap:8px;flex-wrap:wrap}
+.step-row button{flex:1 1 120px}
+.q{font-weight:700;font-size:.9rem;margin-bottom:8px}
+.opts{display:grid;gap:7px}
+.opts.row{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.opts button{text-align:left}
+.opts.row button{text-align:center}
+.opts button.right{background:#ecfdf5;border-color:#16a34a;color:#14532d}
+.opts button.wrong{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.fb{margin-top:10px}
+.fb:empty{display:none}
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+table{border-collapse:collapse;font-size:.8rem;width:100%}
+th,td{padding:6px 9px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th{background:var(--soft);text-align:left;font-weight:700}
+tr:last-child td{border-bottom:0}
+.grid-t th{padding:0}
+.grid-t th button{border:0;border-radius:0;background:none;width:100%;font-size:.78rem;font-weight:700;padding:8px 9px;text-align:right;color:var(--blue)}
+.grid-t th button.on{background:#dbeafe}
+.grid-t td.on{background:#eff6ff}
+.grid-t td.na{color:var(--gray);font-style:italic}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:.84rem;padding:5px 0;cursor:pointer}
+.ck input{margin-top:3px;accent-color:var(--blue);flex:none}
+.two-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=number]{width:100%;padding:7px 8px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:.88rem;background:#fff}
+textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.88rem;resize:vertical}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.see{font-size:.8rem;margin-top:10px;color:var(--muted)}
+.see a{color:var(--blue)}
+.log{font-size:.8rem;color:var(--muted);padding-left:18px;margin-top:6px}
+.log li{margin-bottom:2px}
+[hidden]{display:none!important}
+.task{border-color:#bfdbfe}
+.task h3{margin-bottom:3px}
+.task .why{font-size:.88rem;color:var(--text);margin-bottom:10px;max-width:90ch}
+.steps{list-style:none;display:grid;gap:6px}
+.steps button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border-color:var(--border);line-height:1.45}
+.steps i{flex:none;width:20px;height:20px;border:2px solid #9ca3af;border-radius:50%;font-style:normal;font-size:12px;line-height:16px;text-align:center;color:#fff;font-weight:700}
+.steps .ok{background:#f0fdf4;border-color:#bbf7d0}
+.steps .ok i{background:var(--green);border-color:var(--green)}
+.steps small{display:block;color:var(--muted);font-size:.78rem}
+.take{margin-top:10px}
+.part{font-size:1rem;margin:4px 0 10px}
+.term{border:0;border-bottom:1.5px dotted var(--blue);border-radius:0;background:none;padding:0;font:inherit;color:inherit;display:inline;text-align:inherit}
+.term:hover{background:#eff6ff}
+#pop{position:absolute;z-index:30;width:min(320px,calc(100vw - 24px));background:#1f2937;color:#fff;border-radius:10px;padding:12px 14px;font-size:.84rem;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#pop strong{display:block;margin-bottom:2px}
+.flash{outline:3px solid #93c5fd;outline-offset:2px}
+.chips{display:grid;gap:7px}
+.chips button{text-align:left}
+.chips button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.chips button.ok::after{content:' \2713';color:var(--green);font-weight:700}
+.ex td,.ex th{white-space:normal}
+.good{padding-left:18px;font-size:.84rem;color:var(--muted)}
+.good strong{color:var(--text)}
+button:disabled{opacity:.5;cursor:default}
+.opts button.right:disabled,.opts button.on:disabled{opacity:1}
+.tab-btn{margin-bottom:0;border-radius:0}
+.tab-btn:focus-visible{outline-offset:-3px}
+#flagged td{text-align:left}
+.next{margin-top:2px;margin-bottom:16px;width:100%}
+.dim{opacity:.55}
+svg text{font-family:Arial,sans-serif}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tab-bar{overflow-x:auto;overflow-y:hidden}
+.two-panel>*,.guide-cols>*{min-width:0}
+@media(max-width:900px){.metric-grid{grid-template-columns:1fr 1fr}.header-btns{flex-direction:row}.ctl-first>*:last-child{order:-1}}
+@media(max-width:800px){.tab-bar{flex-wrap:nowrap}.tab-btn{padding:10px 12px}body{padding:12px}}
+
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--muted);margin-top:8px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.seg4{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px}
+.seg4 button.on,.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.tall td{text-align:left;white-space:normal}
+canvas{display:block;width:100%}
+.metric-grid+button,.metric-grid+.ck{margin-top:10px}
+div:has(>.metric-grid)+button{margin-top:10px}
+.stack>*+*{margin-top:10px}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+  <div class="intro-header">
+    <div class="intro-title"><h2>Multiple Testing Lab</h2><p class="intro-subtitle">A bracelet that does nothing goes on trial. Run enough tests on it and something will look like a discovery. See how that happens, how ordinary choices make it worse, and what fixes it.</p></div>
+    <div class="header-btns"><button id="btnGuide" aria-expanded="false">&#9660; Quick-Start Guide</button><button id="btnRef" aria-expanded="false">&#128218; Full Reference</button></div>
+  </div>
+  <div class="concept-row"><div class="concept-card"><div class="concept-label">The Setup</div><div class="concept-desc">Two groups of people, one wearing the bracelet. It has <strong>no effect on anything</strong>, so every "significant" result here is a <button class="term" data-term="fa">false alarm</button>.</div></div><div class="concept-card"><div class="concept-label">The Trap</div><div class="concept-desc">With one test, a <button class="term" data-term="p">p-value</button> below 0.05 happens by chance 1 time in 20. With twenty tests, you should expect one.</div></div><div class="concept-card"><div class="concept-label">If a Word Is New</div><div class="concept-desc">Select any word with a <button class="term" data-term="demo">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</div></div></div>
+  <div class="guide-section" id="guideSection"><div class="guide-cols"><div class="guide-col"><h4>Start Here</h4><ul><li>Follow the task list at the top of each tab. Select a step to jump to it.</li><li>You can move between tabs at any time.</li><li>Nothing is scored or sent anywhere. Your ticks are remembered in this browser only. <button id="wipe" style="padding:3px 9px;font-size:.78rem">Clear them</button></li></ul></div><div class="guide-col"><h4>What You Will Do</h4><ul><li><strong>Run</strong> one study with many outcomes.</li><li><strong>Bend</strong> the rules in small ways and count the false alarms.</li><li><strong>Correct</strong> for many tests and see what it costs.</li></ul></div><div class="guide-col"><h4>Keep in Mind</h4><ul><li>Nobody in this lab is lying. The errors come from choices that feel reasonable at the time.</li><li>A correction does not make a study better. It makes the claim honest.</li></ul></div></div></div>
+</div>
+<div class="tab-bar" id="tabs"></div>
+<div class="tab-content" data-t="0">
+<div class="card task" id="task0"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>One Study of a Bracelet That Does Nothing</h3><span class="panel-badge" id="pvB"></span></div><p class="wtw"><strong>What to look for:</strong> each dot is one outcome, placed by its <em>p</em>-value. When nothing is going on, dots land anywhere from 0 to 1, including the red zone.</p><div class="chart-wrap" id="pv"></div><div class="fb" id="pvFb" aria-live="polite"></div></div>
+<div class="card"><div class="panel-header"><h3>Chance of at Least One False Alarm</h3></div><p class="wtw"><strong>What to look for:</strong> how fast the curve climbs as you add tests.</p><div class="chart-wrap" id="fw"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Run the Study</h3></div><div class="control-box"><label class="control-title" for="k">Outcomes tested</label><input type="range" id="k" min="1" max="40" step="1" value="20"><div class="val-display" id="kV"></div></div><button type="button" id="go1" class="btn-primary" style="width:100%;margin-bottom:10px">Run one study</button><button type="button" id="go500" class="" style="width:100%;margin-bottom:10px">Run 500 studies</button><div id="tally"></div></div>
+<div class="card"><div id="q1"></div></div></div></div>
+<button class="btn-primary next" data-go="1">Next: Bend the Rules</button>
+</div>
+<div class="tab-content" data-t="1" hidden>
+<div class="card task" id="task1"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>One Researcher, Checking Along the Way</h3></div><p class="wtw"><strong>What to look for:</strong> the <em>p</em>-value wanders as people are added. If you stop the moment it dips under the line, you catch it at its luckiest.</p><div class="chart-wrap" id="peek"></div><div class="fb" id="peekFb" aria-live="polite"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Choices That Feel Harmless</h3></div><label class="ck"><input type="checkbox" id="pk" ><span>Check after every 10 people per group and stop if <em>p</em> &lt; 0.05</span></label><label class="ck"><input type="checkbox" id="o2" ><span>Measure two related outcomes and report the better one</span></label><label class="ck"><input type="checkbox" id="tr" ><span>Try again without unusual values if the first result misses</span></label><button type="button" id="newR" class="btn-primary" style="width:100%;margin-bottom:10px">Follow a new study</button><button type="button" id="sim" class="" style="width:100%;margin-bottom:10px">Run 1,000 studies this way</button><div id="rate"></div></div>
+<div class="card"><div id="q2"></div></div></div></div>
+<button class="btn-primary next" data-go="2">Next: Correct It</button>
+</div>
+<div class="tab-content" data-t="2" hidden>
+<div class="card task" id="task2"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>100 Tests at Once</h3><span class="panel-badge" id="gridB"></span></div><p class="wtw"><strong>What to look for:</strong> each square is one test. Now some effects are real. A strict rule removes false alarms, but it also misses real effects.</p><div class="chart-wrap" id="grid"></div><div id="gridK"></div><div class="fb" id="gridFb"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Choose a Rule</h3></div><div class="control-box"><span class="control-title">How to decide what counts</span><div id="rule"></div></div><div class="control-box"><label class="control-title" for="real">Real effects among the 100</label><input type="range" id="real" min="0" max="50" step="5" value="10"><div class="val-display" id="realV"></div></div><div class="control-box"><label class="control-title" for="nn">People per group</label><input type="range" id="nn" min="20" max="200" step="10" value="60"><div class="val-display" id="nnV"></div></div><button type="button" id="gnew" class="btn-primary" style="width:100%;margin-bottom:10px">Draw new data</button><div id="gM"></div></div>
+<div class="card"><div id="q3"></div><p class="see">Practice the idea: <a data-sim="hypothesis3">Hypothesis Testing Explorer</a>, <a data-sim="effect12">Effect Size, Significance &amp; Power Lab</a></p></div></div></div>
+
+</div>
+<div class="card help-card" id="refCard"><h3 style="margin-bottom:14px">Full Reference</h3><div class="help-2col"><div><div class="help-section"><h4>Why It Happens</h4><ul><li>When there is no effect, a <em>p</em>-value is equally likely to land anywhere from 0 to 1.</li><li>With <em>k</em> independent tests, the chance of at least one below 0.05 is 1 − 0.95<sup><em>k</em></sup>. For 20 tests, that is 64%.</li></ul></div><div class="help-section"><h4>Ways to Bend the Rules</h4><ul><li>Checking early and stopping when it looks good.</li><li>Measuring several things and reporting one.</li><li>Removing people after seeing the result.</li><li>Each can be fine if you decide it in advance and report it.</li></ul></div></div><div><div class="help-section"><h4>Corrections</h4><ul><li><strong>Bonferroni:</strong> divide 0.05 by the number of tests. Simple and strict.</li><li><strong>Holm:</strong> the same protection, and it never finds less than Bonferroni.</li><li><strong>Benjamini-Hochberg:</strong> limits the share of your discoveries that are false, rather than the chance of any false alarm.</li></ul></div><div class="help-section"><h4>Good Habits</h4><ul><li>Name your main outcome before you collect data.</li><li>Report how many tests you ran, not only the ones that worked.</li><li>Treat a surprise as a question for the next study.</li></ul></div></div></div></div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), nf=(x,d=2)=>x==null||!isFinite(x)?'–':x.toFixed(d).replace(/^-(?=0\.?0*$)/,'').replace('-','−');
+const pf=p=>p<.001?'p < 0.001':'p = '+p.toFixed(3), pct=x=>(100*x).toFixed(1)+'%', cm=n=>n.toLocaleString('en-US');
+
+const ok=x=>x!=null, mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const vr=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)}, sd=a=>Math.sqrt(vr(a));
+const quant=(a,q)=>{const s=[...a].sort((x,y)=>x-y),h=(s.length-1)*q,l=Math.floor(h);return s[l]+(h-l)*((s[l+1]??s[l])-s[l])};
+// ── Statistics ──
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-5.395239384953e-6];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));
+ const cf=(x,a,b)=>{let c=1,d=1-(a+b)*x/(a+1);if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<400;m++){const m2=2*m;let n=m*(b-m)*x/((a+m2-1)*(a+m2));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;n=-(a+m)*(a+b+m)*x/((a+m2)*(a+m2+1));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const e=d*c;h*=e;if(Math.abs(e-1)<1e-12)break}return h};
+ return x<(a+1)/(a+b+2)?bt*cf(x,a,b)/a:1-bt*cf(1-x,b,a)/b}
+const tP=(t,df)=>ibeta(df/(df+t*t),df/2,.5), fP=(f,a,b)=>ibeta(b/(b+a*f),b/2,a/2);
+const tQ=df=>{let l=1,h=20;for(let i=0;i<60;i++){const m=(l+h)/2;tP(m,df)>.05?l=m:h=m}return l};
+const chiP=(x,k)=>{const a=k/2;x/=2;if(x<=0)return 1;let s=1/a,t=s;for(let n=1;n<600;n++){t*=x/(a+n);s+=t;if(t<s*1e-14)break}return Math.max(0,1-s*Math.exp(-x+a*Math.log(x)-lgam(a)))};
+const zP=z=>{z=Math.abs(z);return z>8?0:chiP(z*z,1)};
+function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...r.map((_,j)=>+(i===j))]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];const d=M[c][c];for(let j=0;j<2*n;j++)M[c][j]/=d;for(let r=0;r<n;r++)if(r!==c){const f=M[r][c];if(f)for(let j=0;j<2*n;j++)M[r][j]-=f*M[c][j]}}return M.map(r=>r.slice(n))}
+const cross=(X,w)=>{const k=X[0].length,A=Array.from({length:k},()=>Array(k).fill(0));X.forEach((x,i)=>{const q=w?w[i]:1;for(let a=0;a<k;a++)for(let b=0;b<k;b++)A[a][b]+=q*x[a]*x[b]});return A};
+const mv=(A,v)=>A.map(r=>r.reduce((s,x,i)=>s+x*v[i],0)), XtY=(X,y)=>X[0].map((_,j)=>X.reduce((s,x,i)=>s+x[j]*y[i],0));
+const full=(rows,ks)=>rows.filter(r=>ks.every(k=>ok(r[k])));
+function ols(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]),I=inv(cross(X)),b=mv(I,XtY(X,Y)),n=R.length,df=n-X[0].length;
+ let e=0,t=0;const m=mean(Y);X.forEach((x,i)=>{const f=x.reduce((s,v,j)=>s+v*b[j],0);e+=(Y[i]-f)**2;t+=(Y[i]-m)**2});const se=I.map((r,i)=>Math.sqrt(r[i]*e/df)),q=tQ(df);
+ return{n,b,se,r2:1-e/t,est:b[1],lo:b[1]-q*se[1],hi:b[1]+q*se[1],p:tP(b[1]/se[1],df)}}
+function logit(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]);let b=X[0].map(()=>0),I;
+ for(let it=0;it<30;it++){const m=X.map(x=>1/(1+Math.exp(-x.reduce((s,v,j)=>s+v*b[j],0))));I=inv(cross(X,m.map(p=>p*(1-p))));const st=mv(I,XtY(X,Y.map((v,i)=>v-m[i])));b=b.map((v,i)=>v+st[i]);if(Math.max(...st.map(Math.abs))<1e-9)break}
+ const se=I.map((r,i)=>Math.sqrt(r[i]));return{n:R.length,b,se,est:Math.exp(b[1]),lo:Math.exp(b[1]-1.96*se[1]),hi:Math.exp(b[1]+1.96*se[1]),p:zP(b[1]/se[1])}}
+function ttest(a,b){const n=a.length+b.length-2,s2=((a.length-1)*vr(a)+(b.length-1)*vr(b))/n,se=Math.sqrt(s2*(1/a.length+1/b.length)),d=mean(a)-mean(b),q=tQ(n);return{diff:d,se,lo:d-q*se,hi:d+q*se,t:d/se,p:tP(d/se,n),d:d/Math.sqrt(s2)}}
+const corr=(a,b)=>{const x=mean(a),y=mean(b);let u=0,v=0,w=0;a.forEach((p,i)=>{u+=(p-x)*(b[i]-y);v+=(p-x)**2;w+=(b[i]-y)**2});return u/Math.sqrt(v*w)};
+// ── Drawing ──
+const B='#2563eb',A2='#d97706',G='#6b7280';
+const W=el=>Math.max(280,Math.min(900,$(el).clientWidth||560));
+const svg=(el,w,h,s,label)=>{$(el).innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${s}</svg>`};
+const T=(x,y,s,o='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="12" fill="${G}" ${o}>${s}</text>`;
+const L=(a,b,c,d,o='stroke="#9ca3af"')=>`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" ${o}/>`;
+const R_=(x,y,w,h,o)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" ${o}/>`;
+const C=(x,y,r,o)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" ${o}/>`;
+const ticks=(a,b,n=5)=>{const s=(b-a)/n,p=10**Math.floor(Math.log10(s)),m=[1,2,2.5,5,10].find(k=>k*p>=s-1e-9)*p,o=[];for(let v=Math.ceil(a/m-1e-9)*m;v<=b+1e-9;v+=m)o.push(+v.toFixed(6));return o};
+const xAxis=(sx,a,b,y,w,label,n=5)=>L(sx(a),y,sx(b),y)+ticks(a,b,n).map(v=>L(sx(v),y,sx(v),y+4)+T(sx(v),y+17,String(v).replace('-','−'),'text-anchor="middle"')).join('')+T((sx(a)+sx(b))/2,y+35,label,'text-anchor="middle"');
+const yAxis=(sy,a,b,x,w,label)=>ticks(a,b,4).map(v=>L(x,sy(v),w,sy(v),'stroke="#eef0f3"')+T(x-6,sy(v)+4,v,'text-anchor="end"')).join('')+T(4,13,label);
+const rng=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
+const box=(k,h,t)=>`<div class="interp-box ${k}" style="margin-bottom:0"><div class="interp-verdict">${h}</div><div class="interp-ctx">${t}</div></div>`;
+// ── Terms ──
+const TERMS={demo:['Just like this','Select a dotted word to open its meaning. Select anywhere else to close it.'],gpa:['GPA','Grade point average: course grades averaged on a US scale from 0 to 4, where 4 is the best.'],
+ p:['p-value','If there were truly no difference, how often would chance alone produce one at least this large? Small values make chance a poor explanation. It does not tell you how big or important the difference is.'],
+ ci:['95% interval','A range of plausible values for the true size, given these data. A narrow range means a more certain answer.'],
+ d:["Cohen's d",'The difference measured in standard deviations, so you can compare it across studies. About 0.2 is commonly called small, 0.5 medium and 0.8 large.'],
+ sd:['Standard deviation (SD)','How far values typically are from the average. A larger SD means more spread.'],med0:['Median','The middle value when everyone is lined up in order. Extreme values barely move it.'],mean:['Mean','The ordinary average: add up the values and divide by how many there are.'],
+ half:['Middle half','The range that holds the middle 50% of students. A quarter are below it and a quarter above.'],
+ alpha:["Cronbach's alpha",'How consistently a set of questions goes together, from about 0 to 1. Many researchers look for at least 0.70.'],
+ or:['Odds ratio','Compares the odds of a yes in two groups. 1 means no difference, and above 1 means higher odds.'],eta:['Eta squared','The share of the differences between students that goes with the groups they are in, from 0 to 1.'],
+ F:['F statistic','Compares the differences between groups with the differences inside them. Larger values mean the groups stand further apart.'],chi:['Chi-squared','Measures how far the percentages are from what you would see if the groups were all the same.'],
+ r:['Correlation (r)','How closely two numbers follow a straight line. It runs from −1 through 0 (no line) to 1.'],r2:['r squared','The share of the variation in one variable that a straight line on the other accounts for.'],
+ conf:['Confounder','Something that affects both the thing you are testing and the outcome, so it can create a misleading link.'],med:['Mediator','A step in between: A changes B, and B changes C.'],
+ type:['Variable type','What kind of values a variable holds: yes or no, ordered categories, a number, or just an identifier.'],adj:['Adjusting','Comparing people who are alike on some other variable, so that it cannot explain the difference.']};
+const LT={'p-value':'p','95% interval':'ci',"Cohen's d":'d',SD:'sd',Median:'med0',Mean:'mean','Middle half':'half','Odds ratio':'or','Eta squared':'eta','F statistic':'F','Chi-squared':'chi','Correlation r':'r','r squared':'r2'};
+const tm=(t,k)=>`<button class="term" data-term="${k}">${t}</button>`, lab=l=>LT[l]?tm(l,LT[l]):l;
+const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','status');document.body.append(pop);
+document.addEventListener('click',e=>{const b=e.target.closest('.term');if(!b){pop.hidden=true;return}e.preventDefault();const t=TERMS[b.dataset.term];pop.innerHTML=`<strong>${t[0]}</strong>${t[1]}`;pop.hidden=false;const q=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(12,Math.min(innerWidth-w-12,q.left))+'px';pop.style.top=scrollY+(q.bottom+h+12>innerHeight&&q.top>h+12?q.top-h-8:q.bottom+8)+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.hidden=true});
+
+// ── Task lists ──
+const MEM='statssims-multitest1';let prog={},had=false;try{prog=JSON.parse(localStorage.getItem(MEM)||'{}')||{};had=Object.keys(prog).length>0}catch(e){}
+const doneT=i=>TASKS[i].s.every(q=>prog[i+q[0]]);
+function task(i){const t=TASKS[i],n=t.s.filter(q=>prog[i+q[0]]).length;$('task'+i).innerHTML=`<div class="panel-header" style="margin-bottom:0"><h3>Your Task: ${t.t}</h3><span class="panel-badge">${n} of ${t.s.length} done</span></div><p class="why">${t.w}</p><ul class="steps">${t.s.map(q=>{const o=prog[i+q[0]];return `<li><button data-to="${q[2]}" class="${o?'ok':''}"><i aria-hidden="true">${o?'✓':''}</i><span>${q[1].replace(/<button[^>]*>|<\/button>/g,'')}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${o?' (done)':''}</span></span></button></li>`}).join('')}</ul>${n===t.s.length&&i===TASKS.length-1?`<div class="take">${box('very-sig','Finished',t.k)}</div>`:''}`;
+ const b=$('tabs').children[i];if(b)b.textContent=names[i]+(n===t.s.length?' ✓':'');foot(i)}
+function tick(i,k){if(prog[i+k]||!TASKS[i].s.some(q=>q[0]===k))return;prog[i+k]=1;try{localStorage.setItem(MEM,JSON.stringify(prog))}catch(e){}task(i)}
+function foot(i){if(doneT(i)){const n=document.querySelector(`[data-t="${i}"] .next`);if(n){let d=n.previousElementSibling;if(!d||!d.classList.contains('take2')){d=document.createElement('div');d.className='take2';d.style.marginBottom='12px';n.before(d)}d.innerHTML=box('very-sig','Task complete. What to take with you',TASKS[i].k)}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const c=$(b.dataset.to).closest('.card')||$(b.dataset.to);c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600)});
+
+// ── Multiple choice ──
+function mcq(el,q,opts,row,win){const h=$(el);h.innerHTML=`<div class="q">${q}</div><div class="opts${row?' row':''}">${opts.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+ h.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=opts[b.dataset.i];h.querySelectorAll('.opts button').forEach(x=>x.classList.remove('wrong','right'));b.classList.add(o[1]?'right':'wrong');h.querySelector('.fb').innerHTML=box(o[1]?'sig':'marginal',o[1]?'Yes':'Not quite',o[2]);if(o[1]&&win)win()}}
+
+
+// ── Tabs ──
+let tab=0;const draw=[];
+function go(i){tab=i;document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==i);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-current',j===i?'step':'false')});const tb=$('tabs').children[i];$('tabs').scrollLeft=tb.offsetLeft-60;draw[i]()}
+function boot(){
+ $('tabs').innerHTML=names.map((n,i)=>`<button class="tab-btn${i?'':' active'}" data-go="${i}">${n}</button>`).join('')+'<span class="tab-hint">Work from left to right.</span>';
+ $('wipe').onclick=()=>{prog={};try{localStorage.removeItem(MEM)}catch(e){}TASKS.forEach((_,i)=>task(i));document.querySelectorAll('.take2').forEach(d=>d.remove())};
+ TASKS.forEach((_,i)=>task(i));if(had)$('task0').insertAdjacentHTML('beforebegin','<p class="lead">Welcome back. Your ticks were kept, but the activities start fresh.</p>');go(0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(+b.dataset.go);if(b.classList.contains('next'))$('tabs').scrollIntoView()}});
+[['btnGuide','guideSection'],['btnRef','refCard']].forEach(([b,s])=>$(b).onclick=()=>{const o=$(s).classList.toggle('open');$(b).setAttribute('aria-expanded',o);if(b==='btnGuide')$(b).innerHTML=(o?'▲':'▼')+' Quick-Start Guide';if(o&&b==='btnRef')$(s).scrollIntoView({block:'start'})});
+document.querySelectorAll('[data-sim]').forEach(a=>{const id=a.dataset.sim;a.href=id+'.html';a.onclick=e=>{if(window.parent!==window){e.preventDefault();window.parent.postMessage({type:'statssims-open',id},'*')}}});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>draw[tab](),120)});
+
+// ── Small helpers ──
+const val=id=>+$(id).value, OR='#d97706', RED='#dc2626', GN='#16a34a';
+const rn=(r=Math.random)=>Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());
+function sl(id,fmt,fn){const e=$(id),s=()=>{$(id+'V').textContent=fmt(+e.value)};e.addEventListener('input',()=>{s();if(fn)fn()});s();return s}
+const key=a=>'<div class="key">'+a.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')+'</div>';
+const M=(l,v)=>`<div class="metric"><div class="metric-label">${lab(l)}</div><div class="metric-value">${v}</div></div>`;
+const Ms=a=>`<div class="metric-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${a.map(q=>M(...q)).join('')}</div>`;
+function pick(el,opts,fn,cur=0){const h=$(el);h.classList.add('seg4');h.innerHTML=opts.map((o,i)=>`<button type="button" data-i="${i}" class="${i===cur?'on':''}" aria-pressed="${i===cur}">${o}</button>`).join('');h.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(+b.dataset.i);fn(+b.dataset.i)};const set=i=>h.querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-pressed',j===i)});return set}
+const tQa=(df,a)=>{let l=0,h=200;for(let i=0;i<80;i++){const m=(l+h)/2;tP(m,df)>a?l=m:h=m}return l};
+const poly=(p,o)=>`<path d="${p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')}" fill="none" ${o}/>`;
+const bold='font-weight="700" style="fill:#1f2937"';
+
+const names=['1. Run Many Tests', '2. Bend the Rules', '3. Correct It'];
+
+Object.assign(TERMS,{fa:['False alarm','A result that looks significant when nothing is really going on. Also called a false positive or Type I error.'],fwer:['Any false alarm','How often a whole study of 100 tests contains at least one false alarm.'],fdr:['Share of discoveries that are false','Of the tests you declare significant, the average percent that are false alarms.'],pw:['Power','How often a real effect is found.']});
+Object.assign(LT,{'Studies with a false alarm':'fwer','False discoveries':'fdr','Real effects found':'pw'});
+const TASKS=[
+ {t:'Look for something that is not there',w:'You test the bracelet on many outcomes at once. It does nothing, so watch what chance alone produces.',s:[['one','Run three studies with 20 outcomes each. How many had a false alarm?','k'],['k','Change the number of outcomes to 1, then to 40.','k'],['q','Answer the question about the headline.','q1']],k:'One significant result out of twenty is what chance produces. How many tests were run is part of the evidence.'},
+ {t:'See how small choices add up',w:'The bracelet still does nothing. Turn on choices that many researchers would defend, and see what happens to the 5% false alarm rate.',s:[['base','Run 1,000 studies with nothing ticked. This is the honest rate.','sim'],['peek','Turn on checking along the way, and run them again.','pk'],['all','Turn on all three choices together.','pk'],['q','Answer the question about stopping early.','q2']],k:'Each choice gives chance another try. The fix is to decide in advance, or to correct for looking more than once.'},
+ {t:'Pay for looking many times',w:'Real research has real effects mixed in with nothing. Compare rules by what they catch and what they let through.',s:[['none','With no correction, count the false alarms.','rule'],['bon','Switch to Bonferroni. What disappears besides the false alarms?','rule'],['bh','Try Benjamini-Hochberg with 30 or more real effects.','rule'],['q','Answer the question about choosing a rule.','q3']],k:'Strict rules suit cases where one false claim is costly. Looser rules suit early searches, where you will test the finds again.'}];
+const OUT=['sleep','mood','memory','balance','focus','appetite','reaction time','stress','energy','grip strength','posture','patience','creativity','heart rate','typing speed','headaches','confidence','hearing','spelling','luck at cards','height','laughter','punctuality','singing','warm hands','reading speed','dream recall','hiccups','blinking','whistling','handwriting','sense of smell','parking','coffee intake','juggling','flexibility','tidiness','humming','yawning','step count'];
+const tt=(a,b)=>ttest(a,b);let st=null,tot=0,hit=0,runs=0;const fw=k=>1-.95**k;
+function run1(){const k=val('k');st=OUT.slice(0,k).map(o=>{const a=Array.from({length:30},()=>rn()),b=Array.from({length:30},()=>rn());return{o,p:tt(a,b).p}});return st}
+function t1(){if(!st)run1();const k=val('k'),w=W('pv'),sx=v=>14+v*(w-28),r=rng(3),bad=st.filter(q=>q.p<.05).sort((a,b)=>a.p-b.p);
+ svg('pv',w,166,R_(sx(0),8,sx(.05)-sx(0),110,'fill="#fee2e2"')+T(sx(.05)+4,20,'p < 0.05','style="fill:#b91c1c"')+L(sx(.05),8,sx(.05),118,'stroke="#dc2626" stroke-dasharray="4 4"')+st.map(q=>C(sx(q.p),36+r()*72,6,`fill="${q.p<.05?RED:B}" fill-opacity=".8"`).replace('/>',`><title>${q.o}: ${pf(q.p)}</title></circle>`)).join('')+xAxis(sx,0,1,122,w,'p-value'),'p-values of all outcomes');$('pvB').textContent=`${k} ${k>1?'outcomes':'outcome'}`;
+ $('pvFb').innerHTML=bad.length?box('marginal',`Headline: "Bracelet linked to better ${bad[0].o}!" (${pf(bad[0].p)})`,`${bad.length} of ${k} ${k>1?'outcomes':'outcome'} fell below 0.05. The bracelet does nothing, so ${bad.length>1?'all of them are false alarms':'it is a false alarm'}. A reader who sees only the headline cannot know that you tested ${k}.`):box('not-sig','Nothing significant this time',`Run it again. With ${k} ${k>1?'tests':'test'}, about ${Math.round(100*fw(k))}% of studies produce at least one false alarm.`);
+ const w2=W('fw'),h=210,sx2=v=>44+(v-1)/39*(w2-60),sy=v=>162-v*142;svg('fw',w2,h,yAxis(v=>sy(v/100),0,100,44,w2-14,'Percent of studies')+poly(Array.from({length:40},(_,i)=>[sx2(i+1),sy(fw(i+1))]),`stroke="${B}" stroke-width="3"`)+C(sx2(k),sy(fw(k)),7,`fill="${RED}"`)+T(Math.min(sx2(k)+10,w2-60),sy(fw(k))+16,Math.round(100*fw(k))+'%',bold)+xAxis(sx2,1,40,162,w2,'Number of tests'),'Chance of at least one false alarm');
+ $('tally').innerHTML=Ms([['Studies run',cm(tot)],['With at least one false alarm',tot?`${cm(hit)} (${Math.round(100*hit/tot)}%)`:'–']])}
+const ks=new Set();sl('k',v=>v===1?'1 outcome':v+' outcomes',()=>{tot=hit=runs=0;run1();const v=val('k');if(v===1)ks.add(1);if(v===40)ks.add(40);if(ks.size>1)tick(0,'k');t1()});
+$('go1').onclick=()=>{run1();tot++;runs++;hit+=+st.some(q=>q.p<.05);if(runs>=3)tick(0,'one');t1()};$('go500').onclick=()=>{const k=val('k');for(let i=0;i<500;i++){tot++;let f=0;for(let j=0;j<k;j++)f|=Math.random()<.05;hit+=f}t1()};draw[0]=t1;
+mcq('q1','An article reports one significant health benefit (p = 0.03). The study measured 20 outcomes. What do you conclude?',[['The benefit is probably real, since p is below 0.05',0,'With 20 tests and no real effects, one result like this is what you would expect.'],['It could easily be chance. It needs a fresh study',1,'Name that one outcome in advance, test it again, and a real effect should show up again.'],['The study is worthless',0,'It may be a useful first look. The trouble is the claim, not the data.']],0,()=>tick(0,'q'));
+const crit={};const cT=n=>crit[n]||(crit[n]=tQ(n));function tst(a,b){let s=0,t=0,u=0,v=0;const n=a.length,m=b.length;for(const x of a){s+=x;u+=x*x}for(const x of b){t+=x;v+=x*x}const d=s/n-t/m,sp=(u-s*s/n+v-t*t/m)/(n+m-2);return d/Math.sqrt(sp*(1/n+1/m))}
+const trim=a=>{const m=mean(a),s=sd(a);return a.filter(x=>Math.abs(x-m)<=2*s)};
+function mk(){const g=()=>{const a=Array.from({length:100},()=>rn());return[a,a.map(x=>.5*x+Math.sqrt(.75)*rn())]};return[g(),g()]}
+function follow(d,o){const ns=o.pk?[10,20,30,40,50,60,70,80,90,100]:[100],out=[];for(const n of ns){let best=0;for(const j of o.o2?[0,1]:[0]){const a=d[0][j].slice(0,n),b=d[1][j].slice(0,n);let t=Math.abs(tst(a,b))/cT(2*n-2);best=Math.max(best,t);if(o.tr&&t<1){const x=trim(a),y=trim(b);best=Math.max(best,Math.abs(tst(x,y))/cT(x.length+y.length-2))}}out.push([n,best>=1]);if(best>=1)return{hit:true,n}}return{hit:false,n:100}}
+const O=()=>({pk:$('pk').checked,o2:$('o2').checked,tr:$('tr').checked});let sd1=mk(),rates={};
+function t2(){const path=[];for(let n=10;n<=100;n+=2)path.push([n,tP(tst(sd1[0][0].slice(0,n),sd1[1][0].slice(0,n)),2*n-2)]);const w=W('peek'),h=280,sx=v=>44+(v-10)/90*(w-60),sy=v=>232-v*210,o=O(),stop=o.pk?path.filter(q=>q[0]%10===0).find(q=>q[1]<.05):null;
+ svg('peek',w,h,yAxis(sy,0,1,44,w-14,'p-value')+R_(44,sy(.05),w-58,sy(0)-sy(.05),'fill="#fee2e2"')+(o.pk?[10,20,30,40,50,60,70,80,90,100].map(n=>L(sx(n),sy(1),sx(n),sy(0),'stroke="#cbd5e1" stroke-dasharray="2 4"')).join(''):'')+poly(path.map(q=>[sx(q[0]),sy(q[1])]),`stroke="${B}" stroke-width="2.5"`)+(o.pk?path.filter(q=>q[0]%10===0&&(!stop||q[0]<=stop[0])).map(q=>C(sx(q[0]),sy(q[1]),4.5,`fill="${B}"`)).join(''):C(sx(100),sy(path[45][1]),6,`fill="${path[45][1]<.05?RED:B}"`))+(stop?C(sx(stop[0]),sy(stop[1]),8,`fill="${RED}"`)+T(Math.min(sx(stop[0])+12,w-130),sy(stop[1])-10,'Stop and publish',bold):'')+xAxis(sx,10,100,232,w,'People per group so far'),'p-value as people are added');
+ const e=path[45][1];$('peekFb').innerHTML=stop?box('marginal',`Stopped at ${stop[0]} per group with ${pf(stop[1])}`,`The bracelet does nothing. Had this researcher waited for all 100 people, the result would have been ${pf(e)}.`):box(e<.05?'marginal':'not-sig',o.pk?'No early stop this time':`One test at the end: ${pf(e)}`,e<.05?'This is an ordinary false alarm. It happens 1 time in 20.':o.pk?'The p-value never dipped below 0.05 at a check. Try a few more studies.':'A single planned test keeps false alarms at 5%.');
+ $('rate').innerHTML=Object.keys(rates).length?'<div class="scroll"><table class="tall"><thead><tr><th>Choices</th><th>False alarms</th></tr></thead><tbody>'+Object.entries(rates).map(([k,v])=>`<tr><td>${k}</td><td><strong>${pct(v)}</strong></td></tr>`).join('')+'</tbody></table></div>':'<p class="lead">Run 1,000 studies to see the false alarm rate for the choices you ticked.</p>'}
+$('newR').onclick=()=>{sd1=mk();t2()};['pk','o2','tr'].forEach(i=>$(i).onchange=t2);
+$('sim').onclick=()=>{const o=O();let c=0;for(let i=0;i<1000;i++)c+=+follow(mk(),o).hit;const nm=[o.pk&&'check early',o.o2&&'two outcomes',o.tr&&'drop unusual values'].filter(Boolean).join(' + ')||'one planned test';rates[nm]=c/1000;if(!o.pk&&!o.o2&&!o.tr)tick(1,'base');if(o.pk)tick(1,'peek');if(o.pk&&o.o2&&o.tr)tick(1,'all');t2()};draw[1]=t2;
+mcq('q2','A team checks its results every week and stops as soon as p is below 0.05. What is wrong?',[['Nothing. They reached significance',0,'They gave chance many tries. A p-value of 0.05 no longer means 1 in 20 when you can stop at the luckiest moment.'],['Each look is another chance for a false alarm',1,'Early looks are allowed if the plan sets stricter limits for each one. Medical trials do this.'],['They should never look at data early',0,'Looking is fine with a plan that accounts for it. Stopping on luck is the problem.']],0,()=>tick(1,'q'));
+const RULE=['None','Bonferroni','Holm','Benjamini-Hochberg'];let rl=0,ps=null;
+const norm2=z=>zP(z);function gen(m1,n){const de=.5*Math.sqrt(n/2);return Array.from({length:100},(_,i)=>({r:i<m1,p:norm2(rn()+(i<m1?de:0))}))}
+function dec(t,ru){const n=t.length,s=t.map((q,i)=>[q.p,i]).sort((a,b)=>a[0]-b[0]),y=Array(n).fill(false);if(ru===0)t.forEach((q,i)=>y[i]=q.p<.05);if(ru===1)t.forEach((q,i)=>y[i]=q.p<.05/n);if(ru===2)for(let i=0;i<n;i++){if(s[i][0]<.05/(n-i))y[s[i][1]]=true;else break}if(ru===3){let k=-1;for(let i=0;i<n;i++)if(s[i][0]<=.05*(i+1)/n)k=i;for(let i=0;i<=k;i++)y[s[i][1]]=true}return y}
+function t3(){const m1=val('real'),n=val('nn');if(!ps)ps=gen(m1,n);const y=dec(ps,rl),w=W('grid'),nc=20,c=(w-4)/nc,cl=(q,s)=>q.r?(s?GN:'#bbf7d0'):(s?RED:'#e5e7eb');svg('grid',w,c*5+4,ps.map((q,i)=>R_(2+(i%nc)*c+1.5,2+Math.floor(i/nc)*c+1.5,c-3,c-3,`rx="4" fill="${cl(q,y[i])}"`)).join(''),'100 tests coloured by result');
+ const f=[0,1,2,3].map(k=>ps.filter((q,i)=>(k<2)===q.r&&y[i]===(k%2===0)).length);$('gridK').innerHTML=key([[GN,`Real, found (${f[0]})`],['#bbf7d0',`Real, missed (${f[1]})`],[RED,`False alarm (${f[2]})`],['#e5e7eb',`Nothing there, correctly left (${f[3]})`]]);$('gridB').textContent=RULE[rl]==='None'?'no correction':RULE[rl];
+ let a=0,fd=0,pw=0;for(let i=0;i<300;i++){const t=gen(m1,n),z=dec(t,rl),fp=t.filter((q,j)=>!q.r&&z[j]).length,tp=t.filter((q,j)=>q.r&&z[j]).length;a+=fp>0;fd+=fp+tp?fp/(fp+tp):0;pw+=m1?tp/m1:0}
+ $('gM').innerHTML=Ms([['Studies with a false alarm',Math.round(a/3)+'%'],['False discoveries',Math.round(fd/3)+'%'],['Real effects found',m1?Math.round(pw/3)+'%':'none exist']])+'<p class="see">Averages over 300 studies with these settings. Real effects are medium sized (0.5 standard deviations).</p>';
+ $('gridFb').innerHTML=[box('marginal','No correction: catches the most and lets the most through',`Among the ${100-m1} tests with nothing there, expect about ${nf(.05*(100-m1),1)} false alarms.`),box('not-sig','Bonferroni: a result must beat 0.05 ÷ 100 = 0.0005','False alarms almost vanish. The price is real effects that no longer make the cut.'),box('not-sig','Holm: the same protection, slightly less strict','It gives the same guarantee as Bonferroni, and it never finds fewer real effects.'),box('sig','Benjamini-Hochberg: a few false finds are allowed',`It keeps the false share of your discoveries at or below 5% on average, and usually finds more real effects than the stricter rules.`)][rl]}
+pick('rule',RULE,i=>{rl=i;if(i===0)tick(2,'none');if(i===1)tick(2,'bon');if(i===3&&val('real')>=30)tick(2,'bh');t3()});sl('real',v=>v+' of 100',()=>{ps=null;if(rl===3&&val('real')>=30)tick(2,'bh');t3()});sl('nn',v=>v+' people',()=>{ps=null;t3()});$('gnew').onclick=()=>{ps=null;if(rl===0)tick(2,'none');t3()};draw[2]=t3;
+mcq('q3','You screen 5,000 genes to choose 50 for a follow-up study. Which rule fits best?',[['No correction',0,'With 5,000 tests, about 250 would pass by chance alone.'],['Benjamini-Hochberg',1,'You will test the finds again, so a small share of false ones is affordable, and you miss fewer real ones.'],['Bonferroni, because it is the safest',0,'It guards against even one false alarm. In a first search, that would throw away many real leads.']],0,()=>tick(2,'q'));
+
+boot();
+</script>
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026. All rights reserved.</p>
+</body>
+</html>

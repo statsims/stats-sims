@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- (c) 2026. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -139,6 +140,33 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
   .two-panel,.full-sim-grid,.guide-cols,.scenario-grid,.help-2col,.case-grid{grid-template-columns:1fr}
   .metric-grid{grid-template-columns:1fr}
 }
+
+/* Shared look, the same in every simulation */
+.app-title{font-size:1.2rem!important;font-weight:700!important;line-height:1.3!important;margin:0 0 5px!important}
+.u-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.u-head>div:first-child{flex:1 1 420px;min-width:0}
+.u-head p{margin:0;font-size:.9rem;color:#6b7280;line-height:1.5}
+.u-btns{display:flex;flex-direction:column;gap:8px}
+.u-btns button,#btnGuide,#btnRef,#toggleGuide,#toggleHelp{font:400 .84rem/1.2 Arial,sans-serif!important;padding:9px 14px!important;border:1px solid #bfc6d1!important;border-radius:10px!important;background:#fff!important;color:#1f2937!important;white-space:nowrap;cursor:pointer;margin:0!important}
+.u-btns button:hover,#btnGuide:hover,#btnRef:hover,#toggleGuide:hover,#toggleHelp:hover{background:#f8fafc!important}
+.u-trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;border-top:1px solid #d7dce4;margin-top:14px;padding-top:14px}
+.u-trio>div{border:1px solid #d7dce4;border-radius:10px;background:#f3f4f6;padding:11px 13px;font-size:.82rem;line-height:1.5;color:#6b7280}
+.u-trio b{display:block;color:#1f2937;margin-bottom:4px;font-size:.87rem}
+.u-more{border-top:1px solid #d7dce4;margin-top:14px;padding-top:14px}
+.u-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px 26px}
+.u-cols h4{margin:0 0 7px;font-size:.92rem}
+.u-cols ul,.u-cols ol{margin:0;padding-left:18px;font-size:.86rem;line-height:1.55;color:#4b5563}
+.u-cols li{margin-bottom:5px}
+.u-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+button,select{font-family:Arial,sans-serif}
+select{padding:7px 9px!important;border:1px solid #bfc6d1!important;border-radius:8px!important;background:#fff;font-size:.86rem!important;max-width:100%}
+input[type=range]{accent-color:#2563eb}
+input[type=checkbox],input[type=radio]{accent-color:#2563eb}
+.card>h3:first-child,.card-body>h3:first-child{margin-top:0}
+.small.u-tight{margin-top:0}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+[hidden]{display:none!important}
+@media(max-width:640px){.u-btns{flex-direction:row;flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -149,8 +177,8 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
 <div class="card">
   <div class="intro-header">
     <div class="intro-title">
-      <h2>Clustering &amp; Pattern Discovery Lab</h2>
-      <p class="intro-subtitle">One shared dataset, six ways of looking at it. Generate a scenario once in the Overview tab, then switch between k-Means, Hierarchical, DBSCAN, and GMM to see how differently each algorithm carves up the exact same points &mdash; plus the distance metric and validation tools that sit underneath all of them.</p>
+      <h2 class="app-title">Clustering &amp; Pattern Discovery Lab</h2>
+      <p class="intro-subtitle">One shared dataset, six ways of looking at it. Generate a scenario once in the Overview tab, then switch between k-Means, Hierarchical, DBSCAN, and GMM to see how differently each algorithm carves up the same points, plus the distance metric and validation tools that sit underneath all of them.</p>
     </div>
     <div class="header-btns">
       <button id="toggleGuide">&#9660; Quick-Start Guide</button>
@@ -163,7 +191,7 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
         <h4>Start Here</h4>
         <ul>
           <li>Go to <strong>Overview &amp; Scenarios</strong> and pick a preset. This generates one shared point set used by every tab.</li>
-          <li>Open <strong>k-Means</strong> first &mdash; step through one iteration, then run it to convergence.</li>
+          <li>Open <strong>k-Means</strong> first: step through one iteration, then run it to convergence.</li>
           <li>Switch to <strong>Hierarchical</strong>, <strong>DBSCAN</strong>, or <strong>GMM</strong> without changing the scenario, and compare how each one partitions the same points.</li>
           <li>Use <strong>Distance Metrics</strong> and <strong>Cluster Validation</strong> to understand the assumptions all four algorithms rest on.</li>
         </ul>
@@ -171,17 +199,17 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
       <div class="guide-col">
         <h4>Why Compare on the Same Data</h4>
         <ul>
-          <li>k-Means assumes round, similarly-sized clusters &mdash; try the <strong>elongated</strong> or <strong>two moons</strong> scenario to watch it fail.</li>
+          <li>k-Means assumes round, similarly-sized clusters. Try the <strong>elongated</strong> or <strong>two moons</strong> scenario to watch it fail.</li>
           <li>DBSCAN handles odd shapes and noise but struggles when clusters have <strong>different densities</strong>.</li>
           <li>GMM generalizes k-Means with elliptical, soft-membership clusters.</li>
-          <li>Hierarchical needs no upfront k &mdash; you choose the cut afterward.</li>
+          <li>Hierarchical needs no upfront k. You choose the cut afterward.</li>
         </ul>
       </div>
       <div class="guide-col">
         <h4>The Core Idea</h4>
         <ul>
           <li><strong>Clustering finds structure with no labels.</strong> Every method here groups points using only their coordinates.</li>
-          <li>Every algorithm encodes an assumption about what a "cluster" looks like &mdash; round, dense, elliptical, or hierarchical.</li>
+          <li>Every algorithm encodes an assumption about what a "cluster" looks like: round, dense, elliptical, or hierarchical.</li>
           <li>There is rarely one true k. <strong>Cluster Validation</strong> gives you evidence, not certainty.</li>
         </ul>
       </div>
@@ -217,7 +245,7 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
         <h3>Shared Dataset</h3>
         <span class="panel-badge" id="ovBadge">-- points</span>
       </div>
-      <p class="wtw"><strong>What to look for:</strong> this is the raw, unlabeled point set. No colors mean no assumptions yet &mdash; every technique tab will color these same points differently based on what it thinks a cluster is.</p>
+      <p class="wtw"><strong>What to look for:</strong> this is the raw, unlabeled point set. No colors mean no assumptions yet. Every technique tab will color these same points differently based on what it thinks a cluster is.</p>
       <div class="svg-wrap"><svg id="ovSvg" viewBox="0 0 460 380"></svg></div>
       <div class="control-box" style="margin-top:10px">
         <span class="control-title">Point count</span>
@@ -240,7 +268,7 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
       <h3>k-Means Clustering</h3>
       <span class="panel-badge">Hard assignment &middot; assumes round clusters</span>
     </div>
-    <p class="wtw"><strong>What to look for:</strong> k-Means alternates between two steps &mdash; assign each point to its nearest centroid, then move each centroid to the mean of the points assigned to it. It always converges, but only to a local optimum, and it implicitly assumes clusters are round and similarly sized.</p>
+    <p class="wtw"><strong>What to look for:</strong> k-Means alternates between two steps: assign each point to its nearest centroid, then move each centroid to the mean of the points assigned to it. It always converges, but only to a local optimum, and it implicitly assumes clusters are round and similarly sized.</p>
     <div class="subtab-bar">
       <button class="subtab-btn active" id="kmSubBtn0" onclick="kmShowSub(0)">Step-by-Step</button>
       <button class="subtab-btn" id="kmSubBtn1" onclick="kmShowSub(1)">Run to Convergence</button>
@@ -300,7 +328,7 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
         </div>
         <div>
           <div class="panel-header"><h4 style="margin:0;font-size:.95rem">Inertia by Iteration</h4></div>
-          <p class="wtw" style="font-size:.78rem"><strong>What to look for:</strong> inertia (total within-cluster squared distance) never increases &mdash; k-Means always converges, but possibly to a local optimum that depends on the random initialization. Try running again on the same data.</p>
+          <p class="wtw" style="font-size:.78rem"><strong>What to look for:</strong> inertia (total within-cluster squared distance) never increases: k-Means always converges, but possibly to a local optimum that depends on the random initialization. Try running again on the same data.</p>
           <div class="svg-wrap"><svg id="kmFullInertiaSvg" viewBox="0 0 460 240"></svg></div>
           <div id="kmInterpBox" class="interp-box pending" style="margin-top:10px">
             <div class="interp-verdict" id="kmInterpVerdict">Run the algorithm to see an interpretation.</div>
@@ -334,7 +362,7 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
     </div>
 
     <div id="hcSub0">
-      <p style="font-size:.78rem;color:var(--muted);margin-bottom:8px">Uses a readable subset of <strong>8 points</strong> from the shared dataset &mdash; enough to watch every merge individually. Each of the 8 starting points keeps a fixed color; when two clusters merge, the merged cluster inherits the color of its larger parent, so you can trace a color from a lone point all the way to the final tree.</p>
+      <p style="font-size:.78rem;color:var(--muted);margin-bottom:8px">Uses a readable subset of <strong>8 points</strong> from the shared dataset: enough to watch every merge individually. Each of the 8 starting points keeps a fixed color; when two clusters merge, the merged cluster inherits the color of its larger parent, so you can trace a color from a lone point all the way to the final tree.</p>
       <div class="two-panel">
         <div>
           <div class="panel-header"><h4 style="margin:0;font-size:.95rem">Points</h4><span class="panel-badge" id="hcStepBadge">Merge 0 of 7</span></div>
@@ -452,7 +480,7 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
           <div class="action-row"><button class="btn-primary" onclick="dbRunFullDataset()">Run DBSCAN</button></div>
         </div>
         <div>
-          <p class="wtw"><strong>What to look for:</strong> unlike k-Means, DBSCAN needs no target cluster count &mdash; the count emerges from eps and minPts. Compare this result to k-Means on the same scenario, especially on "Two moons" and "Varying density".</p>
+          <p class="wtw"><strong>What to look for:</strong> unlike k-Means, DBSCAN needs no target cluster count: the count emerges from eps and minPts. Compare this result to k-Means on the same scenario, especially on "Two moons" and "Varying density".</p>
           <div class="metric-grid">
             <div class="metric"><div class="metric-label">Clusters found</div><div class="metric-value" id="dbClusterCountVal">--</div></div>
             <div class="metric"><div class="metric-label">Noise points</div><div class="metric-value" id="dbNoiseCountVal">--</div></div>
@@ -492,7 +520,7 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
             <button class="step-btn" id="gm_sb3" onclick="gmGoToStep(3)">4 &middot; Check</button>
           </div>
           <div class="svg-wrap"><svg id="gmStepSvg" viewBox="0 0 420 420"></svg></div>
-          <p style="font-size:.74rem;color:var(--muted);margin-top:4px">Blended point colors show <strong>soft</strong> membership &mdash; a muddy mix means the point is genuinely ambiguous between two components.</p>
+          <p style="font-size:.74rem;color:var(--muted);margin-top:4px">Blended point colors show <strong>soft</strong> membership: a muddy mix means the point is genuinely ambiguous between two components.</p>
           <div class="step-desc" id="gmStepDesc">Loading...</div>
           <div class="action-row">
             <button class="btn-primary" id="gmBtnNext" onclick="gmNextStep()">Next Step</button>
@@ -525,7 +553,7 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
         </div>
         <div>
           <div class="panel-header"><h4 style="margin:0;font-size:.95rem">Log-Likelihood by Iteration</h4></div>
-          <p class="wtw" style="font-size:.78rem"><strong>What to look for:</strong> log-likelihood never decreases &mdash; EM always improves (or holds) the fit each iteration, unlike inertia this curve rises toward a plateau instead of falling.</p>
+          <p class="wtw" style="font-size:.78rem"><strong>What to look for:</strong> log-likelihood never decreases: EM always improves (or holds) the fit each iteration, unlike inertia this curve rises toward a plateau instead of falling.</p>
           <div class="svg-wrap"><svg id="gmFullLLSvg" viewBox="0 0 460 240"></svg></div>
           <div id="gmInterpBox" class="interp-box pending" style="margin-top:10px">
             <div class="interp-verdict" id="gmInterpVerdict">Run the algorithm to see an interpretation.</div>
@@ -573,7 +601,7 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
             <div class="metric"><div class="metric-label">Manhattan distance</div><div class="metric-value" id="dmManhattanVal">--</div></div>
             <div class="metric"><div class="metric-label">Cosine distance</div><div class="metric-value" id="dmCosineVal">--</div></div>
           </div>
-          <div class="step-desc" style="margin-top:12px"><strong>Try:</strong> "same direction" places B along the same ray from the origin as A &mdash; cosine distance drops to ~0 even though Euclidean and Manhattan stay large, because cosine only measures the angle between the two dashed rays, not how far out along them each point sits. "Diagonal offset" moves B one diagonal step from A &mdash; Euclidean (straight-line) and Manhattan (grid/taxicab, sum of axis-aligned steps) disagree on the distance because they trace different paths between the same two points.</div>
+          <div class="step-desc" style="margin-top:12px"><strong>Try:</strong> "same direction" places B along the same ray from the origin as A: cosine distance drops to ~0 even though Euclidean and Manhattan stay large, because cosine only measures the angle between the two dashed rays, not how far out along them each point sits. "Diagonal offset" moves B one diagonal step from A: Euclidean (straight-line) and Manhattan (grid/taxicab, sum of axis-aligned steps) disagree on the distance because they trace different paths between the same two points.</div>
         </div>
       </div>
     </div>
@@ -595,7 +623,7 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
             </select>
           </div>
           <div class="action-row"><button onclick="dmNewAnchors()">New Anchors</button></div>
-          <p class="wtw" style="margin-top:10px"><strong>What to look for:</strong> each shaded region shows which anchor point is nearest under the chosen metric &mdash; with Euclidean distance this is exactly the partition k-Means draws around its centroids. (Hierarchical clustering uses distances to decide merges, so its clusters need not form regions like these.) Euclidean gives straight bisector lines, Manhattan gives angled/diamond-shaped bisectors, and Cosine partitions by angle from the origin, ignoring distance from it entirely &mdash; notice how its boundaries are rays, not lines.</p>
+          <p class="wtw" style="margin-top:10px"><strong>What to look for:</strong> each shaded region shows which anchor point is nearest under the chosen metric, with Euclidean distance this is exactly the partition k-Means draws around its centroids. (Hierarchical clustering uses distances to decide merges, so its clusters need not form regions like these.) Euclidean gives straight bisector lines, Manhattan gives angled/diamond-shaped bisectors, and Cosine partitions by angle from the origin, ignoring distance from it entirely. Notice how its boundaries are rays, not lines.</p>
         </div>
       </div>
     </div>
@@ -633,8 +661,8 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
         </div>
         <div>
           <div class="metric-grid">
-            <div class="metric"><div class="metric-label">a(i) &mdash; cohesion</div><div class="metric-value" id="cvAVal">--</div></div>
-            <div class="metric"><div class="metric-label">b(i) &mdash; separation</div><div class="metric-value" id="cvBVal">--</div></div>
+            <div class="metric"><div class="metric-label">a(i): cohesion</div><div class="metric-value" id="cvAVal">--</div></div>
+            <div class="metric"><div class="metric-label">b(i): separation</div><div class="metric-value" id="cvBVal">--</div></div>
           </div>
           <div id="cvInterpBox" class="interp-box pending" style="margin-top:10px">
             <div class="interp-verdict" id="cvInterpVerdict">Step through to see this point's silhouette score.</div>
@@ -648,7 +676,7 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
       <div class="full-sim-grid">
         <div>
           <div class="panel-header"><h4 style="margin:0;font-size:.95rem">Elbow &amp; Silhouette vs. k</h4></div>
-          <p class="wtw" style="font-size:.78rem"><strong>What to look for:</strong> the elbow chart always falls (more clusters = less within-cluster spread); look for where it stops falling steeply. The silhouette chart can rise and fall &mdash; its peak is a label-free suggestion for k, not proof that the clusters exist.</p>
+          <p class="wtw" style="font-size:.78rem"><strong>What to look for:</strong> the elbow chart always falls (more clusters = less within-cluster spread); look for where it stops falling steeply. The silhouette chart can rise and fall. Its peak is a label-free suggestion for k, not proof that the clusters exist.</p>
           <div class="svg-wrap"><svg id="cvElbowSvg" viewBox="0 0 460 220"></svg></div>
           <div class="svg-wrap" style="margin-top:8px"><svg id="cvSilKSvg" viewBox="0 0 460 220"></svg></div>
           <div class="action-row"><button class="btn-primary" onclick="cvRunSweep()">Run Validation Sweep (k = 2..8)</button></div>
@@ -677,51 +705,51 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
     <div>
       <div class="help-section">
         <h4>Core Concepts</h4>
-        <p><strong>Clustering</strong> groups observations by similarity with no target label to predict against &mdash; it is unsupervised. Every method here needs a notion of distance between points (see the Distance Metrics tab).</p>
+        <p><strong>Clustering</strong> groups observations by similarity with no target label to predict against. It is unsupervised. Every method here needs a notion of distance between points (see the Distance Metrics tab).</p>
         <p><strong>Hard vs. soft assignment:</strong> k-Means, Hierarchical, and DBSCAN each give a point at most one cluster (DBSCAN can also leave points unassigned, as noise). GMM gives each point a probability of belonging to each cluster.</p>
-        <p><strong>No ground truth.</strong> In real use there are usually no true labels to check against &mdash; the Cluster Validation tab shows how to judge cluster quality from the data alone.</p>
+        <p><strong>No ground truth.</strong> In real use there are usually no true labels to check against: the Cluster Validation tab shows how to judge cluster quality from the data alone.</p>
       </div>
       <div class="help-section">
         <h4>k-Means</h4>
-        <p>Alternates <strong>assign</strong> (each point to its nearest centroid) and <strong>update</strong> (each centroid to the mean of its points) until centroids stop moving. Minimizes inertia (total squared distance to assigned centroid), but only finds a <em>local</em> optimum &mdash; the result depends on the random starting centroids, so real implementations run several restarts and keep the best.</p>
+        <p>Alternates <strong>assign</strong> (each point to its nearest centroid) and <strong>update</strong> (each centroid to the mean of its points) until centroids stop moving. Minimizes inertia (total squared distance to assigned centroid), but only finds a <em>local</em> optimum: the result depends on the random starting centroids, so real implementations run several restarts and keep the best.</p>
         <p><strong>Assumes:</strong> round, similarly-sized, similarly-dense clusters, and that Euclidean distance is meaningful for your features (scale your data first if features are on different units).</p>
       </div>
       <div class="help-section">
         <h4>Hierarchical Clustering</h4>
         <p>Builds a full tree (dendrogram) bottom-up by repeatedly merging the two closest clusters. <strong>Single linkage</strong> (nearest point) can chain long, straggly clusters together. <strong>Complete linkage</strong> (farthest point) favors compact, evenly-sized clusters. <strong>Average linkage</strong> is a middle ground.</p>
-        <p>No k is chosen upfront &mdash; you cut the finished tree at whatever height gives you the number of clusters you want, which is useful when you're not sure how many groups to expect.</p>
+        <p>No k is chosen upfront. You cut the finished tree at whatever height gives you the number of clusters you want, which is useful when you're not sure how many groups to expect.</p>
       </div>
       <div class="help-section">
         <h4>DBSCAN</h4>
         <p>A point is <strong>core</strong> if at least <code>minPts</code> points (counting itself) lie within radius <code>eps</code> of it. Clusters grow by chaining together density-reachable core points; <strong>border</strong> points are within eps of a core point but aren't core themselves; anything else is <strong>noise</strong>.</p>
-        <p>Needs no k and finds arbitrarily-shaped clusters, but a single global eps struggles when clusters have very different densities &mdash; try the "Varying density" scenario.</p>
+        <p>Needs no k and finds arbitrarily-shaped clusters, but a single global eps struggles when clusters have very different densities. Try the "Varying density" scenario.</p>
       </div>
     </div>
     <div>
       <div class="help-section">
         <h4>Gaussian Mixture Models (GMM)</h4>
         <p>Fits k elliptical Gaussian components via Expectation-Maximization: the <strong>E-step</strong> computes each point's probability of belonging to each component (soft "responsibility"); the <strong>M-step</strong> re-estimates each component's mean, covariance, and weight as a responsibility-weighted average. Log-likelihood increases every iteration until convergence.</p>
-        <p>Generalizes k-Means &mdash; a GMM with equal, spherical, fixed covariance and hard assignment reduces to k-Means. The covariance matrix lets each component stretch and tilt to fit elongated clusters that defeat k-Means.</p>
+        <p>Generalizes k-Means: a GMM with equal, spherical, fixed covariance and hard assignment reduces to k-Means. The covariance matrix lets each component stretch and tilt to fit elongated clusters that defeat k-Means.</p>
       </div>
       <div class="help-section">
         <h4>Distance Metrics</h4>
         <p><strong>Euclidean:</strong> straight-line distance. The default for most clustering methods; sensitive to feature scale.</p>
         <p><strong>Manhattan:</strong> sum of axis-aligned steps ("taxicab" distance). Less sensitive to outliers in any single dimension than Euclidean.</p>
-        <p><strong>Cosine:</strong> measures the angle between two vectors from the origin, ignoring magnitude entirely. Useful when direction matters more than scale (e.g. text/word-frequency vectors), but only meaningful relative to a meaningful origin &mdash; center your data first if "direction" isn't naturally defined.</p>
+        <p><strong>Cosine:</strong> measures the angle between two vectors from the origin, ignoring magnitude entirely. Useful when direction matters more than scale (e.g. text/word-frequency vectors), but only meaningful relative to a meaningful origin: center your data first if "direction" isn't naturally defined.</p>
       </div>
       <div class="help-section">
         <h4>Cluster Validation</h4>
         <p><strong>Silhouette score</strong> s(i) = (b(i) &minus; a(i)) / max(a(i), b(i)), where a(i) is the mean distance to other points in the same cluster (cohesion) and b(i) is the mean distance to the nearest other cluster (separation). Ranges from &minus;1 (likely misclassified) to +1 (very well matched); near 0 means the point sits on a boundary.</p>
-        <p><strong>Elbow method:</strong> inertia always falls as k grows (more clusters can only reduce within-cluster spread) &mdash; look for where the drop stops being steep, not for a global minimum.</p>
-        <p>Neither method proves a "true" k exists &mdash; on genuinely unstructured data (try "No real structure") the best k typically scores only about 0.3 to 0.4 and no k stands out. The silhouette is undefined for k = 1, so it can never tell you "there are no clusters".</p>
+        <p><strong>Elbow method:</strong> inertia always falls as k grows (more clusters can only reduce within-cluster spread). Look for where the drop stops being steep, not for a global minimum.</p>
+        <p>Neither method proves a "true" k exists, on genuinely unstructured data (try "No real structure") the best k typically scores only about 0.3 to 0.4 and no k stands out. The silhouette is undefined for k = 1, so it can never tell you "there are no clusters".</p>
       </div>
       <div class="help-section">
         <h4>Choosing Among These Methods</h4>
         <div class="case-grid">
-          <div class="case-box"><div class="case-label">Know roughly how many groups</div><div class="case-desc">k-Means or GMM &mdash; fast, and GMM handles elliptical/overlapping clusters better.</div></div>
-          <div class="case-box"><div class="case-label">Unsure how many groups</div><div class="case-desc">Hierarchical &mdash; inspect the dendrogram, then decide where to cut.</div></div>
-          <div class="case-box"><div class="case-label">Odd shapes, expect outliers</div><div class="case-desc">DBSCAN &mdash; no roundness assumption, and it explicitly flags noise.</div></div>
-          <div class="case-box"><div class="case-label">Need a data-driven k</div><div class="case-desc">Cluster Validation &mdash; sweep k with the elbow and silhouette curves.</div></div>
+          <div class="case-box"><div class="case-label">Know roughly how many groups</div><div class="case-desc">k-Means or GMM: fast, and GMM handles elliptical/overlapping clusters better.</div></div>
+          <div class="case-box"><div class="case-label">Unsure how many groups</div><div class="case-desc">Hierarchical: inspect the dendrogram, then decide where to cut.</div></div>
+          <div class="case-box"><div class="case-label">Odd shapes, expect outliers</div><div class="case-desc">DBSCAN: no roundness assumption, and it explicitly flags noise.</div></div>
+          <div class="case-box"><div class="case-label">Need a data-driven k</div><div class="case-desc">Cluster Validation: sweep k with the elbow and silhouette curves.</div></div>
         </div>
       </div>
     </div>
@@ -896,7 +924,7 @@ function drawConvergenceChart(svgId, series, opts={}) {
 }
 
 // ══════════════════════════════════════════════════════
-// SCENARIO GENERATORS — build the shared point set
+// SCENARIO GENERATORS - build the shared point set
 // ══════════════════════════════════════════════════════
 function genBlobCenters(k, spread, area={x:[10,90],y:[10,90]}) {
   const centers=[];
@@ -972,11 +1000,11 @@ function genSingleBlob(n, noise) {
 const SCENARIOS = [
   {id:'blobs',   label:'Well-separated blobs',        desc:'Four round, clearly separated clusters. Every algorithm should agree on the structure here.', gen:genBlobs},
   {id:'overlap', label:'Overlapping blobs',            desc:'Three clusters with touching edges. Watch cluster boundaries become ambiguous near the middle.', gen:genOverlap},
-  {id:'aniso',   label:'Elongated (anisotropic)',      desc:'Stretched, tilted clusters. k-Means assumes round clusters and will cut these incorrectly — GMM should do better.', gen:genAniso},
+  {id:'aniso',   label:'Elongated (anisotropic)',      desc:'Stretched, tilted clusters. k-Means assumes round clusters and will cut these incorrectly: GMM should do better.', gen:genAniso},
   {id:'moons',   label:'Two moons',                    desc:'Two curved, interleaved shapes. A classic case where k-Means (k = 2) fails and DBSCAN succeeds.', gen:genMoons},
   {id:'density', label:'Varying density',               desc:'One dense tight cluster, one sparse spread-out cluster, and background scatter. Exposes DBSCAN’s single-eps limitation.', gen:genVaryingDensity},
   {id:'noisy',   label:'Scattered noise',                desc:'Three clusters plus uniform background noise. Good for testing how each method handles outliers.', gen:genNoisy},
-  {id:'single',  label:'No real structure',              desc:'One big blob, no true sub-clusters. Any k a clustering algorithm reports here is spurious — useful in the Cluster Validation tab.', gen:genSingleBlob},
+  {id:'single',  label:'No real structure',              desc:'One big blob, no true sub-clusters. Any k a clustering algorithm reports here is spurious. Useful in the Cluster Validation tab.', gen:genSingleBlob},
 ];
 
 // ══════════════════════════════════════════════════════
@@ -1018,7 +1046,7 @@ function regenerateShared() {
   sharedPoints = currentScenario.gen(n, noise).map((p,i)=>({...p, id:i}));
 }
 
-// Called whenever sharedPoints changes — resets every technique tab.
+// Called whenever sharedPoints changes - resets every technique tab.
 // Each technique's own <script> section will push a reset function into this array.
 const onDatasetChangedHandlers = [];
 function onDatasetChanged() {
@@ -1058,17 +1086,17 @@ document.getElementById('noiseLevel').addEventListener('change',()=>{ regenerate
 document.getElementById('toggleGuide').addEventListener('click',()=>{
   const g=document.getElementById('guideSection'),btn=document.getElementById('toggleGuide');
   const open=g.classList.toggle('open');
-  btn.textContent=open?'▲ Hide Guide':'▼ Quick-Start Guide';
+  btn.textContent=open?'▲ Quick-Start Guide':'▼ Quick-Start Guide';
 });
 document.getElementById('toggleHelp').addEventListener('click',()=>{
   const h=document.getElementById('helpCard'),btn=document.getElementById('toggleHelp');
   h.classList.toggle('open');
-  btn.textContent=h.classList.contains('open')?'📖 Hide Reference':'📖 Full Reference';
+  btn.textContent=h.classList.contains('open')?'📚 Full Reference':'📚 Full Reference';
   if(h.classList.contains('open')) h.scrollIntoView({behavior:'smooth'});
 });
 
 // ══════════════════════════════════════════════════════
-// K-MEANS — CORE ALGORITHM (shared by step-through and full-run)
+// K-MEANS - CORE ALGORITHM (shared by step-through and full-run)
 // ══════════════════════════════════════════════════════
 function kmInitCentroids(points, k) {
   const idx = [...Array(points.length).keys()];
@@ -1110,7 +1138,7 @@ function kmCentroidGlyphs(ctx, centroids) {
 }
 
 // ══════════════════════════════════════════════════════
-// K-MEANS — STEP-THROUGH STATE
+// K-MEANS - STEP-THROUGH STATE
 // ══════════════════════════════════════════════════════
 let kmStepK = 4;
 let kmStepCentroids = [];
@@ -1123,12 +1151,12 @@ let kmStepAnimating = false;
 
 function kmGetStepDesc(s) {
   switch(s) {
-    case 0: return `<strong>Step 1 &mdash; Initialize:</strong> ${kmStepK} initial centroids (diamonds) are placed at ${kmStepK} random data points. Points are not yet assigned to any cluster.`;
-    case 1: return `<strong>Step 2 &mdash; Assign:</strong> every point is colored by its nearest centroid using Euclidean distance. This carves the space into a Voronoi-like partition around the current centroids.`;
-    case 2: return `<strong>Step 3 &mdash; Update:</strong> each centroid moves to the mean position of the points currently assigned to it. A centroid that picked up very different points moves the furthest.`;
+    case 0: return `<strong>Step 1: Initialize:</strong> ${kmStepK} initial centroids (diamonds) are placed at ${kmStepK} random data points. Points are not yet assigned to any cluster.`;
+    case 1: return `<strong>Step 2: Assign:</strong> every point is colored by its nearest centroid using Euclidean distance. This carves the space into a Voronoi-like partition around the current centroids.`;
+    case 2: return `<strong>Step 3: Update:</strong> each centroid moves to the mean position of the points currently assigned to it. A centroid that picked up very different points moves the furthest.`;
     case 3: {
       const conv = kmStepShift!==null && kmStepShift < 0.5;
-      return `<strong>Step 4 &mdash; Check convergence:</strong> inertia (total squared distance from points to their centroid) is recorded, centroid shift was <strong>${fmt(kmStepShift,2)}</strong>. ${conv ? '<strong style="color:var(--green)">Centroids barely moved — the algorithm has converged.</strong>' : 'Centroids are still moving, so assign and update will repeat.'}`;
+      return `<strong>Step 4: Check convergence:</strong> inertia (total squared distance from points to their centroid) is recorded, centroid shift was <strong>${fmt(kmStepShift,2)}</strong>. ${conv ? '<strong style="color:var(--green)">Centroids barely moved: the algorithm has converged.</strong>' : 'Centroids are still moving, so assign and update will repeat.'}`;
     }
     default: return '';
   }
@@ -1154,7 +1182,7 @@ function kmDrawStep(interpCentroids) {
   const hasAssignment = kmStepAssign.some(a=>a!==null && a!==undefined);
   document.getElementById('kmStepLegend').innerHTML = hasAssignment
     ? legendHTML(kmLegendItems(kmStepK))
-    : `<div class="legend-item" style="color:var(--gray)">Points not yet assigned — diamonds are initial centroids</div>`;
+    : `<div class="legend-item" style="color:var(--gray)">Points not yet assigned. Diamonds are initial centroids</div>`;
 }
 
 function updateKmStepMetrics() {
@@ -1220,7 +1248,7 @@ async function kmRun10More() {
 }
 
 // ══════════════════════════════════════════════════════
-// K-MEANS — FULL RUN STATE
+// K-MEANS - FULL RUN STATE
 // ══════════════════════════════════════════════════════
 let kmFullCentroids = [], kmFullAssign = [], kmFullInertiaHistory = [];
 
@@ -1261,7 +1289,7 @@ function kmRunToConvergence() {
   const box=document.getElementById('kmInterpBox');
   box.className='interp-box good';
   document.getElementById('kmInterpVerdict').textContent = `Converged after ${iter} iterations with final inertia ${fmt(history[history.length-1],1)}.`;
-  document.getElementById('kmInterpCtx').textContent = `Inertia dropped from ${fmt(history[0],1)} to ${fmt(history[history.length-1],1)}. Since k-Means only finds a local optimum, click Run to Convergence again to see the result change with a different random start — and check the Cluster Validation tab to see whether k=${k} is actually a good choice for this data.`;
+  document.getElementById('kmInterpCtx').textContent = `Inertia dropped from ${fmt(history[0],1)} to ${fmt(history[history.length-1],1)}. Since k-Means only finds a local optimum, click Run to Convergence again to see the result change with a different random start, and check the Cluster Validation tab to see whether k=${k} is actually a good choice for this data.`;
 }
 
 function kmShowSub(i) {
@@ -1288,7 +1316,7 @@ function kmOnDatasetChanged() {
 onDatasetChangedHandlers.push(kmOnDatasetChanged);
 
 // ══════════════════════════════════════════════════════
-// HIERARCHICAL CLUSTERING — CORE ALGORITHM
+// HIERARCHICAL CLUSTERING - CORE ALGORITHM
 // ══════════════════════════════════════════════════════
 function hcClusterDistance(c1, c2, points, linkage) {
   let best = linkage==='complete' ? -Infinity : Infinity;
@@ -1376,7 +1404,7 @@ function rankedClusterColorMap(active) {
 }
 
 // ══════════════════════════════════════════════════════
-// HIERARCHICAL — SHARED DENDROGRAM RENDERER
+// HIERARCHICAL - SHARED DENDROGRAM RENDERER
 // ══════════════════════════════════════════════════════
 function hcChartCtx(nLeaves, maxHeight, vw, vh) {
   const ML=46, MR=16, MT=14, MB=30, PW=vw-ML-MR, PH=vh-MT-MB;
@@ -1425,7 +1453,7 @@ function drawDendrogram(svgId, tree, opts={}) {
 }
 
 // ══════════════════════════════════════════════════════
-// HIERARCHICAL — STATE & SUBTABS
+// HIERARCHICAL - STATE & SUBTABS
 // ══════════════════════════════════════════════════════
 const HC_STEP_N = 8, HC_FULL_N = 60;
 let hcLinkage = 'average';
@@ -1451,7 +1479,7 @@ function hcGetStepDesc() {
   if(hcStepIdx===0) return `<strong>Start:</strong> all ${HC_STEP_N} points begin as their own singleton cluster. Each keeps a fixed color for the rest of this walkthrough.`;
   const m = hcStepTree.merges[hcStepIdx-1];
   const remaining = HC_STEP_N - hcStepIdx;
-  return `<strong>Merge ${hcStepIdx} of ${total}:</strong> the two closest clusters (sizes ${m.left.members.length} and ${m.right.members.length}) were joined at ${hcLinkage}-linkage distance <strong>${fmt(m.height,2)}</strong>. ${remaining>1?`${remaining} clusters remain.`:'Only one cluster remains — the tree is complete.'}`;
+  return `<strong>Merge ${hcStepIdx} of ${total}:</strong> the two closest clusters (sizes ${m.left.members.length} and ${m.right.members.length}) were joined at ${hcLinkage}-linkage distance <strong>${fmt(m.height,2)}</strong>. ${remaining>1?`${remaining} clusters remain.`:'Only one cluster remains: the tree is complete.'}`;
 }
 
 function hcDrawStep() {
@@ -1531,7 +1559,7 @@ function hcOnDatasetChanged() {
 onDatasetChangedHandlers.push(hcOnDatasetChanged);
 
 // ══════════════════════════════════════════════════════
-// DBSCAN — CORE ALGORITHM
+// DBSCAN - CORE ALGORITHM
 // ══════════════════════════════════════════════════════
 function dbNeighborLists(points, eps) {
   const n = points.length;
@@ -1572,7 +1600,7 @@ function dbRunFull(points, eps, minPts) {
 }
 
 // ══════════════════════════════════════════════════════
-// DBSCAN — SHARED STATE
+// DBSCAN - SHARED STATE
 // ══════════════════════════════════════════════════════
 let dbEps = 7, dbMinPts = 4;
 let dbNeighborListsCache = null;
@@ -1587,7 +1615,7 @@ function dbShowSub(i) {
 }
 
 // ══════════════════════════════════════════════════════
-// DBSCAN — STEP-THROUGH (one cluster, point by point)
+// DBSCAN - STEP-THROUGH (one cluster, point by point)
 // ══════════════════════════════════════════════════════
 let dbStepLabels = [], dbStepTypes = [], dbStepClusterId = -1, dbStepPhase = 0;
 let dbStepProbe = null, dbStepExpansionQueue = [], dbStepAnimating = false;
@@ -1633,20 +1661,20 @@ function dbDrawStep(highlightIdx) {
 function dbGetStepDesc() {
   if(dbStepProbe===null || dbStepProbe===undefined) return `<strong>All points classified.</strong> Every point in the shared dataset is now either in a cluster or marked as noise. Switch to Full Run for the same result computed instantly, or Reset to redo this walkthrough.`;
   switch(dbStepPhase) {
-    case 0: return `<strong>Step 1 &mdash; Pick a probe point:</strong> the outlined point is examined next. Its eps-neighborhood (dashed circle, radius ${fmt(dbEps,1)}) shows every point within reach.`;
+    case 0: return `<strong>Step 1: Pick a probe point:</strong> the outlined point is examined next. Its eps-neighborhood (dashed circle, radius ${fmt(dbEps,1)}) shows every point within reach.`;
     case 1: {
       const nCount = dbNeighborListsCache[dbStepProbe].length;
       const isCore = nCount >= dbMinPts;
-      return `<strong>Step 2 &mdash; Classify:</strong> there are <strong>${nCount}</strong> point(s) within eps, counting the probe itself. Since minPts = ${dbMinPts}, it is classified as ${isCore ? '<strong style="color:var(--green)">core</strong>' : '<strong>noise (tentative)</strong>'}. ${isCore ? 'A new cluster starts here.' : 'It may still be reclaimed as a border point of another cluster later.'}`;
+      return `<strong>Step 2: Classify:</strong> there are <strong>${nCount}</strong> point(s) within eps, counting the probe itself. Since minPts = ${dbMinPts}, it is classified as ${isCore ? '<strong style="color:var(--green)">core</strong>' : '<strong>noise (tentative)</strong>'}. ${isCore ? 'A new cluster starts here.' : 'It may still be reclaimed as a border point of another cluster later.'}`;
     }
-    case 2: return `<strong>Step 3 &mdash; Expand:</strong> starting from this core point, DBSCAN absorbs every density-reachable point into the same cluster, breadth-first. Newly found core points extend the search further; border points stop it.`;
+    case 2: return `<strong>Step 3: Expand:</strong> starting from this core point, DBSCAN absorbs every density-reachable point into the same cluster, breadth-first. Newly found core points extend the search further; border points stop it.`;
     case 3: {
       const size = dbStepLabels.filter(l=>l===dbStepClusterId).length;
       const coreN = dbStepTypes.filter((t,i)=>t==='core'&&dbStepLabels[i]===dbStepClusterId).length;
       const borderN = size-coreN;
       return dbStepClusterId>=0
-        ? `<strong>Step 4 &mdash; Record:</strong> cluster ${dbStepClusterId+1} is complete with <strong>${size}</strong> points (${coreN} core, ${borderN} border). Click Next Step to pick another unclassified point.`
-        : `<strong>Step 4 &mdash; Record:</strong> this point stayed noise for now &mdash; it had too few neighbors to seed a cluster. Click Next Step to pick another unclassified point.`;
+        ? `<strong>Step 4: Record:</strong> cluster ${dbStepClusterId+1} is complete with <strong>${size}</strong> points (${coreN} core, ${borderN} border). Click Next Step to pick another unclassified point.`
+        : `<strong>Step 4: Record:</strong> this point stayed noise for now. It had too few neighbors to seed a cluster. Click Next Step to pick another unclassified point.`;
     }
     default: return '';
   }
@@ -1731,7 +1759,7 @@ function dbNextStep() {
 }
 
 // ══════════════════════════════════════════════════════
-// DBSCAN — FULL RUN
+// DBSCAN - FULL RUN
 // ══════════════════════════════════════════════════════
 let dbFullResult = null;
 
@@ -1788,7 +1816,7 @@ function dbOnDatasetChanged() {
 onDatasetChangedHandlers.push(dbOnDatasetChanged);
 
 // ══════════════════════════════════════════════════════
-// GMM — CORE ALGORITHM (2×2 covariance, closed-form eigen-decomposition)
+// GMM - CORE ALGORITHM (2×2 covariance, closed-form eigen-decomposition)
 // ══════════════════════════════════════════════════════
 function gmmDensity(p, mean, cov) {
   const dx=p.x-mean.x, dy=p.y-mean.y;
@@ -1851,7 +1879,7 @@ function gmmLogLikelihood(points, means, covs, weights) {
   return total;
 }
 
-// Closed-form eigen-decomposition of a symmetric 2x2 matrix [[a,b],[b,d]] — gives the
+// Closed-form eigen-decomposition of a symmetric 2x2 matrix [[a,b],[b,d]] - gives the
 // covariance ellipse's semi-axes and tilt angle without any linear-algebra library.
 function gmmEllipseParams(cov, scale=2) {
   const {a,b,d} = cov;
@@ -1884,7 +1912,7 @@ function gmmEllipseSVG(ctx, mean, cov, color) {
 function gmmLerp(a,b,t){ return a+(b-a)*t; }
 
 // ══════════════════════════════════════════════════════
-// GMM — SUBTAB TOGGLE
+// GMM - SUBTAB TOGGLE
 // ══════════════════════════════════════════════════════
 function gmShowSub(i) {
   document.getElementById('gmSubBtn0').classList.toggle('active', i===0);
@@ -1894,21 +1922,21 @@ function gmShowSub(i) {
 }
 
 // ══════════════════════════════════════════════════════
-// GMM — STEP-THROUGH STATE
+// GMM - STEP-THROUGH STATE
 // ══════════════════════════════════════════════════════
 let gmStepK = 3, gmStepMeans=[], gmStepCovs=[], gmStepWeights=[], gmStepResp=null;
 let gmStepPhase=0, gmStepIter=0, gmStepLLHistory=[], gmStepAnimating=false;
 
 function gmGetStepDesc(s) {
   switch(s) {
-    case 0: return `<strong>Step 1 &mdash; Initialize:</strong> ${gmStepK} components are placed at random data points, each starting as a plain circle (the same spherical covariance) with equal weight.`;
-    case 1: return `<strong>Step 2 &mdash; E-step:</strong> for every point, compute its probability of belonging to each component given the current ellipses. Blended colors show points with genuinely ambiguous membership.`;
-    case 2: return `<strong>Step 3 &mdash; M-step:</strong> each component's mean, covariance (shape/tilt), and weight are re-estimated as a <em>weighted</em> average using those probabilities &mdash; points contribute to every component, in proportion to their responsibility.`;
+    case 0: return `<strong>Step 1: Initialize:</strong> ${gmStepK} components are placed at random data points, each starting as a plain circle (the same spherical covariance) with equal weight.`;
+    case 1: return `<strong>Step 2: E-step:</strong> for every point, compute its probability of belonging to each component given the current ellipses. Blended colors show points with genuinely ambiguous membership.`;
+    case 2: return `<strong>Step 3: M-step:</strong> each component's mean, covariance (shape/tilt), and weight are re-estimated as a <em>weighted</em> average using those probabilities: points contribute to every component, in proportion to their responsibility.`;
     case 3: {
       const ll = gmStepLLHistory[gmStepLLHistory.length-1];
       const prev = gmStepLLHistory.length>1 ? gmStepLLHistory[gmStepLLHistory.length-2] : null;
       const delta = prev!==null ? ll-prev : null;
-      return `<strong>Step 4 &mdash; Check:</strong> log-likelihood is now <strong>${fmt(ll,1)}</strong>${delta!==null?` (${delta>=0?'+':''}${fmt(delta,2)} from last iteration)`:''}. ${delta!==null && delta<0.05 ? '<strong style="color:var(--green)">Barely improving — close to convergence.</strong>' : 'Still improving — more iterations will refine the fit.'}`;
+      return `<strong>Step 4: Check:</strong> log-likelihood is now <strong>${fmt(ll,1)}</strong>${delta!==null?` (${delta>=0?'+':''}${fmt(delta,2)} from last iteration)`:''}. ${delta!==null && delta<0.05 ? '<strong style="color:var(--green)">Barely improving: close to convergence.</strong>' : 'Still improving: more iterations will refine the fit.'}`;
     }
     default: return '';
   }
@@ -1995,7 +2023,7 @@ async function gmRun10More() {
 }
 
 // ══════════════════════════════════════════════════════
-// GMM — FULL RUN STATE
+// GMM - FULL RUN STATE
 // ══════════════════════════════════════════════════════
 let gmFullMeans=[], gmFullCovs=[], gmFullResp=null, gmFullLLHistory=[];
 
@@ -2042,7 +2070,7 @@ function gmRunToConvergence() {
   const box=document.getElementById('gmInterpBox');
   box.className='interp-box good';
   document.getElementById('gmInterpVerdict').textContent = `Converged after ${iter} iterations with final log-likelihood ${fmt(history[history.length-1],1)}.`;
-  document.getElementById('gmInterpCtx').textContent = `Points are colored by their most likely component (argmax responsibility), but every point actually has a full probability vector across all ${k} components. Ellipses show each component's 2-standard-deviation region — compare their tilt/shape here to k-Means' circular boundaries on the same scenario.`;
+  document.getElementById('gmInterpCtx').textContent = `Points are colored by their most likely component (argmax responsibility), but every point actually has a full probability vector across all ${k} components. Ellipses show each component's 2-standard-deviation region. Compare their tilt/shape here to k-Means' circular boundaries on the same scenario.`;
 }
 
 document.getElementById('gmK').addEventListener('input', ()=>{
@@ -2197,7 +2225,7 @@ function dmOnDatasetChanged() {
 onDatasetChangedHandlers.push(dmOnDatasetChanged);
 
 // ══════════════════════════════════════════════════════
-// CLUSTER VALIDATION — CORE (reuses kmInitCentroids/kmAssignPoints/kmUpdateCentroids/
+// CLUSTER VALIDATION - CORE (reuses kmInitCentroids/kmAssignPoints/kmUpdateCentroids/
 // kmCentroidShift/kmInertia from the k-Means tab)
 // ══════════════════════════════════════════════════════
 function cvRunKMeansBest(points, k, restarts=5) {
@@ -2253,7 +2281,7 @@ function cvNearestOtherCluster(points, assign, k, probe) {
 }
 
 // ══════════════════════════════════════════════════════
-// CLUSTER VALIDATION — CHART HELPERS
+// CLUSTER VALIDATION - CHART HELPERS
 // ══════════════════════════════════════════════════════
 function drawKSweepChart(svgId, ks, ys, opts={}) {
   const svg = document.getElementById(svgId);
@@ -2328,7 +2356,7 @@ function cvSilhouetteTier(s) {
 }
 
 // ══════════════════════════════════════════════════════
-// CLUSTER VALIDATION — SUBTABS
+// CLUSTER VALIDATION - SUBTABS
 // ══════════════════════════════════════════════════════
 function cvShowSub(i) {
   document.getElementById('cvSubBtn0').classList.toggle('active', i===0);
@@ -2376,18 +2404,18 @@ function cvGetStepDesc() {
   const sameCluster = sharedPoints.filter((p,i)=>cvStepAssign[i]===ci && i!==probe);
   const a = sameCluster.length ? sameCluster.reduce((s,p)=>s+euclid(sharedPoints[probe],p),0)/sameCluster.length : 0;
   switch(cvStepPhase) {
-    case 0: return `<strong>Step 1 &mdash; Pick a point:</strong> the outlined point belongs to cluster ${ci+1} (from a fresh k-Means run with k=${cvStepK}). Click Next Step to evaluate how well it fits.`;
-    case 1: return `<strong>Step 2 &mdash; a(i), cohesion:</strong> the ${sameCluster.length} other points in cluster ${ci+1} (dark rings) are, on average, <strong>${fmt(a,2)}</strong> away from this point. Lower a(i) means a snugger fit with its own cluster.`;
+    case 0: return `<strong>Step 1: Pick a point:</strong> the outlined point belongs to cluster ${ci+1} (from a fresh k-Means run with k=${cvStepK}). Click Next Step to evaluate how well it fits.`;
+    case 1: return `<strong>Step 2: a(i), cohesion:</strong> the ${sameCluster.length} other points in cluster ${ci+1} (dark rings) are, on average, <strong>${fmt(a,2)}</strong> away from this point. Lower a(i) means a snugger fit with its own cluster.`;
     case 2: {
       const {bestC,bestD} = cvNearestOtherCluster(sharedPoints, cvStepAssign, cvStepK, probe);
-      return `<strong>Step 3 &mdash; b(i), separation:</strong> the nearest <em>other</em> cluster is cluster ${bestC+1} (red dashed rings), averaging <strong>${fmt(bestD,2)}</strong> away. Higher b(i) means better separation from the next-closest rival.`;
+      return `<strong>Step 3: b(i), separation:</strong> the nearest <em>other</em> cluster is cluster ${bestC+1} (red dashed rings), averaging <strong>${fmt(bestD,2)}</strong> away. Higher b(i) means better separation from the next-closest rival.`;
     }
     default: {
       const {bestD} = cvNearestOtherCluster(sharedPoints, cvStepAssign, cvStepK, probe);
       const s = (bestD-a)/Math.max(a,bestD,1e-9);
       const tier = cvSilhouetteTier(s);
-      const msg = {great:'Very well matched to its cluster.', good:'Reasonably well matched.', fair:'Sitting on the boundary between two clusters.', poor:'Likely assigned to the wrong cluster — b(i) < a(i).'}[tier];
-      return `<strong>Step 4 &mdash; s(i) = (b&minus;a) / max(a,b):</strong> (${fmt(bestD,2)} &minus; ${fmt(a,2)}) / ${fmt(Math.max(a,bestD),2)} = <strong>${fmt(s,3)}</strong>. ${msg}`;
+      const msg = {great:'Very well matched to its cluster.', good:'Reasonably well matched.', fair:'Sitting on the boundary between two clusters.', poor:'Likely assigned to the wrong cluster: b(i) < a(i).'}[tier];
+      return `<strong>Step 4: s(i) = (b&minus;a) / max(a,b):</strong> (${fmt(bestD,2)} &minus; ${fmt(a,2)}) / ${fmt(Math.max(a,bestD),2)} = <strong>${fmt(s,3)}</strong>. ${msg}`;
     }
   }
 }
@@ -2467,7 +2495,7 @@ function cvRunSweep() {
   const box = document.getElementById('cvSweepInterpBox');
   box.className = `interp-box ${tier}`;
   document.getElementById('cvSweepVerdict').textContent = `Recommended: k = ${best.k} (mean silhouette ${fmt(best.meanSil,3)})`;
-  document.getElementById('cvSweepCtx').textContent = `This is the k with the highest average silhouette across the sweep — the most internally-consistent partition found, not necessarily the "true" number of groups. Compare against the elbow chart, and check the "No real structure" scenario to see what a bad case looks like (scores stay around 0.3 to 0.4 and no k stands out). The silhouette cannot score k = 1.`;
+  document.getElementById('cvSweepCtx').textContent = `This is the k with the highest average silhouette across the sweep: the most internally-consistent partition found, not necessarily the "true" number of groups. Compare against the elbow chart, and check the "No real structure" scenario to see what a bad case looks like (scores stay around 0.3 to 0.4 and no k stands out). The silhouette cannot score k = 1.`;
 }
 
 function cvDrawDiagramForK(k) {
@@ -2505,5 +2533,6 @@ onDatasetChanged();
 dmSetupDrag();
 switchTopTab(0);
 </script>
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026. All rights reserved.</p>
 </body>
 </html>

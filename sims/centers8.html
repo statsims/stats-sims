@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- (c) 2026. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission. -->
 <html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -224,6 +225,33 @@
   .load-btn:hover{background:#dbeafe}
   .load-error{font-size:.76rem;color:var(--red);margin-top:4px;display:none}
 @media(max-width:980px){.app-grid,.left-col,.right-col{grid-template-columns:minmax(0,1fr)}.card{min-width:0}}@media(max-width:640px){.viz-header{flex-wrap:wrap;gap:6px}.sub-viz{overflow-x:auto}}
+
+/* Shared look, the same in every simulation */
+.app-title{font-size:1.2rem!important;font-weight:700!important;line-height:1.3!important;margin:0 0 5px!important}
+.u-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.u-head>div:first-child{flex:1 1 420px;min-width:0}
+.u-head p{margin:0;font-size:.9rem;color:#6b7280;line-height:1.5}
+.u-btns{display:flex;flex-direction:column;gap:8px}
+.u-btns button,#btnGuide,#btnRef,#toggleGuide,#toggleHelp{font:400 .84rem/1.2 Arial,sans-serif!important;padding:9px 14px!important;border:1px solid #bfc6d1!important;border-radius:10px!important;background:#fff!important;color:#1f2937!important;white-space:nowrap;cursor:pointer;margin:0!important}
+.u-btns button:hover,#btnGuide:hover,#btnRef:hover,#toggleGuide:hover,#toggleHelp:hover{background:#f8fafc!important}
+.u-trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;border-top:1px solid #d7dce4;margin-top:14px;padding-top:14px}
+.u-trio>div{border:1px solid #d7dce4;border-radius:10px;background:#f3f4f6;padding:11px 13px;font-size:.82rem;line-height:1.5;color:#6b7280}
+.u-trio b{display:block;color:#1f2937;margin-bottom:4px;font-size:.87rem}
+.u-more{border-top:1px solid #d7dce4;margin-top:14px;padding-top:14px}
+.u-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px 26px}
+.u-cols h4{margin:0 0 7px;font-size:.92rem}
+.u-cols ul,.u-cols ol{margin:0;padding-left:18px;font-size:.86rem;line-height:1.55;color:#4b5563}
+.u-cols li{margin-bottom:5px}
+.u-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+button,select{font-family:Arial,sans-serif}
+select{padding:7px 9px!important;border:1px solid #bfc6d1!important;border-radius:8px!important;background:#fff;font-size:.86rem!important;max-width:100%}
+input[type=range]{accent-color:#2563eb}
+input[type=checkbox],input[type=radio]{accent-color:#2563eb}
+.card>h3:first-child,.card-body>h3:first-child{margin-top:0}
+.small.u-tight{margin-top:0}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+[hidden]{display:none!important}
+@media(max-width:640px){.u-btns{flex-direction:row;flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -237,7 +265,7 @@
       <div class="card">
         <div class="intro-header">
           <div class="intro-title-block">
-            <h2>Descriptive Statistics Lab</h2>
+            <h2 class="app-title">Descriptive Statistics Lab</h2>
             <p class="intro-subtitle">
               An interactive exploration of center, spread, and distribution shape.
               Choose a preset or paste your own data. Use the concept tabs to connect live numbers to the underlying ideas.
@@ -1276,13 +1304,13 @@ function buildScenarioBtns(){
 document.getElementById('toggleGuide').addEventListener('click',()=>{
   const g=document.getElementById('guideSection'),btn=document.getElementById('toggleGuide');
   const open=g.classList.toggle('open');
-  btn.textContent=open?'▲ Hide Guide':'▼ Quick-Start Guide';
+  btn.textContent=open?'▲ Quick-Start Guide':'▼ Quick-Start Guide';
 });
 
 document.getElementById('toggleHelp').addEventListener('click',()=>{
   const h=document.getElementById('helpCard'),btn=document.getElementById('toggleHelp');
   const open=h.classList.toggle('open');
-  btn.textContent=open?'▲ Hide Reference':'📖 Full Reference';
+  btn.textContent=open?'📚 Full Reference':'📚 Full Reference';
   if(open)h.scrollIntoView({behavior:'smooth',block:'start'});
 });
 
@@ -1305,4 +1333,5 @@ update();
 </script>
 
 
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026. All rights reserved.</p>
 </body></html>

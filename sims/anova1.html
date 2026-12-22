@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<!-- (c) 2026. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANOVA Explorer</title>
+<style>
+
+:root {
+  --bg:#f6f7f9; --card:#ffffff; --border:#d9dde3;
+  --text:#1f2937; --muted:#6b7280; --soft:#f3f4f6;
+  --blue:#2563eb; --red:#dc2626; --green:#16a34a;
+  --amber:#d97706; --gray:#9ca3af;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);padding:20px;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+
+/* Tab bar */
+.tab-bar{display:flex;align-items:center;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab-btn{padding:10px 18px;border:none;border-bottom:2px solid transparent;background:none;font-family:Arial,sans-serif;font-size:.85rem;font-weight:700;color:var(--muted);cursor:pointer;margin-bottom:-2px;white-space:nowrap}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-hint{font-size:.76rem;color:var(--gray);font-style:italic;margin-left:auto;padding-right:6px}
+
+/* Header */
+.intro-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.intro-title{flex:1 1 400px}
+.intro-title h2{margin:0 0 5px;font-size:1.2rem}
+.intro-subtitle{font-size:.9rem;color:var(--muted);margin:0;line-height:1.5}
+.header-btns{display:flex;flex-direction:column;gap:8px;flex-shrink:0;margin-top:2px}
+
+/* Concept strip */
+.concept-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.concept-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft)}
+.concept-label{font-weight:700;font-size:.84rem;color:var(--text)}
+.concept-desc{font-size:.76rem;color:var(--muted);margin-top:4px;line-height:1.4}
+
+/* Guide */
+.guide-section{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+.guide-section.open{display:block}
+.guide-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.guide-col h4{margin:0 0 7px;font-size:.9rem;color:var(--text)}
+.guide-col ul{padding-left:18px;margin:0}
+.guide-col li{font-size:.83rem;color:var(--muted);line-height:1.5;margin-bottom:3px}
+.guide-col li strong{color:var(--text)}
+
+/* Buttons */
+button{padding:8px 13px;border:1px solid #bfc6d1;border-radius:10px;background:white;cursor:pointer;font-family:Arial,sans-serif;font-size:.84rem;color:var(--text);transition:background .15s}
+button:hover{background:#f8fafc}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:white}
+.btn-primary:hover{background:#1d4ed8}
+
+/* Layouts */
+.two-panel{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.sc-tab-grid{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+
+/* Scenario cards */
+.sc-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft);cursor:pointer;transition:all .15s}
+.sc-card:hover{border-color:var(--blue);background:#eff6ff}
+.sc-card.active{border-color:var(--blue);background:#eff6ff}
+.sc-name{font-weight:700;font-size:.88rem;margin-bottom:4px}
+.sc-desc{font-size:.78rem;color:var(--muted);line-height:1.4}
+
+/* Controls */
+.control-box{background:var(--soft);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px}
+.control-title{font-size:.82rem;font-weight:700;display:block;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-family:Arial,sans-serif;font-size:.84rem;background:white}
+.val-display{font-size:.8rem;color:var(--muted);margin-top:3px}
+
+/* Panel header */
+.panel-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.panel-header h3{margin:0;font-size:1rem}
+.panel-badge{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--soft);color:var(--muted)}
+
+/* What-to-watch */
+.wtw{margin:0 0 10px;padding:9px 11px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;font-size:.82rem;color:#075985;line-height:1.45}
+.wtw strong{color:#0c4a6e}
+
+/* Metrics */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric{border:1px solid var(--border);background:var(--soft);border-radius:8px;padding:8px 10px}
+.metric-label{font-size:.72rem;color:var(--muted)}
+.metric-value{font-weight:700;font-size:.95rem;font-family:ui-monospace,monospace;margin-top:1px}
+
+/* Interpretation */
+.interp-box{padding:12px 14px;border:1px solid;border-left:5px solid;border-radius:10px;transition:all .35s;margin-bottom:10px}
+.interp-box.pending{background:#eff6ff;border-color:#c7d2fe;border-left-color:var(--blue)}
+.interp-box.not-sig{background:var(--soft);border-color:var(--border);border-left-color:var(--gray)}
+.interp-box.marginal{background:#fff7ed;border-color:#fdba74;border-left-color:var(--amber)}
+.interp-box.sig{background:#ecfdf5;border-color:#86efac;border-left-color:var(--green)}
+.interp-box.very-sig{background:#f0fdf4;border-color:#4ade80;border-left-color:#15803d}
+.interp-verdict{font-weight:700;margin-bottom:4px}
+.interp-ctx{font-size:.84rem;color:var(--muted)}
+
+/* Null value prominent control */
+.null-hero{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.null-hero-label{font-size:.82rem;font-weight:700;color:var(--text);display:block;margin-bottom:4px}
+.null-hero-val{font-size:1.5rem;font-weight:700;font-family:ui-monospace,monospace;margin:6px 0;text-align:center;padding:6px;border-radius:8px;transition:color .3s,background .3s}
+.null-hero-val.excludes{color:#15803d;background:#f0fdf4}
+.null-hero-val.includes{color:#b91c1c;background:#fef2f2}
+.null-hero-sub{font-size:.74rem;color:var(--muted);text-align:center;margin-top:4px}
+.null-preset-row{display:flex;gap:6px;margin-top:8px}
+.null-preset-row button{flex:1;font-size:.78rem;padding:5px 8px}
+
+/* SVG charts */
+.chart-wrap svg{width:100%;display:block}
+
+/* Help / reference */
+.help-card{display:none}
+.help-card.open{display:block}
+.help-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.help-section{margin-bottom:18px}
+.help-section h4{margin:0 0 6px;font-size:.93rem;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:4px}
+.help-section p,.help-section li{font-size:.86rem;color:var(--muted);line-height:1.5;margin:4px 0}
+.help-section ul{padding-left:18px;margin:6px 0}
+.help-section li strong{color:var(--text)}
+.formula-box{background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-family:ui-monospace,monospace;font-size:.82rem;color:var(--text);margin:6px 0;line-height:1.7}
+
+@media(max-width:900px){
+  .two-panel,.sc-tab-grid,.guide-cols,.scenario-grid,.help-2col,.concept-row,.metric-grid{grid-template-columns:1fr}
+}
+@media(max-width:800px){.tab-hint{display:none}.tab-bar{flex-wrap:wrap}}
+/* Lab additions */
+h3{font-size:1rem}
+.lead{font-size:.84rem;color:var(--muted);margin:4px 0 10px}
+.step-row{display:flex;gap:8px;flex-wrap:wrap}
+.step-row button{flex:1 1 120px}
+.q{font-weight:700;font-size:.9rem;margin-bottom:8px}
+.opts{display:grid;gap:7px}
+.opts.row{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.opts button{text-align:left}
+.opts.row button{text-align:center}
+.opts button.right{background:#ecfdf5;border-color:#16a34a;color:#14532d}
+.opts button.wrong{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.fb{margin-top:10px}
+.fb:empty{display:none}
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+table{border-collapse:collapse;font-size:.8rem;width:100%}
+th,td{padding:6px 9px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th{background:var(--soft);text-align:left;font-weight:700}
+tr:last-child td{border-bottom:0}
+.grid-t th{padding:0}
+.grid-t th button{border:0;border-radius:0;background:none;width:100%;font-size:.78rem;font-weight:700;padding:8px 9px;text-align:right;color:var(--blue)}
+.grid-t th button.on{background:#dbeafe}
+.grid-t td.on{background:#eff6ff}
+.grid-t td.na{color:var(--gray);font-style:italic}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:.84rem;padding:5px 0;cursor:pointer}
+.ck input{margin-top:3px;accent-color:var(--blue);flex:none}
+.two-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=number]{width:100%;padding:7px 8px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:.88rem;background:#fff}
+textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.88rem;resize:vertical}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.see{font-size:.8rem;margin-top:10px;color:var(--muted)}
+.see a{color:var(--blue)}
+.log{font-size:.8rem;color:var(--muted);padding-left:18px;margin-top:6px}
+.log li{margin-bottom:2px}
+[hidden]{display:none!important}
+.task{border-color:#bfdbfe}
+.task h3{margin-bottom:3px}
+.task .why{font-size:.88rem;color:var(--text);margin-bottom:10px;max-width:90ch}
+.steps{list-style:none;display:grid;gap:6px}
+.steps button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border-color:var(--border);line-height:1.45}
+.steps i{flex:none;width:20px;height:20px;border:2px solid #9ca3af;border-radius:50%;font-style:normal;font-size:12px;line-height:16px;text-align:center;color:#fff;font-weight:700}
+.steps .ok{background:#f0fdf4;border-color:#bbf7d0}
+.steps .ok i{background:var(--green);border-color:var(--green)}
+.steps small{display:block;color:var(--muted);font-size:.78rem}
+.take{margin-top:10px}
+.part{font-size:1rem;margin:4px 0 10px}
+.term{border:0;border-bottom:1.5px dotted var(--blue);border-radius:0;background:none;padding:0;font:inherit;color:inherit;display:inline;text-align:inherit}
+.term:hover{background:#eff6ff}
+#pop{position:absolute;z-index:30;width:min(320px,calc(100vw - 24px));background:#1f2937;color:#fff;border-radius:10px;padding:12px 14px;font-size:.84rem;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#pop strong{display:block;margin-bottom:2px}
+.flash{outline:3px solid #93c5fd;outline-offset:2px}
+.chips{display:grid;gap:7px}
+.chips button{text-align:left}
+.chips button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.chips button.ok::after{content:' \2713';color:var(--green);font-weight:700}
+.ex td,.ex th{white-space:normal}
+.good{padding-left:18px;font-size:.84rem;color:var(--muted)}
+.good strong{color:var(--text)}
+button:disabled{opacity:.5;cursor:default}
+.opts button.right:disabled,.opts button.on:disabled{opacity:1}
+.tab-btn{margin-bottom:0;border-radius:0}
+.tab-btn:focus-visible{outline-offset:-3px}
+#flagged td{text-align:left}
+.next{margin-top:2px;margin-bottom:16px;width:100%}
+.dim{opacity:.55}
+svg text{font-family:Arial,sans-serif}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tab-bar{overflow-x:auto;overflow-y:hidden}
+.two-panel>*,.guide-cols>*{min-width:0}
+@media(max-width:900px){.metric-grid{grid-template-columns:1fr 1fr}.header-btns{flex-direction:row}.ctl-first>*:last-child{order:-1}}
+@media(max-width:800px){.tab-bar{flex-wrap:nowrap}.tab-btn{padding:10px 12px}body{padding:12px}}
+
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--muted);margin-top:8px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.seg4{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px}
+.seg4 button.on,.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.tall td{text-align:left;white-space:normal}
+canvas{display:block;width:100%}
+.metric-grid+button,.metric-grid+.ck{margin-top:10px}
+div:has(>.metric-grid)+button{margin-top:10px}
+.stack>*+*{margin-top:10px}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+  <div class="intro-header">
+    <div class="intro-title"><h2>ANOVA Explorer</h2><p class="intro-subtitle">Three teaching methods, three class averages. Averages always differ a little, so how much is enough? ANOVA answers by comparing the gaps <strong>between</strong> groups with the spread <strong>inside</strong> them.</p></div>
+    <div class="header-btns"><button id="btnGuide" aria-expanded="false">&#9660; Quick-Start Guide</button><button id="btnRef" aria-expanded="false">&#128218; Full Reference</button></div>
+  </div>
+  <div class="concept-row"><div class="concept-card"><div class="concept-label">The Question</div><div class="concept-desc">Students learn with method A, B or C and take the same test. Do the methods lead to different averages, or is it just luck in who landed where?</div></div><div class="concept-card"><div class="concept-label">The Idea</div><div class="concept-desc">The <button class="term" data-term="F">F statistic</button> is large when the groups stand further apart than the spread inside them would explain.</div></div><div class="concept-card"><div class="concept-label">If a Word Is New</div><div class="concept-desc">Select any word with a <button class="term" data-term="demo">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</div></div></div>
+  <div class="guide-section" id="guideSection"><div class="guide-cols"><div class="guide-col"><h4>Start Here</h4><ul><li>Follow the task list at the top of each tab. Select a step to jump to it.</li><li>You can move between tabs at any time.</li><li>Nothing is scored or sent anywhere. Your ticks are remembered in this browser only. <button id="wipe" style="padding:3px 9px;font-size:.78rem">Clear them</button></li></ul></div><div class="guide-col"><h4>What You Will Do</h4><ul><li><strong>Build</strong> F from the two kinds of variation.</li><li><strong>See</strong> why running many <em>t</em> tests instead goes wrong.</li><li><strong>Find</strong> which groups differ.</li></ul></div><div class="guide-col"><h4>Keep in Mind</h4><ul><li>A significant F says that at least one average differs. It does not say which one.</li><li>Check the size of the differences as well as the <em>p</em>-value.</li></ul></div></div></div>
+</div>
+<div class="tab-bar" id="tabs"></div>
+<div class="tab-content" data-t="0">
+<div class="card task" id="task0"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Test Scores by Method</h3><span class="panel-badge" id="pb"></span></div><p class="wtw"><strong>What to look for:</strong> dark bars are group averages and the dashed line is the overall average. Compare the gaps between bars with the spread of dots.</p><div class="chart-wrap" id="pl"></div><div id="pk"></div><div class="fb" id="pfb" aria-live="polite"></div></div>
+<div class="card"><div class="panel-header"><h3>Where the Variation Comes From</h3></div><p class="wtw"><strong>What to look for:</strong> all the variation in scores splits into two parts. Which part grows when you move the averages apart?</p><div class="chart-wrap" id="ss"></div><div id="sk"></div></div>
+<div class="card"><div class="panel-header"><h3>How Surprising Is This F?</h3></div><p class="wtw"><strong>What to look for:</strong> the curve shows the F values you would get if the methods made no difference. The shaded tail beyond your F is the <em>p</em>-value.</p><div class="chart-wrap" id="fd"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><label class="control-title" for="ma">True average, method A</label><input type="range" id="ma" min="50" max="80" step="1" value="62"><div class="val-display" id="maV"></div></div><div class="control-box"><label class="control-title" for="mb">True average, method B</label><input type="range" id="mb" min="50" max="80" step="1" value="65"><div class="val-display" id="mbV"></div></div><div class="control-box"><label class="control-title" for="mc">True average, method C</label><input type="range" id="mc" min="50" max="80" step="1" value="70"><div class="val-display" id="mcV"></div></div><div class="control-box"><label class="control-title" for="s">Spread inside each group (SD)</label><input type="range" id="s" min="3" max="20" step="1" value="10"><div class="val-display" id="sV"></div></div><div class="control-box"><label class="control-title" for="n">Students per group</label><input type="range" id="n" min="5" max="60" step="5" value="20"><div class="val-display" id="nV"></div></div><button type="button" id="nd" class="btn-primary" style="width:100%;margin-bottom:10px">Draw new students</button><div id="pm"></div></div>
+<div class="card"><div id="q1"></div></div></div></div>
+<button class="btn-primary next" data-go="1">Next: Why Not Many t Tests?</button>
+</div>
+<div class="tab-content" data-t="1" hidden>
+<div class="card task" id="task1"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>False Alarms When Nothing Differs</h3></div><p class="wtw"><strong>What to look for:</strong> every group has the same true average, so any significant result is a false alarm. The dashed line marks the 5% you agreed to.</p><div class="chart-wrap" id="fa"></div><div class="fb" id="ffb"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><label class="control-title" for="k">Number of groups</label><input type="range" id="k" min="2" max="8" step="1" value="3"><div class="val-display" id="kV"></div></div><button type="button" id="run" class="btn-primary" style="width:100%;margin-bottom:10px">Run 1,000 studies</button><div id="km"></div></div>
+<div class="card"><div id="q2"></div></div></div></div>
+<button class="btn-primary next" data-go="2">Next: Which Groups Differ?</button>
+</div>
+<div class="tab-content" data-t="2" hidden>
+<div class="card task" id="task2"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Every Pair Compared</h3></div><p class="wtw"><strong>What to look for:</strong> an interval that does not touch zero is a clear difference. The correction makes every interval wider. These are the students from tab 1.</p><div class="chart-wrap" id="pr"></div><div class="fb" id="rfb"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><span class="control-title">Correct for three comparisons</span><div id="cr"></div></div><button type="button" id="nd2" class="btn-primary" style="width:100%;margin-bottom:10px">Draw new students</button><div id="rm"></div></div>
+<div class="card"><div id="q3"></div><p class="see">Practice the idea: <a data-sim="effect12">Effect Size, Significance &amp; Power Lab</a>, <a data-sim="multitest1">Multiple Testing Lab</a></p></div></div></div>
+
+</div>
+<div class="card help-card" id="refCard"><h3 style="margin-bottom:14px">Full Reference</h3><div class="help-2col"><div><div class="help-section"><h4>The Pieces</h4><ul><li><strong>Between groups:</strong> how far the group averages are from the overall average.</li><li><strong>Within groups:</strong> how far students are from their own group average.</li><li><strong>F:</strong> between-group variation per degree of freedom, divided by within-group variation per degree of freedom.</li></ul></div><div class="help-section"><h4>Reading F</h4><ul><li>Near 1: the averages differ about as much as luck would produce.</li><li>Much larger than 1: luck is a poor explanation.</li><li>With two groups, F is the square of <em>t</em>, and the <em>p</em>-value is the same.</li></ul></div></div><div><div class="help-section"><h4>Size of the Effect</h4><ul><li>Eta squared is the share of all variation that goes with the groups.</li><li>Common labels: about 0.01 small, 0.06 medium, 0.14 large. In your field, other sizes may matter more.</li></ul></div><div class="help-section"><h4>What It Assumes</h4><ul><li>Students are independent of one another.</li><li>The spread is similar in each group.</li><li>Scores are roughly bell-shaped inside each group, which matters less as groups grow.</li></ul></div></div></div></div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), nf=(x,d=2)=>x==null||!isFinite(x)?'–':x.toFixed(d).replace(/^-(?=0\.?0*$)/,'').replace('-','−');
+const pf=p=>p<.001?'p < 0.001':'p = '+p.toFixed(3), pct=x=>(100*x).toFixed(1)+'%', cm=n=>n.toLocaleString('en-US');
+
+const ok=x=>x!=null, mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const vr=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)}, sd=a=>Math.sqrt(vr(a));
+const quant=(a,q)=>{const s=[...a].sort((x,y)=>x-y),h=(s.length-1)*q,l=Math.floor(h);return s[l]+(h-l)*((s[l+1]??s[l])-s[l])};
+// ── Statistics ──
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-5.395239384953e-6];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));
+ const cf=(x,a,b)=>{let c=1,d=1-(a+b)*x/(a+1);if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<400;m++){const m2=2*m;let n=m*(b-m)*x/((a+m2-1)*(a+m2));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;n=-(a+m)*(a+b+m)*x/((a+m2)*(a+m2+1));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const e=d*c;h*=e;if(Math.abs(e-1)<1e-12)break}return h};
+ return x<(a+1)/(a+b+2)?bt*cf(x,a,b)/a:1-bt*cf(1-x,b,a)/b}
+const tP=(t,df)=>ibeta(df/(df+t*t),df/2,.5), fP=(f,a,b)=>ibeta(b/(b+a*f),b/2,a/2);
+const tQ=df=>{let l=1,h=20;for(let i=0;i<60;i++){const m=(l+h)/2;tP(m,df)>.05?l=m:h=m}return l};
+const chiP=(x,k)=>{const a=k/2;x/=2;if(x<=0)return 1;let s=1/a,t=s;for(let n=1;n<600;n++){t*=x/(a+n);s+=t;if(t<s*1e-14)break}return Math.max(0,1-s*Math.exp(-x+a*Math.log(x)-lgam(a)))};
+const zP=z=>{z=Math.abs(z);return z>8?0:chiP(z*z,1)};
+function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...r.map((_,j)=>+(i===j))]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];const d=M[c][c];for(let j=0;j<2*n;j++)M[c][j]/=d;for(let r=0;r<n;r++)if(r!==c){const f=M[r][c];if(f)for(let j=0;j<2*n;j++)M[r][j]-=f*M[c][j]}}return M.map(r=>r.slice(n))}
+const cross=(X,w)=>{const k=X[0].length,A=Array.from({length:k},()=>Array(k).fill(0));X.forEach((x,i)=>{const q=w?w[i]:1;for(let a=0;a<k;a++)for(let b=0;b<k;b++)A[a][b]+=q*x[a]*x[b]});return A};
+const mv=(A,v)=>A.map(r=>r.reduce((s,x,i)=>s+x*v[i],0)), XtY=(X,y)=>X[0].map((_,j)=>X.reduce((s,x,i)=>s+x[j]*y[i],0));
+const full=(rows,ks)=>rows.filter(r=>ks.every(k=>ok(r[k])));
+function ols(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]),I=inv(cross(X)),b=mv(I,XtY(X,Y)),n=R.length,df=n-X[0].length;
+ let e=0,t=0;const m=mean(Y);X.forEach((x,i)=>{const f=x.reduce((s,v,j)=>s+v*b[j],0);e+=(Y[i]-f)**2;t+=(Y[i]-m)**2});const se=I.map((r,i)=>Math.sqrt(r[i]*e/df)),q=tQ(df);
+ return{n,b,se,r2:1-e/t,est:b[1],lo:b[1]-q*se[1],hi:b[1]+q*se[1],p:tP(b[1]/se[1],df)}}
+function logit(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]);let b=X[0].map(()=>0),I;
+ for(let it=0;it<30;it++){const m=X.map(x=>1/(1+Math.exp(-x.reduce((s,v,j)=>s+v*b[j],0))));I=inv(cross(X,m.map(p=>p*(1-p))));const st=mv(I,XtY(X,Y.map((v,i)=>v-m[i])));b=b.map((v,i)=>v+st[i]);if(Math.max(...st.map(Math.abs))<1e-9)break}
+ const se=I.map((r,i)=>Math.sqrt(r[i]));return{n:R.length,b,se,est:Math.exp(b[1]),lo:Math.exp(b[1]-1.96*se[1]),hi:Math.exp(b[1]+1.96*se[1]),p:zP(b[1]/se[1])}}
+function ttest(a,b){const n=a.length+b.length-2,s2=((a.length-1)*vr(a)+(b.length-1)*vr(b))/n,se=Math.sqrt(s2*(1/a.length+1/b.length)),d=mean(a)-mean(b),q=tQ(n);return{diff:d,se,lo:d-q*se,hi:d+q*se,t:d/se,p:tP(d/se,n),d:d/Math.sqrt(s2)}}
+const corr=(a,b)=>{const x=mean(a),y=mean(b);let u=0,v=0,w=0;a.forEach((p,i)=>{u+=(p-x)*(b[i]-y);v+=(p-x)**2;w+=(b[i]-y)**2});return u/Math.sqrt(v*w)};
+// ── Drawing ──
+const B='#2563eb',A2='#d97706',G='#6b7280';
+const W=el=>Math.max(280,Math.min(900,$(el).clientWidth||560));
+const svg=(el,w,h,s,label)=>{$(el).innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${s}</svg>`};
+const T=(x,y,s,o='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="12" fill="${G}" ${o}>${s}</text>`;
+const L=(a,b,c,d,o='stroke="#9ca3af"')=>`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" ${o}/>`;
+const R_=(x,y,w,h,o)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" ${o}/>`;
+const C=(x,y,r,o)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" ${o}/>`;
+const ticks=(a,b,n=5)=>{const s=(b-a)/n,p=10**Math.floor(Math.log10(s)),m=[1,2,2.5,5,10].find(k=>k*p>=s-1e-9)*p,o=[];for(let v=Math.ceil(a/m-1e-9)*m;v<=b+1e-9;v+=m)o.push(+v.toFixed(6));return o};
+const xAxis=(sx,a,b,y,w,label,n=5)=>L(sx(a),y,sx(b),y)+ticks(a,b,n).map(v=>L(sx(v),y,sx(v),y+4)+T(sx(v),y+17,String(v).replace('-','−'),'text-anchor="middle"')).join('')+T((sx(a)+sx(b))/2,y+35,label,'text-anchor="middle"');
+const yAxis=(sy,a,b,x,w,label)=>ticks(a,b,4).map(v=>L(x,sy(v),w,sy(v),'stroke="#eef0f3"')+T(x-6,sy(v)+4,v,'text-anchor="end"')).join('')+T(4,13,label);
+const rng=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
+const box=(k,h,t)=>`<div class="interp-box ${k}" style="margin-bottom:0"><div class="interp-verdict">${h}</div><div class="interp-ctx">${t}</div></div>`;
+// ── Terms ──
+const TERMS={demo:['Just like this','Select a dotted word to open its meaning. Select anywhere else to close it.'],gpa:['GPA','Grade point average: course grades averaged on a US scale from 0 to 4, where 4 is the best.'],
+ p:['p-value','If there were truly no difference, how often would chance alone produce one at least this large? Small values make chance a poor explanation. It does not tell you how big or important the difference is.'],
+ ci:['95% interval','A range of plausible values for the true size, given these data. A narrow range means a more certain answer.'],
+ d:["Cohen's d",'The difference measured in standard deviations, so you can compare it across studies. About 0.2 is commonly called small, 0.5 medium and 0.8 large.'],
+ sd:['Standard deviation (SD)','How far values typically are from the average. A larger SD means more spread.'],med0:['Median','The middle value when everyone is lined up in order. Extreme values barely move it.'],mean:['Mean','The ordinary average: add up the values and divide by how many there are.'],
+ half:['Middle half','The range that holds the middle 50% of students. A quarter are below it and a quarter above.'],
+ alpha:["Cronbach's alpha",'How consistently a set of questions goes together, from about 0 to 1. Many researchers look for at least 0.70.'],
+ or:['Odds ratio','Compares the odds of a yes in two groups. 1 means no difference, and above 1 means higher odds.'],eta:['Eta squared','The share of the differences between students that goes with the groups they are in, from 0 to 1.'],
+ F:['F statistic','Compares the differences between groups with the differences inside them. Larger values mean the groups stand further apart.'],chi:['Chi-squared','Measures how far the percentages are from what you would see if the groups were all the same.'],
+ r:['Correlation (r)','How closely two numbers follow a straight line. It runs from −1 through 0 (no line) to 1.'],r2:['r squared','The share of the variation in one variable that a straight line on the other accounts for.'],
+ conf:['Confounder','Something that affects both the thing you are testing and the outcome, so it can create a misleading link.'],med:['Mediator','A step in between: A changes B, and B changes C.'],
+ type:['Variable type','What kind of values a variable holds: yes or no, ordered categories, a number, or just an identifier.'],adj:['Adjusting','Comparing people who are alike on some other variable, so that it cannot explain the difference.']};
+const LT={'p-value':'p','95% interval':'ci',"Cohen's d":'d',SD:'sd',Median:'med0',Mean:'mean','Middle half':'half','Odds ratio':'or','Eta squared':'eta','F statistic':'F','Chi-squared':'chi','Correlation r':'r','r squared':'r2'};
+const tm=(t,k)=>`<button class="term" data-term="${k}">${t}</button>`, lab=l=>LT[l]?tm(l,LT[l]):l;
+const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','status');document.body.append(pop);
+document.addEventListener('click',e=>{const b=e.target.closest('.term');if(!b){pop.hidden=true;return}e.preventDefault();const t=TERMS[b.dataset.term];pop.innerHTML=`<strong>${t[0]}</strong>${t[1]}`;pop.hidden=false;const q=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(12,Math.min(innerWidth-w-12,q.left))+'px';pop.style.top=scrollY+(q.bottom+h+12>innerHeight&&q.top>h+12?q.top-h-8:q.bottom+8)+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.hidden=true});
+
+// ── Task lists ──
+const MEM='statssims-anova1';let prog={},had=false;try{prog=JSON.parse(localStorage.getItem(MEM)||'{}')||{};had=Object.keys(prog).length>0}catch(e){}
+const doneT=i=>TASKS[i].s.every(q=>prog[i+q[0]]);
+function task(i){const t=TASKS[i],n=t.s.filter(q=>prog[i+q[0]]).length;$('task'+i).innerHTML=`<div class="panel-header" style="margin-bottom:0"><h3>Your Task: ${t.t}</h3><span class="panel-badge">${n} of ${t.s.length} done</span></div><p class="why">${t.w}</p><ul class="steps">${t.s.map(q=>{const o=prog[i+q[0]];return `<li><button data-to="${q[2]}" class="${o?'ok':''}"><i aria-hidden="true">${o?'✓':''}</i><span>${q[1].replace(/<button[^>]*>|<\/button>/g,'')}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${o?' (done)':''}</span></span></button></li>`}).join('')}</ul>${n===t.s.length&&i===TASKS.length-1?`<div class="take">${box('very-sig','Finished',t.k)}</div>`:''}`;
+ const b=$('tabs').children[i];if(b)b.textContent=names[i]+(n===t.s.length?' ✓':'');foot(i)}
+function tick(i,k){if(prog[i+k]||!TASKS[i].s.some(q=>q[0]===k))return;prog[i+k]=1;try{localStorage.setItem(MEM,JSON.stringify(prog))}catch(e){}task(i)}
+function foot(i){if(doneT(i)){const n=document.querySelector(`[data-t="${i}"] .next`);if(n){let d=n.previousElementSibling;if(!d||!d.classList.contains('take2')){d=document.createElement('div');d.className='take2';d.style.marginBottom='12px';n.before(d)}d.innerHTML=box('very-sig','Task complete. What to take with you',TASKS[i].k)}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const c=$(b.dataset.to).closest('.card')||$(b.dataset.to);c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600)});
+
+// ── Multiple choice ──
+function mcq(el,q,opts,row,win){const h=$(el);h.innerHTML=`<div class="q">${q}</div><div class="opts${row?' row':''}">${opts.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+ h.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=opts[b.dataset.i];h.querySelectorAll('.opts button').forEach(x=>x.classList.remove('wrong','right'));b.classList.add(o[1]?'right':'wrong');h.querySelector('.fb').innerHTML=box(o[1]?'sig':'marginal',o[1]?'Yes':'Not quite',o[2]);if(o[1]&&win)win()}}
+
+
+// ── Tabs ──
+let tab=0;const draw=[];
+function go(i){tab=i;document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==i);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-current',j===i?'step':'false')});const tb=$('tabs').children[i];$('tabs').scrollLeft=tb.offsetLeft-60;draw[i]()}
+function boot(){
+ $('tabs').innerHTML=names.map((n,i)=>`<button class="tab-btn${i?'':' active'}" data-go="${i}">${n}</button>`).join('')+'<span class="tab-hint">Work from left to right.</span>';
+ $('wipe').onclick=()=>{prog={};try{localStorage.removeItem(MEM)}catch(e){}TASKS.forEach((_,i)=>task(i));document.querySelectorAll('.take2').forEach(d=>d.remove())};
+ TASKS.forEach((_,i)=>task(i));if(had)$('task0').insertAdjacentHTML('beforebegin','<p class="lead">Welcome back. Your ticks were kept, but the activities start fresh.</p>');go(0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(+b.dataset.go);if(b.classList.contains('next'))$('tabs').scrollIntoView()}});
+[['btnGuide','guideSection'],['btnRef','refCard']].forEach(([b,s])=>$(b).onclick=()=>{const o=$(s).classList.toggle('open');$(b).setAttribute('aria-expanded',o);if(b==='btnGuide')$(b).innerHTML=(o?'▲':'▼')+' Quick-Start Guide';if(o&&b==='btnRef')$(s).scrollIntoView({block:'start'})});
+document.querySelectorAll('[data-sim]').forEach(a=>{const id=a.dataset.sim;a.href=id+'.html';a.onclick=e=>{if(window.parent!==window){e.preventDefault();window.parent.postMessage({type:'statssims-open',id},'*')}}});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>draw[tab](),120)});
+
+// ── Small helpers ──
+const val=id=>+$(id).value, OR='#d97706', RED='#dc2626', GN='#16a34a';
+const rn=(r=Math.random)=>Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());
+function sl(id,fmt,fn){const e=$(id),s=()=>{$(id+'V').textContent=fmt(+e.value)};e.addEventListener('input',()=>{s();if(fn)fn()});s();return s}
+const key=a=>'<div class="key">'+a.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')+'</div>';
+const M=(l,v)=>`<div class="metric"><div class="metric-label">${lab(l)}</div><div class="metric-value">${v}</div></div>`;
+const Ms=a=>`<div class="metric-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${a.map(q=>M(...q)).join('')}</div>`;
+function pick(el,opts,fn,cur=0){const h=$(el);h.classList.add('seg4');h.innerHTML=opts.map((o,i)=>`<button type="button" data-i="${i}" class="${i===cur?'on':''}" aria-pressed="${i===cur}">${o}</button>`).join('');h.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(+b.dataset.i);fn(+b.dataset.i)};const set=i=>h.querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-pressed',j===i)});return set}
+const tQa=(df,a)=>{let l=0,h=200;for(let i=0;i<80;i++){const m=(l+h)/2;tP(m,df)>a?l=m:h=m}return l};
+const poly=(p,o)=>`<path d="${p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')}" fill="none" ${o}/>`;
+const bold='font-weight="700" style="fill:#1f2937"';
+
+const names=['1. Build F', '2. Why Not Many t Tests?', '3. Which Groups Differ?'];
+
+Object.assign(TERMS,{ssb:['Between groups','Variation that comes from the groups having different averages.'],ssw:['Within groups','Variation among students in the same group.'],df:['Degrees of freedom','How many separate pieces of information go into a number. Three group averages give 2.'],bon:['Bonferroni correction','Divide 0.05 by the number of comparisons, so that all of them together keep the 5% limit.']});
+Object.assign(LT,{F:'F','Between groups':'ssb','Within groups':'ssw'});
+const TASKS=[
+ {t:'Find out what makes F large',w:'F compares two kinds of variation. Change one thing at a time and watch what happens.',s:[['gap','Move the three averages further apart.','ma'],['sp','Raise the spread to 18 or more without touching the averages.','s'],['same','Set all three averages to the same value. Then draw new students five times.','nd'],['q','Answer the question about F.','q1']],k:'The same gap can be convincing or meaningless. It depends on the spread inside the groups and on how many students you have.'},
+ {t:'See why one test beats many',w:'With several groups you could compare every pair. Count how often that raises a false alarm when nothing differs.',s:[['k3','Run 1,000 studies with 3 groups.','run'],['k8','Do it again with 8 groups.','k'],['q','Answer the question about the pairs.','q2']],k:'Eight groups make 28 pairs, and so 28 chances to be fooled. ANOVA asks one question and keeps the false alarm rate at 5%.'},
+ {t:'Track down the difference',w:'A significant F tells you that something differs. Now find out what, without raising false alarms again.',s:[['no','Look at the three comparisons without a correction.','cr'],['bo','Apply the correction. Does any conclusion change?','cr'],['q','Answer the question about the final report.','q3']],k:'Report the averages, the size of each difference with its interval, and the correction you used.'}];
+const NM=['A','B','C'],CO=[B,OR,GN];let Z=null,z5=0;const nz=()=>{Z=NM.map(()=>Array.from({length:60},()=>rn()));};nz();
+function calc(){const n=val('n'),s=val('s'),m=[val('ma'),val('mb'),val('mc')],g=m.map((u,j)=>Z[j].slice(0,n).map(z=>u+s*z)),all=g.flat(),mm=mean(all),b=g.reduce((t,a)=>t+a.length*(mean(a)-mm)**2,0),w=g.reduce((t,a)=>t+(a.length-1)*vr(a),0),d1=2,d2=all.length-3,F=(b/d1)/(w/d2);return{g,mm,b,w,d1,d2,F,p:fP(F,d1,d2),n}}
+const fpd=(x,a,b)=>x<=0?(a===2?1:0):Math.exp(lgam((a+b)/2)-lgam(a/2)-lgam(b/2)+a/2*Math.log(a/b)+(a/2-1)*Math.log(x)-(a+b)/2*Math.log(1+a*x/b));
+function t1(){const c=calc(),w=W('pl'),h=320,sy=v=>h-48-v/120*(h-74),gw=(w-58)/3,r=rng(5),lim=v=>Math.max(0,Math.min(120,v));
+ svg('pl',w,h,yAxis(sy,0,120,44,w-14,'Test score')+L(44,sy(c.mm),w-14,sy(c.mm),'stroke="#6b7280" stroke-width="2" stroke-dasharray="6 4"')+c.g.map((a,j)=>{const x=44+gw*(j+.5),m=mean(a);return a.map(v=>C(x+(r()-.5)*gw*.5,sy(lim(v)),3.6,`fill="${CO[j]}" fill-opacity=".5"`)).join('')+R_(x-gw*.32,sy(m)-2.5,gw*.64,5,'fill="#1f2937"')+T(x,h-28,`Method ${NM[j]}`,`text-anchor="middle" ${bold}`)+T(x,h-11,`average ${nf(m,1)}`,'text-anchor="middle"')}).join(''),'Scores by group');
+ $('pb').textContent=`${3*c.n} students`;$('pk').innerHTML=key([['#1f2937','Group average'],['#6b7280','Overall average (dashed)']]);
+ const e=c.b/(c.b+c.w);$('pm').innerHTML=Ms([['F statistic',nf(c.F)],['p-value',pf(c.p).replace(/^p =? ?/,'')],['Eta squared',nf(e,3)]]);
+ const same=val('ma')===val('mb')&&val('mb')===val('mc');$('pfb').innerHTML=c.p<.05?box(same?'marginal':'sig',`F = ${nf(c.F)}: the averages differ by more than luck would explain`,same?'But the true averages are equal, so this is a false alarm. It happens 1 time in 20.':`Method explains ${pct(e)} of the variation in scores.`):box('not-sig',`F = ${nf(c.F)}: luck could explain these gaps`,same?'That is the right answer here, because the true averages are equal.':'The true averages do differ, but this much spread with this many students hides it.');
+ const w2=W('ss'),tt=c.b+c.w,bw=(w2-20)*c.b/tt;svg('ss',w2,74,R_(10,12,bw,34,`fill="${B}"`)+R_(10+bw,12,w2-20-bw,34,'fill="#cbd5e1"')+T(10,64,`Between ${pct(c.b/tt)}`,'style="fill:#1e40af;font-weight:700"')+T(w2-10,64,`Within ${pct(c.w/tt)}`,`text-anchor="end" ${bold}`),'Share of variation between and within groups');
+ $('sk').innerHTML=`<div class="scroll" style="margin-top:8px"><table class="tall"><thead><tr><th>Source</th><th>Sum of squares</th><th>${tm('Degrees of freedom','df')}</th><th>Per degree of freedom</th></tr></thead><tbody><tr><td>${tm('Between groups','ssb')}</td><td>${nf(c.b,0)}</td><td>${c.d1}</td><td>${nf(c.b/c.d1,1)}</td></tr><tr><td>${tm('Within groups','ssw')}</td><td>${nf(c.w,0)}</td><td>${c.d2}</td><td>${nf(c.w/c.d2,1)}</td></tr></tbody></table></div><p class="see">F = ${nf(c.b/c.d1,1)} ÷ ${nf(c.w/c.d2,1)} = <strong>${nf(c.F)}</strong></p>`;
+ const w3=W('fd'),mx=Math.max(8,Math.min(40,c.F*1.15)),sx=v=>20+v/mx*(w3-40),sy3=v=>182-v/1.02*160,pts=[];for(let i=0;i<=240;i++)pts.push([i/240*mx,fpd(i/240*mx,2,c.d2)]);const tl=pts.filter(q=>q[0]>=c.F),F2=Math.min(c.F,mx);
+ svg('fd',w3,232,(tl.length?`<path d="M${sx(F2).toFixed(1)} ${sy3(0)}L${sx(F2).toFixed(1)} ${sy3(fpd(F2,2,c.d2)).toFixed(1)}${tl.map(q=>`L${sx(q[0]).toFixed(1)} ${sy3(q[1]).toFixed(1)}`).join('')}L${sx(mx).toFixed(1)} ${sy3(0)}Z" fill="#fca5a5"/>`:'')+poly(pts.map(q=>[sx(q[0]),sy3(q[1])]),`stroke="${G}" stroke-width="2.5"`)+L(sx(F2),14,sx(F2),182,`stroke="${RED}" stroke-width="3"`)+T(sx(F2)+(F2>mx*.7?-8:8),26,`Your F = ${nf(c.F)}, ${pf(c.p)}`,`${bold} text-anchor="${F2>mx*.7?'end':'start'}"`)+xAxis(sx,0,mx,182,w3,'F if the methods made no difference'),'F distribution')}
+const chk=()=>{const a=[val('ma'),val('mb'),val('mc')];if(Math.max(...a)-Math.min(...a)>=14)tick(0,'gap');if(val('s')>=18)tick(0,'sp');z5=0;t1()};
+['ma','mb','mc'].forEach(i=>sl(i,v=>v+' points',chk));sl('s',v=>v+' points',chk);sl('n',v=>v+' students',chk);$('nd').onclick=()=>{nz();if(val('ma')===val('mb')&&val('mb')===val('mc')&&++z5>=5)tick(0,'same');t1()};draw[0]=t1;
+mcq('q1','Two studies find the same three averages. Study 1 has F = 1.2 and Study 2 has F = 9. What could explain that?',[['Study 2 had less spread inside its groups, or more students',1,'Both make the same gaps harder to explain by luck.'],['Study 2 had larger gaps between averages',0,'The averages are the same in both studies, so the gaps are too.'],['One of them made a mistake',0,'Not necessarily. F depends on more than the averages.']],0,()=>tick(0,'q'));
+let fr=null;const cache={},tc=(d,a)=>cache[d+'|'+a]||(cache[d+'|'+a]=tQa(d,a));
+function sim(){const k=val('k'),n=20,np=k*(k-1)/2,t0=tc(38,.05),tb=tc(k*(n-1),.05/np);let a=0,b=0,c=0;for(let r=0;r<1000;r++){const g=Array.from({length:k},()=>Array.from({length:n},()=>rn())),m=g.map(mean),v=g.map(vr),mm=mean(m),mw=mean(v),F=n*m.reduce((s,x)=>s+(x-mm)**2,0)/(k-1)/mw;a+=fP(F,k-1,k*(n-1))<.05;let any=false,bf=false;for(let i=0;i<k;i++)for(let j=i+1;j<k;j++){const d=Math.abs(m[i]-m[j]);if(d/Math.sqrt((v[i]+v[j])/2*2/n)>t0)any=true;if(d/Math.sqrt(mw*2/n)>tb)bf=true}b+=any;c+=bf}fr={k,np,a:a/1000,b:b/1000,c:c/1000}}
+function t2(){const k=val('k');if(!fr||fr.k!==k)sim();const w=W('fa'),R=[['A t test for every pair',fr.b,RED],['Pairs, with a correction',fr.c,OR],['One ANOVA',fr.a,B]],lw=w<520?0:190,rh=lw?46:58,sx=v=>lw+8+v/.6*(w-lw-60);svg('fa',w,3*rh+54,R.map((q,i)=>{const y=i*rh+(lw?8:24);return T(lw?6:8,lw?y+20:y-6,q[0],bold)+R_(sx(0),y,sx(q[1])-sx(0),28,`rx="4" fill="${q[2]}"`)+T(sx(q[1])+6,y+19,pct(q[1]),bold)}).join('')+L(sx(.05),0,sx(.05),3*rh+4,'stroke="#1f2937" stroke-width="2" stroke-dasharray="5 4"')+xAxis(v=>sx(v/100),0,60,3*rh+8,w,'Percent of studies with a false alarm'),'False alarm rates');
+ $('km').innerHTML=Ms([['Groups',k],['Pairs to compare',fr.np]]);$('ffb').innerHTML=box(k>2?'marginal':'not-sig',k>2?`${fr.np} pairs give luck ${fr.np} chances`:'With two groups, all three agree',k>2?`Testing every pair raises a false alarm in ${pct(fr.b)} of studies. A single ANOVA stays near 5%.`:'One pair is one test. ANOVA and the t test give the same p-value here.')}
+sl('k',v=>v+' groups',()=>{fr=null;t2()});$('run').onclick=()=>{sim();const k=val('k');if(k===3)tick(1,'k3');if(k===8)tick(1,'k8');t2()};draw[1]=t2;
+mcq('q2','You have five groups and test all ten pairs at the 5% level. What is the chance of at least one false alarm if nothing differs?',[['5%, because each test uses 5%',0,'That holds for each test alone. Ten tests give luck ten chances.'],['Well above 5%',1,'It is roughly 28%. Try five groups in the simulation to see it.'],['50%, which is ten times 5%',0,'The tests overlap because they share groups, and chances do not simply add. It is lower than that.']],0,()=>tick(1,'q'));
+let cr=0;function t3(){const c=calc(),ms=c.g.map(mean),se=Math.sqrt(c.w/c.d2*2/c.n),q=tc(c.d2,cr?.05/3:.05),P=[[0,1],[0,2],[1,2]].map(([i,j])=>{const d=ms[j]-ms[i];return{n:`${NM[j]} minus ${NM[i]}`,d,lo:d-q*se,hi:d+q*se,p:Math.min(1,tP(d/se,c.d2)*(cr?3:1))}}),w=W('pr'),m=Math.max(10,...P.map(z=>Math.max(Math.abs(z.lo),Math.abs(z.hi))))*1.08,sx=v=>92+(v+m)/(2*m)*(w-106);
+ svg('pr',w,206,L(sx(0),0,sx(0),156,'stroke="#9ca3af" stroke-dasharray="4 4"')+P.map((z,i)=>{const y=34+i*48,s=z.lo>0||z.hi<0,k=s?GN:G;return T(6,y+4,z.n,bold)+L(sx(z.lo),y,sx(z.hi),y,`stroke="${k}" stroke-width="4"`)+C(sx(z.d),y,6,`fill="${k}"`)+T(sx(z.d),y-11,`${nf(z.d,1)} points, ${pf(z.p)}`,'text-anchor="middle"')}).join('')+xAxis(sx,-m,m,160,w,'Difference in average score'),'Pairwise differences');
+ const s=P.filter(z=>z.lo>0||z.hi<0);$('rfb').innerHTML=box(s.length?'sig':'not-sig',s.length?`Clear ${s.length>1?'differences':'difference'}: ${s.map(z=>z.n).join(', ')}`:'No pair stands out clearly',`The overall test gives ${pf(c.p)}. ${cr?'With the correction, the three intervals together keep the 5% limit.':'Without a correction, three comparisons have more than a 5% chance of at least one false alarm.'}`);$('rm').innerHTML=Ms([['F statistic',nf(c.F)],['p-value',pf(c.p).replace(/^p =? ?/,'')]])}
+pick('cr',['No correction','Bonferroni'],i=>{cr=i;tick(2,i?'bo':'no');t3()});$('nd2').onclick=()=>{nz();t3()};draw[2]=()=>{if(!cr)tick(2,'no');t3()};
+mcq('q3','ANOVA gives p = 0.01 for four diets. Which sentence can you write from that alone?',[['"Diet D works best"',0,'ANOVA does not say which diets differ. You need the averages and corrected comparisons for that.'],['"Average weight loss differs for at least one diet"',1,'That is exactly what a significant F supports.'],['"All four diets differ from one another"',0,'One unusual diet is enough to produce a significant F.']],0,()=>tick(2,'q'));
+
+boot();
+</script>
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026. All rights reserved.</p>
+</body>
+</html>

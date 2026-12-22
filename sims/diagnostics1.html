@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<!-- (c) 2026. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regression Diagnostics Lab</title>
+<style>
+
+:root {
+  --bg:#f6f7f9; --card:#ffffff; --border:#d9dde3;
+  --text:#1f2937; --muted:#6b7280; --soft:#f3f4f6;
+  --blue:#2563eb; --red:#dc2626; --green:#16a34a;
+  --amber:#d97706; --gray:#9ca3af;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);padding:20px;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+
+/* Tab bar */
+.tab-bar{display:flex;align-items:center;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab-btn{padding:10px 18px;border:none;border-bottom:2px solid transparent;background:none;font-family:Arial,sans-serif;font-size:.85rem;font-weight:700;color:var(--muted);cursor:pointer;margin-bottom:-2px;white-space:nowrap}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-hint{font-size:.76rem;color:var(--gray);font-style:italic;margin-left:auto;padding-right:6px}
+
+/* Header */
+.intro-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.intro-title{flex:1 1 400px}
+.intro-title h2{margin:0 0 5px;font-size:1.2rem}
+.intro-subtitle{font-size:.9rem;color:var(--muted);margin:0;line-height:1.5}
+.header-btns{display:flex;flex-direction:column;gap:8px;flex-shrink:0;margin-top:2px}
+
+/* Concept strip */
+.concept-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.concept-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft)}
+.concept-label{font-weight:700;font-size:.84rem;color:var(--text)}
+.concept-desc{font-size:.76rem;color:var(--muted);margin-top:4px;line-height:1.4}
+
+/* Guide */
+.guide-section{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+.guide-section.open{display:block}
+.guide-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.guide-col h4{margin:0 0 7px;font-size:.9rem;color:var(--text)}
+.guide-col ul{padding-left:18px;margin:0}
+.guide-col li{font-size:.83rem;color:var(--muted);line-height:1.5;margin-bottom:3px}
+.guide-col li strong{color:var(--text)}
+
+/* Buttons */
+button{padding:8px 13px;border:1px solid #bfc6d1;border-radius:10px;background:white;cursor:pointer;font-family:Arial,sans-serif;font-size:.84rem;color:var(--text);transition:background .15s}
+button:hover{background:#f8fafc}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:white}
+.btn-primary:hover{background:#1d4ed8}
+
+/* Layouts */
+.two-panel{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.sc-tab-grid{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+
+/* Scenario cards */
+.sc-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft);cursor:pointer;transition:all .15s}
+.sc-card:hover{border-color:var(--blue);background:#eff6ff}
+.sc-card.active{border-color:var(--blue);background:#eff6ff}
+.sc-name{font-weight:700;font-size:.88rem;margin-bottom:4px}
+.sc-desc{font-size:.78rem;color:var(--muted);line-height:1.4}
+
+/* Controls */
+.control-box{background:var(--soft);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px}
+.control-title{font-size:.82rem;font-weight:700;display:block;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-family:Arial,sans-serif;font-size:.84rem;background:white}
+.val-display{font-size:.8rem;color:var(--muted);margin-top:3px}
+
+/* Panel header */
+.panel-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.panel-header h3{margin:0;font-size:1rem}
+.panel-badge{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--soft);color:var(--muted)}
+
+/* What-to-watch */
+.wtw{margin:0 0 10px;padding:9px 11px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;font-size:.82rem;color:#075985;line-height:1.45}
+.wtw strong{color:#0c4a6e}
+
+/* Metrics */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric{border:1px solid var(--border);background:var(--soft);border-radius:8px;padding:8px 10px}
+.metric-label{font-size:.72rem;color:var(--muted)}
+.metric-value{font-weight:700;font-size:.95rem;font-family:ui-monospace,monospace;margin-top:1px}
+
+/* Interpretation */
+.interp-box{padding:12px 14px;border:1px solid;border-left:5px solid;border-radius:10px;transition:all .35s;margin-bottom:10px}
+.interp-box.pending{background:#eff6ff;border-color:#c7d2fe;border-left-color:var(--blue)}
+.interp-box.not-sig{background:var(--soft);border-color:var(--border);border-left-color:var(--gray)}
+.interp-box.marginal{background:#fff7ed;border-color:#fdba74;border-left-color:var(--amber)}
+.interp-box.sig{background:#ecfdf5;border-color:#86efac;border-left-color:var(--green)}
+.interp-box.very-sig{background:#f0fdf4;border-color:#4ade80;border-left-color:#15803d}
+.interp-verdict{font-weight:700;margin-bottom:4px}
+.interp-ctx{font-size:.84rem;color:var(--muted)}
+
+/* Null value prominent control */
+.null-hero{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.null-hero-label{font-size:.82rem;font-weight:700;color:var(--text);display:block;margin-bottom:4px}
+.null-hero-val{font-size:1.5rem;font-weight:700;font-family:ui-monospace,monospace;margin:6px 0;text-align:center;padding:6px;border-radius:8px;transition:color .3s,background .3s}
+.null-hero-val.excludes{color:#15803d;background:#f0fdf4}
+.null-hero-val.includes{color:#b91c1c;background:#fef2f2}
+.null-hero-sub{font-size:.74rem;color:var(--muted);text-align:center;margin-top:4px}
+.null-preset-row{display:flex;gap:6px;margin-top:8px}
+.null-preset-row button{flex:1;font-size:.78rem;padding:5px 8px}
+
+/* SVG charts */
+.chart-wrap svg{width:100%;display:block}
+
+/* Help / reference */
+.help-card{display:none}
+.help-card.open{display:block}
+.help-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.help-section{margin-bottom:18px}
+.help-section h4{margin:0 0 6px;font-size:.93rem;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:4px}
+.help-section p,.help-section li{font-size:.86rem;color:var(--muted);line-height:1.5;margin:4px 0}
+.help-section ul{padding-left:18px;margin:6px 0}
+.help-section li strong{color:var(--text)}
+.formula-box{background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-family:ui-monospace,monospace;font-size:.82rem;color:var(--text);margin:6px 0;line-height:1.7}
+
+@media(max-width:900px){
+  .two-panel,.sc-tab-grid,.guide-cols,.scenario-grid,.help-2col,.concept-row,.metric-grid{grid-template-columns:1fr}
+}
+@media(max-width:800px){.tab-hint{display:none}.tab-bar{flex-wrap:wrap}}
+/* Lab additions */
+h3{font-size:1rem}
+.lead{font-size:.84rem;color:var(--muted);margin:4px 0 10px}
+.step-row{display:flex;gap:8px;flex-wrap:wrap}
+.step-row button{flex:1 1 120px}
+.q{font-weight:700;font-size:.9rem;margin-bottom:8px}
+.opts{display:grid;gap:7px}
+.opts.row{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.opts button{text-align:left}
+.opts.row button{text-align:center}
+.opts button.right{background:#ecfdf5;border-color:#16a34a;color:#14532d}
+.opts button.wrong{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.fb{margin-top:10px}
+.fb:empty{display:none}
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+table{border-collapse:collapse;font-size:.8rem;width:100%}
+th,td{padding:6px 9px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th{background:var(--soft);text-align:left;font-weight:700}
+tr:last-child td{border-bottom:0}
+.grid-t th{padding:0}
+.grid-t th button{border:0;border-radius:0;background:none;width:100%;font-size:.78rem;font-weight:700;padding:8px 9px;text-align:right;color:var(--blue)}
+.grid-t th button.on{background:#dbeafe}
+.grid-t td.on{background:#eff6ff}
+.grid-t td.na{color:var(--gray);font-style:italic}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:.84rem;padding:5px 0;cursor:pointer}
+.ck input{margin-top:3px;accent-color:var(--blue);flex:none}
+.two-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=number]{width:100%;padding:7px 8px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:.88rem;background:#fff}
+textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.88rem;resize:vertical}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.see{font-size:.8rem;margin-top:10px;color:var(--muted)}
+.see a{color:var(--blue)}
+.log{font-size:.8rem;color:var(--muted);padding-left:18px;margin-top:6px}
+.log li{margin-bottom:2px}
+[hidden]{display:none!important}
+.task{border-color:#bfdbfe}
+.task h3{margin-bottom:3px}
+.task .why{font-size:.88rem;color:var(--text);margin-bottom:10px;max-width:90ch}
+.steps{list-style:none;display:grid;gap:6px}
+.steps button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border-color:var(--border);line-height:1.45}
+.steps i{flex:none;width:20px;height:20px;border:2px solid #9ca3af;border-radius:50%;font-style:normal;font-size:12px;line-height:16px;text-align:center;color:#fff;font-weight:700}
+.steps .ok{background:#f0fdf4;border-color:#bbf7d0}
+.steps .ok i{background:var(--green);border-color:var(--green)}
+.steps small{display:block;color:var(--muted);font-size:.78rem}
+.take{margin-top:10px}
+.part{font-size:1rem;margin:4px 0 10px}
+.term{border:0;border-bottom:1.5px dotted var(--blue);border-radius:0;background:none;padding:0;font:inherit;color:inherit;display:inline;text-align:inherit}
+.term:hover{background:#eff6ff}
+#pop{position:absolute;z-index:30;width:min(320px,calc(100vw - 24px));background:#1f2937;color:#fff;border-radius:10px;padding:12px 14px;font-size:.84rem;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#pop strong{display:block;margin-bottom:2px}
+.flash{outline:3px solid #93c5fd;outline-offset:2px}
+.chips{display:grid;gap:7px}
+.chips button{text-align:left}
+.chips button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.chips button.ok::after{content:' \2713';color:var(--green);font-weight:700}
+.ex td,.ex th{white-space:normal}
+.good{padding-left:18px;font-size:.84rem;color:var(--muted)}
+.good strong{color:var(--text)}
+button:disabled{opacity:.5;cursor:default}
+.opts button.right:disabled,.opts button.on:disabled{opacity:1}
+.tab-btn{margin-bottom:0;border-radius:0}
+.tab-btn:focus-visible{outline-offset:-3px}
+#flagged td{text-align:left}
+.next{margin-top:2px;margin-bottom:16px;width:100%}
+.dim{opacity:.55}
+svg text{font-family:Arial,sans-serif}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tab-bar{overflow-x:auto;overflow-y:hidden}
+.two-panel>*,.guide-cols>*{min-width:0}
+@media(max-width:900px){.metric-grid{grid-template-columns:1fr 1fr}.header-btns{flex-direction:row}.ctl-first>*:last-child{order:-1}}
+@media(max-width:800px){.tab-bar{flex-wrap:nowrap}.tab-btn{padding:10px 12px}body{padding:12px}}
+
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--muted);margin-top:8px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.seg4{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px}
+.seg4 button.on,.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.tall td{text-align:left;white-space:normal}
+canvas{display:block;width:100%}
+.metric-grid+button,.metric-grid+.ck{margin-top:10px}
+div:has(>.metric-grid)+button{margin-top:10px}
+.stack>*+*{margin-top:10px}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+  <div class="intro-header">
+    <div class="intro-title"><h2>Regression Diagnostics Lab</h2><p class="intro-subtitle">The computer will fit a line to anything. Learn to check whether the line deserves your trust: drag one point, read what is left over, and see what goes wrong when you skip the check.</p></div>
+    <div class="header-btns"><button id="btnGuide" aria-expanded="false">&#9660; Quick-Start Guide</button><button id="btnRef" aria-expanded="false">&#128218; Full Reference</button></div>
+  </div>
+  <div class="concept-row"><div class="concept-card"><div class="concept-label">The Question</div><div class="concept-desc">A regression line comes with a slope and an interval. Both rest on assumptions. This lab shows how to check them by eye.</div></div><div class="concept-card"><div class="concept-label">The Tool</div><div class="concept-desc"><button class="term" data-term="res">Residuals</button> are what the line fails to explain. If the line is a good summary, they should look like random scatter.</div></div><div class="concept-card"><div class="concept-label">If a Word Is New</div><div class="concept-desc">Select any word with a <button class="term" data-term="demo">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</div></div></div>
+  <div class="guide-section" id="guideSection"><div class="guide-cols"><div class="guide-col"><h4>Start Here</h4><ul><li>Follow the task list at the top of each tab. Select a step to jump to it.</li><li>You can move between tabs at any time.</li><li>Nothing is scored or sent anywhere. Your ticks are remembered in this browser only. <button id="wipe" style="padding:3px 9px;font-size:.78rem">Clear them</button></li></ul></div><div class="guide-col"><h4>What You Will Do</h4><ul><li><strong>Drag</strong> one point and see how much it moves the line.</li><li><strong>Read</strong> residual plots, then identify hidden problems.</li><li><strong>Measure</strong> what each problem does to your 95% intervals.</li></ul></div><div class="guide-col"><h4>Keep in Mind</h4><ul><li>Diagnostics tell you where to look. They do not tell you to delete anything.</li><li>No real dataset is perfect. Ask whether a problem is large enough to change your answer.</li></ul></div></div></div>
+</div>
+<div class="tab-bar" id="tabs"></div>
+<div class="tab-content" data-t="0">
+<div class="card task" id="task0"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>One Point Against the Rest</h3><span class="panel-badge" id="db"></span></div><p class="wtw"><strong>What to do:</strong> drag the red point, or use the sliders. The dashed line shows the fit without it.</p><div class="chart-wrap" id="dr"></div><div id="dk"></div><div class="fb" id="dfb" aria-live="polite"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Try These</h3></div><div class="control-box"><span class="control-title">Place the red point</span><div id="ps"></div></div><div class="control-box"><label class="control-title" for="px">Left to right</label><input type="range" id="px" min="0" max="16" step="0.1" value="5"><div class="val-display" id="pxV"></div></div><div class="control-box"><label class="control-title" for="py">Up and down</label><input type="range" id="py" min="0" max="16" step="0.1" value="6"><div class="val-display" id="pyV"></div></div><div id="dm"></div></div>
+<div class="card"><div id="q1"></div></div></div></div>
+<button class="btn-primary next" data-go="1">Next: Read the Residuals</button>
+</div>
+<div class="tab-content" data-t="1" hidden>
+<div class="card task" id="task1"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Data and Line</h3><span class="panel-badge" id="rb"></span></div><p class="wtw"><strong>What to look for:</strong> compare the three pictures. Each problem leaves its own mark.</p><div class="chart-wrap" id="rd"></div></div>
+<div class="card"><div class="panel-header"><h3>Residuals by Predicted Value</h3></div><p class="wtw"><strong>What to look for:</strong> a healthy plot is a level band with no pattern.</p><div class="chart-wrap" id="rr"></div></div>
+<div class="card"><div class="panel-header"><h3>Are the Residuals Bell-Shaped?</h3></div><p class="wtw"><strong>What to look for:</strong> points close to the line mean the residuals follow a normal curve. Ends that swing away mean extreme values.</p><div class="chart-wrap" id="qq"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Choose a Pattern</h3></div><div class="control-box"><span class="control-title">Known patterns</span><div id="pt"></div></div><button type="button" id="rn1" class="" style="width:100%;margin-bottom:10px">New data, same pattern</button></div>
+<div class="card"><div class="panel-header"><h3>Mystery Data</h3></div><p class="lead">Now the name is hidden. Look at the pictures, then decide.</p><button type="button" id="my" class="btn-primary" style="width:100%;margin-bottom:10px">Show me a mystery</button><div id="myO"></div><div class="fb" id="myF" aria-live="polite"></div></div>
+</div></div>
+<button class="btn-primary next" data-go="2">Next: See the Damage</button>
+</div>
+<div class="tab-content" data-t="2" hidden>
+<div class="card task" id="task2"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Do 95% Intervals Keep Their Promise?</h3><span class="panel-badge" id="cb"></span></div><p class="wtw"><strong>What to look for:</strong> each line is the interval from one study, and the first 60 are drawn. Red ones miss the true slope of 1. About 1 in 20 should.</p><div class="chart-wrap" id="cv"></div><div id="cvk"></div><div class="fb" id="cfb"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><span class="control-title">Problem in the data</span><div id="pr"></div></div><button type="button" id="ag" class="btn-primary" style="width:100%;margin-bottom:10px">Run 500 studies</button><div class="scroll"><table class="tall" id="ct"></table></div></div>
+<div class="card"><div id="q3"></div><p class="see">Practice the idea: <a data-sim="ols4">OLS Regression Explorer</a>, <a data-sim="linearmodel7">Linear Model Explorer</a></p></div></div></div>
+
+</div>
+<div class="card help-card" id="refCard"><h3 style="margin-bottom:14px">Full Reference</h3><div class="help-2col"><div><div class="help-section"><h4>One Unusual Point</h4><ul><li><strong>Leverage:</strong> how far the point sits from the others, left to right. It is the <em>chance</em> to pull the line.</li><li><strong>Residual:</strong> how far it sits from the line, up and down.</li><li><strong>Influence:</strong> how much the line actually moves. It takes leverage and a large residual together. Cook's distance measures it.</li></ul></div><div class="help-section"><h4>What Residual Plots Show</h4><ul><li><strong>Curve:</strong> the relationship bends, so a straight line is the wrong shape.</li><li><strong>Fan:</strong> the spread grows or shrinks. The slope is still fair, but the usual interval is not.</li><li><strong>Heavy tails:</strong> a few extreme values. Large samples usually cope.</li></ul></div></div><div><div class="help-section"><h4>Problems You Cannot See</h4><ul><li>Repeated measurements from the same people look healthy on these plots.</li><li>You have to know how the data were collected.</li></ul></div><div class="help-section"><h4>What to Do</h4><ul><li>Curve: add a squared term or transform a variable.</li><li>Fan: use robust standard errors.</li><li>Repeated measurements: use clustered standard errors or a model with groups.</li><li>Unusual point: check the record, then report results with and without it.</li></ul></div></div></div></div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), nf=(x,d=2)=>x==null||!isFinite(x)?'–':x.toFixed(d).replace(/^-(?=0\.?0*$)/,'').replace('-','−');
+const pf=p=>p<.001?'p < 0.001':'p = '+p.toFixed(3), pct=x=>(100*x).toFixed(1)+'%', cm=n=>n.toLocaleString('en-US');
+
+const ok=x=>x!=null, mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const vr=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)}, sd=a=>Math.sqrt(vr(a));
+const quant=(a,q)=>{const s=[...a].sort((x,y)=>x-y),h=(s.length-1)*q,l=Math.floor(h);return s[l]+(h-l)*((s[l+1]??s[l])-s[l])};
+// ── Statistics ──
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-5.395239384953e-6];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));
+ const cf=(x,a,b)=>{let c=1,d=1-(a+b)*x/(a+1);if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<400;m++){const m2=2*m;let n=m*(b-m)*x/((a+m2-1)*(a+m2));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;n=-(a+m)*(a+b+m)*x/((a+m2)*(a+m2+1));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const e=d*c;h*=e;if(Math.abs(e-1)<1e-12)break}return h};
+ return x<(a+1)/(a+b+2)?bt*cf(x,a,b)/a:1-bt*cf(1-x,b,a)/b}
+const tP=(t,df)=>ibeta(df/(df+t*t),df/2,.5), fP=(f,a,b)=>ibeta(b/(b+a*f),b/2,a/2);
+const tQ=df=>{let l=1,h=20;for(let i=0;i<60;i++){const m=(l+h)/2;tP(m,df)>.05?l=m:h=m}return l};
+const chiP=(x,k)=>{const a=k/2;x/=2;if(x<=0)return 1;let s=1/a,t=s;for(let n=1;n<600;n++){t*=x/(a+n);s+=t;if(t<s*1e-14)break}return Math.max(0,1-s*Math.exp(-x+a*Math.log(x)-lgam(a)))};
+const zP=z=>{z=Math.abs(z);return z>8?0:chiP(z*z,1)};
+function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...r.map((_,j)=>+(i===j))]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];const d=M[c][c];for(let j=0;j<2*n;j++)M[c][j]/=d;for(let r=0;r<n;r++)if(r!==c){const f=M[r][c];if(f)for(let j=0;j<2*n;j++)M[r][j]-=f*M[c][j]}}return M.map(r=>r.slice(n))}
+const cross=(X,w)=>{const k=X[0].length,A=Array.from({length:k},()=>Array(k).fill(0));X.forEach((x,i)=>{const q=w?w[i]:1;for(let a=0;a<k;a++)for(let b=0;b<k;b++)A[a][b]+=q*x[a]*x[b]});return A};
+const mv=(A,v)=>A.map(r=>r.reduce((s,x,i)=>s+x*v[i],0)), XtY=(X,y)=>X[0].map((_,j)=>X.reduce((s,x,i)=>s+x[j]*y[i],0));
+const full=(rows,ks)=>rows.filter(r=>ks.every(k=>ok(r[k])));
+function ols(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]),I=inv(cross(X)),b=mv(I,XtY(X,Y)),n=R.length,df=n-X[0].length;
+ let e=0,t=0;const m=mean(Y);X.forEach((x,i)=>{const f=x.reduce((s,v,j)=>s+v*b[j],0);e+=(Y[i]-f)**2;t+=(Y[i]-m)**2});const se=I.map((r,i)=>Math.sqrt(r[i]*e/df)),q=tQ(df);
+ return{n,b,se,r2:1-e/t,est:b[1],lo:b[1]-q*se[1],hi:b[1]+q*se[1],p:tP(b[1]/se[1],df)}}
+function logit(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]);let b=X[0].map(()=>0),I;
+ for(let it=0;it<30;it++){const m=X.map(x=>1/(1+Math.exp(-x.reduce((s,v,j)=>s+v*b[j],0))));I=inv(cross(X,m.map(p=>p*(1-p))));const st=mv(I,XtY(X,Y.map((v,i)=>v-m[i])));b=b.map((v,i)=>v+st[i]);if(Math.max(...st.map(Math.abs))<1e-9)break}
+ const se=I.map((r,i)=>Math.sqrt(r[i]));return{n:R.length,b,se,est:Math.exp(b[1]),lo:Math.exp(b[1]-1.96*se[1]),hi:Math.exp(b[1]+1.96*se[1]),p:zP(b[1]/se[1])}}
+function ttest(a,b){const n=a.length+b.length-2,s2=((a.length-1)*vr(a)+(b.length-1)*vr(b))/n,se=Math.sqrt(s2*(1/a.length+1/b.length)),d=mean(a)-mean(b),q=tQ(n);return{diff:d,se,lo:d-q*se,hi:d+q*se,t:d/se,p:tP(d/se,n),d:d/Math.sqrt(s2)}}
+const corr=(a,b)=>{const x=mean(a),y=mean(b);let u=0,v=0,w=0;a.forEach((p,i)=>{u+=(p-x)*(b[i]-y);v+=(p-x)**2;w+=(b[i]-y)**2});return u/Math.sqrt(v*w)};
+// ── Drawing ──
+const B='#2563eb',A2='#d97706',G='#6b7280';
+const W=el=>Math.max(280,Math.min(900,$(el).clientWidth||560));
+const svg=(el,w,h,s,label)=>{$(el).innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${s}</svg>`};
+const T=(x,y,s,o='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="12" fill="${G}" ${o}>${s}</text>`;
+const L=(a,b,c,d,o='stroke="#9ca3af"')=>`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" ${o}/>`;
+const R_=(x,y,w,h,o)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" ${o}/>`;
+const C=(x,y,r,o)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" ${o}/>`;
+const ticks=(a,b,n=5)=>{const s=(b-a)/n,p=10**Math.floor(Math.log10(s)),m=[1,2,2.5,5,10].find(k=>k*p>=s-1e-9)*p,o=[];for(let v=Math.ceil(a/m-1e-9)*m;v<=b+1e-9;v+=m)o.push(+v.toFixed(6));return o};
+const xAxis=(sx,a,b,y,w,label,n=5)=>L(sx(a),y,sx(b),y)+ticks(a,b,n).map(v=>L(sx(v),y,sx(v),y+4)+T(sx(v),y+17,String(v).replace('-','−'),'text-anchor="middle"')).join('')+T((sx(a)+sx(b))/2,y+35,label,'text-anchor="middle"');
+const yAxis=(sy,a,b,x,w,label)=>ticks(a,b,4).map(v=>L(x,sy(v),w,sy(v),'stroke="#eef0f3"')+T(x-6,sy(v)+4,v,'text-anchor="end"')).join('')+T(4,13,label);
+const rng=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
+const box=(k,h,t)=>`<div class="interp-box ${k}" style="margin-bottom:0"><div class="interp-verdict">${h}</div><div class="interp-ctx">${t}</div></div>`;
+// ── Terms ──
+const TERMS={demo:['Just like this','Select a dotted word to open its meaning. Select anywhere else to close it.'],gpa:['GPA','Grade point average: course grades averaged on a US scale from 0 to 4, where 4 is the best.'],
+ p:['p-value','If there were truly no difference, how often would chance alone produce one at least this large? Small values make chance a poor explanation. It does not tell you how big or important the difference is.'],
+ ci:['95% interval','A range of plausible values for the true size, given these data. A narrow range means a more certain answer.'],
+ d:["Cohen's d",'The difference measured in standard deviations, so you can compare it across studies. About 0.2 is commonly called small, 0.5 medium and 0.8 large.'],
+ sd:['Standard deviation (SD)','How far values typically are from the average. A larger SD means more spread.'],med0:['Median','The middle value when everyone is lined up in order. Extreme values barely move it.'],mean:['Mean','The ordinary average: add up the values and divide by how many there are.'],
+ half:['Middle half','The range that holds the middle 50% of students. A quarter are below it and a quarter above.'],
+ alpha:["Cronbach's alpha",'How consistently a set of questions goes together, from about 0 to 1. Many researchers look for at least 0.70.'],
+ or:['Odds ratio','Compares the odds of a yes in two groups. 1 means no difference, and above 1 means higher odds.'],eta:['Eta squared','The share of the differences between students that goes with the groups they are in, from 0 to 1.'],
+ F:['F statistic','Compares the differences between groups with the differences inside them. Larger values mean the groups stand further apart.'],chi:['Chi-squared','Measures how far the percentages are from what you would see if the groups were all the same.'],
+ r:['Correlation (r)','How closely two numbers follow a straight line. It runs from −1 through 0 (no line) to 1.'],r2:['r squared','The share of the variation in one variable that a straight line on the other accounts for.'],
+ conf:['Confounder','Something that affects both the thing you are testing and the outcome, so it can create a misleading link.'],med:['Mediator','A step in between: A changes B, and B changes C.'],
+ type:['Variable type','What kind of values a variable holds: yes or no, ordered categories, a number, or just an identifier.'],adj:['Adjusting','Comparing people who are alike on some other variable, so that it cannot explain the difference.']};
+const LT={'p-value':'p','95% interval':'ci',"Cohen's d":'d',SD:'sd',Median:'med0',Mean:'mean','Middle half':'half','Odds ratio':'or','Eta squared':'eta','F statistic':'F','Chi-squared':'chi','Correlation r':'r','r squared':'r2'};
+const tm=(t,k)=>`<button class="term" data-term="${k}">${t}</button>`, lab=l=>LT[l]?tm(l,LT[l]):l;
+const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','status');document.body.append(pop);
+document.addEventListener('click',e=>{const b=e.target.closest('.term');if(!b){pop.hidden=true;return}e.preventDefault();const t=TERMS[b.dataset.term];pop.innerHTML=`<strong>${t[0]}</strong>${t[1]}`;pop.hidden=false;const q=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(12,Math.min(innerWidth-w-12,q.left))+'px';pop.style.top=scrollY+(q.bottom+h+12>innerHeight&&q.top>h+12?q.top-h-8:q.bottom+8)+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.hidden=true});
+
+// ── Task lists ──
+const MEM='statssims-diagnostics1';let prog={},had=false;try{prog=JSON.parse(localStorage.getItem(MEM)||'{}')||{};had=Object.keys(prog).length>0}catch(e){}
+const doneT=i=>TASKS[i].s.every(q=>prog[i+q[0]]);
+function task(i){const t=TASKS[i],n=t.s.filter(q=>prog[i+q[0]]).length;$('task'+i).innerHTML=`<div class="panel-header" style="margin-bottom:0"><h3>Your Task: ${t.t}</h3><span class="panel-badge">${n} of ${t.s.length} done</span></div><p class="why">${t.w}</p><ul class="steps">${t.s.map(q=>{const o=prog[i+q[0]];return `<li><button data-to="${q[2]}" class="${o?'ok':''}"><i aria-hidden="true">${o?'✓':''}</i><span>${q[1].replace(/<button[^>]*>|<\/button>/g,'')}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${o?' (done)':''}</span></span></button></li>`}).join('')}</ul>${n===t.s.length&&i===TASKS.length-1?`<div class="take">${box('very-sig','Finished',t.k)}</div>`:''}`;
+ const b=$('tabs').children[i];if(b)b.textContent=names[i]+(n===t.s.length?' ✓':'');foot(i)}
+function tick(i,k){if(prog[i+k]||!TASKS[i].s.some(q=>q[0]===k))return;prog[i+k]=1;try{localStorage.setItem(MEM,JSON.stringify(prog))}catch(e){}task(i)}
+function foot(i){if(doneT(i)){const n=document.querySelector(`[data-t="${i}"] .next`);if(n){let d=n.previousElementSibling;if(!d||!d.classList.contains('take2')){d=document.createElement('div');d.className='take2';d.style.marginBottom='12px';n.before(d)}d.innerHTML=box('very-sig','Task complete. What to take with you',TASKS[i].k)}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const c=$(b.dataset.to).closest('.card')||$(b.dataset.to);c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600)});
+
+// ── Multiple choice ──
+function mcq(el,q,opts,row,win){const h=$(el);h.innerHTML=`<div class="q">${q}</div><div class="opts${row?' row':''}">${opts.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+ h.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=opts[b.dataset.i];h.querySelectorAll('.opts button').forEach(x=>x.classList.remove('wrong','right'));b.classList.add(o[1]?'right':'wrong');h.querySelector('.fb').innerHTML=box(o[1]?'sig':'marginal',o[1]?'Yes':'Not quite',o[2]);if(o[1]&&win)win()}}
+
+
+// ── Tabs ──
+let tab=0;const draw=[];
+function go(i){tab=i;document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==i);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-current',j===i?'step':'false')});const tb=$('tabs').children[i];$('tabs').scrollLeft=tb.offsetLeft-60;draw[i]()}
+function boot(){
+ $('tabs').innerHTML=names.map((n,i)=>`<button class="tab-btn${i?'':' active'}" data-go="${i}">${n}</button>`).join('')+'<span class="tab-hint">Work from left to right.</span>';
+ $('wipe').onclick=()=>{prog={};try{localStorage.removeItem(MEM)}catch(e){}TASKS.forEach((_,i)=>task(i));document.querySelectorAll('.take2').forEach(d=>d.remove())};
+ TASKS.forEach((_,i)=>task(i));if(had)$('task0').insertAdjacentHTML('beforebegin','<p class="lead">Welcome back. Your ticks were kept, but the activities start fresh.</p>');go(0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(+b.dataset.go);if(b.classList.contains('next'))$('tabs').scrollIntoView()}});
+[['btnGuide','guideSection'],['btnRef','refCard']].forEach(([b,s])=>$(b).onclick=()=>{const o=$(s).classList.toggle('open');$(b).setAttribute('aria-expanded',o);if(b==='btnGuide')$(b).innerHTML=(o?'▲':'▼')+' Quick-Start Guide';if(o&&b==='btnRef')$(s).scrollIntoView({block:'start'})});
+document.querySelectorAll('[data-sim]').forEach(a=>{const id=a.dataset.sim;a.href=id+'.html';a.onclick=e=>{if(window.parent!==window){e.preventDefault();window.parent.postMessage({type:'statssims-open',id},'*')}}});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>draw[tab](),120)});
+
+// ── Small helpers ──
+const val=id=>+$(id).value, OR='#d97706', RED='#dc2626', GN='#16a34a';
+const rn=(r=Math.random)=>Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());
+function sl(id,fmt,fn){const e=$(id),s=()=>{$(id+'V').textContent=fmt(+e.value)};e.addEventListener('input',()=>{s();if(fn)fn()});s();return s}
+const key=a=>'<div class="key">'+a.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')+'</div>';
+const M=(l,v)=>`<div class="metric"><div class="metric-label">${lab(l)}</div><div class="metric-value">${v}</div></div>`;
+const Ms=a=>`<div class="metric-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${a.map(q=>M(...q)).join('')}</div>`;
+function pick(el,opts,fn,cur=0){const h=$(el);h.classList.add('seg4');h.innerHTML=opts.map((o,i)=>`<button type="button" data-i="${i}" class="${i===cur?'on':''}" aria-pressed="${i===cur}">${o}</button>`).join('');h.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(+b.dataset.i);fn(+b.dataset.i)};const set=i=>h.querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-pressed',j===i)});return set}
+const tQa=(df,a)=>{let l=0,h=200;for(let i=0;i<80;i++){const m=(l+h)/2;tP(m,df)>a?l=m:h=m}return l};
+const poly=(p,o)=>`<path d="${p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')}" fill="none" ${o}/>`;
+const bold='font-weight="700" style="fill:#1f2937"';
+
+const names=['1. Drag a Point', '2. Read the Residuals', '3. See the Damage'];
+
+Object.assign(TERMS,{res:['Residual','The actual value minus what the line predicts. Positive means the point is above the line.'],lev:['Leverage','How unusual a point is from left to right. Points far from the center can pull the line harder. It runs from 0 to 1.'],cook:["Cook's distance",'How much all the predictions move when you remove the point. Above about 1 is a clear warning, and above 0.5 deserves a look.'],stu:['Standardized residual','The residual in standard deviations, based on the other points. Beyond about 3 is unusual.'],rob:['Robust interval','An interval that allows the spread to differ from place to place.'],clu:['Clustered interval','An interval that allows measurements from the same person to be alike.']});
+Object.assign(LT,{Leverage:'lev',"Cook's distance":'cook','Standardized residual':'stu'});
+const TASKS=[
+ {t:'Find out which points matter',w:'One point can be unusual without doing any harm, and harmful without looking unusual. Drag the red point to learn the difference.',s:[['mid','Put the point in the middle, far above the line. How much does the slope change?','ps'],['on','Put it far to the right, but on the line.','ps'],['far','Put it far to the right and off the line.','ps'],['drag','Drag the point yourself until the line is almost flat, with a slope below 0.1.','dr'],['q','Answer the question about outliers.','q1']],k:'A point needs both distance and disagreement to move the line. Look for influence, not only for outliers.'},
+ {t:'Learn the signatures, then test yourself',w:'Residual plots turn a hard question into a visual one. Study the four patterns first.',s:[['see','Look at all four known patterns.','pt'],['my','Identify three mysteries correctly.','my']],k:'Curve, fan and heavy tails each leave a mark. A level, shapeless band is what you hope for.'},
+ {t:'See what happens if you skip the check',w:'A 95% interval should include the truth in 95 studies out of 100. Break an assumption and count.',s:[['ok','Run the healthy data first. Is the promise kept?','pr'],['fan','Try the fan. Which interval still works?','pr'],['rep','Try repeated measurements. Which interval works now?','pr'],['q','Answer the question about choosing a fix.','q3']],k:'The slope is often fine while the interval is far too narrow. Match the fix to the problem, because the wrong fix changes nothing.'}];
+const BS=(()=>{const r=rng(77);return Array.from({length:20},()=>{const x=1+7*r();return[x,2.2+.8*x+1.1*rn(r)]})})();
+const lin=p=>{const n=p.length,mx=mean(p.map(q=>q[0])),my=mean(p.map(q=>q[1]));let u=0,v=0;p.forEach(q=>{u+=(q[0]-mx)*(q[1]-my);v+=(q[0]-mx)**2});const b=u/v,a=my-b*mx,s2=p.reduce((t,q)=>t+(q[1]-a-b*q[0])**2,0)/(n-2);return{a,b,s2,mx,sxx:v,n}};
+let sx1,sy1;
+function t1(){const x=val('px'),y=val('py'),w=W('dr'),h=360,al=[...BS,[x,y]],f=lin(al),g=lin(BS),lv=1/f.n+(x-f.mx)**2/f.sxx,e=y-f.a-f.b*x,rs=e/Math.sqrt(f.s2*(1-lv)),t=rs*Math.sqrt((f.n-3)/(f.n-2-rs*rs)),ck=rs*rs*lv/(2*(1-lv));sx1=v=>44+v/16*(w-58);sy1=v=>h-48-v/16*(h-74);const seg=(m,o)=>{const p=[];for(const v of [0,16]){let yy=m.a+m.b*v,xx=v;if(yy<0){yy=0;xx=-m.a/m.b}if(yy>16){yy=16;xx=(16-m.a)/m.b}p.push([sx1(xx),sy1(yy)])}return poly(p,o)};
+ svg('dr',w,h,yAxis(sy1,0,16,44,w-14,'Y')+xAxis(sx1,0,16,h-48,w,'X')+seg(g,'stroke="#9ca3af" stroke-width="3" stroke-dasharray="7 5"')+seg(f,`stroke="${B}" stroke-width="4"`)+BS.map(q=>C(sx1(q[0]),sy1(q[1]),5,`fill="${B}" fill-opacity=".45"`)).join('')+L(sx1(x),sy1(y),sx1(x),sy1(Math.max(0,Math.min(16,f.a+f.b*x))),`stroke="${RED}" stroke-width="2" stroke-dasharray="3 3"`)+C(sx1(x),sy1(y),18,'fill="#dc2626" fill-opacity=".12" style="cursor:grab"')+C(sx1(x),sy1(y),9,'fill="#dc2626" style="cursor:grab"'),'Scatterplot with one movable point');$('dr').firstChild.style.touchAction='none';
+ $('dk').innerHTML=key([[B,`Slope with the red point: ${nf(f.b)}`],['#9ca3af',`Slope without it: ${nf(g.b)}`]]);$('dm').innerHTML=Ms([['Leverage',nf(lv)],['Standardized residual',Math.abs(t)>99?'over 99':nf(t,1)],["Cook's distance",nf(ck)]]);
+ const hl=lv>4/f.n,hr=Math.abs(t)>3;$('db').textContent=ck>1?'strong influence':ck>.5?'worth checking':'little influence';if(f.b<.1)tick(0,'drag');
+ $('dfb').innerHTML=ck>.5?box('marginal','This point is steering the line',`It changes the slope from ${nf(g.b)} to ${nf(f.b)}. Your conclusion would rest on one case, so check it before anything else.`):hl&&!hr?box('sig','Far away, but it agrees with the others',`It has high leverage, yet the slope only moves from ${nf(g.b)} to ${nf(f.b)}. It mostly makes the line more certain.`):hr?box('not-sig','An outlier that barely moves the slope',`It sits near the middle, so it has little pull: ${nf(g.b)} becomes ${nf(f.b)}. It does widen the spread around the line, which makes every estimate less certain.`):box('not-sig','An ordinary point',`With or without it, the slope is about ${nf(f.b)}.`)}
+const setP=(x,y)=>{$('px').value=x;$('py').value=y;$('pxV').textContent=(+$('px').value).toFixed(1);$('pyV').textContent=(+$('py').value).toFixed(1);t1()};
+sl('px',v=>v.toFixed(1),t1);sl('py',v=>v.toFixed(1),t1);const PS=[[5,6,''],[4.6,15,'mid'],[15.5,14.6,'on'],[15.5,1.5,'far']];pick('ps',['Ordinary','Middle, far above','Far right, on the line','Far right, off the line'],i=>{setP(PS[i][0],PS[i][1]);if(PS[i][2])tick(0,PS[i][2])});
+{let on=false;const mvp=e=>{const s=$('dr').firstChild,r=s.getBoundingClientRect(),v=s.viewBox.baseVal,x=(e.clientX-r.left)*v.width/r.width,y=(e.clientY-r.top)*v.height/r.height,w=v.width;return[(x-44)/(w-58)*16,(360-48-y)/(360-74)*16]};$('dr').addEventListener('pointerdown',e=>{const[a,b]=mvp(e);if(Math.hypot(a-val('px'),b-val('py'))<1.6){on=true;e.preventDefault()}});addEventListener('pointermove',e=>{if(on){const[a,b]=mvp(e);setP(Math.max(0,Math.min(16,a)),Math.max(0,Math.min(16,b)))}});addEventListener('pointerup',()=>on=false);addEventListener('pointercancel',()=>on=false)}draw[0]=t1;
+mcq('q1','You find a point far from the line. What should you do first?',[['Delete it',0,'Being unusual is not a reason to delete. It may be the most informative case you have.'],['Check the record, and see whether the results change without it',1,'If it is a typing error, fix it. If it is real, report both versions when they differ.'],['Ignore it. One point cannot matter',0,'You have just seen one point turn a slope around.']],0,()=>tick(0,'q'));
+const PN=['Healthy','Curve','Fan','Heavy tails'];let pt=0,rd=null,my=null,won=0;const sp=new Set([0]);
+const mk=k=>{const o=[];for(let i=0;i<100;i++){const x=10*Math.random();let y;if(k===0)y=3+x+1.4*rn();if(k===1)y=3+x+.22*(x-5)**2-1.9+1*rn();if(k===2)y=3+x+(.15+.36*x)*rn();if(k===3)y=3+x+(Math.random()<.09?6.5:.9)*rn();o.push([x,y])}return o};
+function t2(){if(!rd)rd=mk(my??pt);const f=lin(rd),pr=rd.map(q=>f.a+f.b*q[0]),re=rd.map((q,i)=>q[1]-pr[i]),s=Math.sqrt(f.s2),bx=(el,h,xs,ys,xl,yl,ex,x0,x1,y0,y1)=>{const w=W(el),sx=v=>44+(v-x0)/(x1-x0)*(w-58),sy=v=>h-48-(v-y0)/(y1-y0)*(h-74);svg(el,w,h,yAxis(sy,y0,y1,44,w-14,yl)+xAxis(sx,x0,x1,h-48,w,xl)+ex(sx,sy)+xs.map((x,i)=>C(sx(x),sy(ys[i]),3.6,`fill="${B}" fill-opacity=".55"`)).join(''),yl+' by '+xl)};
+ const ys=rd.map(q=>q[1]),pad=a=>{const l=Math.min(...a),h=Math.max(...a),p=(h-l)*.06;return[l-p,h+p]},[a,b]=pad(ys),[c,d]=pad(pr),m=Math.max(...re.map(Math.abs))*1.08;
+ bx('rd',270,rd.map(q=>q[0]),ys,'X','Y',(sx,sy)=>L(sx(0),sy(f.a),sx(10),sy(f.a+10*f.b),'stroke="#1f2937" stroke-width="3"'),0,10,a,b);bx('rr',250,pr,re,'Predicted value','Residual',(sx,sy)=>L(sx(c),sy(0),sx(d),sy(0),'stroke="#1f2937" stroke-width="2"'),c,d,-m,m);
+ const z=[...re].sort((x,y)=>x-y).map(v=>v/s),n=z.length,q=z.map((_,i)=>{const p=(i+.625)/(n+.25);let l=-5,h=5;for(let k=0;k<40;k++){const g=(l+h)/2;(g<0?zP(g)/2:1-zP(g)/2)<p?l=g:h=g}return l}),mm=Math.max(2.8,...z.map(Math.abs))*1.05;bx('qq',250,q,z,'Expected if bell-shaped','Residual, in SDs',(sx,sy)=>L(sx(-2.7),sy(-2.7),sx(2.7),sy(2.7),'stroke="#1f2937" stroke-width="2"'),-2.7,2.7,-mm,mm);$('rb').textContent=my==null?PN[pt]:'mystery'}
+const setPt=pick('pt',PN,i=>{pt=i;my=null;rd=null;$('myO').innerHTML=$('myF').innerHTML='';sp.add(i);if(sp.size>3)tick(1,'see');t2()});$('rn1').onclick=()=>{rd=null;t2()};
+$('my').onclick=()=>{my=Math.floor(Math.random()*4);rd=null;$('myF').innerHTML='';$('my').textContent='Another mystery';$('myO').innerHTML='<div class="opts row">'+PN.map((p,i)=>`<button data-i="${i}">${p}</button>`).join('')+'</div>';let first=true;$('myO').onclick=e=>{const b=e.target.closest('button');if(!b||my==null)return;const r=+b.dataset.i===my;b.classList.add(r?'right':'wrong');if(r&&first)won++;first=false;if(won>=3)tick(1,'my');$('myF').innerHTML=r?box('sig',`Yes, ${PN[my].toLowerCase()}`,['A level band with no shape, and points near the line in the bell-shape plot.','The residuals bend: one side, then the other, then back.','The residuals spread out from one end to the other.','Most points sit close to the line and a few are far out. The ends of the bell-shape plot swing away.'][my]+` First-try answers: ${won} right.`):box('marginal','Not that one','Look at the residual plot. Does it bend, spread out, or stay level with a few far points?')};t2()};draw[1]=t2;
+const PR=['Healthy','Fan','Heavy tails','Repeated measurements'];let pr=0,rz2=null;
+function sim(k){const n=100,p=[],g=[];if(k===3){for(let j=0;j<20;j++){const x=10*Math.random(),u=1.6*rn();for(let i=0;i<5;i++){p.push([x,x+u+1*rn()]);g.push(j)}}}else for(let i=0;i<n;i++){const x=10*(k===1?Math.random()**2:Math.random());p.push([x,x+(k===0?2*rn():k===1?(.2+.5*x)*rn():(Math.random()<.08?8:1.2)*rn())]);g.push(i)}
+ const f=lin(p),e=p.map(q=>q[1]-f.a-f.b*q[0]),dx=p.map(q=>q[0]-f.mx),se=Math.sqrt(f.s2/f.sxx),h=dx.map(d=>1/n+d*d/f.sxx),hc=Math.sqrt(dx.reduce((s,d,i)=>s+(d*e[i]/(1-h[i]))**2,0))/f.sxx;let cl=null;if(k===3){const S=Array(20).fill(0);dx.forEach((d,i)=>S[g[i]]+=d*e[i]);cl=Math.sqrt(S.reduce((s,v)=>s+v*v,0)*20/19*(n-1)/(n-2))/f.sxx}return{b:f.b,se,hc,cl}}
+const t98=tQ(98),t19=tQ(19);
+function t3(){if(!rz2)rz2=Array.from({length:500},()=>sim(pr));const cv=(k,t)=>mean(rz2.map(q=>+(Math.abs(q.b-1)<=t*q[k]))),w=W('cv'),h=330,m=Math.max(...rz2.slice(0,60).map(q=>Math.abs(q.b-1)+t98*q.se))*1.05,sy=v=>150-(v-1)/m*138,sx=i=>50+(i+.5)*(w-64)/60,c1=cv('se',t98),c2=cv('hc',t98),c3=pr===3?cv('cl',t19):null;
+ svg('cv',w,h-26,yAxis(sy,1-m,1+m,50,w-14,'Slope')+rz2.slice(0,60).map((q,i)=>{const bad=Math.abs(q.b-1)>t98*q.se;return L(sx(i),sy(q.b-t98*q.se),sx(i),sy(q.b+t98*q.se),`stroke="${bad?RED:B}" stroke-width="3" stroke-opacity="${bad?1:.55}"`)}).join('')+L(50,sy(1),w-14,sy(1),'stroke="#1f2937" stroke-width="2"'),'Intervals from 60 studies');$('cvk').innerHTML=key([[B,'Includes the true slope'],[RED,'Misses it']]);$('cb').textContent=PR[pr];
+ const cell=v=>v==null?'<td>not needed</td>':`<td><strong style="color:${v>.92?'#166534':'#b91c1c'}">${pct(v)}</strong></td>`;$('ct').innerHTML=`<thead><tr><th>Type of interval</th><th>Includes the truth</th></tr></thead><tbody><tr><td>Ordinary</td>${cell(c1)}</tr><tr><td>${tm('Robust','rob')}</td>${cell(c2)}</tr><tr><td>${tm('Clustered by person','clu')}</td>${cell(c3)}</tr><tr><td>Average slope (truth is 1)</td><td>${nf(mean(rz2.map(q=>q.b)))}</td></tr></tbody>`;
+ $('cfb').innerHTML=[box('sig','The promise is kept',`${pct(c1)} of ordinary intervals include the truth.`),box('marginal','The slope is fair, but the interval is too narrow',`Only ${pct(c1)} of ordinary intervals include the truth. The robust version reaches ${pct(c2)}.`),box('not-sig','Heavy tails do little harm here',`With 100 people, ${pct(c1)} of ordinary intervals still include the truth. Small samples are more fragile.`),box('marginal','100 measurements, but only 20 people',`Only ${pct(c1)} of ordinary intervals include the truth, and robust ones do no better at ${pct(c2)}. Clustering by person gets much closer, at ${pct(c3??0)}.`)][pr]}
+pick('pr',PR,i=>{pr=i;rz2=null;tick(2,['ok','fan','x','rep'][i]);t3()});$('ag').onclick=()=>{rz2=null;tick(2,['ok','fan','x','rep'][pr]);t3()};draw[2]=t3;
+mcq('q3','Your data have five test scores from each of 20 students. The residual plot looks healthy. What should you do?',[['Trust the ordinary interval, since the plot is fine',0,'The plot cannot show that scores from one student are alike. The interval treats 100 scores as 100 people.'],['Use robust standard errors, to be safe',0,'Those handle uneven spread, not repeated measurements. You saw that they do not help here.'],['Use an interval clustered by student',1,'It counts students, not scores. This is something you know from the design, not from a plot.']],0,()=>tick(2,'q'));
+
+boot();
+</script>
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026. All rights reserved.</p>
+</body>
+</html>

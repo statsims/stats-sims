@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<!-- (c) 2026. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Missing Data Lab</title>
+<style>
+
+:root {
+  --bg:#f6f7f9; --card:#ffffff; --border:#d9dde3;
+  --text:#1f2937; --muted:#6b7280; --soft:#f3f4f6;
+  --blue:#2563eb; --red:#dc2626; --green:#16a34a;
+  --amber:#d97706; --gray:#9ca3af;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);padding:20px;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+
+/* Tab bar */
+.tab-bar{display:flex;align-items:center;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab-btn{padding:10px 18px;border:none;border-bottom:2px solid transparent;background:none;font-family:Arial,sans-serif;font-size:.85rem;font-weight:700;color:var(--muted);cursor:pointer;margin-bottom:-2px;white-space:nowrap}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-hint{font-size:.76rem;color:var(--gray);font-style:italic;margin-left:auto;padding-right:6px}
+
+/* Header */
+.intro-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.intro-title{flex:1 1 400px}
+.intro-title h2{margin:0 0 5px;font-size:1.2rem}
+.intro-subtitle{font-size:.9rem;color:var(--muted);margin:0;line-height:1.5}
+.header-btns{display:flex;flex-direction:column;gap:8px;flex-shrink:0;margin-top:2px}
+
+/* Concept strip */
+.concept-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.concept-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft)}
+.concept-label{font-weight:700;font-size:.84rem;color:var(--text)}
+.concept-desc{font-size:.76rem;color:var(--muted);margin-top:4px;line-height:1.4}
+
+/* Guide */
+.guide-section{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+.guide-section.open{display:block}
+.guide-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.guide-col h4{margin:0 0 7px;font-size:.9rem;color:var(--text)}
+.guide-col ul{padding-left:18px;margin:0}
+.guide-col li{font-size:.83rem;color:var(--muted);line-height:1.5;margin-bottom:3px}
+.guide-col li strong{color:var(--text)}
+
+/* Buttons */
+button{padding:8px 13px;border:1px solid #bfc6d1;border-radius:10px;background:white;cursor:pointer;font-family:Arial,sans-serif;font-size:.84rem;color:var(--text);transition:background .15s}
+button:hover{background:#f8fafc}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:white}
+.btn-primary:hover{background:#1d4ed8}
+
+/* Layouts */
+.two-panel{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.sc-tab-grid{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+
+/* Scenario cards */
+.sc-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft);cursor:pointer;transition:all .15s}
+.sc-card:hover{border-color:var(--blue);background:#eff6ff}
+.sc-card.active{border-color:var(--blue);background:#eff6ff}
+.sc-name{font-weight:700;font-size:.88rem;margin-bottom:4px}
+.sc-desc{font-size:.78rem;color:var(--muted);line-height:1.4}
+
+/* Controls */
+.control-box{background:var(--soft);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px}
+.control-title{font-size:.82rem;font-weight:700;display:block;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-family:Arial,sans-serif;font-size:.84rem;background:white}
+.val-display{font-size:.8rem;color:var(--muted);margin-top:3px}
+
+/* Panel header */
+.panel-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.panel-header h3{margin:0;font-size:1rem}
+.panel-badge{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--soft);color:var(--muted)}
+
+/* What-to-watch */
+.wtw{margin:0 0 10px;padding:9px 11px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;font-size:.82rem;color:#075985;line-height:1.45}
+.wtw strong{color:#0c4a6e}
+
+/* Metrics */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric{border:1px solid var(--border);background:var(--soft);border-radius:8px;padding:8px 10px}
+.metric-label{font-size:.72rem;color:var(--muted)}
+.metric-value{font-weight:700;font-size:.95rem;font-family:ui-monospace,monospace;margin-top:1px}
+
+/* Interpretation */
+.interp-box{padding:12px 14px;border:1px solid;border-left:5px solid;border-radius:10px;transition:all .35s;margin-bottom:10px}
+.interp-box.pending{background:#eff6ff;border-color:#c7d2fe;border-left-color:var(--blue)}
+.interp-box.not-sig{background:var(--soft);border-color:var(--border);border-left-color:var(--gray)}
+.interp-box.marginal{background:#fff7ed;border-color:#fdba74;border-left-color:var(--amber)}
+.interp-box.sig{background:#ecfdf5;border-color:#86efac;border-left-color:var(--green)}
+.interp-box.very-sig{background:#f0fdf4;border-color:#4ade80;border-left-color:#15803d}
+.interp-verdict{font-weight:700;margin-bottom:4px}
+.interp-ctx{font-size:.84rem;color:var(--muted)}
+
+/* Null value prominent control */
+.null-hero{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.null-hero-label{font-size:.82rem;font-weight:700;color:var(--text);display:block;margin-bottom:4px}
+.null-hero-val{font-size:1.5rem;font-weight:700;font-family:ui-monospace,monospace;margin:6px 0;text-align:center;padding:6px;border-radius:8px;transition:color .3s,background .3s}
+.null-hero-val.excludes{color:#15803d;background:#f0fdf4}
+.null-hero-val.includes{color:#b91c1c;background:#fef2f2}
+.null-hero-sub{font-size:.74rem;color:var(--muted);text-align:center;margin-top:4px}
+.null-preset-row{display:flex;gap:6px;margin-top:8px}
+.null-preset-row button{flex:1;font-size:.78rem;padding:5px 8px}
+
+/* SVG charts */
+.chart-wrap svg{width:100%;display:block}
+
+/* Help / reference */
+.help-card{display:none}
+.help-card.open{display:block}
+.help-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.help-section{margin-bottom:18px}
+.help-section h4{margin:0 0 6px;font-size:.93rem;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:4px}
+.help-section p,.help-section li{font-size:.86rem;color:var(--muted);line-height:1.5;margin:4px 0}
+.help-section ul{padding-left:18px;margin:6px 0}
+.help-section li strong{color:var(--text)}
+.formula-box{background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-family:ui-monospace,monospace;font-size:.82rem;color:var(--text);margin:6px 0;line-height:1.7}
+
+@media(max-width:900px){
+  .two-panel,.sc-tab-grid,.guide-cols,.scenario-grid,.help-2col,.concept-row,.metric-grid{grid-template-columns:1fr}
+}
+@media(max-width:800px){.tab-hint{display:none}.tab-bar{flex-wrap:wrap}}
+/* Lab additions */
+h3{font-size:1rem}
+.lead{font-size:.84rem;color:var(--muted);margin:4px 0 10px}
+.step-row{display:flex;gap:8px;flex-wrap:wrap}
+.step-row button{flex:1 1 120px}
+.q{font-weight:700;font-size:.9rem;margin-bottom:8px}
+.opts{display:grid;gap:7px}
+.opts.row{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.opts button{text-align:left}
+.opts.row button{text-align:center}
+.opts button.right{background:#ecfdf5;border-color:#16a34a;color:#14532d}
+.opts button.wrong{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.fb{margin-top:10px}
+.fb:empty{display:none}
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+table{border-collapse:collapse;font-size:.8rem;width:100%}
+th,td{padding:6px 9px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th{background:var(--soft);text-align:left;font-weight:700}
+tr:last-child td{border-bottom:0}
+.grid-t th{padding:0}
+.grid-t th button{border:0;border-radius:0;background:none;width:100%;font-size:.78rem;font-weight:700;padding:8px 9px;text-align:right;color:var(--blue)}
+.grid-t th button.on{background:#dbeafe}
+.grid-t td.on{background:#eff6ff}
+.grid-t td.na{color:var(--gray);font-style:italic}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:.84rem;padding:5px 0;cursor:pointer}
+.ck input{margin-top:3px;accent-color:var(--blue);flex:none}
+.two-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=number]{width:100%;padding:7px 8px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:.88rem;background:#fff}
+textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.88rem;resize:vertical}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.see{font-size:.8rem;margin-top:10px;color:var(--muted)}
+.see a{color:var(--blue)}
+.log{font-size:.8rem;color:var(--muted);padding-left:18px;margin-top:6px}
+.log li{margin-bottom:2px}
+[hidden]{display:none!important}
+.task{border-color:#bfdbfe}
+.task h3{margin-bottom:3px}
+.task .why{font-size:.88rem;color:var(--text);margin-bottom:10px;max-width:90ch}
+.steps{list-style:none;display:grid;gap:6px}
+.steps button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border-color:var(--border);line-height:1.45}
+.steps i{flex:none;width:20px;height:20px;border:2px solid #9ca3af;border-radius:50%;font-style:normal;font-size:12px;line-height:16px;text-align:center;color:#fff;font-weight:700}
+.steps .ok{background:#f0fdf4;border-color:#bbf7d0}
+.steps .ok i{background:var(--green);border-color:var(--green)}
+.steps small{display:block;color:var(--muted);font-size:.78rem}
+.take{margin-top:10px}
+.part{font-size:1rem;margin:4px 0 10px}
+.term{border:0;border-bottom:1.5px dotted var(--blue);border-radius:0;background:none;padding:0;font:inherit;color:inherit;display:inline;text-align:inherit}
+.term:hover{background:#eff6ff}
+#pop{position:absolute;z-index:30;width:min(320px,calc(100vw - 24px));background:#1f2937;color:#fff;border-radius:10px;padding:12px 14px;font-size:.84rem;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#pop strong{display:block;margin-bottom:2px}
+.flash{outline:3px solid #93c5fd;outline-offset:2px}
+.chips{display:grid;gap:7px}
+.chips button{text-align:left}
+.chips button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.chips button.ok::after{content:' \2713';color:var(--green);font-weight:700}
+.ex td,.ex th{white-space:normal}
+.good{padding-left:18px;font-size:.84rem;color:var(--muted)}
+.good strong{color:var(--text)}
+button:disabled{opacity:.5;cursor:default}
+.opts button.right:disabled,.opts button.on:disabled{opacity:1}
+.tab-btn{margin-bottom:0;border-radius:0}
+.tab-btn:focus-visible{outline-offset:-3px}
+#flagged td{text-align:left}
+.next{margin-top:2px;margin-bottom:16px;width:100%}
+.dim{opacity:.55}
+svg text{font-family:Arial,sans-serif}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tab-bar{overflow-x:auto;overflow-y:hidden}
+.two-panel>*,.guide-cols>*{min-width:0}
+@media(max-width:900px){.metric-grid{grid-template-columns:1fr 1fr}.header-btns{flex-direction:row}.ctl-first>*:last-child{order:-1}}
+@media(max-width:800px){.tab-bar{flex-wrap:nowrap}.tab-btn{padding:10px 12px}body{padding:12px}}
+
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--muted);margin-top:8px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.seg4{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px}
+.seg4 button.on,.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.tall td{text-align:left;white-space:normal}
+canvas{display:block;width:100%}
+.metric-grid+button,.metric-grid+.ck{margin-top:10px}
+div:has(>.metric-grid)+button{margin-top:10px}
+.stack>*+*{margin-top:10px}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+  <div class="intro-header">
+    <div class="intro-title"><h2>Missing Data Lab</h2><p class="intro-subtitle">You ask 200 workers what they earn, and some will not say. What you do about the blanks can matter more than which test you run. Find out <strong>why</strong> answers go missing and what you can fix.</p></div>
+    <div class="header-btns"><button id="btnGuide" aria-expanded="false">&#9660; Quick-Start Guide</button><button id="btnRef" aria-expanded="false">&#128218; Full Reference</button></div>
+  </div>
+  <div class="concept-row"><div class="concept-card"><div class="concept-label">The Question</div><div class="concept-desc">What is the average income, and how much does it rise with each year of experience? You know everyone's experience, but some incomes are blank.</div></div><div class="concept-card"><div class="concept-label">The Key Point</div><div class="concept-desc">The fix depends on the reason for the blanks. The data alone cannot tell you the reason, so you have to <button class="term" data-term="mech">think about how it happened</button>.</div></div><div class="concept-card"><div class="concept-label">If a Word Is New</div><div class="concept-desc">Select any word with a <button class="term" data-term="demo">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</div></div></div>
+  <div class="guide-section" id="guideSection"><div class="guide-cols"><div class="guide-col"><h4>Start Here</h4><ul><li>Follow the task list at the top of each tab. Select a step to jump to it.</li><li>You can move between tabs at any time.</li><li>Nothing is scored or sent anywhere. Your ticks are remembered in this browser only. <button id="wipe" style="padding:3px 9px;font-size:.78rem">Clear them</button></li></ul></div><div class="guide-col"><h4>What You Will Do</h4><ul><li><strong>Look</strong> at who is missing under three different reasons.</li><li><strong>Fill</strong> the gaps in four ways and compare.</li><li><strong>Test</strong> each fix over 300 repeated studies.</li></ul></div><div class="guide-col"><h4>Keep in Mind</h4><ul><li>In real life you never see the missing values. This lab shows them so that you can learn from them.</li><li>No method can fix everything. Some gaps can only be admitted.</li></ul></div></div></div>
+</div>
+<div class="tab-bar" id="tabs"></div>
+<div class="tab-content" data-t="0">
+<div class="card task" id="task0"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Income by Years of Experience</h3><span class="panel-badge" id="sb"></span></div><p class="wtw"><strong>What to look for:</strong> hollow dots did not report their income. Are they spread evenly, or do they gather in one place?</p><div class="chart-wrap" id="sc"></div><div id="sk"></div><div class="fb" id="sfb" aria-live="polite"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><span class="control-title">Why are answers missing?</span><div id="me"></div></div><p class="lead" id="med"></p><div class="control-box"><label class="control-title" for="fr">Share of incomes missing</label><input type="range" id="fr" min="5" max="60" step="5" value="35"><div class="val-display" id="frV"></div></div><button type="button" id="nd" class="btn-primary" style="width:100%;margin-bottom:10px">New group of workers</button><label class="ck"><input type="checkbox" id="hid" checked><span>Show the missing incomes</span></label><div id="sm"></div></div>
+<div class="card"><div id="q1"></div></div></div></div>
+<button class="btn-primary next" data-go="1">Next: Fill the Gaps</button>
+</div>
+<div class="tab-content" data-t="1" hidden>
+<div class="card task" id="task1"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Your Data After the Fix</h3><span class="panel-badge" id="fb1"></span></div><p class="wtw"><strong>What to look for:</strong> do the filled-in values look like real people? Watch whether they spread out or line up.</p><div class="chart-wrap" id="fx"></div><div id="fk"></div></div>
+<div class="card"><div class="panel-header"><h3>Average Income: Your Answer and the Truth</h3></div><div class="chart-wrap" id="cmp"></div><div class="fb" id="ffb"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Choose a Fix</h3></div><div class="control-box"><span class="control-title">Method</span><div id="fi"></div></div><p class="lead" id="fid"></p><div class="control-box"><span class="control-title">Why are answers missing?</span><div id="me2"></div></div><div class="scroll"><table class="tall" id="ft"></table></div></div>
+<div class="card"><div id="q2"></div></div></div></div>
+<button class="btn-primary next" data-go="2">Next: Put Them to the Test</button>
+</div>
+<div class="tab-content" data-t="2" hidden>
+<div class="card task" id="task2"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>300 Studies for Each Combination</h3><span class="panel-badge" id="tb"></span></div><p class="wtw"><strong>What to look for:</strong> a good method is close to the truth on average, and its 95% intervals include the truth about 95% of the time. Green is good and red is not.</p><div class="scroll"><table class="tall" id="tt"></table></div><div class="fb" id="tfb"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><span class="control-title">What do you want to know?</span><div id="es"></div></div><div class="control-box"><label class="control-title" for="fr3">Share of incomes missing</label><input type="range" id="fr3" min="10" max="60" step="10" value="40"><div class="val-display" id="fr3V"></div></div><button type="button" id="run" class="btn-primary" style="width:100%;margin-bottom:10px">Run the studies</button></div>
+<div class="card"><div id="q3"></div><p class="see">Practice the idea: <a data-sim="sampling1">Sampling &amp; Bias Lab</a>, <a data-sim="explore1">Data Exploration Lab</a></p></div></div></div>
+
+</div>
+<div class="card help-card" id="refCard"><h3 style="margin-bottom:14px">Full Reference</h3><div class="help-2col"><div><div class="help-section"><h4>Three Reasons</h4><ul><li><strong>By chance</strong> (missing completely at random): a page was lost. Those missing are like everyone else.</li><li><strong>Related to something you know</strong> (missing at random): experienced workers skip the question more, and you know their experience.</li><li><strong>Related to the answer itself</strong> (missing not at random): high earners do not want to say. You cannot see this in the data.</li></ul></div><div class="help-section"><h4>Four Fixes</h4><ul><li><strong>Drop:</strong> use complete cases only. Simple, and fine when gaps are by chance.</li><li><strong>Fill with the average:</strong> makes the data look more certain than they are, and flattens relationships. Avoid it.</li><li><strong>Predict once:</strong> fill with the value predicted from experience. Better averages, but still too certain.</li><li><strong>Predict many times</strong> (multiple imputation): fill with plausible values, repeat, and combine. The uncertainty is included.</li></ul></div></div><div><div class="help-section"><h4>A Useful Exception</h4><ul><li>When the gaps depend only on experience, dropping cases still gives a fair <em>slope</em> for income on experience. It is the <em>average</em> that goes wrong.</li></ul></div><div class="help-section"><h4>What to Report</h4><ul><li>How much is missing, for which questions.</li><li>Who is missing, compared with who is not.</li><li>What you did about it, and whether another reasonable choice changes the answer.</li></ul></div></div></div></div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), nf=(x,d=2)=>x==null||!isFinite(x)?'–':x.toFixed(d).replace(/^-(?=0\.?0*$)/,'').replace('-','−');
+const pf=p=>p<.001?'p < 0.001':'p = '+p.toFixed(3), pct=x=>(100*x).toFixed(1)+'%', cm=n=>n.toLocaleString('en-US');
+
+const ok=x=>x!=null, mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const vr=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)}, sd=a=>Math.sqrt(vr(a));
+const quant=(a,q)=>{const s=[...a].sort((x,y)=>x-y),h=(s.length-1)*q,l=Math.floor(h);return s[l]+(h-l)*((s[l+1]??s[l])-s[l])};
+// ── Statistics ──
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-5.395239384953e-6];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));
+ const cf=(x,a,b)=>{let c=1,d=1-(a+b)*x/(a+1);if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<400;m++){const m2=2*m;let n=m*(b-m)*x/((a+m2-1)*(a+m2));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;n=-(a+m)*(a+b+m)*x/((a+m2)*(a+m2+1));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const e=d*c;h*=e;if(Math.abs(e-1)<1e-12)break}return h};
+ return x<(a+1)/(a+b+2)?bt*cf(x,a,b)/a:1-bt*cf(1-x,b,a)/b}
+const tP=(t,df)=>ibeta(df/(df+t*t),df/2,.5), fP=(f,a,b)=>ibeta(b/(b+a*f),b/2,a/2);
+const tQ=df=>{let l=1,h=20;for(let i=0;i<60;i++){const m=(l+h)/2;tP(m,df)>.05?l=m:h=m}return l};
+const chiP=(x,k)=>{const a=k/2;x/=2;if(x<=0)return 1;let s=1/a,t=s;for(let n=1;n<600;n++){t*=x/(a+n);s+=t;if(t<s*1e-14)break}return Math.max(0,1-s*Math.exp(-x+a*Math.log(x)-lgam(a)))};
+const zP=z=>{z=Math.abs(z);return z>8?0:chiP(z*z,1)};
+function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...r.map((_,j)=>+(i===j))]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];const d=M[c][c];for(let j=0;j<2*n;j++)M[c][j]/=d;for(let r=0;r<n;r++)if(r!==c){const f=M[r][c];if(f)for(let j=0;j<2*n;j++)M[r][j]-=f*M[c][j]}}return M.map(r=>r.slice(n))}
+const cross=(X,w)=>{const k=X[0].length,A=Array.from({length:k},()=>Array(k).fill(0));X.forEach((x,i)=>{const q=w?w[i]:1;for(let a=0;a<k;a++)for(let b=0;b<k;b++)A[a][b]+=q*x[a]*x[b]});return A};
+const mv=(A,v)=>A.map(r=>r.reduce((s,x,i)=>s+x*v[i],0)), XtY=(X,y)=>X[0].map((_,j)=>X.reduce((s,x,i)=>s+x[j]*y[i],0));
+const full=(rows,ks)=>rows.filter(r=>ks.every(k=>ok(r[k])));
+function ols(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]),I=inv(cross(X)),b=mv(I,XtY(X,Y)),n=R.length,df=n-X[0].length;
+ let e=0,t=0;const m=mean(Y);X.forEach((x,i)=>{const f=x.reduce((s,v,j)=>s+v*b[j],0);e+=(Y[i]-f)**2;t+=(Y[i]-m)**2});const se=I.map((r,i)=>Math.sqrt(r[i]*e/df)),q=tQ(df);
+ return{n,b,se,r2:1-e/t,est:b[1],lo:b[1]-q*se[1],hi:b[1]+q*se[1],p:tP(b[1]/se[1],df)}}
+function logit(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]);let b=X[0].map(()=>0),I;
+ for(let it=0;it<30;it++){const m=X.map(x=>1/(1+Math.exp(-x.reduce((s,v,j)=>s+v*b[j],0))));I=inv(cross(X,m.map(p=>p*(1-p))));const st=mv(I,XtY(X,Y.map((v,i)=>v-m[i])));b=b.map((v,i)=>v+st[i]);if(Math.max(...st.map(Math.abs))<1e-9)break}
+ const se=I.map((r,i)=>Math.sqrt(r[i]));return{n:R.length,b,se,est:Math.exp(b[1]),lo:Math.exp(b[1]-1.96*se[1]),hi:Math.exp(b[1]+1.96*se[1]),p:zP(b[1]/se[1])}}
+function ttest(a,b){const n=a.length+b.length-2,s2=((a.length-1)*vr(a)+(b.length-1)*vr(b))/n,se=Math.sqrt(s2*(1/a.length+1/b.length)),d=mean(a)-mean(b),q=tQ(n);return{diff:d,se,lo:d-q*se,hi:d+q*se,t:d/se,p:tP(d/se,n),d:d/Math.sqrt(s2)}}
+const corr=(a,b)=>{const x=mean(a),y=mean(b);let u=0,v=0,w=0;a.forEach((p,i)=>{u+=(p-x)*(b[i]-y);v+=(p-x)**2;w+=(b[i]-y)**2});return u/Math.sqrt(v*w)};
+// ── Drawing ──
+const B='#2563eb',A2='#d97706',G='#6b7280';
+const W=el=>Math.max(280,Math.min(900,$(el).clientWidth||560));
+const svg=(el,w,h,s,label)=>{$(el).innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${s}</svg>`};
+const T=(x,y,s,o='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="12" fill="${G}" ${o}>${s}</text>`;
+const L=(a,b,c,d,o='stroke="#9ca3af"')=>`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" ${o}/>`;
+const R_=(x,y,w,h,o)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" ${o}/>`;
+const C=(x,y,r,o)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" ${o}/>`;
+const ticks=(a,b,n=5)=>{const s=(b-a)/n,p=10**Math.floor(Math.log10(s)),m=[1,2,2.5,5,10].find(k=>k*p>=s-1e-9)*p,o=[];for(let v=Math.ceil(a/m-1e-9)*m;v<=b+1e-9;v+=m)o.push(+v.toFixed(6));return o};
+const xAxis=(sx,a,b,y,w,label,n=5)=>L(sx(a),y,sx(b),y)+ticks(a,b,n).map(v=>L(sx(v),y,sx(v),y+4)+T(sx(v),y+17,String(v).replace('-','−'),'text-anchor="middle"')).join('')+T((sx(a)+sx(b))/2,y+35,label,'text-anchor="middle"');
+const yAxis=(sy,a,b,x,w,label)=>ticks(a,b,4).map(v=>L(x,sy(v),w,sy(v),'stroke="#eef0f3"')+T(x-6,sy(v)+4,v,'text-anchor="end"')).join('')+T(4,13,label);
+const rng=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
+const box=(k,h,t)=>`<div class="interp-box ${k}" style="margin-bottom:0"><div class="interp-verdict">${h}</div><div class="interp-ctx">${t}</div></div>`;
+// ── Terms ──
+const TERMS={demo:['Just like this','Select a dotted word to open its meaning. Select anywhere else to close it.'],gpa:['GPA','Grade point average: course grades averaged on a US scale from 0 to 4, where 4 is the best.'],
+ p:['p-value','If there were truly no difference, how often would chance alone produce one at least this large? Small values make chance a poor explanation. It does not tell you how big or important the difference is.'],
+ ci:['95% interval','A range of plausible values for the true size, given these data. A narrow range means a more certain answer.'],
+ d:["Cohen's d",'The difference measured in standard deviations, so you can compare it across studies. About 0.2 is commonly called small, 0.5 medium and 0.8 large.'],
+ sd:['Standard deviation (SD)','How far values typically are from the average. A larger SD means more spread.'],med0:['Median','The middle value when everyone is lined up in order. Extreme values barely move it.'],mean:['Mean','The ordinary average: add up the values and divide by how many there are.'],
+ half:['Middle half','The range that holds the middle 50% of students. A quarter are below it and a quarter above.'],
+ alpha:["Cronbach's alpha",'How consistently a set of questions goes together, from about 0 to 1. Many researchers look for at least 0.70.'],
+ or:['Odds ratio','Compares the odds of a yes in two groups. 1 means no difference, and above 1 means higher odds.'],eta:['Eta squared','The share of the differences between students that goes with the groups they are in, from 0 to 1.'],
+ F:['F statistic','Compares the differences between groups with the differences inside them. Larger values mean the groups stand further apart.'],chi:['Chi-squared','Measures how far the percentages are from what you would see if the groups were all the same.'],
+ r:['Correlation (r)','How closely two numbers follow a straight line. It runs from −1 through 0 (no line) to 1.'],r2:['r squared','The share of the variation in one variable that a straight line on the other accounts for.'],
+ conf:['Confounder','Something that affects both the thing you are testing and the outcome, so it can create a misleading link.'],med:['Mediator','A step in between: A changes B, and B changes C.'],
+ type:['Variable type','What kind of values a variable holds: yes or no, ordered categories, a number, or just an identifier.'],adj:['Adjusting','Comparing people who are alike on some other variable, so that it cannot explain the difference.']};
+const LT={'p-value':'p','95% interval':'ci',"Cohen's d":'d',SD:'sd',Median:'med0',Mean:'mean','Middle half':'half','Odds ratio':'or','Eta squared':'eta','F statistic':'F','Chi-squared':'chi','Correlation r':'r','r squared':'r2'};
+const tm=(t,k)=>`<button class="term" data-term="${k}">${t}</button>`, lab=l=>LT[l]?tm(l,LT[l]):l;
+const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','status');document.body.append(pop);
+document.addEventListener('click',e=>{const b=e.target.closest('.term');if(!b){pop.hidden=true;return}e.preventDefault();const t=TERMS[b.dataset.term];pop.innerHTML=`<strong>${t[0]}</strong>${t[1]}`;pop.hidden=false;const q=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(12,Math.min(innerWidth-w-12,q.left))+'px';pop.style.top=scrollY+(q.bottom+h+12>innerHeight&&q.top>h+12?q.top-h-8:q.bottom+8)+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.hidden=true});
+
+// ── Task lists ──
+const MEM='statssims-missing1';let prog={},had=false;try{prog=JSON.parse(localStorage.getItem(MEM)||'{}')||{};had=Object.keys(prog).length>0}catch(e){}
+const doneT=i=>TASKS[i].s.every(q=>prog[i+q[0]]);
+function task(i){const t=TASKS[i],n=t.s.filter(q=>prog[i+q[0]]).length;$('task'+i).innerHTML=`<div class="panel-header" style="margin-bottom:0"><h3>Your Task: ${t.t}</h3><span class="panel-badge">${n} of ${t.s.length} done</span></div><p class="why">${t.w}</p><ul class="steps">${t.s.map(q=>{const o=prog[i+q[0]];return `<li><button data-to="${q[2]}" class="${o?'ok':''}"><i aria-hidden="true">${o?'✓':''}</i><span>${q[1].replace(/<button[^>]*>|<\/button>/g,'')}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${o?' (done)':''}</span></span></button></li>`}).join('')}</ul>${n===t.s.length&&i===TASKS.length-1?`<div class="take">${box('very-sig','Finished',t.k)}</div>`:''}`;
+ const b=$('tabs').children[i];if(b)b.textContent=names[i]+(n===t.s.length?' ✓':'');foot(i)}
+function tick(i,k){if(prog[i+k]||!TASKS[i].s.some(q=>q[0]===k))return;prog[i+k]=1;try{localStorage.setItem(MEM,JSON.stringify(prog))}catch(e){}task(i)}
+function foot(i){if(doneT(i)){const n=document.querySelector(`[data-t="${i}"] .next`);if(n){let d=n.previousElementSibling;if(!d||!d.classList.contains('take2')){d=document.createElement('div');d.className='take2';d.style.marginBottom='12px';n.before(d)}d.innerHTML=box('very-sig','Task complete. What to take with you',TASKS[i].k)}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const c=$(b.dataset.to).closest('.card')||$(b.dataset.to);c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600)});
+
+// ── Multiple choice ──
+function mcq(el,q,opts,row,win){const h=$(el);h.innerHTML=`<div class="q">${q}</div><div class="opts${row?' row':''}">${opts.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+ h.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=opts[b.dataset.i];h.querySelectorAll('.opts button').forEach(x=>x.classList.remove('wrong','right'));b.classList.add(o[1]?'right':'wrong');h.querySelector('.fb').innerHTML=box(o[1]?'sig':'marginal',o[1]?'Yes':'Not quite',o[2]);if(o[1]&&win)win()}}
+
+
+// ── Tabs ──
+let tab=0;const draw=[];
+function go(i){tab=i;document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==i);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-current',j===i?'step':'false')});const tb=$('tabs').children[i];$('tabs').scrollLeft=tb.offsetLeft-60;draw[i]()}
+function boot(){
+ $('tabs').innerHTML=names.map((n,i)=>`<button class="tab-btn${i?'':' active'}" data-go="${i}">${n}</button>`).join('')+'<span class="tab-hint">Work from left to right.</span>';
+ $('wipe').onclick=()=>{prog={};try{localStorage.removeItem(MEM)}catch(e){}TASKS.forEach((_,i)=>task(i));document.querySelectorAll('.take2').forEach(d=>d.remove())};
+ TASKS.forEach((_,i)=>task(i));if(had)$('task0').insertAdjacentHTML('beforebegin','<p class="lead">Welcome back. Your ticks were kept, but the activities start fresh.</p>');go(0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(+b.dataset.go);if(b.classList.contains('next'))$('tabs').scrollIntoView()}});
+[['btnGuide','guideSection'],['btnRef','refCard']].forEach(([b,s])=>$(b).onclick=()=>{const o=$(s).classList.toggle('open');$(b).setAttribute('aria-expanded',o);if(b==='btnGuide')$(b).innerHTML=(o?'▲':'▼')+' Quick-Start Guide';if(o&&b==='btnRef')$(s).scrollIntoView({block:'start'})});
+document.querySelectorAll('[data-sim]').forEach(a=>{const id=a.dataset.sim;a.href=id+'.html';a.onclick=e=>{if(window.parent!==window){e.preventDefault();window.parent.postMessage({type:'statssims-open',id},'*')}}});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>draw[tab](),120)});
+
+// ── Small helpers ──
+const val=id=>+$(id).value, OR='#d97706', RED='#dc2626', GN='#16a34a';
+const rn=(r=Math.random)=>Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());
+function sl(id,fmt,fn){const e=$(id),s=()=>{$(id+'V').textContent=fmt(+e.value)};e.addEventListener('input',()=>{s();if(fn)fn()});s();return s}
+const key=a=>'<div class="key">'+a.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')+'</div>';
+const M=(l,v)=>`<div class="metric"><div class="metric-label">${lab(l)}</div><div class="metric-value">${v}</div></div>`;
+const Ms=a=>`<div class="metric-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${a.map(q=>M(...q)).join('')}</div>`;
+function pick(el,opts,fn,cur=0){const h=$(el);h.classList.add('seg4');h.innerHTML=opts.map((o,i)=>`<button type="button" data-i="${i}" class="${i===cur?'on':''}" aria-pressed="${i===cur}">${o}</button>`).join('');h.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(+b.dataset.i);fn(+b.dataset.i)};const set=i=>h.querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-pressed',j===i)});return set}
+const tQa=(df,a)=>{let l=0,h=200;for(let i=0;i<80;i++){const m=(l+h)/2;tP(m,df)>a?l=m:h=m}return l};
+const poly=(p,o)=>`<path d="${p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')}" fill="none" ${o}/>`;
+const bold='font-weight="700" style="fill:#1f2937"';
+
+const names=['1. Who Is Missing?', '2. Fill the Gaps', '3. Put Them to the Test'];
+
+Object.assign(TERMS,{mech:['Why data are missing','By chance, for a reason you measured, or because of the missing answer itself. Each calls for a different response.'],imp:['Imputation','Filling in a missing value with a reasonable substitute.'],mi:['Multiple imputation','Fill the gaps many times with plausible values, analyze each version, and combine the results.'],cov:['Interval success rate','How often a 95% interval includes the true value. It should be about 95%.']});
+const TASKS=[
+ {t:'See why the reason matters',w:'The same number of blanks can be harmless or damaging. Compare three reasons for a missing income.',s:[['ch','Look at gaps that happen by chance. How far off is the average?','me'],['kn','Switch to gaps related to experience.','me'],['an','Switch to gaps related to income itself.','me'],['q','Answer the question about how to tell the reasons apart.','q1']],k:'Gaps by chance cost you precision. The other two shift the answer, and only one of those can be repaired with the data you have.'},
+ {t:'Try to repair the data',w:'Start with gaps related to experience, which you know for everyone. Compare what each fix does to the picture.',s:[['mean','Fill with the average. What happens to the shape of the data?','fi'],['one','Predict once from experience. Why do the filled dots look too neat?','fi'],['mi','Predict many times. How does the interval change?','fi'],['q','Answer the question about filling with the average.','q2']],k:'A filled-in value is a guess. An honest method keeps track of how uncertain the guess is.'},
+ {t:'Compare the fixes fairly',w:'One dataset can flatter a bad method. Repeat each combination 300 times and see which ones you can rely on.',s:[['avg','Run the studies for average income.','run'],['sl','Now look at the slope. Which method does better than before?','es'],['q','Answer the question about what no method can fix.','q3']],k:'Multiple imputation works when you have measured what drives the gaps. When the answer itself drives them, say so and show how much it could matter.'}];
+const ME=[['By chance','Every income has the same chance of being blank.'],['Related to experience','More experienced workers skip the question more often. You know everyone\'s experience.'],['Related to income','High earners skip the question more often, even among workers with the same experience.']],N=200;
+function mk(){return Array.from({length:N},()=>{const x=40*Math.random();return{x,y:30+.8*x+11*rn(),u:Math.random()}})}
+function miss(d,m,f){const z=d.map(q=>m===0?0:m===1?1.7*(q.x-20)/11.55:1.9*(q.y-46)/14.4);let l=-12,h=12;for(let i=0;i<40;i++){const c=(l+h)/2;mean(z.map(v=>1/(1+Math.exp(-c-v))))<f?l=c:h=c}return d.map((q,i)=>q.u<1/(1+Math.exp(-l-z[i])))}
+const TM=46,TS=.8,t198=tQ(198);
+const fitL=(x,y)=>{const n=x.length,a=mean(x),b=mean(y);let u=0,v=0;for(let i=0;i<n;i++){u+=(x[i]-a)*(y[i]-b);v+=(x[i]-a)**2}const s=u/v;let e=0;for(let i=0;i<n;i++)e+=(y[i]-b-s*(x[i]-a))**2;return{s,mx:a,my:b,sxx:v,e,n,s2:e/(n-2)}};
+const qc={},tq=d=>{const k=Math.max(3,Math.round(d));return k>400?1.966:qc[k]||(qc[k]=tQ(k))};
+const sum1=(x,y)=>{const f=fitL(x,y),n=x.length;return{m:f.my,vm:vr(y)/n,s:f.s,vs:f.s2/f.sxx,n}};
+function fix(d,ms,k,MM=20){const ox=[],oy=[];d.forEach((q,i)=>{if(!ms[i]){ox.push(q.x);oy.push(q.y)}});const f=fitL(ox,oy),X=d.map(q=>q.x),done=(r,df1,df2,fill)=>({m:r.m,ml:r.m-tq(df1)*Math.sqrt(r.vm),mh:r.m+tq(df1)*Math.sqrt(r.vm),s:r.s,sl:r.s-tq(df2)*Math.sqrt(r.vs),sh:r.s+tq(df2)*Math.sqrt(r.vs),fill});
+ if(k===0){const r=sum1(ox,oy);return done(r,r.n-1,r.n-2,null)}
+ if(k===1||k===2){const fl=d.map((q,i)=>ms[i]?(k===1?f.my:f.my+f.s*(q.x-f.mx)):q.y),r=sum1(X,fl);return done(r,N-1,N-2,fl)}
+ const R=[];let first=null;for(let j=0;j<MM;j++){const v=f.n-2,c=v*(1-2/(9*v)+rn()*Math.sqrt(2/(9*v)))**3,sg=Math.sqrt(f.e/c),b=f.s+sg*rn()/Math.sqrt(f.sxx),a=f.my+sg*rn()/Math.sqrt(f.n),fl=d.map((q,i)=>ms[i]?a+b*(q.x-f.mx)+sg*rn():q.y);if(!j)first=fl;R.push(sum1(X,fl))}
+ const cb=(e,vv)=>{const q=mean(R.map(r=>r[e])),u=mean(R.map(r=>r[vv])),bb=vr(R.map(r=>r[e])),t=u+(1+1/MM)*bb,l=(1+1/MM)*bb/t,o=(MM-1)/(l*l),dc=N-1,obs=(dc+1)/(dc+3)*dc*(1-l);return[q,t,1/(1/o+1/obs)]};const A=cb('m','vm'),S=cb('s','vs');return{m:A[0],ml:A[0]-tq(A[2])*Math.sqrt(A[1]),mh:A[0]+tq(A[2])*Math.sqrt(A[1]),s:S[0],sl:S[0]-tq(S[2])*Math.sqrt(S[1]),sh:S[0]+tq(S[2])*Math.sqrt(S[1]),fill:first}}
+let d0=mk(),m1=0;const sax=(w,h)=>{const sx=v=>44+v/40*(w-58),sy=v=>h-48-v/110*(h-74);return{sx,sy,g:yAxis(sy,0,110,44,w-14,'Income, $1,000s')+xAxis(sx,0,40,h-48,w,'Years of experience')}};const cy=v=>Math.max(0,Math.min(110,v));
+function t1(){const ms=miss(d0,m1,val('fr')/100),w=W('sc'),{sx,sy,g}=sax(w,330),al=mean(d0.map(q=>q.y)),ob=mean(d0.filter((q,i)=>!ms[i]).map(q=>q.y)),h=$('hid').checked;
+ svg('sc',w,330,g+d0.map((q,i)=>ms[i]?(h?C(sx(q.x),sy(cy(q.y)),4.5,`fill="#fff" stroke="${RED}" stroke-width="1.8"`):L(sx(q.x),282,sx(q.x),274,`stroke="${RED}" stroke-width="2"`)):C(sx(q.x),sy(cy(q.y)),4.5,`fill="${B}" fill-opacity=".6"`)).join('')+L(44,sy(ob),w-14,sy(ob),`stroke="${B}" stroke-width="2.5"`)+L(44,sy(al),w-14,sy(al),'stroke="#1f2937" stroke-width="2.5" stroke-dasharray="6 4"'),'Income by experience');
+ $('sk').innerHTML=key([[B,'Reported'],[RED,h?'Missing (hollow)':'Missing (marks at the bottom)'],['#1f2937','Average of everyone (dashed)']]);const k=ms.filter(Boolean).length;$('sb').textContent=`${k} of ${N} missing`;$('med').textContent=ME[m1][1];
+ const dx=mean(d0.filter((q,i)=>ms[i]).map(q=>q.x))-mean(d0.filter((q,i)=>!ms[i]).map(q=>q.x));$('sm').innerHTML=Ms([['Average, those who answered','$'+nf(ob,1)+'k'],['Average, everyone','$'+nf(al,1)+'k'],['Experience gap, missing vs. answered',`${dx>=0?'+':''}${nf(dx,1)} years`]]);
+ $('sfb').innerHTML=m1===0?box('sig',`Off by $${nf(Math.abs(ob-al),1)}k, by luck`,'The people who answered are like the people who did not. You lose some precision, but the result does not lean one way.'):box('marginal',`Too low by $${nf(al-ob,1)}k`,m1===1?'Experienced workers earn more and answered less, so the average drops. You can see the gap in experience, which gives you a way to fix it.':'High earners answered less. Missing workers also have more experience, so part of the problem is visible. The rest is hidden inside the answers you never got.')}
+const setA=pick('me',ME.map(q=>q[0]),i=>{m1=i;tick(0,['ch','kn','an'][i]);t1()});sl('fr',v=>v+'%',t1);$('nd').onclick=()=>{d0=mk();if(!m1)tick(0,'ch');t1()};$('hid').onchange=t1;draw[0]=t1;
+mcq('q1','In real data, the missing workers have more experience than the others. What does that prove?',[['The gaps are related to experience only, so you can repair them',0,'They are related to experience. But income itself may also play a part, and you cannot check that without the missing incomes.'],['The gaps did not happen purely by chance',1,'That much you can see. Whether income also matters is a judgment about how people behave.'],['The data are useless',0,'You know something useful: comparing workers with similar experience will help.']],0,()=>tick(0,'q'));
+const FI=[['Drop','Leave out anyone with a blank.'],['Fill with the average','Give every blank the average of the reported incomes.'],['Predict once','Fill each blank with the income you would expect from that person\'s experience.'],['Predict many times','Fill each blank with a plausible income, luck included. Do it 20 times and combine the results.']];let fi=0,m2=1,d2=mk();
+function t2(){const ms=miss(d2,m2,.4),r=fix(d2,ms,fi),w=W('fx'),{sx,sy,g}=sax(w,310),al=mean(d2.map(q=>q.y)),fl=fitL(d2.map(q=>q.x),d2.map(q=>q.y));
+ svg('fx',w,310,g+d2.map((q,i)=>ms[i]?'':C(sx(q.x),sy(cy(q.y)),4,`fill="${B}" fill-opacity=".5"`)).join('')+(r.fill?d2.map((q,i)=>ms[i]?C(sx(q.x),sy(cy(r.fill[i])),4.5,`fill="${OR}" fill-opacity=".85"`):'').join(''):''),'Data after the fix');$('fk').innerHTML=key([[B,'Reported'],...(r.fill?[[OR,fi===3?'Filled in (one of 20 versions)':'Filled in']]:[])]);$('fb1').textContent=FI[fi][0];$('fid').textContent=FI[fi][1];
+ const A=[0,1,2,3].map(k=>k===fi?r:fix(d2,ms,k)),w2=W('cmp'),lw=w2<520?0:170,rh=lw?38:52,lo=Math.min(al,...A.map(q=>q.ml))-1,hi=Math.max(al,...A.map(q=>q.mh))+1,sx2=v=>lw+12+(v-lo)/(hi-lo)*(w2-lw-26);
+ svg('cmp',w2,4*rh+56,R_(0,fi*rh+2,w2,rh-4,'rx="6" fill="#eff6ff"')+L(sx2(al),0,sx2(al),4*rh+4,'stroke="#16a34a" stroke-width="3"')+A.map((q,i)=>{const y=i*rh+(lw?rh/2:36),c=i===fi?B:'#9ca3af';return T(8,lw?y+4:i*rh+18,FI[i][0],i===fi?bold:'')+L(sx2(q.ml),y,sx2(q.mh),y,`stroke="${c}" stroke-width="4"`)+C(sx2(q.m),y,6,`fill="${c}"`)}).join('')+xAxis(sx2,lo,hi,4*rh+8,w2,'Average income, $1,000s (green line = all 200 workers)'),'Average income by method');
+ const s0=sd(d2.map(q=>q.y)),cs=r.fill?sd(r.fill):sd(d2.filter((q,i)=>!ms[i]).map(q=>q.y));$('ft').innerHTML=`<thead><tr><th></th><th>After the fix</th><th>Everyone</th></tr></thead><tbody><tr><td>Average, $1,000s</td><td>${nf(r.m,1)}</td><td>${nf(al,1)}</td></tr><tr><td>Spread (${tm('SD','sd')})</td><td>${nf(cs,1)}</td><td>${nf(s0,1)}</td></tr><tr><td>Gain per year, $1,000s</td><td>${nf(r.s)}</td><td>${nf(fl.s)}</td></tr><tr><td>Width of 95% interval for the average</td><td>${nf(r.mh-r.ml,1)}</td><td>${nf(2*t198*s0/Math.sqrt(N),1)}</td></tr></tbody>`;
+ $('ffb').innerHTML=[box('not-sig','Fewer people, and maybe the wrong ones','The interval is wider because you lost data. If the gaps are not by chance, it may also be centered on the wrong value.'),box('marginal','This makes the data look better than they are','The filled dots form a flat line. The spread shrinks, the relationship weakens, and the interval becomes too narrow. The average does not move at all.'),box('not-sig','Closer, but too confident','The average uses what you know about experience. But the filled values sit exactly on a line, as if you knew them. You do not.'),box(m2===2?'marginal':'sig','Guesses that admit they are guesses',m2===2?'The filled dots look realistic, and the average improves. It can still be off, because the reason for the gaps is income itself.':'The filled dots scatter like real workers, and the interval includes the uncertainty of guessing.')][fi]}
+pick('fi',FI.map(q=>q[0]),i=>{fi=i;tick(1,['x','mean','one','mi'][i]);t2()});pick('me2',ME.map(q=>q[0]),i=>{m2=i;t2()},1);draw[1]=t2;
+mcq('q2','A colleague fills every blank with the average, "so that we keep all 200 people." What is the problem?',[['None. The sample stays large',0,'The computer now believes it has 200 real answers. Your interval will be too narrow.'],['It invents certainty and flattens relationships',1,'Every filled person earns exactly the average whatever their experience. The spread and the slope both shrink.'],['It changes the average',0,'It leaves the average of the reported values exactly as it was, including any error in it.']],0,()=>tick(1,'q'));
+let rs=null,es=0;function run(){const f=val('fr3')/100,o={};for(let m=0;m<3;m++){const a=FI.map(()=>({m:0,cm:0,s:0,cs:0}));for(let i=0;i<300;i++){const d=mk(),ms=miss(d,m,f);for(let k=0;k<4;k++){const r=fix(d,ms,k,10);a[k].m+=(r.m-TM)/300;a[k].cm+=(r.ml<=TM&&TM<=r.mh)/300;a[k].s+=(r.s-TS)/300;a[k].cs+=(r.sl<=TS&&TS<=r.sh)/300}}o[m]=a}rs=o}
+function t3(){if(!rs)run();const e=es?'s':'m',c=es?'cs':'cm',big=es?.06:.8;$('tb').textContent=es?'gain per year':'average income';$('tt').innerHTML='<thead><tr><th>Method</th>'+ME.map(q=>`<th>${q[0]}</th>`).join('')+'</tr></thead><tbody>'+FI.map((q,k)=>`<tr><td><strong>${q[0]}</strong></td>`+[0,1,2].map(m=>{const a=rs[m][k],ok=a[c]>=.915;return `<td style="background:${ok?'#ecfdf5':'#fef2f2'}"><strong style="color:${Math.abs(a[e])<big?'#166534':'#b91c1c'}">${a[e]>=0?'+':''}${nf(a[e],es?2:1)}</strong> off<br><span style="color:${ok?'#166534':'#b91c1c'}">${Math.round(100*a[c])}% of intervals right</span></td>`}).join('')+'</tr>').join('')+'</tbody>';
+ $('tfb').innerHTML=es?box('not-sig','For the slope, dropping cases does better than you might expect','When the gaps depend only on experience, the workers who remain still show the right gain per year. Filling with the average is the one to avoid.'):box('not-sig','Read the columns one at a time','By chance: dropping is fine. Related to experience: predicting many times recovers both the average and an honest interval. Related to income: nothing here is fully right.')}
+pick('es',['The average income','The gain per year of experience'],i=>{es=i;if(i)tick(2,'sl');t3()});sl('fr3',v=>v+'%');$('run').onclick=()=>{run();if(!es)tick(2,'avg');t3()};draw[2]=t3;
+mcq('q3','You suspect that high earners refused to answer. You use multiple imputation based on experience. What should you say in your report?',[['That the missing data problem is solved',0,'The method assumes that experience explains the gaps. You suspect that it does not.'],['That the average may still be too low, and by how much it could be off',1,'Try a few assumptions, such as "missing workers earn 10% more than predicted," and show how the answer changes.'],['Nothing. Readers would only be confused',0,'Readers need to know what your answer depends on.']],0,()=>tick(2,'q'));
+
+boot();
+</script>
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026. All rights reserved.</p>
+</body>
+</html>

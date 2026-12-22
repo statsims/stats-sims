@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<!-- (c) 2026. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interaction Explorer</title>
+<style>
+
+:root {
+  --bg:#f6f7f9; --card:#ffffff; --border:#d9dde3;
+  --text:#1f2937; --muted:#6b7280; --soft:#f3f4f6;
+  --blue:#2563eb; --red:#dc2626; --green:#16a34a;
+  --amber:#d97706; --gray:#9ca3af;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);padding:20px;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+
+/* Tab bar */
+.tab-bar{display:flex;align-items:center;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab-btn{padding:10px 18px;border:none;border-bottom:2px solid transparent;background:none;font-family:Arial,sans-serif;font-size:.85rem;font-weight:700;color:var(--muted);cursor:pointer;margin-bottom:-2px;white-space:nowrap}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-hint{font-size:.76rem;color:var(--gray);font-style:italic;margin-left:auto;padding-right:6px}
+
+/* Header */
+.intro-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.intro-title{flex:1 1 400px}
+.intro-title h2{margin:0 0 5px;font-size:1.2rem}
+.intro-subtitle{font-size:.9rem;color:var(--muted);margin:0;line-height:1.5}
+.header-btns{display:flex;flex-direction:column;gap:8px;flex-shrink:0;margin-top:2px}
+
+/* Concept strip */
+.concept-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.concept-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft)}
+.concept-label{font-weight:700;font-size:.84rem;color:var(--text)}
+.concept-desc{font-size:.76rem;color:var(--muted);margin-top:4px;line-height:1.4}
+
+/* Guide */
+.guide-section{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+.guide-section.open{display:block}
+.guide-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.guide-col h4{margin:0 0 7px;font-size:.9rem;color:var(--text)}
+.guide-col ul{padding-left:18px;margin:0}
+.guide-col li{font-size:.83rem;color:var(--muted);line-height:1.5;margin-bottom:3px}
+.guide-col li strong{color:var(--text)}
+
+/* Buttons */
+button{padding:8px 13px;border:1px solid #bfc6d1;border-radius:10px;background:white;cursor:pointer;font-family:Arial,sans-serif;font-size:.84rem;color:var(--text);transition:background .15s}
+button:hover{background:#f8fafc}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:white}
+.btn-primary:hover{background:#1d4ed8}
+
+/* Layouts */
+.two-panel{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.sc-tab-grid{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+
+/* Scenario cards */
+.sc-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft);cursor:pointer;transition:all .15s}
+.sc-card:hover{border-color:var(--blue);background:#eff6ff}
+.sc-card.active{border-color:var(--blue);background:#eff6ff}
+.sc-name{font-weight:700;font-size:.88rem;margin-bottom:4px}
+.sc-desc{font-size:.78rem;color:var(--muted);line-height:1.4}
+
+/* Controls */
+.control-box{background:var(--soft);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px}
+.control-title{font-size:.82rem;font-weight:700;display:block;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-family:Arial,sans-serif;font-size:.84rem;background:white}
+.val-display{font-size:.8rem;color:var(--muted);margin-top:3px}
+
+/* Panel header */
+.panel-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.panel-header h3{margin:0;font-size:1rem}
+.panel-badge{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--soft);color:var(--muted)}
+
+/* What-to-watch */
+.wtw{margin:0 0 10px;padding:9px 11px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;font-size:.82rem;color:#075985;line-height:1.45}
+.wtw strong{color:#0c4a6e}
+
+/* Metrics */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric{border:1px solid var(--border);background:var(--soft);border-radius:8px;padding:8px 10px}
+.metric-label{font-size:.72rem;color:var(--muted)}
+.metric-value{font-weight:700;font-size:.95rem;font-family:ui-monospace,monospace;margin-top:1px}
+
+/* Interpretation */
+.interp-box{padding:12px 14px;border:1px solid;border-left:5px solid;border-radius:10px;transition:all .35s;margin-bottom:10px}
+.interp-box.pending{background:#eff6ff;border-color:#c7d2fe;border-left-color:var(--blue)}
+.interp-box.not-sig{background:var(--soft);border-color:var(--border);border-left-color:var(--gray)}
+.interp-box.marginal{background:#fff7ed;border-color:#fdba74;border-left-color:var(--amber)}
+.interp-box.sig{background:#ecfdf5;border-color:#86efac;border-left-color:var(--green)}
+.interp-box.very-sig{background:#f0fdf4;border-color:#4ade80;border-left-color:#15803d}
+.interp-verdict{font-weight:700;margin-bottom:4px}
+.interp-ctx{font-size:.84rem;color:var(--muted)}
+
+/* Null value prominent control */
+.null-hero{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.null-hero-label{font-size:.82rem;font-weight:700;color:var(--text);display:block;margin-bottom:4px}
+.null-hero-val{font-size:1.5rem;font-weight:700;font-family:ui-monospace,monospace;margin:6px 0;text-align:center;padding:6px;border-radius:8px;transition:color .3s,background .3s}
+.null-hero-val.excludes{color:#15803d;background:#f0fdf4}
+.null-hero-val.includes{color:#b91c1c;background:#fef2f2}
+.null-hero-sub{font-size:.74rem;color:var(--muted);text-align:center;margin-top:4px}
+.null-preset-row{display:flex;gap:6px;margin-top:8px}
+.null-preset-row button{flex:1;font-size:.78rem;padding:5px 8px}
+
+/* SVG charts */
+.chart-wrap svg{width:100%;display:block}
+
+/* Help / reference */
+.help-card{display:none}
+.help-card.open{display:block}
+.help-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.help-section{margin-bottom:18px}
+.help-section h4{margin:0 0 6px;font-size:.93rem;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:4px}
+.help-section p,.help-section li{font-size:.86rem;color:var(--muted);line-height:1.5;margin:4px 0}
+.help-section ul{padding-left:18px;margin:6px 0}
+.help-section li strong{color:var(--text)}
+.formula-box{background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-family:ui-monospace,monospace;font-size:.82rem;color:var(--text);margin:6px 0;line-height:1.7}
+
+@media(max-width:900px){
+  .two-panel,.sc-tab-grid,.guide-cols,.scenario-grid,.help-2col,.concept-row,.metric-grid{grid-template-columns:1fr}
+}
+@media(max-width:800px){.tab-hint{display:none}.tab-bar{flex-wrap:wrap}}
+/* Lab additions */
+h3{font-size:1rem}
+.lead{font-size:.84rem;color:var(--muted);margin:4px 0 10px}
+.step-row{display:flex;gap:8px;flex-wrap:wrap}
+.step-row button{flex:1 1 120px}
+.q{font-weight:700;font-size:.9rem;margin-bottom:8px}
+.opts{display:grid;gap:7px}
+.opts.row{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.opts button{text-align:left}
+.opts.row button{text-align:center}
+.opts button.right{background:#ecfdf5;border-color:#16a34a;color:#14532d}
+.opts button.wrong{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.fb{margin-top:10px}
+.fb:empty{display:none}
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+table{border-collapse:collapse;font-size:.8rem;width:100%}
+th,td{padding:6px 9px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th{background:var(--soft);text-align:left;font-weight:700}
+tr:last-child td{border-bottom:0}
+.grid-t th{padding:0}
+.grid-t th button{border:0;border-radius:0;background:none;width:100%;font-size:.78rem;font-weight:700;padding:8px 9px;text-align:right;color:var(--blue)}
+.grid-t th button.on{background:#dbeafe}
+.grid-t td.on{background:#eff6ff}
+.grid-t td.na{color:var(--gray);font-style:italic}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:.84rem;padding:5px 0;cursor:pointer}
+.ck input{margin-top:3px;accent-color:var(--blue);flex:none}
+.two-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=number]{width:100%;padding:7px 8px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:.88rem;background:#fff}
+textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.88rem;resize:vertical}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.see{font-size:.8rem;margin-top:10px;color:var(--muted)}
+.see a{color:var(--blue)}
+.log{font-size:.8rem;color:var(--muted);padding-left:18px;margin-top:6px}
+.log li{margin-bottom:2px}
+[hidden]{display:none!important}
+.task{border-color:#bfdbfe}
+.task h3{margin-bottom:3px}
+.task .why{font-size:.88rem;color:var(--text);margin-bottom:10px;max-width:90ch}
+.steps{list-style:none;display:grid;gap:6px}
+.steps button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border-color:var(--border);line-height:1.45}
+.steps i{flex:none;width:20px;height:20px;border:2px solid #9ca3af;border-radius:50%;font-style:normal;font-size:12px;line-height:16px;text-align:center;color:#fff;font-weight:700}
+.steps .ok{background:#f0fdf4;border-color:#bbf7d0}
+.steps .ok i{background:var(--green);border-color:var(--green)}
+.steps small{display:block;color:var(--muted);font-size:.78rem}
+.take{margin-top:10px}
+.part{font-size:1rem;margin:4px 0 10px}
+.term{border:0;border-bottom:1.5px dotted var(--blue);border-radius:0;background:none;padding:0;font:inherit;color:inherit;display:inline;text-align:inherit}
+.term:hover{background:#eff6ff}
+#pop{position:absolute;z-index:30;width:min(320px,calc(100vw - 24px));background:#1f2937;color:#fff;border-radius:10px;padding:12px 14px;font-size:.84rem;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#pop strong{display:block;margin-bottom:2px}
+.flash{outline:3px solid #93c5fd;outline-offset:2px}
+.chips{display:grid;gap:7px}
+.chips button{text-align:left}
+.chips button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.chips button.ok::after{content:' \2713';color:var(--green);font-weight:700}
+.ex td,.ex th{white-space:normal}
+.good{padding-left:18px;font-size:.84rem;color:var(--muted)}
+.good strong{color:var(--text)}
+button:disabled{opacity:.5;cursor:default}
+.opts button.right:disabled,.opts button.on:disabled{opacity:1}
+.tab-btn{margin-bottom:0;border-radius:0}
+.tab-btn:focus-visible{outline-offset:-3px}
+#flagged td{text-align:left}
+.next{margin-top:2px;margin-bottom:16px;width:100%}
+.dim{opacity:.55}
+svg text{font-family:Arial,sans-serif}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tab-bar{overflow-x:auto;overflow-y:hidden}
+.two-panel>*,.guide-cols>*{min-width:0}
+@media(max-width:900px){.metric-grid{grid-template-columns:1fr 1fr}.header-btns{flex-direction:row}.ctl-first>*:last-child{order:-1}}
+@media(max-width:800px){.tab-bar{flex-wrap:nowrap}.tab-btn{padding:10px 12px}body{padding:12px}}
+
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--muted);margin-top:8px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.seg4{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px}
+.seg4 button.on,.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.tall td{text-align:left;white-space:normal}
+canvas{display:block;width:100%}
+.metric-grid+button,.metric-grid+.ck{margin-top:10px}
+div:has(>.metric-grid)+button{margin-top:10px}
+.stack>*+*{margin-top:10px}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+  <div class="intro-header">
+    <div class="intro-title"><h2>Interaction Explorer</h2><p class="intro-subtitle">Does coaching help students score higher? Sometimes the honest answer is "it depends on how much they practice." An interaction is how statistics says <strong>it depends</strong>.</p></div>
+    <div class="header-btns"><button id="btnGuide" aria-expanded="false">&#9660; Quick-Start Guide</button><button id="btnRef" aria-expanded="false">&#128218; Full Reference</button></div>
+  </div>
+  <div class="concept-row"><div class="concept-card"><div class="concept-label">The Setup</div><div class="concept-desc">Students practice for 0 to 10 hours. Some also get a coach. We want to know what coaching adds to their test score.</div></div><div class="concept-card"><div class="concept-label">The Idea</div><div class="concept-desc">If the two lines are parallel, coaching adds the same amount to everyone. If they are not, there is an <button class="term" data-term="int">interaction</button>.</div></div><div class="concept-card"><div class="concept-label">If a Word Is New</div><div class="concept-desc">Select any word with a <button class="term" data-term="demo">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</div></div></div>
+  <div class="guide-section" id="guideSection"><div class="guide-cols"><div class="guide-col"><h4>Start Here</h4><ul><li>Follow the task list at the top of each tab. Select a step to jump to it.</li><li>You can move between tabs at any time.</li><li>Nothing is scored or sent anywhere. Your ticks are remembered in this browser only. <button id="wipe" style="padding:3px 9px;font-size:.78rem">Clear them</button></li></ul></div><div class="guide-col"><h4>What You Will Do</h4><ul><li><strong>Tilt</strong> two lines and see what the gap between them means.</li><li><strong>Fit</strong> a model with and without the interaction.</li><li><strong>Avoid</strong> the most common mistake in reading one.</li></ul></div><div class="guide-col"><h4>Keep in Mind</h4><ul><li>When there is an interaction, no single number describes the effect of coaching.</li><li>Interactions need far more people to detect than simple differences.</li></ul></div></div></div>
+</div>
+<div class="tab-bar" id="tabs"></div>
+<div class="tab-content" data-t="0">
+<div class="card task" id="task0"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Score by Hours of Practice</h3><span class="panel-badge" id="lb"></span></div><p class="wtw"><strong>What to look for:</strong> the green bar is what coaching adds at the hours you choose. Does its length change as you move along?</p><div class="chart-wrap" id="lines"></div><div id="lk"></div><div class="fb" id="lfb" aria-live="polite"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Shape the Lines</h3></div><div class="control-box"><label class="control-title" for="s0">Points per hour, no coach</label><input type="range" id="s0" min="0" max="6" step="0.5" value="3"><div class="val-display" id="s0V"></div></div><div class="control-box"><label class="control-title" for="s1">Points per hour, with a coach</label><input type="range" id="s1" min="0" max="6" step="0.5" value="3"><div class="val-display" id="s1V"></div></div><div class="control-box"><label class="control-title" for="g0">Head start from coaching, at 0 hours</label><input type="range" id="g0" min="-15" max="25" step="1" value="10"><div class="val-display" id="g0V"></div></div><div class="control-box"><label class="control-title" for="hr">Look at students who practice</label><input type="range" id="hr" min="0" max="10" step="0.5" value="5"><div class="val-display" id="hrV"></div></div><div id="lm"></div></div>
+<div class="card"><div id="q1"></div></div></div></div>
+<button class="btn-primary next" data-go="1">Next: Fit the Model</button>
+</div>
+<div class="tab-content" data-t="1" hidden>
+<div class="card task" id="task1"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Data and Fitted Lines</h3><span class="panel-badge" id="fb1"></span></div><p class="wtw"><strong>What to look for:</strong> the simple model forces the lines to be parallel. Does it miss the points in a pattern?</p><div class="chart-wrap" id="fit"></div><div id="fk"></div></div>
+<div class="card"><div class="panel-header"><h3>What the Model Says</h3></div><div class="scroll"><table class="tall" id="ft"></table></div><div class="fb" id="ffb"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><span class="control-title">What is true</span><div id="sc"></div></div><div class="control-box"><label class="control-title" for="n">Students in each group</label><input type="range" id="n" min="10" max="200" step="10" value="60"><div class="val-display" id="nV"></div></div><button type="button" id="nd" class="btn-primary" style="width:100%;margin-bottom:10px">Draw new data</button><label class="ck"><input type="checkbox" id="ix" ><span>Let each group have its own slope (add the interaction)</span></label><label class="ck"><input type="checkbox" id="ce" ><span>Measure hours from the average instead of from zero</span></label></div>
+<div class="card"><div id="q2"></div></div></div></div>
+<button class="btn-primary next" data-go="2">Next: Avoid the Trap</button>
+</div>
+<div class="tab-content" data-t="2" hidden>
+<div class="card task" id="task2"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Two Groups, One Question</h3></div><p class="wtw"><strong>What to look for:</strong> in this lab the program helps both groups <em>equally</em>. Even so, one result is often significant while the other is not.</p><div class="chart-wrap" id="trap"></div><div class="fb" id="tfb" aria-live="polite"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><label class="control-title" for="tn">People per group in each study</label><input type="range" id="tn" min="20" max="300" step="10" value="65"><div class="val-display" id="tnV"></div></div><div class="control-box"><label class="control-title" for="te">True effect in both groups</label><input type="range" id="te" min="0" max="0.8" step="0.05" value="0.5"><div class="val-display" id="teV"></div></div><button type="button" id="t1" class="btn-primary" style="width:100%;margin-bottom:10px">Run one study</button><button type="button" id="t5" class="" style="width:100%;margin-bottom:10px">Run 1,000 studies</button><div id="tm"></div></div>
+<div class="card"><div id="q3"></div><p class="see">Practice the idea: <a data-sim="linearmodel7">Linear Model Explorer</a>, <a data-sim="effect12">Effect Size, Significance &amp; Power Lab</a></p></div></div></div>
+
+</div>
+<div class="card help-card" id="refCard"><h3 style="margin-bottom:14px">Full Reference</h3><div class="help-2col"><div><div class="help-section"><h4>Reading the Model</h4><ul><li>Score = start + hours + coach + (hours × coach) + luck.</li><li><strong>Hours:</strong> points per hour for students <em>without</em> a coach.</li><li><strong>Coach:</strong> what coaching adds when hours are zero.</li><li><strong>Hours × coach:</strong> how much the slope changes with a coach. This is the interaction.</li></ul></div><div class="help-section"><h4>Why Move the Zero Point</h4><ul><li>The coach number describes students at zero hours. If nobody practices zero hours, that number is not useful.</li><li>Measuring hours from the average makes it describe a typical student. The lines and the interaction do not change.</li></ul></div></div><div><div class="help-section"><h4>Shapes</h4><ul><li><strong>Parallel:</strong> the effect is the same everywhere.</li><li><strong>Fanning:</strong> the effect grows or shrinks, but keeps its direction.</li><li><strong>Crossing:</strong> the effect changes direction inside the range you studied.</li></ul></div><div class="help-section"><h4>Testing One</h4><ul><li>Test the interaction itself. Do not compare two separate <em>p</em>-values.</li><li>Report the effect at a few useful values, such as 2, 5 and 8 hours.</li></ul></div></div></div></div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), nf=(x,d=2)=>x==null||!isFinite(x)?'–':x.toFixed(d).replace(/^-(?=0\.?0*$)/,'').replace('-','−');
+const pf=p=>p<.001?'p < 0.001':'p = '+p.toFixed(3), pct=x=>(100*x).toFixed(1)+'%', cm=n=>n.toLocaleString('en-US');
+
+const ok=x=>x!=null, mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const vr=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)}, sd=a=>Math.sqrt(vr(a));
+const quant=(a,q)=>{const s=[...a].sort((x,y)=>x-y),h=(s.length-1)*q,l=Math.floor(h);return s[l]+(h-l)*((s[l+1]??s[l])-s[l])};
+// ── Statistics ──
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-5.395239384953e-6];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));
+ const cf=(x,a,b)=>{let c=1,d=1-(a+b)*x/(a+1);if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<400;m++){const m2=2*m;let n=m*(b-m)*x/((a+m2-1)*(a+m2));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;n=-(a+m)*(a+b+m)*x/((a+m2)*(a+m2+1));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const e=d*c;h*=e;if(Math.abs(e-1)<1e-12)break}return h};
+ return x<(a+1)/(a+b+2)?bt*cf(x,a,b)/a:1-bt*cf(1-x,b,a)/b}
+const tP=(t,df)=>ibeta(df/(df+t*t),df/2,.5), fP=(f,a,b)=>ibeta(b/(b+a*f),b/2,a/2);
+const tQ=df=>{let l=1,h=20;for(let i=0;i<60;i++){const m=(l+h)/2;tP(m,df)>.05?l=m:h=m}return l};
+const chiP=(x,k)=>{const a=k/2;x/=2;if(x<=0)return 1;let s=1/a,t=s;for(let n=1;n<600;n++){t*=x/(a+n);s+=t;if(t<s*1e-14)break}return Math.max(0,1-s*Math.exp(-x+a*Math.log(x)-lgam(a)))};
+const zP=z=>{z=Math.abs(z);return z>8?0:chiP(z*z,1)};
+function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...r.map((_,j)=>+(i===j))]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];const d=M[c][c];for(let j=0;j<2*n;j++)M[c][j]/=d;for(let r=0;r<n;r++)if(r!==c){const f=M[r][c];if(f)for(let j=0;j<2*n;j++)M[r][j]-=f*M[c][j]}}return M.map(r=>r.slice(n))}
+const cross=(X,w)=>{const k=X[0].length,A=Array.from({length:k},()=>Array(k).fill(0));X.forEach((x,i)=>{const q=w?w[i]:1;for(let a=0;a<k;a++)for(let b=0;b<k;b++)A[a][b]+=q*x[a]*x[b]});return A};
+const mv=(A,v)=>A.map(r=>r.reduce((s,x,i)=>s+x*v[i],0)), XtY=(X,y)=>X[0].map((_,j)=>X.reduce((s,x,i)=>s+x[j]*y[i],0));
+const full=(rows,ks)=>rows.filter(r=>ks.every(k=>ok(r[k])));
+function ols(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]),I=inv(cross(X)),b=mv(I,XtY(X,Y)),n=R.length,df=n-X[0].length;
+ let e=0,t=0;const m=mean(Y);X.forEach((x,i)=>{const f=x.reduce((s,v,j)=>s+v*b[j],0);e+=(Y[i]-f)**2;t+=(Y[i]-m)**2});const se=I.map((r,i)=>Math.sqrt(r[i]*e/df)),q=tQ(df);
+ return{n,b,se,r2:1-e/t,est:b[1],lo:b[1]-q*se[1],hi:b[1]+q*se[1],p:tP(b[1]/se[1],df)}}
+function logit(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]);let b=X[0].map(()=>0),I;
+ for(let it=0;it<30;it++){const m=X.map(x=>1/(1+Math.exp(-x.reduce((s,v,j)=>s+v*b[j],0))));I=inv(cross(X,m.map(p=>p*(1-p))));const st=mv(I,XtY(X,Y.map((v,i)=>v-m[i])));b=b.map((v,i)=>v+st[i]);if(Math.max(...st.map(Math.abs))<1e-9)break}
+ const se=I.map((r,i)=>Math.sqrt(r[i]));return{n:R.length,b,se,est:Math.exp(b[1]),lo:Math.exp(b[1]-1.96*se[1]),hi:Math.exp(b[1]+1.96*se[1]),p:zP(b[1]/se[1])}}
+function ttest(a,b){const n=a.length+b.length-2,s2=((a.length-1)*vr(a)+(b.length-1)*vr(b))/n,se=Math.sqrt(s2*(1/a.length+1/b.length)),d=mean(a)-mean(b),q=tQ(n);return{diff:d,se,lo:d-q*se,hi:d+q*se,t:d/se,p:tP(d/se,n),d:d/Math.sqrt(s2)}}
+const corr=(a,b)=>{const x=mean(a),y=mean(b);let u=0,v=0,w=0;a.forEach((p,i)=>{u+=(p-x)*(b[i]-y);v+=(p-x)**2;w+=(b[i]-y)**2});return u/Math.sqrt(v*w)};
+// ── Drawing ──
+const B='#2563eb',A2='#d97706',G='#6b7280';
+const W=el=>Math.max(280,Math.min(900,$(el).clientWidth||560));
+const svg=(el,w,h,s,label)=>{$(el).innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${s}</svg>`};
+const T=(x,y,s,o='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="12" fill="${G}" ${o}>${s}</text>`;
+const L=(a,b,c,d,o='stroke="#9ca3af"')=>`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" ${o}/>`;
+const R_=(x,y,w,h,o)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" ${o}/>`;
+const C=(x,y,r,o)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" ${o}/>`;
+const ticks=(a,b,n=5)=>{const s=(b-a)/n,p=10**Math.floor(Math.log10(s)),m=[1,2,2.5,5,10].find(k=>k*p>=s-1e-9)*p,o=[];for(let v=Math.ceil(a/m-1e-9)*m;v<=b+1e-9;v+=m)o.push(+v.toFixed(6));return o};
+const xAxis=(sx,a,b,y,w,label,n=5)=>L(sx(a),y,sx(b),y)+ticks(a,b,n).map(v=>L(sx(v),y,sx(v),y+4)+T(sx(v),y+17,String(v).replace('-','−'),'text-anchor="middle"')).join('')+T((sx(a)+sx(b))/2,y+35,label,'text-anchor="middle"');
+const yAxis=(sy,a,b,x,w,label)=>ticks(a,b,4).map(v=>L(x,sy(v),w,sy(v),'stroke="#eef0f3"')+T(x-6,sy(v)+4,v,'text-anchor="end"')).join('')+T(4,13,label);
+const rng=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
+const box=(k,h,t)=>`<div class="interp-box ${k}" style="margin-bottom:0"><div class="interp-verdict">${h}</div><div class="interp-ctx">${t}</div></div>`;
+// ── Terms ──
+const TERMS={demo:['Just like this','Select a dotted word to open its meaning. Select anywhere else to close it.'],gpa:['GPA','Grade point average: course grades averaged on a US scale from 0 to 4, where 4 is the best.'],
+ p:['p-value','If there were truly no difference, how often would chance alone produce one at least this large? Small values make chance a poor explanation. It does not tell you how big or important the difference is.'],
+ ci:['95% interval','A range of plausible values for the true size, given these data. A narrow range means a more certain answer.'],
+ d:["Cohen's d",'The difference measured in standard deviations, so you can compare it across studies. About 0.2 is commonly called small, 0.5 medium and 0.8 large.'],
+ sd:['Standard deviation (SD)','How far values typically are from the average. A larger SD means more spread.'],med0:['Median','The middle value when everyone is lined up in order. Extreme values barely move it.'],mean:['Mean','The ordinary average: add up the values and divide by how many there are.'],
+ half:['Middle half','The range that holds the middle 50% of students. A quarter are below it and a quarter above.'],
+ alpha:["Cronbach's alpha",'How consistently a set of questions goes together, from about 0 to 1. Many researchers look for at least 0.70.'],
+ or:['Odds ratio','Compares the odds of a yes in two groups. 1 means no difference, and above 1 means higher odds.'],eta:['Eta squared','The share of the differences between students that goes with the groups they are in, from 0 to 1.'],
+ F:['F statistic','Compares the differences between groups with the differences inside them. Larger values mean the groups stand further apart.'],chi:['Chi-squared','Measures how far the percentages are from what you would see if the groups were all the same.'],
+ r:['Correlation (r)','How closely two numbers follow a straight line. It runs from −1 through 0 (no line) to 1.'],r2:['r squared','The share of the variation in one variable that a straight line on the other accounts for.'],
+ conf:['Confounder','Something that affects both the thing you are testing and the outcome, so it can create a misleading link.'],med:['Mediator','A step in between: A changes B, and B changes C.'],
+ type:['Variable type','What kind of values a variable holds: yes or no, ordered categories, a number, or just an identifier.'],adj:['Adjusting','Comparing people who are alike on some other variable, so that it cannot explain the difference.']};
+const LT={'p-value':'p','95% interval':'ci',"Cohen's d":'d',SD:'sd',Median:'med0',Mean:'mean','Middle half':'half','Odds ratio':'or','Eta squared':'eta','F statistic':'F','Chi-squared':'chi','Correlation r':'r','r squared':'r2'};
+const tm=(t,k)=>`<button class="term" data-term="${k}">${t}</button>`, lab=l=>LT[l]?tm(l,LT[l]):l;
+const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','status');document.body.append(pop);
+document.addEventListener('click',e=>{const b=e.target.closest('.term');if(!b){pop.hidden=true;return}e.preventDefault();const t=TERMS[b.dataset.term];pop.innerHTML=`<strong>${t[0]}</strong>${t[1]}`;pop.hidden=false;const q=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(12,Math.min(innerWidth-w-12,q.left))+'px';pop.style.top=scrollY+(q.bottom+h+12>innerHeight&&q.top>h+12?q.top-h-8:q.bottom+8)+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.hidden=true});
+
+// ── Task lists ──
+const MEM='statssims-interaction1';let prog={},had=false;try{prog=JSON.parse(localStorage.getItem(MEM)||'{}')||{};had=Object.keys(prog).length>0}catch(e){}
+const doneT=i=>TASKS[i].s.every(q=>prog[i+q[0]]);
+function task(i){const t=TASKS[i],n=t.s.filter(q=>prog[i+q[0]]).length;$('task'+i).innerHTML=`<div class="panel-header" style="margin-bottom:0"><h3>Your Task: ${t.t}</h3><span class="panel-badge">${n} of ${t.s.length} done</span></div><p class="why">${t.w}</p><ul class="steps">${t.s.map(q=>{const o=prog[i+q[0]];return `<li><button data-to="${q[2]}" class="${o?'ok':''}"><i aria-hidden="true">${o?'✓':''}</i><span>${q[1].replace(/<button[^>]*>|<\/button>/g,'')}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${o?' (done)':''}</span></span></button></li>`}).join('')}</ul>${n===t.s.length&&i===TASKS.length-1?`<div class="take">${box('very-sig','Finished',t.k)}</div>`:''}`;
+ const b=$('tabs').children[i];if(b)b.textContent=names[i]+(n===t.s.length?' ✓':'');foot(i)}
+function tick(i,k){if(prog[i+k]||!TASKS[i].s.some(q=>q[0]===k))return;prog[i+k]=1;try{localStorage.setItem(MEM,JSON.stringify(prog))}catch(e){}task(i)}
+function foot(i){if(doneT(i)){const n=document.querySelector(`[data-t="${i}"] .next`);if(n){let d=n.previousElementSibling;if(!d||!d.classList.contains('take2')){d=document.createElement('div');d.className='take2';d.style.marginBottom='12px';n.before(d)}d.innerHTML=box('very-sig','Task complete. What to take with you',TASKS[i].k)}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const c=$(b.dataset.to).closest('.card')||$(b.dataset.to);c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600)});
+
+// ── Multiple choice ──
+function mcq(el,q,opts,row,win){const h=$(el);h.innerHTML=`<div class="q">${q}</div><div class="opts${row?' row':''}">${opts.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+ h.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=opts[b.dataset.i];h.querySelectorAll('.opts button').forEach(x=>x.classList.remove('wrong','right'));b.classList.add(o[1]?'right':'wrong');h.querySelector('.fb').innerHTML=box(o[1]?'sig':'marginal',o[1]?'Yes':'Not quite',o[2]);if(o[1]&&win)win()}}
+
+
+// ── Tabs ──
+let tab=0;const draw=[];
+function go(i){tab=i;document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==i);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-current',j===i?'step':'false')});const tb=$('tabs').children[i];$('tabs').scrollLeft=tb.offsetLeft-60;draw[i]()}
+function boot(){
+ $('tabs').innerHTML=names.map((n,i)=>`<button class="tab-btn${i?'':' active'}" data-go="${i}">${n}</button>`).join('')+'<span class="tab-hint">Work from left to right.</span>';
+ $('wipe').onclick=()=>{prog={};try{localStorage.removeItem(MEM)}catch(e){}TASKS.forEach((_,i)=>task(i));document.querySelectorAll('.take2').forEach(d=>d.remove())};
+ TASKS.forEach((_,i)=>task(i));if(had)$('task0').insertAdjacentHTML('beforebegin','<p class="lead">Welcome back. Your ticks were kept, but the activities start fresh.</p>');go(0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(+b.dataset.go);if(b.classList.contains('next'))$('tabs').scrollIntoView()}});
+[['btnGuide','guideSection'],['btnRef','refCard']].forEach(([b,s])=>$(b).onclick=()=>{const o=$(s).classList.toggle('open');$(b).setAttribute('aria-expanded',o);if(b==='btnGuide')$(b).innerHTML=(o?'▲':'▼')+' Quick-Start Guide';if(o&&b==='btnRef')$(s).scrollIntoView({block:'start'})});
+document.querySelectorAll('[data-sim]').forEach(a=>{const id=a.dataset.sim;a.href=id+'.html';a.onclick=e=>{if(window.parent!==window){e.preventDefault();window.parent.postMessage({type:'statssims-open',id},'*')}}});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>draw[tab](),120)});
+
+// ── Small helpers ──
+const val=id=>+$(id).value, OR='#d97706', RED='#dc2626', GN='#16a34a';
+const rn=(r=Math.random)=>Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());
+function sl(id,fmt,fn){const e=$(id),s=()=>{$(id+'V').textContent=fmt(+e.value)};e.addEventListener('input',()=>{s();if(fn)fn()});s();return s}
+const key=a=>'<div class="key">'+a.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')+'</div>';
+const M=(l,v)=>`<div class="metric"><div class="metric-label">${lab(l)}</div><div class="metric-value">${v}</div></div>`;
+const Ms=a=>`<div class="metric-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${a.map(q=>M(...q)).join('')}</div>`;
+function pick(el,opts,fn,cur=0){const h=$(el);h.classList.add('seg4');h.innerHTML=opts.map((o,i)=>`<button type="button" data-i="${i}" class="${i===cur?'on':''}" aria-pressed="${i===cur}">${o}</button>`).join('');h.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(+b.dataset.i);fn(+b.dataset.i)};const set=i=>h.querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-pressed',j===i)});return set}
+const tQa=(df,a)=>{let l=0,h=200;for(let i=0;i<80;i++){const m=(l+h)/2;tP(m,df)>a?l=m:h=m}return l};
+const poly=(p,o)=>`<path d="${p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')}" fill="none" ${o}/>`;
+const bold='font-weight="700" style="fill:#1f2937"';
+
+const names=['1. Tilt the Lines', '2. Fit the Model', '3. Avoid the Trap'];
+
+Object.assign(TERMS,{int:['Interaction','The effect of one thing depends on the level of another. On a graph, the lines are not parallel.'],slope:['Slope','How much the outcome changes for each extra unit, here points per hour of practice.'],cen:['Centering','Measuring a variable from its average instead of from zero.'],se:['Standard error','How much an estimate would typically vary from one study to the next.']});
+const TASKS=[
+ {t:'See what "it depends" looks like',w:'Move the lines yourself. The question is always the same: how much does coaching add for this student?',s:[['par','With parallel lines, move the hours slider. Does the green bar change?','hr'],['fan','Give the two groups different slopes, then move the hours slider again.','s1'],['cross','Make the lines cross between 0 and 10 hours.','g0'],['q','Answer the question about the average effect.','q1']],k:'Parallel lines mean one effect for everyone. Any other pattern means you must say for whom.'},
+ {t:'Let the data decide',w:'Real data are noisy, so you compare two models: one that forces parallel lines and one that does not.',s:[['add','Choose "Helps beginners most" and add the interaction. Watch the lines.','ix'],['none','Choose "Same for everyone" and check the interaction row in the table.','sc'],['cen','Measure hours from the average. Which rows change, and which do not?','ce'],['q','Answer the question about the coach row.','q2']],k:'With an interaction in the model, the coach number belongs to one point on the hours scale. Always ask which one.'},
+ {t:'Avoid the most common mistake',w:'"It worked for women but not for men" often rests on two separate tests. Find out how often that happens when the effect is identical.',s:[['one','Run five studies one at a time.','t1'],['many','Run 1,000 studies. How often do the two groups disagree?','t5'],['q','Answer the question about the headline.','q3']],k:'The difference between significant and not significant is not itself a significant difference. Test the interaction.'}];
+const AX=(w,h,ylab)=>{const sx=v=>44+v/10*(w-58),sy=v=>h-48-v/100*(h-74);return{sx,sy,g:yAxis(sy,0,100,44,w-14,ylab)+xAxis(sx,0,10,h-48,w,'Hours of practice')}};
+let mv0=new Set();
+function t1(){const a=val('s0'),b=val('s1'),g=val('g0'),h=val('hr'),w=W('lines'),{sx,sy,g:ax}=AX(w,330,'Score'),y0=x=>25+a*x,y1=x=>25+g+b*x,e=y1(h)-y0(h),d=b-a,xc=d?-g/d:NaN,cr=d!==0&&xc>0&&xc<10;
+ svg('lines',w,330,ax+L(sx(0),sy(y0(0)),sx(10),sy(y0(10)),`stroke="${OR}" stroke-width="4"`)+L(sx(0),sy(y1(0)),sx(10),sy(y1(10)),`stroke="${B}" stroke-width="4"`)+L(sx(h),sy(y0(h)),sx(h),sy(y1(h)),`stroke="${GN}" stroke-width="8" stroke-opacity=".65"`)+T(h>8?sx(h)-10:sx(h)+10,sy((y0(h)+y1(h))/2)+4,`${e>=0?'+':''}${nf(e,1)} points`,`${bold} ${h>8?'text-anchor="end"':''}`)+(cr?C(sx(xc),sy(y0(xc)),6,'fill="none" stroke="#1f2937" stroke-width="2"'):''),'Two lines');
+ $('lk').innerHTML=key([[B,'With a coach'],[OR,'No coach'],[GN,'What coaching adds']]);$('lb').textContent=!d?'parallel':cr?'crossing':'fanning';
+ $('lm').innerHTML='<div class="scroll"><table><thead><tr><th>Hours</th><th>2</th><th>5</th><th>8</th></tr></thead><tbody><tr><td style="text-align:left">Coaching adds</td>'+[2,5,8].map(x=>`<td><strong>${nf(y1(x)-y0(x),1)}</strong></td>`).join('')+'</tr></tbody></table></div>';
+ $('lfb').innerHTML=!d?box('not-sig','No interaction',`Coaching adds ${nf(g,0)} points whether a student practices 1 hour or 10.`):cr?box('marginal','The effect changes direction',`Coaching ${g>0?'helps':'hurts'} below about ${nf(xc,1)} hours and ${g>0?'hurts':'helps'} above it. "Does coaching work?" has no single answer here.`):box('sig','The effect changes size',`Each extra hour of practice changes what coaching adds by ${nf(d,1)} points. The direction stays the same.`)}
+const bump=()=>{const d=val('s1')-val('s0'),x=d?-val('g0')/d:NaN;if(d&&x>0&&x<10)tick(0,'cross');t1()};
+sl('s0',v=>v+' points per hour',bump);sl('s1',v=>v+' points per hour',bump);sl('g0',v=>(v>0?'+':'')+String(v).replace('-','−')+' points',bump);sl('hr',v=>v+' hours',()=>{tick(0,val('s0')===val('s1')?'par':'fan');t1()});draw[0]=t1;
+mcq('q1','Coaching adds 20 points for students who practice little and 0 for those who practice a lot. A report says "coaching adds 10 points on average." What is wrong with that?',[['Nothing. The average is correct',0,'It may be correct, but it hides who gains. Few students actually gain about 10.'],['It describes almost nobody',1,'Beginners gain far more and students who practice a lot gain nothing. The report should say so.'],['Averages cannot be used with interactions',0,'You can compute one. It just leaves out the most useful part of the finding.']],0,()=>tick(0,'q'));
+const SC=[['Same for everyone',3,3,8],['Helps beginners most',4.5,2,26],['Helps those who practice',2,4.5,0]];let sc=1,dat=null;
+function gen(){const n=val('n'),o=[];for(const g of [0,1])for(let i=0;i<n;i++){const x=Math.random()*10;o.push({x,g,y:25+SC[sc][1+g]*x+g*SC[sc][3]+9*rn()})}dat=o}
+function t2(){if(!dat)gen();const ix=$('ix').checked,ce=$('ce').checked,mx=mean(dat.map(q=>q.x)),c=ce?mx:0,D2=dat.map(q=>({y:q.y,h:q.x-c,g:q.g,hg:(q.x-c)*q.g})),f=ols(D2,'y',ix?['h','g','hg']:['h','g']),pr=(x,g)=>f.b[0]+f.b[1]*(x-c)+f.b[2]*g+(ix?f.b[3]*(x-c)*g:0),w=W('fit'),{sx,sy,g:ax}=AX(w,330,'Score'),cl=v=>Math.max(0,Math.min(100,v));
+ svg('fit',w,330,ax+dat.map(q=>C(sx(q.x),sy(cl(q.y)),3,`fill="${q.g?B:OR}" fill-opacity=".4"`)).join('')+[0,1].map(g=>L(sx(0),sy(cl(pr(0,g))),sx(10),sy(cl(pr(10,g))),`stroke="${g?B:OR}" stroke-width="4"`)).join('')+(ce?L(sx(mx),sy(100),sx(mx),sy(0),'stroke="#9ca3af" stroke-dasharray="4 4"')+T(sx(mx)+5,sy(97),'average hours'):''),'Data with fitted lines');$('fk').innerHTML=key([[B,'With a coach'],[OR,'No coach']]);$('fb1').textContent=ix?'own slopes':'parallel lines';
+ const df=f.n-f.b.length,q=tQ(df),at=ce?`at the average of ${nf(mx,1)} hours`:'at 0 hours',R=[['Hours',1,ix?'Points per hour, without a coach':'Points per hour, for everyone'],['Coach',2,ix?`What coaching adds ${at}`:'What coaching adds, for everyone']];if(ix)R.push(['Hours × coach',3,'Extra points per hour with a coach']);
+ $('ft').innerHTML='<thead><tr><th>Term</th><th>Estimate</th><th>95% interval</th><th>p-value</th><th>Meaning</th></tr></thead><tbody>'+R.map(([a,i,m])=>`<tr><td><strong>${a}</strong></td><td>${nf(f.b[i])}</td><td>${nf(f.b[i]-q*f.se[i])} to ${nf(f.b[i]+q*f.se[i])}</td><td>${pf(tP(f.b[i]/f.se[i],df)).replace(/^p =? ?/,'')}</td><td>${m}</td></tr>`).join('')+`</tbody>`;
+ const p=ix?tP(f.b[3]/f.se[3],df):null;$('ffb').innerHTML=!ix?box('not-sig',`Parallel lines explain ${pct(f.r2)} of the variation`,'This model assumes one coaching effect for everyone. Tick the first box to check that assumption.'):p<.05?box(sc?'sig':'marginal','The lines differ by more than chance would explain',sc?`The model now explains ${pct(f.r2)} of the variation. Read the coach row with care: it applies only ${at}.`:'But the truth here is "same for everyone," so this is a false alarm. It happens 1 time in 20.'):box('not-sig','No clear interaction',sc?`There is one, but ${2*val('n')} students are not enough to show it this time. Try more students.`:'That matches the truth here. The simpler model is easier to explain.')}
+pick('sc',SC.map(q=>q[0]),i=>{sc=i;dat=null;if($('ix').checked)tick(1,i?(i===1?'add':'x'):'none');t2()},1);sl('n',v=>v+' students',()=>{dat=null;t2()});$('nd').onclick=()=>{dat=null;t2()};
+$('ix').onchange=()=>{if($('ix').checked)tick(1,sc===1?'add':sc===0?'none':'x');t2()};$('ce').onchange=()=>{if($('ce').checked)tick(1,'cen');t2()};draw[1]=t2;
+mcq('q2','With the interaction in the model, the coach row says 26. What does that mean?',[['Coaching adds 26 points',0,'Only if you forget the interaction. The amount depends on hours.'],['Coaching adds 26 points for students who practice 0 hours',1,'Each row describes the point where the other variable is zero. Move the zero point and the number changes, though the lines do not.'],['Coaching adds 26 points for the average student',0,'That would be true if hours were measured from the average. Tick the second box to see it.']],0,()=>tick(1,'q'));
+let tr=null,tot=[0,0,0],ones=0;const study=()=>{const n=val('tn'),d=val('te'),s=Math.sqrt(2/n);const a=d+s*rn(),b=d+s*rn();return{a,b,s}};
+const sg=(e,s)=>Math.abs(e/s)>1.96;
+function t3(){if(!tr)tr=study();const {a,b,s}=tr,d=a-b,sdv=s*Math.SQRT2,w=W('trap'),lw=w<520?108:170,sx=v=>lw+10+(v+.8)/2.4*(w-lw-24),row=(y,n,e,q,c)=>T(6,y+4,n,bold)+L(sx(Math.max(-.8,e-1.96*q)),y,sx(Math.min(1.6,e+1.96*q)),y,`stroke="${c}" stroke-width="4"`)+C(sx(e),y,6,`fill="${c}"`)+T(sx(e),y-11,`${nf(e)}, ${pf(zP(e/q))}`,'text-anchor="middle"');
+ svg('trap',w,226,L(sx(0),0,sx(0),178,'stroke="#9ca3af" stroke-dasharray="4 4"')+row(36,'Women',a,s,sg(a,s)?GN:G)+row(86,'Men',b,s,sg(b,s)?GN:G)+row(142,w<520?'Difference':'Women minus men',d,sdv,sg(d,sdv)?RED:B)+xAxis(sx,-.8,1.6,182,w,'Effect of the program, in standard deviations'),'Effects in two groups and their difference');
+ const x=sg(a,s)!==sg(b,s);$('tfb').innerHTML=x?box('marginal',`Tempting headline: "It works for ${sg(a,s)?'women':'men'} but not for ${sg(a,s)?'men':'women'}"`,`One result passed the line and the other did not. Yet the test of the difference gives ${pf(zP(d/sdv))}${sg(d,sdv)?', which is a false alarm this time.':', so there is no good evidence that they differ.'}`):box('not-sig','The two groups agree this time',`Both results are ${sg(a,s)?'significant':'not significant'}. Run a few more studies.`);
+ $('tm').innerHTML=Ms([['Studies run',cm(tot[0])],['One significant, one not',tot[0]?Math.round(100*tot[1]/tot[0])+'%':'–'],['Interaction test significant',tot[0]?Math.round(100*tot[2]/tot[0])+'%':'–']])+'<p class="see">The true effect is the same in both groups, so every "difference" here is luck. The interaction test should be wrong about 5% of the time.</p>'}
+const add=q=>{tot[0]++;tot[1]+=sg(q.a,q.s)!==sg(q.b,q.s);tot[2]+=sg(q.a-q.b,q.s*Math.SQRT2)};const rs=()=>{tot=[0,0,0];tr=null;t3()};
+sl('tn',v=>v+' treated and '+v+' untreated',rs);sl('te',v=>v+' standard deviations',rs);$('t1').onclick=()=>{tr=study();add(tr);if(++ones>=5)tick(2,'one');t3()};$('t5').onclick=()=>{for(let i=0;i<1000;i++)add(study());tick(2,'many');t3()};draw[2]=t3;
+mcq('q3','A study finds p = 0.02 for women and p = 0.12 for men. The authors say the program works only for women. What should they have done?',[['Nothing else. The p-values show it',0,'Two separate p-values do not test whether the groups differ. The men\'s effect may be nearly as large.'],['Tested the difference between the two effects',1,'That is the interaction test. Only it answers the question they are asking.'],['Collected data on men only',0,'More data would help, but the claim is about a difference, so both groups are needed.']],0,()=>tick(2,'q'));
+
+boot();
+</script>
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026. All rights reserved.</p>
+</body>
+</html>
