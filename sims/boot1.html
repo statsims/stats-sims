@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bootstrap Lab</title>
+<style>
+
+:root {
+  --bg:#f6f7f9; --card:#ffffff; --border:#d9dde3;
+  --text:#1f2937; --muted:#6b7280; --soft:#f3f4f6;
+  --blue:#2563eb; --red:#dc2626; --green:#16a34a;
+  --amber:#d97706; --gray:#9ca3af;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);padding:20px;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+
+/* Tab bar */
+.tab-bar{display:flex;align-items:center;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab-btn{padding:10px 18px;border:none;border-bottom:2px solid transparent;background:none;font-family:Arial,sans-serif;font-size:.85rem;font-weight:700;color:var(--muted);cursor:pointer;margin-bottom:-2px;white-space:nowrap}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-hint{font-size:.76rem;color:var(--gray);font-style:italic;margin-left:auto;padding-right:6px}
+
+/* Header */
+.intro-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.intro-title{flex:1 1 400px}
+.intro-title h2{margin:0 0 5px;font-size:1.2rem}
+.intro-subtitle{font-size:.9rem;color:var(--muted);margin:0;line-height:1.5}
+.header-btns{display:flex;flex-direction:column;gap:8px;flex-shrink:0;margin-top:2px}
+
+/* Concept strip */
+.concept-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.concept-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft)}
+.concept-label{font-weight:700;font-size:.84rem;color:var(--text)}
+.concept-desc{font-size:.76rem;color:var(--muted);margin-top:4px;line-height:1.4}
+
+/* Guide */
+.guide-section{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+.guide-section.open{display:block}
+.guide-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.guide-col h4{margin:0 0 7px;font-size:.9rem;color:var(--text)}
+.guide-col ul{padding-left:18px;margin:0}
+.guide-col li{font-size:.83rem;color:var(--muted);line-height:1.5;margin-bottom:3px}
+.guide-col li strong{color:var(--text)}
+
+/* Buttons */
+button{padding:8px 13px;border:1px solid #bfc6d1;border-radius:10px;background:white;cursor:pointer;font-family:Arial,sans-serif;font-size:.84rem;color:var(--text);transition:background .15s}
+button:hover{background:#f8fafc}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:white}
+.btn-primary:hover{background:#1d4ed8}
+
+/* Layouts */
+.two-panel{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.sc-tab-grid{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+
+/* Scenario cards */
+.sc-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft);cursor:pointer;transition:all .15s}
+.sc-card:hover{border-color:var(--blue);background:#eff6ff}
+.sc-card.active{border-color:var(--blue);background:#eff6ff}
+.sc-name{font-weight:700;font-size:.88rem;margin-bottom:4px}
+.sc-desc{font-size:.78rem;color:var(--muted);line-height:1.4}
+
+/* Controls */
+.control-box{background:var(--soft);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px}
+.control-title{font-size:.82rem;font-weight:700;display:block;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-family:Arial,sans-serif;font-size:.84rem;background:white}
+.val-display{font-size:.8rem;color:var(--muted);margin-top:3px}
+
+/* Panel header */
+.panel-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.panel-header h3{margin:0;font-size:1rem}
+.panel-badge{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--soft);color:var(--muted)}
+
+/* What-to-watch */
+.wtw{margin:0 0 10px;padding:9px 11px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;font-size:.82rem;color:#075985;line-height:1.45}
+.wtw strong{color:#0c4a6e}
+
+/* Metrics */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric{border:1px solid var(--border);background:var(--soft);border-radius:8px;padding:8px 10px}
+.metric-label{font-size:.72rem;color:var(--muted)}
+.metric-value{font-weight:700;font-size:.95rem;font-family:ui-monospace,monospace;margin-top:1px}
+
+/* Interpretation */
+.interp-box{padding:12px 14px;border:1px solid;border-left:5px solid;border-radius:10px;transition:all .35s;margin-bottom:10px}
+.interp-box.pending{background:#eff6ff;border-color:#c7d2fe;border-left-color:var(--blue)}
+.interp-box.not-sig{background:var(--soft);border-color:var(--border);border-left-color:var(--gray)}
+.interp-box.marginal{background:#fff7ed;border-color:#fdba74;border-left-color:var(--amber)}
+.interp-box.sig{background:#ecfdf5;border-color:#86efac;border-left-color:var(--green)}
+.interp-box.very-sig{background:#f0fdf4;border-color:#4ade80;border-left-color:#15803d}
+.interp-verdict{font-weight:700;margin-bottom:4px}
+.interp-ctx{font-size:.84rem;color:var(--muted)}
+
+/* Null value prominent control */
+.null-hero{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.null-hero-label{font-size:.82rem;font-weight:700;color:var(--text);display:block;margin-bottom:4px}
+.null-hero-val{font-size:1.5rem;font-weight:700;font-family:ui-monospace,monospace;margin:6px 0;text-align:center;padding:6px;border-radius:8px;transition:color .3s,background .3s}
+.null-hero-val.excludes{color:#15803d;background:#f0fdf4}
+.null-hero-val.includes{color:#b91c1c;background:#fef2f2}
+.null-hero-sub{font-size:.74rem;color:var(--muted);text-align:center;margin-top:4px}
+.null-preset-row{display:flex;gap:6px;margin-top:8px}
+.null-preset-row button{flex:1;font-size:.78rem;padding:5px 8px}
+
+/* SVG charts */
+.chart-wrap svg{width:100%;display:block}
+
+/* Help / reference */
+.help-card{display:none}
+.help-card.open{display:block}
+.help-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.help-section{margin-bottom:18px}
+.help-section h4{margin:0 0 6px;font-size:.93rem;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:4px}
+.help-section p,.help-section li{font-size:.86rem;color:var(--muted);line-height:1.5;margin:4px 0}
+.help-section ul{padding-left:18px;margin:6px 0}
+.help-section li strong{color:var(--text)}
+.formula-box{background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-family:ui-monospace,monospace;font-size:.82rem;color:var(--text);margin:6px 0;line-height:1.7}
+
+@media(max-width:900px){
+  .two-panel,.sc-tab-grid,.guide-cols,.scenario-grid,.help-2col,.concept-row,.metric-grid{grid-template-columns:1fr}
+}
+@media(max-width:800px){.tab-hint{display:none}.tab-bar{flex-wrap:wrap}}
+/* Lab additions */
+h3{font-size:1rem}
+.lead{font-size:.84rem;color:var(--muted);margin:4px 0 10px}
+.step-row{display:flex;gap:8px;flex-wrap:wrap}
+.step-row button{flex:1 1 120px}
+.q{font-weight:700;font-size:.9rem;margin-bottom:8px}
+.opts{display:grid;gap:7px}
+.opts.row{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.opts button{text-align:left}
+.opts.row button{text-align:center}
+.opts button.right{background:#ecfdf5;border-color:#16a34a;color:#14532d}
+.opts button.wrong{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.fb{margin-top:10px}
+.fb:empty{display:none}
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+table{border-collapse:collapse;font-size:.8rem;width:100%}
+th,td{padding:6px 9px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th{background:var(--soft);text-align:left;font-weight:700}
+tr:last-child td{border-bottom:0}
+.grid-t th{padding:0}
+.grid-t th button{border:0;border-radius:0;background:none;width:100%;font-size:.78rem;font-weight:700;padding:8px 9px;text-align:right;color:var(--blue)}
+.grid-t th button.on{background:#dbeafe}
+.grid-t td.on{background:#eff6ff}
+.grid-t td.na{color:var(--gray);font-style:italic}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:.84rem;padding:5px 0;cursor:pointer}
+.ck input{margin-top:3px;accent-color:var(--blue);flex:none}
+.two-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=number]{width:100%;padding:7px 8px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:.88rem;background:#fff}
+textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.88rem;resize:vertical}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.see{font-size:.8rem;margin-top:10px;color:var(--muted)}
+.see a{color:var(--blue)}
+.log{font-size:.8rem;color:var(--muted);padding-left:18px;margin-top:6px}
+.log li{margin-bottom:2px}
+[hidden]{display:none!important}
+.task{border-color:#bfdbfe}
+.task h3{margin-bottom:3px}
+.task .why{font-size:.88rem;color:var(--text);margin-bottom:10px;max-width:90ch}
+.steps{list-style:none;display:grid;gap:6px}
+.steps button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border-color:var(--border);line-height:1.45}
+.steps i{flex:none;width:20px;height:20px;border:2px solid #9ca3af;border-radius:50%;font-style:normal;font-size:12px;line-height:16px;text-align:center;color:#fff;font-weight:700}
+.steps .ok{background:#f0fdf4;border-color:#bbf7d0}
+.steps .ok i{background:var(--green);border-color:var(--green)}
+.steps small{display:block;color:var(--muted);font-size:.78rem}
+.take{margin-top:10px}
+.part{font-size:1rem;margin:4px 0 10px}
+.term{border:0;border-bottom:1.5px dotted var(--blue);border-radius:0;background:none;padding:0;font:inherit;color:inherit;display:inline;text-align:inherit}
+.term:hover{background:#eff6ff}
+#pop{position:absolute;z-index:30;width:min(320px,calc(100vw - 24px));background:#1f2937;color:#fff;border-radius:10px;padding:12px 14px;font-size:.84rem;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#pop strong{display:block;margin-bottom:2px}
+.flash{outline:3px solid #93c5fd;outline-offset:2px}
+.chips{display:grid;gap:7px}
+.chips button{text-align:left}
+.chips button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.chips button.ok::after{content:' \2713';color:var(--green);font-weight:700}
+.ex td,.ex th{white-space:normal}
+.good{padding-left:18px;font-size:.84rem;color:var(--muted)}
+.good strong{color:var(--text)}
+button:disabled{opacity:.5;cursor:default}
+.opts button.right:disabled,.opts button.on:disabled{opacity:1}
+.tab-btn{margin-bottom:0;border-radius:0}
+.tab-btn:focus-visible{outline-offset:-3px}
+#flagged td{text-align:left}
+.next{margin-top:2px;margin-bottom:16px;width:100%}
+.dim{opacity:.55}
+svg text{font-family:Arial,sans-serif}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tab-bar{overflow-x:auto;overflow-y:hidden}
+.two-panel>*,.guide-cols>*{min-width:0}
+@media(max-width:900px){.metric-grid{grid-template-columns:1fr 1fr}.header-btns{flex-direction:row}.ctl-first>*:last-child{order:-1}}
+@media(max-width:800px){.tab-bar{flex-wrap:nowrap}.tab-btn{padding:10px 12px}body{padding:12px}}
+
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--muted);margin-top:8px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.seg4{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px}
+.seg4 button.on,.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.tall td{text-align:left;white-space:normal}
+canvas{display:block;width:100%}
+.metric-grid+button,.metric-grid+.ck{margin-top:10px}
+div:has(>.metric-grid)+button{margin-top:10px}
+.stack>*+*{margin-top:10px}
+.concept-row{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+@media(min-width:901px){.steps{grid-template-columns:1fr 1fr}}
+.tab-hint .dw{border-bottom:1.5px dotted var(--blue)}
+.part-l{font-size:.72rem;font-weight:700;color:#1e40af;background:#eff6ff;border:1px solid #bfdbfe;border-radius:99px;padding:3px 9px;white-space:nowrap;margin:0 4px 0 2px}
+.two-panel.even{grid-template-columns:1fr 1fr}
+.part-sep{flex:none;width:2px;height:24px;background:#bfc6d1;margin:0 12px 0 10px}
+.part-head{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:baseline;border-left:4px solid var(--blue);background:#eff6ff;color:#1e3a8a;border-radius:0 10px 10px 0;padding:11px 14px;margin-bottom:16px;font-size:.88rem;line-height:1.5}
+.part-head strong{font-size:1rem}
+@media(max-width:900px){.two-panel{display:flex;flex-direction:column;align-items:stretch;gap:0}.two-panel>div:not(.card){display:contents}.two-panel>.card:last-child{order:2}.two-panel>.card:first-child{order:1}
+.two-panel>div:not(.card):first-child>*{order:3}.two-panel>div:not(.card):first-child>*:first-child{order:1}.two-panel>div:not(.card):last-child>*{order:4}.two-panel>div:not(.card):last-child>*:first-child{order:2}
+.two-panel.ctl-first>*:last-child,.two-panel.ctl-first>div:last-child>*{order:0!important}.two-panel.plain>div>*{order:0!important}}
+
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.tl{position:relative;border:1px solid #bfdbfe;background:#eff6ff;border-radius:8px;text-align:center;padding:10px 4px 8px;font-weight:700;font-size:1rem;color:#1e3a8a}
+.tl small{display:block;font-size:.72rem;font-weight:600;color:var(--muted);margin-top:2px}
+.tl.x0{background:#f9fafb;border-style:dashed;border-color:#c4c9d2;color:#6b7280}.tl.x2{background:#fff7ed;border-color:#fdba74;color:#9a3412}.tl.em{background:#fff;border-style:dashed;border-color:#d1d5db;color:#9ca3af}
+.sub{font-size:.84rem;font-weight:700;margin:16px 0 8px}
+.mid th:not(:first-child),.mid td:not(:first-child){text-align:center}
+.b2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+
+.own-h{display:flex;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;align-items:baseline}
+.own-t{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.own-t button.on{background:#eff6ff;border-color:#2563eb;color:#1d4ed8;font-weight:700}
+.own-i{margin:14px 0 0;border-left:4px solid #2563eb;padding:2px 0 2px 12px;font-size:.88rem;line-height:1.5}
+.own-i ul{margin:5px 0 0;padding-left:18px}.own-i li{margin-top:3px}
+#ownHost{margin-top:16px}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+  <div class="intro-header">
+    <div class="intro-title"><h2>Bootstrap Lab</h2><p class="intro-subtitle">You timed a handful of deliveries. How far could your average be from the truth? The <strong>bootstrap</strong> answers by reusing the data you already have, over and over. It works for a median too, and it has limits you should know.</p></div>
+    <div class="header-btns"><button id="btnGuide" aria-expanded="false">&#9660; Quick-Start Guide</button><button id="btnRef" aria-expanded="false">&#128218; Full Reference</button></div>
+  </div>
+  <div class="concept-row"><div class="concept-card"><div class="concept-label">The Question</div><div class="concept-desc">A pizza shop makes thousands of deliveries. You timed only a few. How much would your answer change if you had timed a different few?</div></div><div class="concept-card"><div class="concept-label">The Trick</div><div class="concept-desc">Treat your sample as a stand-in for the whole shop. Draw new samples from it, <button class="term" data-term="rep">putting each one back</button>, and watch how much the answer moves.</div></div></div>
+  <div class="guide-section" id="guideSection"><div class="guide-cols"><div class="guide-col"><h4>Start Here</h4><ul><li>Follow the task list at the top of each tab. Select a step to jump to it.</li><li>You can move between tabs at any time.</li><li>The last tab, <strong>Explore on Your Own</strong>, has no steps. Use it to test your own ideas.</li><li>Select any word with a <button class="term" data-term="demo">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</li><li>Nothing is scored or sent anywhere. Nothing is saved: refresh or close the page and you start fresh. <button id="wipe" style="padding:3px 9px;font-size:.78rem">Clear my ticks</button></li></ul></div><div class="guide-col"><h4>What You Will Do</h4><ul><li><strong>Draw</strong> a resample by hand and see who is left out.</li><li><strong>Build</strong> an interval for an average, a median and more.</li><li><strong>Compare</strong> two shops, one of them with a lost driver.</li><li><strong>Break</strong> the method and see when it fails.</li></ul></div><div class="guide-col"><h4>Keep in Mind</h4><ul><li>Resampling does not create new information. It shows how much your sample can tell you.</li><li>If your sample is biased, every resample is biased in the same way.</li></ul></div></div></div>
+</div>
+<div class="tab-bar" id="tabs"></div>
+<div class="tab-content" data-t="0">
+<div class="card task" id="task0"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Your 12 Deliveries, in Minutes</h3><span class="panel-badge" id="rb"></span></div><p class="wtw"><strong>What to look for:</strong> which deliveries come up twice, and which are left out?</p><div class="tiles" id="or"></div><div class="sub" id="rh"></div><div class="tiles" id="rs"></div><div class="fb" id="rf" aria-live="polite"></div></div>
+<div class="card"><div class="panel-header"><h3>One Dot for Each Resample</h3><span class="panel-badge" id="db"></span></div><div class="chart-wrap" id="dp"></div><div id="dk"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><span class="control-title">What do you calculate?</span><div id="st1"></div></div><button type="button" id="one" class="btn-primary" style="width:100%;margin-bottom:10px">Draw one delivery</button><button type="button" id="all" class="btn-primary" style="width:100%;margin-bottom:10px">Draw a whole resample</button><label class="ck"><input autocomplete=off type="checkbox" id="back" checked><span>Put each delivery back before the next draw</span></label><button type="button" id="ns1" class="" style="width:100%;margin-bottom:10px">Time 12 new deliveries</button><div id="m1"></div></div>
+<div class="card"><div id="q1"></div></div></div></div>
+<button class="btn-primary next" data-go="1">Next: Build an Interval</button>
+</div>
+<div class="tab-content" data-t="1" hidden>
+<div class="card task" id="task1"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Your Sample</h3><span class="panel-badge" id="sab"></span></div><div class="chart-wrap" id="sa"></div></div>
+<div class="card"><div class="panel-header"><h3>What the Resamples Say</h3><span class="panel-badge" id="bb"></span></div><p class="wtw"><strong>What to look for:</strong> the blue bars hold the middle 95% of the resamples. Their two ends are your 95% interval.</p><div class="chart-wrap" id="bh"></div><div id="bk"></div><div class="fb" id="bf" aria-live="polite"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><span class="control-title">What do you calculate?</span><div id="st2"></div></div><div class="control-box"><label class="control-title" for="n2">Deliveries timed</label><input autocomplete=off type="range" id="n2" min="10" max="200" step="5" value="40"><div class="val-display" id="n2V"></div></div><div class="b2"><button type="button" id="k1" class="btn-primary">Add 1,000 resamples</button><button type="button" id="k10" class="btn-primary">Add 10,000</button></div><button type="button" id="ns2" class="" style="width:100%;margin-bottom:10px">Time new deliveries</button><div id="m2"></div></div>
+<div class="card"><div id="q2"></div></div></div></div>
+<button class="btn-primary next" data-go="2">Next: Compare Two Shops</button>
+</div>
+<div class="tab-content" data-t="2" hidden>
+<div class="card task" id="task2"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Delivery Times, 25 From Each Shop</h3></div><div class="chart-wrap" id="ab"></div><div id="ak"></div></div>
+<div class="card"><div class="panel-header"><h3>Difference Between the Shops, in Resamples</h3><span class="panel-badge" id="dbb"></span></div><p class="wtw"><strong>What to look for:</strong> does the middle 95% include 0, where the shops would be equal?</p><div class="chart-wrap" id="dh"></div><div class="fb" id="df" aria-live="polite"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><span class="control-title">What do you compare?</span><div id="st3"></div></div><div class="control-box"><label class="control-title" for="gap">How much slower Shop B really is</label><input autocomplete=off type="range" id="gap" min="0" max="15" step="1" value="6"><div class="val-display" id="gapV"></div></div><label class="ck"><input autocomplete=off type="checkbox" id="lost" ><span>One Shop B driver got lost and took 3 hours</span></label><button type="button" id="ns3" class="btn-primary" style="width:100%;margin-bottom:10px">Time 25 new deliveries from each shop</button><div class="scroll"><table class="tall" id="t3"></table></div></div>
+<div class="card"><div id="q3"></div></div></div></div>
+<button class="btn-primary next" data-go="3">Next: When It Fails</button>
+</div>
+<div class="tab-content" data-t="3" hidden>
+<div class="card task" id="task3"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>The First 50 Studies</h3><span class="panel-badge" id="cb"></span></div><p class="wtw"><strong>What to look for:</strong> each line is the interval from one study. Red lines miss the true value. A 95% interval should miss about 1 time in 20.</p><div class="chart-wrap" id="cv"></div><div id="ck4"></div><div class="fb" id="cf" aria-live="polite"></div></div>
+<div class="card"><div class="panel-header"><h3>How Often the Interval Is Right</h3></div><div class="scroll"><table id="ct" class="mid"></table></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><span class="control-title">What do you calculate?</span><div id="st4"></div></div><div class="control-box"><span class="control-title">Deliveries timed in each study</span><div id="n4"></div></div><button type="button" id="run" class="btn-primary" style="width:100%;margin-bottom:10px">Run 400 studies</button><button type="button" id="fill" class="" style="width:100%;margin-bottom:10px">Fill the whole table</button><div id="m4"></div></div>
+<div class="card"><div id="q5"></div><p class="see">Practice the idea: <a data-sim="ci12">Confidence Interval Explorer</a>, <a data-sim="UnlikelyOutcome18">Permutation Test Explorer</a>, <a data-sim="equiv1">Equivalence Testing Lab</a></p></div></div></div>
+</div><div class="tab-content" data-t="90" hidden><div class="two-panel "><div><div class="card"><div class="panel-header"><h3>What the Resamples Say</h3><span class="panel-badge" id="yb"></span></div><div class="chart-wrap" id="yh"></div><div class="fb" id="yf" aria-live="polite"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Your Numbers</h3></div><label class="control-title" for="yt">One number per person or thing. Separate them with spaces, commas or new lines, and use a point for decimals.</label><textarea autocomplete=off id="yt" style="margin:8px 0 10px" spellcheck="false">12 15 15 17 18 19 21 22 24 26 27 31 34 38 55</textarea><div class="control-box"><span class="control-title">What do you calculate?</span><div id="yst"></div></div><button type="button" id="yg" class="btn-primary" style="width:100%;margin-bottom:10px">Resample 10,000 times</button><div id="ym"></div><p class="lead" style="margin:10px 0 0">Your numbers stay in this browser. Nothing is sent or saved.</p></div>
+</div></div>
+
+</div>
+<div class="card help-card" id="refCard"><h3 style="margin-bottom:14px">Full Reference</h3><div class="help-2col"><div><div class="help-section"><h4>How It Works</h4><ul><li>Take your sample of <em>n</em> values. Draw <em>n</em> values from it at random, putting each one back.</li><li>Calculate your statistic on that resample. Repeat thousands of times.</li><li>The middle 95% of the results is a 95% interval. This is the percentile method, and it is what this lab uses.</li><li>The standard deviation of the results estimates the standard error.</li></ul></div><div class="help-section"><h4>Who Gets Left Out</h4><ul><li>A given resample leaves out about a third of the original values (close to 37%). Others appear twice or more.</li><li>That is where the variation comes from. Without putting values back, every resample would be the same sample.</li></ul></div><div class="help-section"><h4>How Many Resamples</h4><ul><li>About 1,000 gives a rough answer. Use 10,000 or more for something you will report.</li><li>More resamples make the answer steadier. They do not make the interval narrower. Only more data does that.</li></ul></div><div class="help-section"><h4>When It Works Well</h4><ul><li>Averages, medians, differences and correlations, once the sample is reasonably large.</li><li>Statistics that have no simple formula, such as a difference between two medians.</li></ul></div></div><div><div class="help-section"><h4>When to Be Careful</h4><ul><li>Small samples, especially lopsided ones. The interval comes out too narrow.</li><li>The largest or smallest value. A resample can never contain anything more extreme than your data.</li><li>Linked data, such as many deliveries by the same driver. Resample whole drivers, not single deliveries.</li><li>Biased samples. The bootstrap measures luck, not bias.</li></ul></div><div class="help-section"><h4>Better Versions</h4><ul><li>Statistical software offers refinements such as the BCa and bootstrap-<em>t</em> intervals. They often do better in small, lopsided samples, but they cannot rescue a very small one.</li></ul></div><div class="help-section"><h4>The Name</h4><ul><li>Bradley Efron introduced the bootstrap in 1979. The name comes from pulling yourself up by your own bootstraps, because the sample seems to do the work of the population.</li></ul></div></div></div></div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), nf=(x,d=2)=>x==null||!isFinite(x)?'–':x.toFixed(d).replace(/^-(?=0\.?0*$)/,'').replace('-','−');
+const pf=p=>p<.001?'p < 0.001':'p = '+p.toFixed(3), pct=x=>(100*x).toFixed(1)+'%', cm=n=>n.toLocaleString('en-US');
+
+const ok=x=>x!=null, mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const vr=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)}, sd=a=>Math.sqrt(vr(a));
+const quant=(a,q)=>{const s=[...a].sort((x,y)=>x-y),h=(s.length-1)*q,l=Math.floor(h);return s[l]+(h-l)*((s[l+1]??s[l])-s[l])};
+// ── Statistics ──
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-5.395239384953e-6];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));
+ const cf=(x,a,b)=>{let c=1,d=1-(a+b)*x/(a+1);if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<400;m++){const m2=2*m;let n=m*(b-m)*x/((a+m2-1)*(a+m2));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;n=-(a+m)*(a+b+m)*x/((a+m2)*(a+m2+1));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const e=d*c;h*=e;if(Math.abs(e-1)<1e-12)break}return h};
+ return x<(a+1)/(a+b+2)?bt*cf(x,a,b)/a:1-bt*cf(1-x,b,a)/b}
+const tP=(t,df)=>ibeta(df/(df+t*t),df/2,.5), fP=(f,a,b)=>ibeta(b/(b+a*f),b/2,a/2);
+const tQ=df=>{let l=1,h=20;for(let i=0;i<60;i++){const m=(l+h)/2;tP(m,df)>.05?l=m:h=m}return l};
+const chiP=(x,k)=>{const a=k/2;x/=2;if(x<=0)return 1;let s=1/a,t=s;for(let n=1;n<600;n++){t*=x/(a+n);s+=t;if(t<s*1e-14)break}return Math.max(0,1-s*Math.exp(-x+a*Math.log(x)-lgam(a)))};
+const zP=z=>{z=Math.abs(z);return z>8?0:chiP(z*z,1)};
+function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...r.map((_,j)=>+(i===j))]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];const d=M[c][c];for(let j=0;j<2*n;j++)M[c][j]/=d;for(let r=0;r<n;r++)if(r!==c){const f=M[r][c];if(f)for(let j=0;j<2*n;j++)M[r][j]-=f*M[c][j]}}return M.map(r=>r.slice(n))}
+const cross=(X,w)=>{const k=X[0].length,A=Array.from({length:k},()=>Array(k).fill(0));X.forEach((x,i)=>{const q=w?w[i]:1;for(let a=0;a<k;a++)for(let b=0;b<k;b++)A[a][b]+=q*x[a]*x[b]});return A};
+const mv=(A,v)=>A.map(r=>r.reduce((s,x,i)=>s+x*v[i],0)), XtY=(X,y)=>X[0].map((_,j)=>X.reduce((s,x,i)=>s+x[j]*y[i],0));
+const full=(rows,ks)=>rows.filter(r=>ks.every(k=>ok(r[k])));
+function ols(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]),I=inv(cross(X)),b=mv(I,XtY(X,Y)),n=R.length,df=n-X[0].length;
+ let e=0,t=0;const m=mean(Y);X.forEach((x,i)=>{const f=x.reduce((s,v,j)=>s+v*b[j],0);e+=(Y[i]-f)**2;t+=(Y[i]-m)**2});const se=I.map((r,i)=>Math.sqrt(r[i]*e/df)),q=tQ(df);
+ return{n,b,se,r2:1-e/t,est:b[1],lo:b[1]-q*se[1],hi:b[1]+q*se[1],p:tP(b[1]/se[1],df)}}
+function logit(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]);let b=X[0].map(()=>0),I;
+ for(let it=0;it<30;it++){const m=X.map(x=>1/(1+Math.exp(-x.reduce((s,v,j)=>s+v*b[j],0))));I=inv(cross(X,m.map(p=>p*(1-p))));const st=mv(I,XtY(X,Y.map((v,i)=>v-m[i])));b=b.map((v,i)=>v+st[i]);if(Math.max(...st.map(Math.abs))<1e-9)break}
+ const se=I.map((r,i)=>Math.sqrt(r[i]));return{n:R.length,b,se,est:Math.exp(b[1]),lo:Math.exp(b[1]-1.96*se[1]),hi:Math.exp(b[1]+1.96*se[1]),p:zP(b[1]/se[1])}}
+function ttest(a,b){const n=a.length+b.length-2,s2=((a.length-1)*vr(a)+(b.length-1)*vr(b))/n,se=Math.sqrt(s2*(1/a.length+1/b.length)),d=mean(a)-mean(b),q=tQ(n);return{diff:d,se,lo:d-q*se,hi:d+q*se,t:d/se,p:tP(d/se,n),d:d/Math.sqrt(s2)}}
+const corr=(a,b)=>{const x=mean(a),y=mean(b);let u=0,v=0,w=0;a.forEach((p,i)=>{u+=(p-x)*(b[i]-y);v+=(p-x)**2;w+=(b[i]-y)**2});return u/Math.sqrt(v*w)};
+// ── Drawing ──
+const B='#2563eb',A2='#d97706',G='#6b7280';
+const W=el=>Math.max(280,Math.min(900,$(el).clientWidth||560));
+const svg=(el,w,h,s,label)=>{$(el).innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${s}</svg>`};
+const T=(x,y,s,o='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="12" fill="${G}" ${o}>${s}</text>`;
+const L=(a,b,c,d,o='stroke="#9ca3af"')=>`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" ${o}/>`;
+const R_=(x,y,w,h,o)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" ${o}/>`;
+const C=(x,y,r,o)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" ${o}/>`;
+const ticks=(a,b,n=5)=>{const s=(b-a)/n,p=10**Math.floor(Math.log10(s)),m=[1,2,2.5,5,10].find(k=>k*p>=s-1e-9)*p,o=[];for(let v=Math.ceil(a/m-1e-9)*m;v<=b+1e-9;v+=m)o.push(+v.toFixed(6));return o};
+const xAxis=(sx,a,b,y,w,label,n=5)=>L(sx(a),y,sx(b),y)+ticks(a,b,n).map(v=>L(sx(v),y,sx(v),y+4)+T(sx(v),y+17,String(v).replace('-','−'),'text-anchor="middle"')).join('')+T((sx(a)+sx(b))/2,y+35,label,'text-anchor="middle"');
+const yAxis=(sy,a,b,x,w,label)=>ticks(a,b,4).map(v=>L(x,sy(v),w,sy(v),'stroke="#eef0f3"')+T(x-6,sy(v)+4,v,'text-anchor="end"')).join('')+T(4,13,label);
+const rng=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
+const box=(k,h,t)=>`<div class="interp-box ${k}" style="margin-bottom:0"><div class="interp-verdict">${h}</div><div class="interp-ctx">${t}</div></div>`;
+// ── Terms ──
+const TERMS={demo:['Just like this','Select a dotted word to open its meaning. Select anywhere else to close it.'],gpa:['GPA','Grade point average: course grades averaged on a US scale from 0 to 4, where 4 is the best.'],
+ p:['p-value','If there were truly no difference, how often would chance alone produce one at least this large? Small values make chance a poor explanation. It does not tell you how big or important the difference is.'],
+ ci:['95% interval','A range of plausible values for the true size, given these data. A narrow range means a more certain answer.'],
+ d:["Cohen's d",'The difference measured in standard deviations, so you can compare it across studies. About 0.2 is commonly called small, 0.5 medium and 0.8 large.'],
+ sd:['Standard deviation (SD)','How far values typically are from the average. A larger SD means more spread.'],med0:['Median','The middle value when everyone is lined up in order. Extreme values barely move it.'],mean:['Mean','The ordinary average: add up the values and divide by how many there are.'],
+ half:['Middle half','The range that holds the middle 50% of students. A quarter are below it and a quarter above.'],
+ alpha:["Cronbach's alpha",'How consistently a set of questions goes together, from about 0 to 1. Many researchers look for at least 0.70.'],
+ or:['Odds ratio','Compares the odds of a yes in two groups. 1 means no difference, and above 1 means higher odds.'],eta:['Eta squared','The share of the differences between students that goes with the groups they are in, from 0 to 1.'],
+ F:['F statistic','Compares the differences between groups with the differences inside them. Larger values mean the groups stand further apart.'],chi:['Chi-squared','Measures how far the percentages are from what you would see if the groups were all the same.'],
+ r:['Correlation (r)','How closely two numbers follow a straight line. It runs from −1 through 0 (no line) to 1.'],r2:['r squared','The share of the variation in one variable that a straight line on the other accounts for.'],
+ conf:['Confounder','Something that affects both the thing you are testing and the outcome, so it can create a misleading link.'],med:['Mediator','A step in between: A changes B, and B changes C.'],
+ type:['Variable type','What kind of values a variable holds: yes or no, ordered categories, a number, or just an identifier.'],adj:['Adjusting','Comparing people who are alike on some other variable, so that it cannot explain the difference.']};
+const LT={'p-value':'p','95% interval':'ci',"Cohen's d":'d',SD:'sd',Median:'med0',Mean:'mean','Middle half':'half','Odds ratio':'or','Eta squared':'eta','F statistic':'F','Chi-squared':'chi','Correlation r':'r','r squared':'r2'};
+const tm=(t,k)=>`<button class="term" data-term="${k}">${t}</button>`, lab=l=>LT[l]?tm(l,LT[l]):l;
+const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','status');document.body.append(pop);
+document.addEventListener('click',e=>{const b=e.target.closest('.term');if(!b){pop.hidden=true;return}e.preventDefault();const t=TERMS[b.dataset.term];pop.innerHTML=`<strong>${t[0]}</strong>${t[1]}`;pop.hidden=false;const q=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(12,Math.min(innerWidth-w-12,q.left))+'px';pop.style.top=scrollY+(q.bottom+h+12>innerHeight&&q.top>h+12?q.top-h-8:q.bottom+8)+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.hidden=true});
+
+// ── Task lists ──
+let prog={};
+const doneT=i=>TASKS[i].s.every(q=>prog[i+q[0]]);
+function task(i){const t=TASKS[i],n=t.s.filter(q=>prog[i+q[0]]).length;$('task'+i).innerHTML=`<div class="panel-header" style="margin-bottom:0"><h3>Your Task: ${t.t}</h3><span class="panel-badge">${n} of ${t.s.length} done</span></div><p class="why">${t.w}</p><ul class="steps">${t.s.map(q=>{const o=prog[i+q[0]];return `<li><button data-to="${q[2]}" class="${o?'ok':''}"><i aria-hidden="true">${o?'✓':''}</i><span>${q[1].replace(/<button[^>]*>|<\/button>/g,'')}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${o?' (done)':''}</span></span></button></li>`}).join('')}</ul>${n===t.s.length&&i===TASKS.length-1?`<div class="take">${box('very-sig','Finished',t.k)}</div>`:''}`;
+ const b=document.querySelectorAll('.tab-btn')[i];if(b)b.textContent=names[i]+(n===t.s.length?' ✓':'');foot(i)}
+function tick(i,k){if(prog[i+k]||!TASKS[i].s.some(q=>q[0]===k))return;prog[i+k]=1;task(i)}
+function foot(i){if(doneT(i)){const n=document.querySelector(`[data-t="${i}"] .next`);if(n){let d=n.previousElementSibling;if(!d||!d.classList.contains('take2')){d=document.createElement('div');d.className='take2';d.style.marginBottom='12px';n.before(d)}d.innerHTML=box('very-sig','Task complete. What to take with you',TASKS[i].k)}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const c=$(b.dataset.to).closest('.card')||$(b.dataset.to);c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600)});
+
+// ── Multiple choice ──
+function mcq(el,q,opts,row,win){const h=$(el);h.innerHTML=`<div class="q">${q}</div><div class="opts${row?' row':''}">${opts.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+ h.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=opts[b.dataset.i];h.querySelectorAll('.opts button').forEach(x=>x.classList.remove('wrong','right'));b.classList.add(o[1]?'right':'wrong');h.querySelector('.fb').innerHTML=box(o[1]?'sig':'marginal',o[1]?'Yes':'Not quite',o[2]);if(o[1]&&win)win()}}
+
+
+// ── Tabs ──
+let tab=0;const draw=[];
+function go(i){tab=i;document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==i);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-current',j===i?'step':'false')});const tb=document.querySelectorAll('.tab-btn')[i];document.querySelector('.concept-row').hidden=i>0;if(PART&&PART.sub){const e=document.querySelector('.intro-subtitle');e.dataset.a=e.dataset.a||e.innerHTML;e.innerHTML=i>=PART.at?PART.sub:e.dataset.a}$('tabs').scrollLeft=tb.offsetLeft-60;draw[i]()}
+function boot(){
+ $('tabs').innerHTML=names.map((n,i)=>(PART&&i===0?'<span class="part-l">Part 1</span>':PART&&i===PART.at?'<span class="part-sep"></span><span class="part-l">Part 2</span>':'')+`<button class="tab-btn${i?'':' active'}" data-go="${i}">${n}</button>`).join('')+'<span class="tab-hint">Select any <span class="dw">dotted word</span> to see what it means.</span>';
+ $('wipe').onclick=()=>{prog={};TASKS.forEach((_,i)=>task(i));document.querySelectorAll('.take2').forEach(d=>d.remove())};
+ TASKS.forEach((_,i)=>task(i));go(0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(+b.dataset.go);if(b.classList.contains('next'))$('tabs').scrollIntoView()}});
+[['btnGuide','guideSection'],['btnRef','refCard']].forEach(([b,s])=>$(b).onclick=()=>{const o=$(s).classList.toggle('open');$(b).setAttribute('aria-expanded',o);if(b==='btnGuide')$(b).innerHTML=(o?'▲':'▼')+' Quick-Start Guide';if(o&&b==='btnRef')$(s).scrollIntoView({block:'start'})});
+document.querySelectorAll('[data-sim]').forEach(a=>{const id=a.dataset.sim;a.href=id+'.html';a.onclick=e=>{if(window.parent!==window){e.preventDefault();window.parent.postMessage({type:'statssims-open',id},'*')}}});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>draw[tab](),120)});
+
+// ── Small helpers ──
+const val=id=>+$(id).value, OR='#d97706', RED='#dc2626', GN='#16a34a';
+const rn=(r=Math.random)=>Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());
+function sl(id,fmt,fn){const e=$(id),s=()=>{$(id+'V').textContent=fmt(+e.value)};e.addEventListener('input',()=>{s();if(fn)fn()});s();return s}
+const key=a=>'<div class="key">'+a.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')+'</div>';
+const M=(l,v)=>`<div class="metric"><div class="metric-label">${lab(l)}</div><div class="metric-value">${v}</div></div>`;
+const Ms=a=>`<div class="metric-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${a.map(q=>M(...q)).join('')}</div>`;
+function pick(el,opts,fn,cur=0){const h=$(el);h.classList.add('seg4');h.innerHTML=opts.map((o,i)=>`<button type="button" data-i="${i}" class="${i===cur?'on':''}" aria-pressed="${i===cur}">${o}</button>`).join('');h.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(+b.dataset.i);fn(+b.dataset.i)};const set=i=>h.querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-pressed',j===i)});return set}
+const tQa=(df,a)=>{let l=0,h=200;for(let i=0;i<80;i++){const m=(l+h)/2;tP(m,df)>a?l=m:h=m}return l};
+const poly=(p,o)=>`<path d="${p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')}" fill="none" ${o}/>`;
+const bold='font-weight="700" style="fill:#1f2937"';
+
+const names=['1. Draw a Resample', '2. Build an Interval', '3. Compare Two Shops', '4. When It Fails'],PART=null;
+
+Object.assign(TERMS,{rep:['Putting it back','Also called sampling with replacement. Each value returns to the pile before the next draw, so it can be drawn again.'],rs:['Resample','A new sample of the same size, drawn from your own sample, with each value put back after it is drawn.'],se:['Standard error','How much an estimate typically moves from one sample to the next.'],cover:['How often it is right','The share of studies whose interval includes the true value. A 95% interval should manage about 95%.']});
+const TASKS=[
+ {t:'Draw a new sample from the old one',w:'You cannot time every delivery again. But you can pretend that your 12 deliveries are the whole shop and sample from them.',s:[['rep','Draw one delivery at a time until the same one comes up twice.','one'],['five','Draw five whole resamples. How far does the average move?','all'],['back','Untick the box that puts deliveries back, and draw again. What happens?','back'],['q','Answer the question about putting values back.','q1']],k:'Each resample is slightly different because some deliveries repeat and others drop out. How much the answer moves is a measure of how uncertain it is.'},
+ {t:'Turn the resamples into an interval',w:'One resample tells you little. Thousands of them show the range of answers that a different sample could have given.',s:[['k','Add 1,000 resamples for the average. Compare the interval with the one from the formula.','k1'],['more','Add 10,000 more. Does the interval get narrower?','k10'],['big','Now time at least 150 deliveries and resample. Does that make it narrower?','n2'],['med','Switch to the median, which has no simple formula, and resample.','st2'],['q','Answer the question about a colleague\'s plan.','q2']],k:'The same steps work for almost any statistic. More resamples make the answer steadier, but only more data make it more precise.'},
+ {t:'Compare two shops',w:'Resample each shop separately, take the difference, and repeat. Here that is done 4,000 times whenever you change something.',s:[['med','Compare the shops by their medians instead of their averages.','st3'],['lost','Let a driver get lost. Which interval changes more, the average or the median?','lost'],['zero','Set the real difference to 0 and time new deliveries five times. How often does the interval include 0?','gap'],['q','Answer the question about an interval that includes 0.','q3']],k:'If the interval leaves out 0, the data point to a real difference. If it includes 0, the shops may be equal, or the study may be too small to tell.'},
+ {t:'Find out when not to trust it',w:'Here you know the truth, because the shop has a record of all 5,000 deliveries. Repeat the study many times and count how often the interval is right.',s:[['ten','Run the studies for the average with 10 deliveries. Is it right 95% of the time?','run'],['hun','Run them again with 100 deliveries.','n4'],['max','Switch to the slowest delivery and run the studies. What goes wrong?','st4'],['q','Answer the question about a tiny sample.','q5']],k:'The bootstrap is as good as the sample behind it. Small samples and extreme values break it, and no number of resamples repairs that.'}];
+const XT={90:'Your Own Numbers'};
+// All 5,000 deliveries this year: lopsided, with a true value for every statistic
+const PR=rng(20262),POP=Float64Array.from({length:5000},()=>30*Math.exp(.5*rn(PR))).sort(),srt=a=>Float64Array.from(a).sort();
+const SN=['Average','Median','Spread (SD)','Slowest'],SW=['average','median','spread','slowest delivery'];
+const stat=(x,k)=>{const n=x.length;return k===0?mean([...x]):k===1?(x[(n-1)>>1]+x[n>>1])/2:k===2?sd([...x]):x[n-1]};
+// One pass over the sorted sample: count the draws, then read the statistic off the counts
+function bsr(x,k,B){const n=x.length,o=new Float64Array(B),c=new Uint16Array(n),m=stat(x,0),h1=(n-1)>>1,h2=n>>1;for(let b=0;b<B;b++){if(k===0){let s=0;for(let i=0;i<n;i++)s+=x[Math.random()*n|0];o[b]=s/n;continue}
+ if(k===2){let s=0,q=0;for(let i=0;i<n;i++){const v=x[Math.random()*n|0]-m;s+=v;q+=v*v}o[b]=Math.sqrt(Math.max(0,(q-s*s/n)/(n-1)));continue}
+ if(k===3){let t=0;for(let i=0;i<n;i++)t=Math.max(t,Math.random()*n|0);o[b]=x[t];continue}
+ c.fill(0);for(let i=0;i<n;i++)c[Math.random()*n|0]++;let u=0,a=0,f=false;for(let i=0;i<n;i++){u+=c[i];if(!f&&u>h1){a=x[i];f=true}if(u>h2){o[b]=(a+x[i])/2;break}}}return o}
+const q95=o=>{const s=srt(o),B=s.length;return[s[Math.floor(.025*B)],s[Math.min(B-1,Math.ceil(.975*B)-1)]]};
+const take=n=>srt(Array.from({length:n},()=>Math.max(5,Math.round(POP[Math.random()*5000|0]))));
+const mn=(v,d=1)=>nf(v,d)+' min',sgn=(v,d=1)=>(v<-.05?'−':v>.05?'+':'')+nf(Math.abs(v),d),span=(a,b)=>`${nf(a,1)} to ${nf(b,1)}`;
+// Histogram with the middle 95% in blue
+function hist(el,o,q,w,h,xl,marks){const s=[...new Set(o)].sort((a,b)=>a-b);let lo=s[0],hi=s[s.length-1],bw;if(s.length<=45){let g=Infinity;for(let i=1;i<s.length;i++)g=Math.min(g,s[i]-s[i-1]);bw=isFinite(g)?Math.max(g,(hi-lo)/60):1;lo-=bw/2;hi+=bw/2}else bw=(hi-lo)/36;
+ const nb=Math.max(1,Math.round((hi-lo)/bw)),ci=new Array(nb).fill(0),co=new Array(nb).fill(0);for(const v of o){const b=Math.min(nb-1,Math.max(0,Math.floor((v-lo)/bw+1e-9)));(v>=q[0]-1e-9&&v<=q[1]+1e-9?ci:co)[b]++}
+ let a=lo,z=hi;marks.forEach(m=>{a=Math.min(a,m[0]);z=Math.max(z,m[0])});const pad=(z-a)*.04||1;a-=pad;z+=pad;const mx=Math.max(...ci.map((v,i)=>v+co[i])),sx=v=>16+(v-a)/(z-a)*(w-32),base=h-46,y=v=>v/mx*(base-46);
+ svg(el,w,h,ci.map((v,i)=>{const x0=sx(lo+i*bw),W0=sx(lo+(i+1)*bw)-x0-(w<420?.6:1.2),a1=y(v),a2=y(co[i]);return R_(x0,base-a1,W0,a1,`fill="${B}" fill-opacity=".72"`)+R_(x0,base-a1-a2,W0,a2,'fill="#c3c9d3"')}).join('')
+  +L(sx(q[0]),base-6,sx(q[1]),base-6,'stroke="#1e3a8a" stroke-width="5" stroke-linecap="round"')
+  +marks.map(([v,c,t],i)=>L(sx(v),30,sx(v),base,`stroke="${c}" stroke-width="2.5" stroke-dasharray="6 4"`)+T(Math.max(40,Math.min(w-40,sx(v))),i%2?24:10,t,`text-anchor="middle" font-weight="700" style="fill:${c}"`)).join('')+xAxis(sx,a,z,base,w,xl),'Histogram of resampled results')}
+
+// Tab 1
+let s1=srt([18,21,22,25,26,28,31,33,36,41,52,78]),dr=[],pool=[],hs1=[[],[]],k1s=0,whole=0;
+function draw1(){if(dr.length>=12)dr=[];if(!dr.length)pool=[...Array(12).keys()];const put=$('back').checked,j=Math.random()*pool.length|0,i=pool[j];if(!put)pool.splice(j,1);if(dr.includes(i))tick(0,'rep');dr.push(i);if(dr.length===12){const x=srt(dr.map(q=>s1[q]));[0,1].forEach(k=>hs1[k].push(stat(x,k)));if(put){if(++whole>=5)tick(0,'five')}else tick(0,'back')}}
+function t1(){const c=Array(12).fill(0);dr.forEach(i=>c[i]++);const f=dr.length===12,k=k1s;$('or').innerHTML=[...s1].map((v,i)=>`<div class="tl ${dr.length?(c[i]===0?'x0':c[i]>1?'x2':''):''}">${v}<small>${dr.length?(c[i]?c[i]+'×':'not yet'):'&nbsp;'}</small></div>`).join('').replaceAll('not yet',f?'left out':'not yet');
+ $('rh').innerHTML=`Your ${tm('resample','rs')}: ${dr.length} of 12 drawn`;$('rs').innerHTML=Array.from({length:12},(_,j)=>j<dr.length?`<div class="tl ${dr.indexOf(dr[j])<j||dr.lastIndexOf(dr[j])>j?'x2':''}">${s1[dr[j]]}</div>`:'<div class="tl em">?</div>').join('');
+ const a=stat(s1,k),h=hs1[k],r2=c.filter(v=>v>1).length,r0=c.filter(v=>!v).length,b=h[h.length-1];$('rb').textContent=f?'resample complete':`${dr.length} of 12 drawn`;
+ $('rf').innerHTML=!f?box('pending',dr.length?'Keep drawing':'Nothing drawn yet',dr.length?'A resample has as many values as the original sample.':'Draw one delivery, or a whole resample at once.'):r2===0?box('marginal','The same 12 deliveries again',`Without putting them back, you always end up with the sample you started with. The ${SW[k]} is still ${mn(a)}, and you learn nothing about uncertainty.`):box('not-sig',`${r2} ${r2===1?'delivery':'deliveries'} came up more than once, and ${r0} ${r0===1?'was':'were'} left out`,`The ${SW[k]} of this resample is ${mn(b)}. In your sample it is ${mn(a)}.`);
+ const w=W('dp'),pts=h.slice(-150),lo=Math.min(a-6,...pts),hi=Math.max(a+6,...pts),sx=v=>20+(v-lo)/(hi-lo)*(w-40),bn={},H=190;
+ svg('dp',w,H,L(sx(a),20,sx(a),H-46,'stroke="#1f2937" stroke-width="2.5" stroke-dasharray="6 4"')+T(sx(a),13,'your sample',`text-anchor="middle" ${bold}`)+pts.map((v,i)=>{const q=Math.round(sx(v)/9),n=bn[q]=(bn[q]||0)+1;return C(q*9,H-46-n*8.6+2,4,`fill="${i===pts.length-1?OR:B}" fill-opacity="${i===pts.length-1?1:.65}"`)}).join('')+xAxis(sx,lo,hi,H-46,w,`${SN[k]} of the resample, minutes`),'Dots for each resample');
+ $('db').textContent=`${h.length} resample${h.length===1?'':'s'}`;$('dk').innerHTML=key([[OR,'Latest'],[B,'Earlier']]);$('m1').innerHTML=Ms([[SN[k]+', your sample',mn(a)],['Lowest resample',h.length?mn(Math.min(...h)):'–'],['Highest resample',h.length?mn(Math.max(...h)):'–']]);$('back').closest('label').style.marginBottom='10px'}
+pick('st1',SN.slice(0,2),i=>{k1s=i;t1()});$('one').onclick=()=>{draw1();t1()};$('all').onclick=()=>{if(dr.length>=12)dr=[];do draw1();while(dr.length<12);t1()};$('back').onchange=()=>{dr=[];hs1=[[],[]];t1()};$('ns1').onclick=()=>{s1=take(12);dr=[];hs1=[[],[]];t1()};draw[0]=t1;
+mcq('q1','Why does each delivery go back before the next draw?',[['So that no delivery is left out',0,'It is the other way round. Because values go back, some come up twice and others are left out.'],['So that each resample can differ from your sample',1,'Without that, 12 draws from 12 deliveries always give the same 12. There would be no variation to learn from.'],['So that the resample can include new delivery times',0,'A resample never contains a time that is not already in your sample.']],0,()=>tick(0,'q'));
+
+// Tab 2
+let k2=0,s2=take(40),o2=[],w1=null;
+const more=B=>{const a=bsr(s2,k2,B);if(o2.length+B>60000)o2=[];o2=o2.concat(Array.from(a));if(k2===0)tick(1,'k');if(k2===1)tick(1,'med');if(o2.length>=11000)tick(1,'more');if(s2.length>=150)tick(1,'big')};
+function t2(){const n=s2.length,a=stat(s2,k2),w=W('sa'),hi=Math.max(80,s2[n-1])+4,sx=v=>16+v/hi*(w-32),bn={},H=n>90?200:150,r=n>90?3:4;svg('sa',w,H,[...s2].map(v=>{const q=Math.round(sx(v)/(2*r+.6)),m=bn[q]=(bn[q]||0)+1;return C(q*(2*r+.6),H-46-m*2*r+r-2,r,`fill="${B}" fill-opacity=".6"`)}).join('')+L(sx(a),16,sx(a),H-46,'stroke="#1f2937" stroke-width="2.5" stroke-dasharray="6 4"')+T(Math.max(50,Math.min(w-50,sx(a))),11,`${SW[k2]} ${nf(a,1)}`,`text-anchor="middle" ${bold}`)+xAxis(sx,0,hi,H-46,w,'Delivery time, minutes'),'Your sample');$('sab').textContent=`${n} deliveries`;
+ const has=o2.length>0,q=has?q95(o2):[0,0],fm=k2===0?tQ(n-1)*sd([...s2])/Math.sqrt(n):0;$('bb').textContent=has?`${cm(o2.length)} resamples`:'no resamples yet';
+ if(has)hist('bh',o2,q,W('bh'),270,`${SN[k2]} of the resample, minutes`,[[a,'#1f2937','your sample']]);else $('bh').innerHTML='<p class="lead" style="padding:50px 10px;text-align:center">Add resamples to fill this chart.</p>';
+ $('bk').innerHTML=has?key([[B,'Middle 95%'],['#c3c9d3','Outer 5%']]):'';$('m2').innerHTML=Ms([[SN[k2]+', your sample',mn(a)],['Standard error',has?mn(sd(o2),2):'–'],['95% interval',has?span(...q):'–'],['Width of the interval',has?mn(q[1]-q[0]):'–'],['Interval from a formula',k2===0?span(a-fm,a+fm):'No simple one']]);
+ $('bf').innerHTML=!has?box('pending','Nothing resampled yet','Add 1,000 resamples to see how much the answer could move.'):k2===3?box('marginal','Something is wrong with this one',`No resample can be slower than ${nf(a,0)} minutes, because that is the slowest delivery you have. The interval stops there, although the shop has slower ones. The last tab shows how bad this is.`):box('not-sig',`Your best guess is ${mn(a)}, and ${span(...q)} is plausible`,k2===0?`The formula gives ${span(a-fm,a+fm)}. ${Math.abs(q[0]-a+fm)+Math.abs(q[1]-a-fm)<.35*fm?'The two agree closely, and the bootstrap got there without the formula.':'The two differ somewhat, because the sample is lopsided and the formula assumes that it hardly matters.'}`:k2===1?'The bars look ragged because a median can only land on a few values from your sample. The interval is still useful.':'The spread depends heavily on the slowest few deliveries, so this interval is wide.')}
+pick('st2',SN,i=>{k2=i;o2=[];t2()});sl('n2',v=>v+' deliveries',()=>{s2=take(val('n2'));o2=[];t2()});$('k1').onclick=()=>{more(1000);t2()};$('k10').onclick=()=>{more(10000);t2()};$('ns2').onclick=()=>{s2=take(val('n2'));o2=[];t2()};draw[1]=t2;
+mcq('q2','Your interval is too wide to be useful. A colleague suggests a million resamples instead of a thousand. What will happen?',[['The interval becomes much narrower',0,'You can check this above. The number of resamples does not change how much your data can tell you.'],['The ends settle down, but the width stays about the same',1,'More resamples remove the luck of resampling. The luck of your one sample is still there.'],['The interval includes the true value more often',0,'That depends on your sample and the method. A thousand resamples already get you nearly all the way.']],0,()=>tick(1,'q'));
+
+// Tab 3
+let k3=0,A3=take(25),B3=take(25),z3=0;const bG=()=>{let x=[...B3].map(v=>v+val('gap'));if($('lost').checked)x[24]=180;return srt(x)};
+let R3=null;const go3=()=>{const b=bG();R3=[0,1].map(k=>{const u=bsr(A3,k,4000),v=bsr(b,k,4000),o=Array.from(v,(q,i)=>q-u[i]);return{o,d:stat(b,k)-stat(A3,k),q:q95(o)}});if(val('gap')===0&&!$('lost').checked)z3++;else z3=0;if(z3>=6)tick(2,'zero')};
+function t3(){if(!R3)go3();const b=bG(),w=W('ab'),hi=Math.max(90,b[24],A3[24])+4,sx=v=>16+v/hi*(w-32),row=(x,c,y,t)=>{const bn={};return T(8,y-58,t,`font-weight="700" style="fill:${c}"`)+[...x].map(v=>{const q=Math.round(sx(v)/9),m=bn[q]=(bn[q]||0)+1;return C(q*9,y-m*8.4+3,4,`fill="${c}" fill-opacity=".7"`)}).join('')+L(sx(stat(x,k3)),y-48,sx(stat(x,k3)),y+4,`stroke="${c}" stroke-width="3"`)};
+ svg('ab',w,220,row(A3,B,80,'Shop A')+row(b,'#b45309',166,'Shop B')+xAxis(sx,0,hi,174,w,'Delivery time, minutes'),'Delivery times by shop');$('ak').innerHTML=`<p class="lead" style="margin:8px 0 0">The tall lines mark the ${SW[k3]} of each shop.</p>`;
+ const r=R3[k3],q=r.q,inc=q[0]<=0&&q[1]>=0;hist('dh',r.o,q,W('dh'),270,`Shop B minus Shop A, ${SW[k3]}, minutes`,[[r.d,'#1f2937','observed'],[0,RED,'no difference']]);$('dbb').textContent=`${SW[k3]}, 4,000 resamples`;
+ $('df').innerHTML=box(inc?'marginal':'sig',inc?`${sgn(q[0])} to ${sgn(q[1])} minutes includes 0`:`${sgn(q[0])} to ${sgn(q[1])} minutes leaves out 0`,inc?'The shops could be equally fast. A real difference is also possible, anywhere inside this range.':`The data point to a real difference. Shop B looks ${r.d>0?'slower':'faster'}, by somewhere in this range.`);
+ $('t3').innerHTML=`<thead><tr><th>Compare by</th><th>Observed</th><th>95% interval</th></tr></thead><tbody>${R3.map((x,i)=>`<tr><td>${SN[i]}</td><td>${sgn(x.d)}</td><td>${sgn(x.q[0])} to ${sgn(x.q[1])}</td></tr>`).join('')}</tbody>`}
+pick('st3',SN.slice(0,2),i=>{k3=i;if(i)tick(2,'med');t3()});sl('gap',v=>v===0?'0 minutes: the shops are equal':v+' minutes',()=>{go3();t3()});$('lost').onchange=()=>{if($('lost').checked)tick(2,'lost');go3();t3()};$('ns3').onclick=()=>{A3=take(25);B3=take(25);go3();t3()};draw[2]=t3;
+mcq('q3','The interval for the difference runs from −3 to +11 minutes. What can you say?',[['The two shops are equally fast',0,'Zero is inside the interval, but so is 11 minutes. Showing that two things are the same takes more than this.'],['Shop B is slower',0,'It might be. But the data are also compatible with no difference, or with a slightly faster Shop B.'],['The data cannot settle it yet',1,'The range runs from slightly faster to much slower. You need more deliveries.']],0,()=>tick(2,'q'));
+
+// Tab 4
+const NS=[10,25,50,100],TR=[0,1,2,3].map(k=>stat(POP,k)),cv={};let k4=0,n4=0,l4={};
+function study(k,j){const n=NS[j],o=[];for(let i=0;i<400;i++){const x=srt(Array.from({length:n},()=>POP[Math.random()*5000|0]));o.push(q95(bsr(x,k,500)))}const id=k+'-'+j,c=cv[id]=cv[id]||[0,0];c[0]+=o.filter(q=>q[0]<=TR[k]&&q[1]>=TR[k]).length;c[1]+=400;l4[id]=o.slice(0,50)}
+const ran=()=>{study(k4,n4);if(k4===0&&n4===0)tick(3,'ten');if(k4===0&&n4===3)tick(3,'hun');if(k4===3)tick(3,'max')};
+function t4(){const id=k4+'-'+n4,l=l4[id],c=cv[id],tr=TR[k4],w=W('cv'),H=300;$('cb').textContent=l?`${SW[k4]}, ${NS[n4]} deliveries`:'not run yet';
+ if(l){const lo=Math.min(tr,...l.map(q=>q[0])),hi=Math.max(tr,...l.map(q=>q[1])),p=(hi-lo)*.04,sx=v=>14+(v-lo+p)/(hi-lo+2*p)*(w-28);svg('cv',w,H,l.map((q,i)=>{const y=22+i*4.6,ok=q[0]<=tr&&q[1]>=tr;return L(sx(q[0]),y,sx(q[1]),y,`stroke="${ok?B:RED}" stroke-width="${ok?2:3}" stroke-opacity="${ok?.6:1}"`)}).join('')+L(sx(tr),14,sx(tr),H-46,'stroke="#16a34a" stroke-width="3"')+T(Math.max(56,Math.min(w-56,sx(tr))),10,`true value ${nf(tr,1)}`,'text-anchor="middle" font-weight="700" style="fill:#166534"')+xAxis(sx,lo-p,hi+p,H-46,w,`${SN[k4]}, minutes`),'Intervals from 50 studies')}else $('cv').innerHTML='<p class="lead" style="padding:60px 10px;text-align:center">Run the studies to fill this chart.</p>';
+ $('ck4').innerHTML=l?key([[B,'Includes the true value'],[RED,'Misses it'],[GN,'True value']]):'';const r=c?c[0]/c[1]:0;
+ $('cf').innerHTML=!c?box('pending','Not run yet','Choose what to calculate and how many deliveries to time, then run the studies.'):k4===3?box('marginal',`Right only ${pct(r)} of the time`,`The slowest of all 5,000 deliveries took ${nf(tr,0)} minutes. A sample almost never contains it, and a resample cannot go beyond the sample. The bootstrap cannot see what you did not collect.`):r<.92?box('marginal',`Right ${pct(r)} of the time, not 95%`,`${NS[n4]} deliveries often miss the slow ones, so the sample looks less varied than the shop really is, and the intervals come out too narrow.`):box('sig',`Right ${pct(r)} of the time`,'That is close to the promised 95%. The sample is now a fair stand-in for the shop.');
+ $('ct').innerHTML=`<thead><tr><th>Deliveries timed</th>${NS.map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody>${SN.map((s,k)=>`<tr><td style="text-align:left"><strong>${s}</strong></td>${NS.map((_,j)=>{const q=cv[k+'-'+j],v=q&&q[0]/q[1];return`<td style="${q?`background:${v>=.92?'#ecfdf5':v>=.85?'#fffbeb':'#fef2f2'};`:''}${k===k4&&j===n4?'outline:2px solid #2563eb;outline-offset:-2px':''}">${q?pct(v):'–'}</td>`}).join('')}</tr>`).join('')}</tbody>`;
+ $('m4').innerHTML=Ms([['True value, all 5,000',mn(tr)],['How often it is right',c?pct(r):'–'],['Studies run',c?cm(c[1]):'0']])}
+pick('st4',SN,i=>{k4=i;t4()});pick('n4',NS.map(String),i=>{n4=i;t4()});$('run').onclick=()=>{ran();t4()};$('fill').onclick=()=>{const b=$('fill');b.disabled=true;b.textContent='Working';let j=0;const f=()=>{study(j>>2,j&3);t4();if(++j<16)setTimeout(f,0);else{b.disabled=false;b.textContent='Fill the whole table'}};setTimeout(f,0)};draw[3]=t4;
+mcq('q5','You have 6 values and need an interval for the average. A friend says that the bootstrap works for any sample size. What do you answer?',[['True, as long as you use enough resamples',0,'The number of resamples is not the limit. Six values say little about how varied the population is.'],['The interval will probably be too narrow',1,'With so few values, the sample rarely shows the full spread. Collect more data, or say clearly how rough the answer is.'],['The bootstrap needs a bell-shaped population',0,'It does not, and that is one of its strengths. What it needs is a sample that represents the population well.']],0,()=>tick(3,'q'));
+
+// Your own numbers
+let ky=1,oy=null,xy=null,ey='';
+function readY(){const a=$('yt').value.split(/[\s,;]+/).filter(Boolean),v=a.map(Number),bad=a.filter((_,i)=>!isFinite(v[i])),g=v.filter(isFinite);oy=xy=null;ey=g.length<5?`Enter at least 5 numbers. There ${g.length===1?'is':'are'} ${g.length} now.`:g.length>5000?`This tool takes up to 5,000 numbers. There are ${cm(g.length)}.`:'';if(!ey){xy=srt(g);oy=bsr(xy,ky,10000)}return bad.length}
+let by=0;const ny=v=>{const m=Math.max(...xy.map(Math.abs));return nf(v,m<1?4:m<10?3:m<1000?2:1)};
+function ty(){if(!oy){$('yh').innerHTML='<p class="lead" style="padding:50px 10px;text-align:center">'+(ey||'Resample to fill this chart.')+'</p>';$('yf').innerHTML=$('ym').innerHTML='';$('yb').textContent='';return}
+ const a=stat(xy,ky),q=q95(oy),n=xy.length,flat=xy[0]===xy[n-1];$('yb').textContent='10,000 resamples';if(flat)$('yh').innerHTML='<p class="lead" style="padding:50px 10px;text-align:center">Every value is the same, so every resample is too.</p>';else hist('yh',oy,q,W('yh'),280,`${ky===3?'Largest value':SN[ky]} of the resample`,[[a,'#1f2937','your sample']]);
+ $('ym').innerHTML=Ms([['Values used',cm(n)],[ky===3?'Largest value':SN[ky],ny(a)],['Standard error',ny(sd(Array.from(oy)))],['95% interval',`${ny(q[0])} to ${ny(q[1])}`]]);
+ $('yf').innerHTML=box(n<20||ky===3?'marginal':'not-sig',ky===3?'Do not trust this interval':n<20?'Treat this as a rough answer':`${ny(q[0])} to ${ny(q[1])} is plausible`,(ky===3?'No resample can go beyond your largest value, so the interval stops there. ':n<20?`With ${n} values, the interval is probably too narrow. `:'')+(by?`${by} ${by===1?'entry was':'entries were'} not a number and ${by===1?'was':'were'} skipped. `:'')+'This assumes that your values were chosen fairly and do not depend on each other.')}
+pick('yst',[...SN.slice(0,3),'Largest'],i=>{ky=i;by=readY();ty()},1);$('yg').onclick=()=>{by=readY();ty()};$('yt').addEventListener('input',()=>{oy=null;ey='Select the button to resample your new numbers.';ty()});draw[90]=()=>{if(!oy&&!ey)by=readY();ty()};
+
+boot();
+</script>
+<script>
+{const IDEAS={"0": ["Draw until the average of a resample is more than 5 minutes above your sample. How many tries does it take?", "Switch to the median. Why do the dots pile up on a few values?", "How often does your slowest delivery get left out completely?"], "1": ["Time 10 deliveries, then 160. How much narrower does the interval get?", "Find a sample where the formula and the bootstrap clearly disagree. What does it look like?", "Which of the four statistics has the widest interval for the same data?"], "2": ["Make Shop B 15 minutes slower. Is there still a chance that the interval includes 0?", "With a lost driver, which comparison would you show to the owner, and why?", "How large must the real difference be before you detect it nearly every time?"], "3": ["Fill the whole table. Which two boxes surprise you most?", "Why does the median do well even in fairly small samples?", "Run the same box five times. How much does the percentage move by luck?"], "90": ["Paste numbers from your own life, such as sleep hours or phone use per day.", "Change one value to something extreme. Which statistic moves most?", "Copy your list twice into the box. What happens to the interval, and why would that be cheating?"]},N=names.length,XN=typeof XT==='undefined'?{}:XT,K=[...Object.keys(XN),...Object.keys(IDEAS).filter(k=>!XN[k])].map(Number),QS=['q1','q2','q3','q5','pollQ','wtQ','svQ','missQ','sumQ','exQ'],nm=i=>XN[i]||names[i].replace(/^\d+\. /,'');
+ const host=document.createElement('div');host.className='tab-content';host.dataset.t=N;host.hidden=true;
+ host.innerHTML='<div class="card"><div class="own-h"><h3>Explore on Your Own</h3><span class="panel-badge">no steps, no score</span></div><p class="lead">Pick a tool and change anything you like. Nothing here counts toward your tasks.</p><div class="own-t">'+K.map(i=>`<button type="button" data-tool="${i}">${nm(i)}</button>`).join('')+'</div><div class="own-i" id="ownIdeas"></div></div><div id="ownHost"></div>';
+ const last=document.querySelector(`.tab-content[data-t="${N-1}"]`);last.after(host);
+ const nb=document.createElement('button');nb.className='next';nb.dataset.go=N;nb.style.width='100%';nb.textContent='Explore on your own';last.append(nb);
+ const h=document.querySelector('.tab-hint'),sep=document.createElement('span'),tb=document.createElement('button');sep.className='part-sep';tb.className='tab-btn';tb.dataset.go=N;tb.textContent='Explore on Your Own';h.before(sep,tb);
+ let cur=K[0],moved=[],hid=[];
+ const back=()=>{moved.forEach(([e,m])=>m.replaceWith(e));moved=[];hid.forEach(e=>e.hidden=false);hid=[]};
+ const open=i=>{back();cur=i;const src=document.querySelector(`.tab-content[data-t="${i}"]`);
+  [...src.children].filter(e=>e.matches('.two-panel,.part,p.lead')).forEach(e=>{const m=document.createComment('');e.before(m);moved.push([e,m]);$('ownHost').append(e)});
+  QS.forEach(q=>{const e=$(q);if(!e||!$('ownHost').contains(e))return;const c=e.closest('.card'),t=c.querySelector('input,select,.seg,.btn-primary')?e:c;if(!t.hidden){t.hidden=true;hid.push(t)}});
+  document.querySelectorAll('.own-t button').forEach(b=>{b.classList.toggle('on',+b.dataset.tool===i);b.setAttribute('aria-pressed',+b.dataset.tool===i)});
+  $('ownIdeas').innerHTML='<strong>Ideas, if you want them</strong><ul>'+IDEAS[i].map(x=>`<li>${x}</li>`).join('')+'</ul>';draw[i]()};
+ const t0=tick,g0=go;tick=function(i,k){if(tab!==N)t0(i,k)};
+ go=function(i){if(i===N){tab=N;draw[N]=()=>draw[cur]();document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==N);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===N);b.setAttribute('aria-current',j===N?'step':'false')});document.querySelector('.concept-row').hidden=true;const e=document.querySelector('.intro-subtitle');if(e&&e.dataset.a)e.innerHTML=e.dataset.a;$('tabs').scrollLeft=tb.offsetLeft-60;open(cur)}else{back();g0(i)}};
+ host.addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(b)open(+b.dataset.tool)});}
+</script>
+
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script>
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
+</body>
+</html>

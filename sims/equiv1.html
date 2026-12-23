@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Equivalence Testing Lab</title>
+<style>
+
+:root {
+  --bg:#f6f7f9; --card:#ffffff; --border:#d9dde3;
+  --text:#1f2937; --muted:#6b7280; --soft:#f3f4f6;
+  --blue:#2563eb; --red:#dc2626; --green:#16a34a;
+  --amber:#d97706; --gray:#9ca3af;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);padding:20px;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+
+/* Tab bar */
+.tab-bar{display:flex;align-items:center;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab-btn{padding:10px 18px;border:none;border-bottom:2px solid transparent;background:none;font-family:Arial,sans-serif;font-size:.85rem;font-weight:700;color:var(--muted);cursor:pointer;margin-bottom:-2px;white-space:nowrap}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-hint{font-size:.76rem;color:var(--gray);font-style:italic;margin-left:auto;padding-right:6px}
+
+/* Header */
+.intro-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.intro-title{flex:1 1 400px}
+.intro-title h2{margin:0 0 5px;font-size:1.2rem}
+.intro-subtitle{font-size:.9rem;color:var(--muted);margin:0;line-height:1.5}
+.header-btns{display:flex;flex-direction:column;gap:8px;flex-shrink:0;margin-top:2px}
+
+/* Concept strip */
+.concept-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.concept-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft)}
+.concept-label{font-weight:700;font-size:.84rem;color:var(--text)}
+.concept-desc{font-size:.76rem;color:var(--muted);margin-top:4px;line-height:1.4}
+
+/* Guide */
+.guide-section{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+.guide-section.open{display:block}
+.guide-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.guide-col h4{margin:0 0 7px;font-size:.9rem;color:var(--text)}
+.guide-col ul{padding-left:18px;margin:0}
+.guide-col li{font-size:.83rem;color:var(--muted);line-height:1.5;margin-bottom:3px}
+.guide-col li strong{color:var(--text)}
+
+/* Buttons */
+button{padding:8px 13px;border:1px solid #bfc6d1;border-radius:10px;background:white;cursor:pointer;font-family:Arial,sans-serif;font-size:.84rem;color:var(--text);transition:background .15s}
+button:hover{background:#f8fafc}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:white}
+.btn-primary:hover{background:#1d4ed8}
+
+/* Layouts */
+.two-panel{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.sc-tab-grid{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+
+/* Scenario cards */
+.sc-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft);cursor:pointer;transition:all .15s}
+.sc-card:hover{border-color:var(--blue);background:#eff6ff}
+.sc-card.active{border-color:var(--blue);background:#eff6ff}
+.sc-name{font-weight:700;font-size:.88rem;margin-bottom:4px}
+.sc-desc{font-size:.78rem;color:var(--muted);line-height:1.4}
+
+/* Controls */
+.control-box{background:var(--soft);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px}
+.control-title{font-size:.82rem;font-weight:700;display:block;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-family:Arial,sans-serif;font-size:.84rem;background:white}
+.val-display{font-size:.8rem;color:var(--muted);margin-top:3px}
+
+/* Panel header */
+.panel-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.panel-header h3{margin:0;font-size:1rem}
+.panel-badge{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--soft);color:var(--muted)}
+
+/* What-to-watch */
+.wtw{margin:0 0 10px;padding:9px 11px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;font-size:.82rem;color:#075985;line-height:1.45}
+.wtw strong{color:#0c4a6e}
+
+/* Metrics */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric{border:1px solid var(--border);background:var(--soft);border-radius:8px;padding:8px 10px}
+.metric-label{font-size:.72rem;color:var(--muted)}
+.metric-value{font-weight:700;font-size:.95rem;font-family:ui-monospace,monospace;margin-top:1px}
+
+/* Interpretation */
+.interp-box{padding:12px 14px;border:1px solid;border-left:5px solid;border-radius:10px;transition:all .35s;margin-bottom:10px}
+.interp-box.pending{background:#eff6ff;border-color:#c7d2fe;border-left-color:var(--blue)}
+.interp-box.not-sig{background:var(--soft);border-color:var(--border);border-left-color:var(--gray)}
+.interp-box.marginal{background:#fff7ed;border-color:#fdba74;border-left-color:var(--amber)}
+.interp-box.sig{background:#ecfdf5;border-color:#86efac;border-left-color:var(--green)}
+.interp-box.very-sig{background:#f0fdf4;border-color:#4ade80;border-left-color:#15803d}
+.interp-verdict{font-weight:700;margin-bottom:4px}
+.interp-ctx{font-size:.84rem;color:var(--muted)}
+
+/* Null value prominent control */
+.null-hero{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.null-hero-label{font-size:.82rem;font-weight:700;color:var(--text);display:block;margin-bottom:4px}
+.null-hero-val{font-size:1.5rem;font-weight:700;font-family:ui-monospace,monospace;margin:6px 0;text-align:center;padding:6px;border-radius:8px;transition:color .3s,background .3s}
+.null-hero-val.excludes{color:#15803d;background:#f0fdf4}
+.null-hero-val.includes{color:#b91c1c;background:#fef2f2}
+.null-hero-sub{font-size:.74rem;color:var(--muted);text-align:center;margin-top:4px}
+.null-preset-row{display:flex;gap:6px;margin-top:8px}
+.null-preset-row button{flex:1;font-size:.78rem;padding:5px 8px}
+
+/* SVG charts */
+.chart-wrap svg{width:100%;display:block}
+
+/* Help / reference */
+.help-card{display:none}
+.help-card.open{display:block}
+.help-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.help-section{margin-bottom:18px}
+.help-section h4{margin:0 0 6px;font-size:.93rem;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:4px}
+.help-section p,.help-section li{font-size:.86rem;color:var(--muted);line-height:1.5;margin:4px 0}
+.help-section ul{padding-left:18px;margin:6px 0}
+.help-section li strong{color:var(--text)}
+.formula-box{background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-family:ui-monospace,monospace;font-size:.82rem;color:var(--text);margin:6px 0;line-height:1.7}
+
+@media(max-width:900px){
+  .two-panel,.sc-tab-grid,.guide-cols,.scenario-grid,.help-2col,.concept-row,.metric-grid{grid-template-columns:1fr}
+}
+@media(max-width:800px){.tab-hint{display:none}.tab-bar{flex-wrap:wrap}}
+/* Lab additions */
+h3{font-size:1rem}
+.lead{font-size:.84rem;color:var(--muted);margin:4px 0 10px}
+.step-row{display:flex;gap:8px;flex-wrap:wrap}
+.step-row button{flex:1 1 120px}
+.q{font-weight:700;font-size:.9rem;margin-bottom:8px}
+.opts{display:grid;gap:7px}
+.opts.row{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.opts button{text-align:left}
+.opts.row button{text-align:center}
+.opts button.right{background:#ecfdf5;border-color:#16a34a;color:#14532d}
+.opts button.wrong{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.fb{margin-top:10px}
+.fb:empty{display:none}
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+table{border-collapse:collapse;font-size:.8rem;width:100%}
+th,td{padding:6px 9px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th{background:var(--soft);text-align:left;font-weight:700}
+tr:last-child td{border-bottom:0}
+.grid-t th{padding:0}
+.grid-t th button{border:0;border-radius:0;background:none;width:100%;font-size:.78rem;font-weight:700;padding:8px 9px;text-align:right;color:var(--blue)}
+.grid-t th button.on{background:#dbeafe}
+.grid-t td.on{background:#eff6ff}
+.grid-t td.na{color:var(--gray);font-style:italic}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:.84rem;padding:5px 0;cursor:pointer}
+.ck input{margin-top:3px;accent-color:var(--blue);flex:none}
+.two-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=number]{width:100%;padding:7px 8px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:.88rem;background:#fff}
+textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.88rem;resize:vertical}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.see{font-size:.8rem;margin-top:10px;color:var(--muted)}
+.see a{color:var(--blue)}
+.log{font-size:.8rem;color:var(--muted);padding-left:18px;margin-top:6px}
+.log li{margin-bottom:2px}
+[hidden]{display:none!important}
+.task{border-color:#bfdbfe}
+.task h3{margin-bottom:3px}
+.task .why{font-size:.88rem;color:var(--text);margin-bottom:10px;max-width:90ch}
+.steps{list-style:none;display:grid;gap:6px}
+.steps button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border-color:var(--border);line-height:1.45}
+.steps i{flex:none;width:20px;height:20px;border:2px solid #9ca3af;border-radius:50%;font-style:normal;font-size:12px;line-height:16px;text-align:center;color:#fff;font-weight:700}
+.steps .ok{background:#f0fdf4;border-color:#bbf7d0}
+.steps .ok i{background:var(--green);border-color:var(--green)}
+.steps small{display:block;color:var(--muted);font-size:.78rem}
+.take{margin-top:10px}
+.part{font-size:1rem;margin:4px 0 10px}
+.term{border:0;border-bottom:1.5px dotted var(--blue);border-radius:0;background:none;padding:0;font:inherit;color:inherit;display:inline;text-align:inherit}
+.term:hover{background:#eff6ff}
+#pop{position:absolute;z-index:30;width:min(320px,calc(100vw - 24px));background:#1f2937;color:#fff;border-radius:10px;padding:12px 14px;font-size:.84rem;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#pop strong{display:block;margin-bottom:2px}
+.flash{outline:3px solid #93c5fd;outline-offset:2px}
+.chips{display:grid;gap:7px}
+.chips button{text-align:left}
+.chips button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.chips button.ok::after{content:' \2713';color:var(--green);font-weight:700}
+.ex td,.ex th{white-space:normal}
+.good{padding-left:18px;font-size:.84rem;color:var(--muted)}
+.good strong{color:var(--text)}
+button:disabled{opacity:.5;cursor:default}
+.opts button.right:disabled,.opts button.on:disabled{opacity:1}
+.tab-btn{margin-bottom:0;border-radius:0}
+.tab-btn:focus-visible{outline-offset:-3px}
+#flagged td{text-align:left}
+.next{margin-top:2px;margin-bottom:16px;width:100%}
+.dim{opacity:.55}
+svg text{font-family:Arial,sans-serif}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tab-bar{overflow-x:auto;overflow-y:hidden}
+.two-panel>*,.guide-cols>*{min-width:0}
+@media(max-width:900px){.metric-grid{grid-template-columns:1fr 1fr}.header-btns{flex-direction:row}.ctl-first>*:last-child{order:-1}}
+@media(max-width:800px){.tab-bar{flex-wrap:nowrap}.tab-btn{padding:10px 12px}body{padding:12px}}
+
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--muted);margin-top:8px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.seg4{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px}
+.seg4 button.on,.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.tall td{text-align:left;white-space:normal}
+canvas{display:block;width:100%}
+.metric-grid+button,.metric-grid+.ck{margin-top:10px}
+div:has(>.metric-grid)+button{margin-top:10px}
+.stack>*+*{margin-top:10px}
+.concept-row{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+@media(min-width:901px){.steps{grid-template-columns:1fr 1fr}}
+.tab-hint .dw{border-bottom:1.5px dotted var(--blue)}
+.part-l{font-size:.72rem;font-weight:700;color:#1e40af;background:#eff6ff;border:1px solid #bfdbfe;border-radius:99px;padding:3px 9px;white-space:nowrap;margin:0 4px 0 2px}
+.two-panel.even{grid-template-columns:1fr 1fr}
+.part-sep{flex:none;width:2px;height:24px;background:#bfc6d1;margin:0 12px 0 10px}
+.part-head{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:baseline;border-left:4px solid var(--blue);background:#eff6ff;color:#1e3a8a;border-radius:0 10px 10px 0;padding:11px 14px;margin-bottom:16px;font-size:.88rem;line-height:1.5}
+.part-head strong{font-size:1rem}
+@media(max-width:900px){.two-panel{display:flex;flex-direction:column;align-items:stretch;gap:0}.two-panel>div:not(.card){display:contents}.two-panel>.card:last-child{order:2}.two-panel>.card:first-child{order:1}
+.two-panel>div:not(.card):first-child>*{order:3}.two-panel>div:not(.card):first-child>*:first-child{order:1}.two-panel>div:not(.card):last-child>*{order:4}.two-panel>div:not(.card):last-child>*:first-child{order:2}
+.two-panel.ctl-first>*:last-child,.two-panel.ctl-first>div:last-child>*{order:0!important}.two-panel.plain>div>*{order:0!important}}
+
+.nums{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px 10px;align-items:center;font-size:.86rem;margin-bottom:10px}
+.nums input{width:100%;min-width:0;padding:7px 8px;border:1px solid var(--border);border-radius:8px;font:inherit}
+.nums b{font-size:.8rem}
+.yes{color:#166534;font-weight:700}.no{color:#b91c1c;font-weight:700}
+.four{display:grid;grid-template-columns:1fr 1fr;gap:8px}.four div{border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:.8rem;color:var(--muted);line-height:1.4}.four strong{display:block;color:var(--text,#1f2937);font-size:.86rem}.four .on{border:2px solid #2563eb;background:#eff6ff;padding:8px 10px}
+
+.own-h{display:flex;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;align-items:baseline}
+.own-t{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.own-t button.on{background:#eff6ff;border-color:#2563eb;color:#1d4ed8;font-weight:700}
+.own-i{margin:14px 0 0;border-left:4px solid #2563eb;padding:2px 0 2px 12px;font-size:.88rem;line-height:1.5}
+.own-i ul{margin:5px 0 0;padding-left:18px}.own-i li{margin-top:3px}
+#ownHost{margin-top:16px}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+  <div class="intro-header">
+    <div class="intro-title"><h2>Equivalence Testing Lab</h2><p class="intro-subtitle">A cheaper battery did not test significantly worse than the famous brand. Does that mean it is just as good? <strong>Not yet.</strong> Learn what it takes to show that two things are close enough to be treated as the same.</p></div>
+    <div class="header-btns"><button id="btnGuide" aria-expanded="false">&#9660; Quick-Start Guide</button><button id="btnRef" aria-expanded="false">&#128218; Full Reference</button></div>
+  </div>
+  <div class="concept-row"><div class="concept-card"><div class="concept-label">The Question</div><div class="concept-desc">A shop wants to swap a famous battery for a cheaper one. Nobody would mind a few minutes less. How can the shop show that the difference is too small to matter?</div></div><div class="concept-card"><div class="concept-label">The Key Point</div><div class="concept-desc">Not finding a difference is not the same as finding that there is none. First decide <button class="term" data-term="margin">how small is small enough</button>. Then ask whether the whole interval fits inside.</div></div></div>
+  <div class="guide-section" id="guideSection"><div class="guide-cols"><div class="guide-col"><h4>Start Here</h4><ul><li>Follow the task list at the top of each tab. Select a step to jump to it.</li><li>You can move between tabs at any time.</li><li>The last tab, <strong>Explore on Your Own</strong>, has no steps. Use it to test your own ideas.</li><li>Select any word with a <button class="term" data-term="demo">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</li><li>Nothing is scored or sent anywhere. Nothing is saved: refresh or close the page and you start fresh. <button id="wipe" style="padding:3px 9px;font-size:.78rem">Clear my ticks</button></li></ul></div><div class="guide-col"><h4>What You Will Do</h4><ul><li><strong>Miss</strong> a real difference with a study that is too small.</li><li><strong>Set</strong> a margin and find all four possible results.</li><li><strong>Ask</strong> the easier question: is it at least not worse?</li><li><strong>Plan</strong> a study that is large enough.</li></ul></div><div class="guide-col"><h4>Keep in Mind</h4><ul><li>The difference is always the cheaper battery minus the brand, in hours. Below zero means that the cheaper one runs out sooner.</li><li>Batteries of either kind vary by about 3 hours (the standard deviation) from one to the next.</li></ul></div></div></div>
+</div>
+<div class="tab-bar" id="tabs"></div>
+<div class="tab-content" data-t="0">
+<div class="card task" id="task0"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Your Last 12 Studies</h3><span class="panel-badge" id="hb"></span></div><p class="wtw"><strong>What to look for:</strong> an interval that includes 0 is "not significant." How much else does it include?</p><div class="chart-wrap" id="hs"></div><div id="hk"></div><div class="fb" id="hf" aria-live="polite"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><label class="control-title" for="g1">Real difference (cheaper minus brand)</label><input autocomplete=off type="range" id="g1" min="-3" max="3" step="0.5" value="-1.5"><div class="val-display" id="g1V"></div></div><div class="control-box"><label class="control-title" for="n1">Batteries tested of each kind</label><input autocomplete=off type="range" id="n1" min="5" max="300" step="5" value="10"><div class="val-display" id="n1V"></div></div><button type="button" id="go1" class="btn-primary" style="width:100%;margin-bottom:10px">Run a new study</button><div id="m1"></div></div>
+<div class="card"><div id="q1"></div></div></div></div>
+<button class="btn-primary next" data-go="1">Next: Set the Margin</button>
+</div>
+<div class="tab-content" data-t="1" hidden>
+<div class="card task" id="task1"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Where Does the Interval Sit?</h3><span class="panel-badge" id="ib"></span></div><p class="wtw"><strong>What to look for:</strong> to show equivalence, the whole thick bar must fit inside the green zone.</p><div class="chart-wrap" id="iv"></div><div id="ik"></div><div class="fb" id="if" aria-live="polite"></div></div>
+<div class="card"><div class="panel-header"><h3>The Four Possible Results</h3></div><div class="four" id="fo"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><label class="control-title" for="d2">Difference you observed</label><input autocomplete=off type="range" id="d2" min="-3" max="3" step="0.1" value="-0.4"><div class="val-display" id="d2V"></div></div><div class="control-box"><label class="control-title" for="n2">Batteries tested of each kind</label><input autocomplete=off type="range" id="n2" min="10" max="500" step="10" value="40"><div class="val-display" id="n2V"></div></div><div class="control-box"><label class="control-title" for="mg">Margin: a difference smaller than this does not matter</label><input autocomplete=off type="range" id="mg" min="0.25" max="2.5" step="0.25" value="1"><div class="val-display" id="mgV"></div></div><div class="scroll"><table class="tall" id="t2"></table></div></div>
+<div class="card"><div id="q2"></div></div></div></div>
+<button class="btn-primary next" data-go="2">Next: Good Enough?</button>
+</div>
+<div class="tab-content" data-t="2" hidden>
+<div class="card task" id="task2"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Only One Side Matters</h3><span class="panel-badge" id="nb"></span></div><p class="wtw"><strong>What to look for:</strong> nobody complains if the cheaper battery lasts longer. So only the left end of the interval has to clear the margin.</p><div class="chart-wrap" id="ni"></div><div id="nk"></div><div class="fb" id="nf3" aria-live="polite"></div></div>
+<div class="card"><div class="panel-header"><h3>Three Questions, One Study</h3></div><div class="scroll"><table class="tall" id="t3"></table></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><label class="control-title" for="d3">Difference you observed</label><input autocomplete=off type="range" id="d3" min="-3" max="3" step="0.1" value="0.2"><div class="val-display" id="d3V"></div></div><div class="control-box"><label class="control-title" for="n3">Batteries tested of each kind</label><input autocomplete=off type="range" id="n3" min="10" max="500" step="10" value="40"><div class="val-display" id="n3V"></div></div><div class="control-box"><label class="control-title" for="m3">Margin: how much worse is still acceptable</label><input autocomplete=off type="range" id="m3" min="0.25" max="2.5" step="0.25" value="1"><div class="val-display" id="m3V"></div></div></div>
+<div class="card"><div id="exQ"></div></div><div class="card"><div id="q3"></div></div></div></div>
+<button class="btn-primary next" data-go="3">Next: Plan the Study</button>
+</div>
+<div class="tab-content" data-t="3" hidden>
+<div class="card task" id="task3"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Chance of Showing Equivalence</h3><span class="panel-badge" id="pb"></span></div><p class="wtw"><strong>What to look for:</strong> where does the curve cross the dashed 80% line, the usual target?</p><div class="chart-wrap" id="pw"></div><div id="pk"></div><div class="fb" id="pf4" aria-live="polite"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><label class="control-title" for="n4">Batteries tested of each kind</label><input autocomplete=off type="range" id="n4" min="5" max="800" step="5" value="60"><div class="val-display" id="n4V"></div></div><div class="control-box"><label class="control-title" for="m4">Margin</label><input autocomplete=off type="range" id="m4" min="0.25" max="2.5" step="0.25" value="1"><div class="val-display" id="m4V"></div></div><div class="control-box"><label class="control-title" for="g4">Real difference</label><input autocomplete=off type="range" id="g4" min="0" max="2.5" step="0.25" value="0"><div class="val-display" id="g4V"></div></div><button type="button" id="sim" class="btn-primary" style="width:100%;margin-bottom:10px">Run 1,000 studies like this</button><div id="r4"></div></div>
+<div class="card"><div id="q5"></div><p class="see">Practice the idea: <a data-sim="effect12">Effect Size, Significance &amp; Power Explorer</a>, <a data-sim="boot1">Bootstrap Lab</a>, <a data-sim="cisig6">Confidence Intervals &amp; Significance</a></p></div></div></div>
+</div><div class="tab-content" data-t="90" hidden><div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Where Does the Interval Sit?</h3></div><div class="chart-wrap" id="yi"></div><div class="fb" id="yf" aria-live="polite"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Your Two Groups</h3></div><p class="lead" style="margin:0 0 10px">Type the summary numbers from any study that compares two averages.</p><div class="nums"><span></span><b>Group 1</b><b>Group 2</b><span>Average</span><input autocomplete=off type="number" id="ya1" value="72.4" step="any" aria-label="Average, group 1"><input autocomplete=off type="number" id="ya2" value="71.8" step="any" aria-label="Average, group 2"><span>SD</span><input autocomplete=off type="number" id="ys1" value="10.2" step="any" aria-label="Standard deviation, group 1"><input autocomplete=off type="number" id="ys2" value="9.6" step="any" aria-label="Standard deviation, group 2"><span>People</span><input autocomplete=off type="number" id="yn1" value="180" step="any" aria-label="People in group 1"><input autocomplete=off type="number" id="yn2" value="175" step="any" aria-label="People in group 2"><span>Margin</span><input autocomplete=off type="number" id="ym0" value="3" step="any" aria-label="Margin"><span></span></div><div class="scroll"><table class="tall" id="yt"></table></div><p class="lead" style="margin:10px 0 0">The difference is group 1 minus group 2. This tool uses Welch's <em>t</em>, which allows different spreads. Nothing is sent or saved.</p></div>
+</div></div>
+
+</div>
+<div class="card help-card" id="refCard"><h3 style="margin-bottom:14px">Full Reference</h3><div class="help-2col"><div><div class="help-section"><h4>Two Different Questions</h4><ul><li>An ordinary test asks: do the data rule out a difference of exactly 0?</li><li>An equivalence test asks: do the data rule out every difference large enough to matter?</li><li>A small study usually cannot do either.</li></ul></div><div class="help-section"><h4>How the Test Works</h4><ul><li>Set a margin, such as 1 hour either way.</li><li>Run two one-sided tests: is the difference clearly above −1, and clearly below +1? This is called <strong>TOST</strong>, for two one-sided tests.</li><li>Report the larger of the two <em>p</em>-values. If it is below 0.05, both tests passed.</li><li>It is the same as asking whether the <strong>90% interval</strong> fits inside the margin. It is 90% because each side gets its own 5% test.</li></ul></div><div class="help-section"><h4>The Four Results</h4><ul><li><strong>Equivalent:</strong> inside the margin, and includes 0.</li><li><strong>Different, but too small to matter:</strong> inside the margin, and leaves out 0.</li><li><strong>Different:</strong> leaves out 0, and is not inside the margin.</li><li><strong>Cannot tell:</strong> includes 0, and reaches past the margin. This is a result about the study, not about the batteries.</li></ul></div><div class="help-section"><h4>Choosing the Margin</h4><ul><li>Choose it before you see the data. Otherwise you can always draw it wide enough.</li><li>Base it on what matters to people: the smallest difference that would change a decision.</li><li>Do not base it on what your sample size can manage. Say why you chose it.</li></ul></div></div><div><div class="help-section"><h4>Not Worse</h4><ul><li>A noninferiority test checks one side only. Use it when being better is welcome, for example when something is cheaper, faster or easier.</li><li>This lab uses a 5% test on that side. Some fields, such as medicine, usually ask for 2.5%.</li><li>Not worse does not mean equal, and it does not mean better.</li></ul></div><div class="help-section"><h4>How Many Do You Need?</h4><ul><li>Halving the margin takes about four times as many.</li><li>If the real difference is close to the margin, no realistic sample will be enough.</li><li>The calculations here are exact for bell-shaped data with equal spreads.</li></ul></div><div class="help-section"><h4>What to Say</h4><ul><li>Not "there was no difference" but "the difference was smaller than 1 hour either way (90% interval −0.6 to 0.4)."</li><li>If you cannot tell, say so, and give the interval.</li></ul></div></div></div></div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), nf=(x,d=2)=>x==null||!isFinite(x)?'–':x.toFixed(d).replace(/^-(?=0\.?0*$)/,'').replace('-','−');
+const pf=p=>p<.001?'p < 0.001':'p = '+p.toFixed(3), pct=x=>(100*x).toFixed(1)+'%', cm=n=>n.toLocaleString('en-US');
+
+const ok=x=>x!=null, mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const vr=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)}, sd=a=>Math.sqrt(vr(a));
+const quant=(a,q)=>{const s=[...a].sort((x,y)=>x-y),h=(s.length-1)*q,l=Math.floor(h);return s[l]+(h-l)*((s[l+1]??s[l])-s[l])};
+// ── Statistics ──
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-5.395239384953e-6];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));
+ const cf=(x,a,b)=>{let c=1,d=1-(a+b)*x/(a+1);if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<400;m++){const m2=2*m;let n=m*(b-m)*x/((a+m2-1)*(a+m2));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;n=-(a+m)*(a+b+m)*x/((a+m2)*(a+m2+1));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const e=d*c;h*=e;if(Math.abs(e-1)<1e-12)break}return h};
+ return x<(a+1)/(a+b+2)?bt*cf(x,a,b)/a:1-bt*cf(1-x,b,a)/b}
+const tP=(t,df)=>ibeta(df/(df+t*t),df/2,.5), fP=(f,a,b)=>ibeta(b/(b+a*f),b/2,a/2);
+const tQ=df=>{let l=1,h=20;for(let i=0;i<60;i++){const m=(l+h)/2;tP(m,df)>.05?l=m:h=m}return l};
+const chiP=(x,k)=>{const a=k/2;x/=2;if(x<=0)return 1;let s=1/a,t=s;for(let n=1;n<600;n++){t*=x/(a+n);s+=t;if(t<s*1e-14)break}return Math.max(0,1-s*Math.exp(-x+a*Math.log(x)-lgam(a)))};
+const zP=z=>{z=Math.abs(z);return z>8?0:chiP(z*z,1)};
+function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...r.map((_,j)=>+(i===j))]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];const d=M[c][c];for(let j=0;j<2*n;j++)M[c][j]/=d;for(let r=0;r<n;r++)if(r!==c){const f=M[r][c];if(f)for(let j=0;j<2*n;j++)M[r][j]-=f*M[c][j]}}return M.map(r=>r.slice(n))}
+const cross=(X,w)=>{const k=X[0].length,A=Array.from({length:k},()=>Array(k).fill(0));X.forEach((x,i)=>{const q=w?w[i]:1;for(let a=0;a<k;a++)for(let b=0;b<k;b++)A[a][b]+=q*x[a]*x[b]});return A};
+const mv=(A,v)=>A.map(r=>r.reduce((s,x,i)=>s+x*v[i],0)), XtY=(X,y)=>X[0].map((_,j)=>X.reduce((s,x,i)=>s+x[j]*y[i],0));
+const full=(rows,ks)=>rows.filter(r=>ks.every(k=>ok(r[k])));
+function ols(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]),I=inv(cross(X)),b=mv(I,XtY(X,Y)),n=R.length,df=n-X[0].length;
+ let e=0,t=0;const m=mean(Y);X.forEach((x,i)=>{const f=x.reduce((s,v,j)=>s+v*b[j],0);e+=(Y[i]-f)**2;t+=(Y[i]-m)**2});const se=I.map((r,i)=>Math.sqrt(r[i]*e/df)),q=tQ(df);
+ return{n,b,se,r2:1-e/t,est:b[1],lo:b[1]-q*se[1],hi:b[1]+q*se[1],p:tP(b[1]/se[1],df)}}
+function logit(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]);let b=X[0].map(()=>0),I;
+ for(let it=0;it<30;it++){const m=X.map(x=>1/(1+Math.exp(-x.reduce((s,v,j)=>s+v*b[j],0))));I=inv(cross(X,m.map(p=>p*(1-p))));const st=mv(I,XtY(X,Y.map((v,i)=>v-m[i])));b=b.map((v,i)=>v+st[i]);if(Math.max(...st.map(Math.abs))<1e-9)break}
+ const se=I.map((r,i)=>Math.sqrt(r[i]));return{n:R.length,b,se,est:Math.exp(b[1]),lo:Math.exp(b[1]-1.96*se[1]),hi:Math.exp(b[1]+1.96*se[1]),p:zP(b[1]/se[1])}}
+function ttest(a,b){const n=a.length+b.length-2,s2=((a.length-1)*vr(a)+(b.length-1)*vr(b))/n,se=Math.sqrt(s2*(1/a.length+1/b.length)),d=mean(a)-mean(b),q=tQ(n);return{diff:d,se,lo:d-q*se,hi:d+q*se,t:d/se,p:tP(d/se,n),d:d/Math.sqrt(s2)}}
+const corr=(a,b)=>{const x=mean(a),y=mean(b);let u=0,v=0,w=0;a.forEach((p,i)=>{u+=(p-x)*(b[i]-y);v+=(p-x)**2;w+=(b[i]-y)**2});return u/Math.sqrt(v*w)};
+// ── Drawing ──
+const B='#2563eb',A2='#d97706',G='#6b7280';
+const W=el=>Math.max(280,Math.min(900,$(el).clientWidth||560));
+const svg=(el,w,h,s,label)=>{$(el).innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${s}</svg>`};
+const T=(x,y,s,o='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="12" fill="${G}" ${o}>${s}</text>`;
+const L=(a,b,c,d,o='stroke="#9ca3af"')=>`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" ${o}/>`;
+const R_=(x,y,w,h,o)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" ${o}/>`;
+const C=(x,y,r,o)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" ${o}/>`;
+const ticks=(a,b,n=5)=>{const s=(b-a)/n,p=10**Math.floor(Math.log10(s)),m=[1,2,2.5,5,10].find(k=>k*p>=s-1e-9)*p,o=[];for(let v=Math.ceil(a/m-1e-9)*m;v<=b+1e-9;v+=m)o.push(+v.toFixed(6));return o};
+const xAxis=(sx,a,b,y,w,label,n=5)=>L(sx(a),y,sx(b),y)+ticks(a,b,n).map(v=>L(sx(v),y,sx(v),y+4)+T(sx(v),y+17,String(v).replace('-','−'),'text-anchor="middle"')).join('')+T((sx(a)+sx(b))/2,y+35,label,'text-anchor="middle"');
+const yAxis=(sy,a,b,x,w,label)=>ticks(a,b,4).map(v=>L(x,sy(v),w,sy(v),'stroke="#eef0f3"')+T(x-6,sy(v)+4,v,'text-anchor="end"')).join('')+T(4,13,label);
+const rng=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
+const box=(k,h,t)=>`<div class="interp-box ${k}" style="margin-bottom:0"><div class="interp-verdict">${h}</div><div class="interp-ctx">${t}</div></div>`;
+// ── Terms ──
+const TERMS={demo:['Just like this','Select a dotted word to open its meaning. Select anywhere else to close it.'],gpa:['GPA','Grade point average: course grades averaged on a US scale from 0 to 4, where 4 is the best.'],
+ p:['p-value','If there were truly no difference, how often would chance alone produce one at least this large? Small values make chance a poor explanation. It does not tell you how big or important the difference is.'],
+ ci:['95% interval','A range of plausible values for the true size, given these data. A narrow range means a more certain answer.'],
+ d:["Cohen's d",'The difference measured in standard deviations, so you can compare it across studies. About 0.2 is commonly called small, 0.5 medium and 0.8 large.'],
+ sd:['Standard deviation (SD)','How far values typically are from the average. A larger SD means more spread.'],med0:['Median','The middle value when everyone is lined up in order. Extreme values barely move it.'],mean:['Mean','The ordinary average: add up the values and divide by how many there are.'],
+ half:['Middle half','The range that holds the middle 50% of students. A quarter are below it and a quarter above.'],
+ alpha:["Cronbach's alpha",'How consistently a set of questions goes together, from about 0 to 1. Many researchers look for at least 0.70.'],
+ or:['Odds ratio','Compares the odds of a yes in two groups. 1 means no difference, and above 1 means higher odds.'],eta:['Eta squared','The share of the differences between students that goes with the groups they are in, from 0 to 1.'],
+ F:['F statistic','Compares the differences between groups with the differences inside them. Larger values mean the groups stand further apart.'],chi:['Chi-squared','Measures how far the percentages are from what you would see if the groups were all the same.'],
+ r:['Correlation (r)','How closely two numbers follow a straight line. It runs from −1 through 0 (no line) to 1.'],r2:['r squared','The share of the variation in one variable that a straight line on the other accounts for.'],
+ conf:['Confounder','Something that affects both the thing you are testing and the outcome, so it can create a misleading link.'],med:['Mediator','A step in between: A changes B, and B changes C.'],
+ type:['Variable type','What kind of values a variable holds: yes or no, ordered categories, a number, or just an identifier.'],adj:['Adjusting','Comparing people who are alike on some other variable, so that it cannot explain the difference.']};
+const LT={'p-value':'p','95% interval':'ci',"Cohen's d":'d',SD:'sd',Median:'med0',Mean:'mean','Middle half':'half','Odds ratio':'or','Eta squared':'eta','F statistic':'F','Chi-squared':'chi','Correlation r':'r','r squared':'r2'};
+const tm=(t,k)=>`<button class="term" data-term="${k}">${t}</button>`, lab=l=>LT[l]?tm(l,LT[l]):l;
+const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','status');document.body.append(pop);
+document.addEventListener('click',e=>{const b=e.target.closest('.term');if(!b){pop.hidden=true;return}e.preventDefault();const t=TERMS[b.dataset.term];pop.innerHTML=`<strong>${t[0]}</strong>${t[1]}`;pop.hidden=false;const q=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(12,Math.min(innerWidth-w-12,q.left))+'px';pop.style.top=scrollY+(q.bottom+h+12>innerHeight&&q.top>h+12?q.top-h-8:q.bottom+8)+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.hidden=true});
+
+// ── Task lists ──
+let prog={};
+const doneT=i=>TASKS[i].s.every(q=>prog[i+q[0]]);
+function task(i){const t=TASKS[i],n=t.s.filter(q=>prog[i+q[0]]).length;$('task'+i).innerHTML=`<div class="panel-header" style="margin-bottom:0"><h3>Your Task: ${t.t}</h3><span class="panel-badge">${n} of ${t.s.length} done</span></div><p class="why">${t.w}</p><ul class="steps">${t.s.map(q=>{const o=prog[i+q[0]];return `<li><button data-to="${q[2]}" class="${o?'ok':''}"><i aria-hidden="true">${o?'✓':''}</i><span>${q[1].replace(/<button[^>]*>|<\/button>/g,'')}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${o?' (done)':''}</span></span></button></li>`}).join('')}</ul>${n===t.s.length&&i===TASKS.length-1?`<div class="take">${box('very-sig','Finished',t.k)}</div>`:''}`;
+ const b=document.querySelectorAll('.tab-btn')[i];if(b)b.textContent=names[i]+(n===t.s.length?' ✓':'');foot(i)}
+function tick(i,k){if(prog[i+k]||!TASKS[i].s.some(q=>q[0]===k))return;prog[i+k]=1;task(i)}
+function foot(i){if(doneT(i)){const n=document.querySelector(`[data-t="${i}"] .next`);if(n){let d=n.previousElementSibling;if(!d||!d.classList.contains('take2')){d=document.createElement('div');d.className='take2';d.style.marginBottom='12px';n.before(d)}d.innerHTML=box('very-sig','Task complete. What to take with you',TASKS[i].k)}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const c=$(b.dataset.to).closest('.card')||$(b.dataset.to);c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600)});
+
+// ── Multiple choice ──
+function mcq(el,q,opts,row,win){const h=$(el);h.innerHTML=`<div class="q">${q}</div><div class="opts${row?' row':''}">${opts.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+ h.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=opts[b.dataset.i];h.querySelectorAll('.opts button').forEach(x=>x.classList.remove('wrong','right'));b.classList.add(o[1]?'right':'wrong');h.querySelector('.fb').innerHTML=box(o[1]?'sig':'marginal',o[1]?'Yes':'Not quite',o[2]);if(o[1]&&win)win()}}
+
+
+// ── Tabs ──
+let tab=0;const draw=[];
+function go(i){tab=i;document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==i);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-current',j===i?'step':'false')});const tb=document.querySelectorAll('.tab-btn')[i];document.querySelector('.concept-row').hidden=i>0;if(PART&&PART.sub){const e=document.querySelector('.intro-subtitle');e.dataset.a=e.dataset.a||e.innerHTML;e.innerHTML=i>=PART.at?PART.sub:e.dataset.a}$('tabs').scrollLeft=tb.offsetLeft-60;draw[i]()}
+function boot(){
+ $('tabs').innerHTML=names.map((n,i)=>(PART&&i===0?'<span class="part-l">Part 1</span>':PART&&i===PART.at?'<span class="part-sep"></span><span class="part-l">Part 2</span>':'')+`<button class="tab-btn${i?'':' active'}" data-go="${i}">${n}</button>`).join('')+'<span class="tab-hint">Select any <span class="dw">dotted word</span> to see what it means.</span>';
+ $('wipe').onclick=()=>{prog={};TASKS.forEach((_,i)=>task(i));document.querySelectorAll('.take2').forEach(d=>d.remove())};
+ TASKS.forEach((_,i)=>task(i));go(0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(+b.dataset.go);if(b.classList.contains('next'))$('tabs').scrollIntoView()}});
+[['btnGuide','guideSection'],['btnRef','refCard']].forEach(([b,s])=>$(b).onclick=()=>{const o=$(s).classList.toggle('open');$(b).setAttribute('aria-expanded',o);if(b==='btnGuide')$(b).innerHTML=(o?'▲':'▼')+' Quick-Start Guide';if(o&&b==='btnRef')$(s).scrollIntoView({block:'start'})});
+document.querySelectorAll('[data-sim]').forEach(a=>{const id=a.dataset.sim;a.href=id+'.html';a.onclick=e=>{if(window.parent!==window){e.preventDefault();window.parent.postMessage({type:'statssims-open',id},'*')}}});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>draw[tab](),120)});
+
+// ── Small helpers ──
+const val=id=>+$(id).value, OR='#d97706', RED='#dc2626', GN='#16a34a';
+const rn=(r=Math.random)=>Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());
+function sl(id,fmt,fn){const e=$(id),s=()=>{$(id+'V').textContent=fmt(+e.value)};e.addEventListener('input',()=>{s();if(fn)fn()});s();return s}
+const key=a=>'<div class="key">'+a.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')+'</div>';
+const M=(l,v)=>`<div class="metric"><div class="metric-label">${lab(l)}</div><div class="metric-value">${v}</div></div>`;
+const Ms=a=>`<div class="metric-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${a.map(q=>M(...q)).join('')}</div>`;
+function pick(el,opts,fn,cur=0){const h=$(el);h.classList.add('seg4');h.innerHTML=opts.map((o,i)=>`<button type="button" data-i="${i}" class="${i===cur?'on':''}" aria-pressed="${i===cur}">${o}</button>`).join('');h.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(+b.dataset.i);fn(+b.dataset.i)};const set=i=>h.querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-pressed',j===i)});return set}
+const tQa=(df,a)=>{let l=0,h=200;for(let i=0;i<80;i++){const m=(l+h)/2;tP(m,df)>a?l=m:h=m}return l};
+const poly=(p,o)=>`<path d="${p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')}" fill="none" ${o}/>`;
+const bold='font-weight="700" style="fill:#1f2937"';
+
+const names=['1. Not Significant Is Not the Same', '2. Set the Margin', '3. Good Enough?', '4. Plan the Study'],PART=null;
+
+Object.assign(TERMS,{margin:['Margin','The largest difference that you would still treat as no real difference. You choose it before you look at the data.'],tost:['Two one-sided tests','One test asks whether the difference is clearly above the lower limit, the other whether it is clearly below the upper limit. Both must pass.'],ni:['Not worse','Also called noninferiority. The new option may be a little worse, but by less than the margin.'],pow:['Power','How often a study like this would reach the result you hope for, if your assumptions are right.']});
+const TASKS=[
+ {t:'See what "not significant" can hide',w:'The cheaper battery really does run 1.5 hours shorter. Test 10 of each kind and see whether you notice.',s:[['miss','Run studies until one comes out "not significant," although the difference is real.','go1'],['n','Raise the sample to at least 150 of each kind and run another. What changes?','n1'],['zero','Set the real difference to 0 and run one. Does the interval ever shrink to exactly 0?','g1'],['q','Answer the question about a <em>p</em>-value of 0.40.','q1']],k:'"Not significant" only says that 0 is still possible. In a small study, so is a lot else. No study can show a difference of exactly 0, so you need to say how close is close enough.'},
+ {t:'Decide how small is small enough',w:'Suppose that customers would not notice a difference of less than 1 hour. Move the sliders and find each of the four results.',s:[['eq','Find a result that shows the batteries are equivalent.','d2'],['tiny','Find a difference that is real but too small to matter.','n2'],['df','Find a difference that is real and not inside the margin.','d2'],['unk','Find a result that cannot tell.','n2'],['q','Answer the question about when to choose the margin.','q2']],k:'Two questions, two answers. "Is it different from 0?" and "Is it small enough to ignore?" can both be yes, both be no, or anything in between.'},
+ {t:'Ask only what you need to know',w:'If the cheaper battery lasted longer, the shop would be delighted. So it only has to rule out "clearly worse."',s:[['ni','Find a result that is not worse, although equivalence fails.','d3'],['sg','Find a battery that is significantly worse and still good enough.','n3'],['ex','Match the question to a story.','exQ'],['q','Answer the question about what "not worse" means.','q3']],k:'A one-sided question needs a smaller study, but it answers less. Choose the question before you see the data.'},
+ {t:'Make the study large enough',w:'Showing that something is small takes more data than most people expect. Find out how much more.',s:[['n80','With a margin of 1 hour and no real difference, find the smallest sample that reaches 80%.','n4'],['half','Cut the margin to half an hour. How many do you need now?','m4'],['edge','Set the real difference equal to the margin and run 1,000 studies. How often are you fooled?','g4'],['q','Answer the question about an old study.','q5']],k:'A tight margin costs a lot of data. When the real difference sits right at the margin, the test wrongly says "equivalent" about 5% of the time at most, which is exactly what it promises.'}];
+const XT={90:'Your Own Study'};
+const pv=p=>p<.001?'< 0.001':p.toFixed(3),SDV=3,GR='#166534',sgn=(v,d=2)=>{const s=Math.abs(v).toFixed(d);return(+s===0?'':v<0?'−':'+')+s},hr=(v,d=2)=>sgn(v,d)+' h',rg=(a,b,d=2)=>`${sgn(a,d)} to ${sgn(b,d)}`,qC={},t90=df=>qC['a'+df]||(qC['a'+df]=tQa(df,.1)),t95=df=>qC['b'+df]||(qC['b'+df]=tQa(df,.05));
+const one=(t,df)=>t>0?tP(t,df)/2:1-tP(t,df)/2; // chance of a t at least this large
+// Everything about one result: observed difference d, its standard error, and a margin m
+function res(d,se,df,m){const a=t90(df),b=t95(df),r={d,se,df,m,l9:d-a*se,h9:d+a*se,l5:d-b*se,h5:d+b*se,p:tP(d/se,df),pl:one((d+m)/se,df),pu:one((m-d)/se,df)};r.pe=Math.max(r.pl,r.pu);r.eq=r.pe<.05;r.sig=r.p<.05;r.ni=r.pl<.05;r.k=r.eq?(r.sig?1:0):r.sig?2:3;return r}
+const plan=(d,n,m)=>res(d,SDV*Math.sqrt(2/n),2*n-2,m);
+const FOUR=[['Equivalent','Inside the margin, and 0 is possible.'],['Different, but too small to matter','Inside the margin, and 0 is ruled out.'],['Different','0 is ruled out, and it may be large enough to matter.'],['Cannot tell','0 is possible, and so is a difference that matters.']];
+// Interval picture shared by three tabs. side = only the lower limit counts
+function bar(el,r,u,side,nm){const w=W(el),H=200,v=[r.l5,r.h5,-r.m,r.m,0],lo=Math.min(...v),hi=Math.max(...v),p=(hi-lo)*.1,a=lo-p,z=hi+p,sx=x=>14+(x-a)/(z-a)*(w-28),y=92,X0=sx(-r.m),X1=side?w-14:sx(r.m),pass=side?r.ni:r.eq,c=pass?GR:B;
+ svg(el,w,H,R_(X0,26,X1-X0,H-72,'fill="#dcfce7"')+L(X0,26,X0,H-46,`stroke="${GN}" stroke-width="2"`)+(side?'':L(X1,26,X1,H-46,`stroke="${GN}" stroke-width="2"`))+T(Math.max(70,Math.min(w-70,(X0+X1)/2)),17,side?'good enough':'too small to matter',`text-anchor="middle" font-weight="700" style="fill:${GR}"`)
+  +L(sx(0),26,sx(0),H-46,'stroke="#6b7280" stroke-width="2" stroke-dasharray="6 4"')
+  +(side?L(sx(r.l9),y,w-14,y,`stroke="${c}" stroke-width="9"`)+L(sx(r.l9),y-13,sx(r.l9),y+13,`stroke="${c}" stroke-width="3"`):L(sx(r.l5),y,sx(r.h5),y,`stroke="${c}" stroke-width="2.5"`)+L(sx(r.l5),y-7,sx(r.l5),y+7,`stroke="${c}" stroke-width="2.5"`)+L(sx(r.h5),y-7,sx(r.h5),y+7,`stroke="${c}" stroke-width="2.5"`)+L(sx(r.l9),y,sx(r.h9),y,`stroke="${c}" stroke-width="11"`))
+  +C(sx(r.d),y,7,'fill="#1f2937" stroke="#fff" stroke-width="2"')+T(Math.max(44,Math.min(w-44,sx(r.d))),y+30,`observed ${sgn(r.d,u?1:2)}`,`text-anchor="middle" ${bold}`)+xAxis(sx,a,z,H-46,w,nm),'Interval and margin')}
+const yn=(b,y='Yes',n='No')=>`<span class="${b?'yes':'no'}">${b?y:n}</span>`,DN='Cheaper minus brand, hours';
+
+// Tab 1
+let S1=[],nS=0;function new1(){const n=val('n1'),g=val('g1'),mk=m=>Array.from({length:n},()=>m+SDV*rn()),a=mk(20+g),b=mk(20),q=ttest(a,b);S1.push({d:q.diff,lo:q.lo,hi:q.hi,p:q.p,n,g});if(S1.length>12)S1.shift();nS++;if(g!==0&&q.p>=.05)tick(0,'miss');if(n>=150)tick(0,'n');if(g===0)tick(0,'zero')}
+function t1(){const w=W('hs'),H=330,l=S1[S1.length-1];$('hb').textContent=nS===1?'1 study':`${cm(nS)} studies`;if(!l){$('hs').innerHTML='<p class="lead" style="padding:70px 10px;text-align:center">Run a study to begin.</p>';$('hk').innerHTML='';$('hf').innerHTML=box('pending','No study yet','Each study tests the batteries and gives a 95% interval for the difference.');$('m1').innerHTML='';return}
+ const lo=Math.min(-3,...S1.map(q=>q.lo))-.3,hi=Math.max(3,...S1.map(q=>q.hi))+.3,sx=v=>14+(v-lo)/(hi-lo)*(w-28),g=val('g1');
+ svg('hs',w,H,L(sx(0),18,sx(0),H-46,'stroke="#6b7280" stroke-width="2" stroke-dasharray="6 4"')+T(sx(0),11,'no difference','text-anchor="middle"')+S1.map((q,i)=>{const y=32+i*21,la=i===S1.length-1,s=q.p<.05,c=s?B:OR;return L(sx(q.lo),y,sx(q.hi),y,`stroke="${c}" stroke-width="${la?6:3.5}" stroke-opacity="${la?1:.55}"`)+C(sx(q.d),y,la?6:4,`fill="${c}"`)+(q.g?L(sx(q.g),y-8,sx(q.g),y+8,`stroke="${GN}" stroke-width="3"`):'')}).join('')+xAxis(sx,lo,hi,H-46,w,DN),'Intervals from recent studies');
+ $('hk').innerHTML=key([[B,'Significant'],[OR,'Not significant'],...(S1.some(q=>q.g)?[[GN,'Real difference']]:[])]);const s=l.p<.05;
+ $('hf').innerHTML=l.g===0?box(s?'marginal':'not-sig',s?'A false alarm':'Not significant, and this time there is nothing to find',`${s?'There is no real difference, but this study says there is one. That happens about 1 time in 20.':`Still, the interval runs from ${rg(l.lo,l.hi,1)} hours. The data cannot single out 0 from everything else in that range.`}`):s?box('sig','This study noticed the difference',`The interval, ${rg(l.lo,l.hi,1)} hours, leaves out 0.`):box('marginal','"Not significant," but the difference is real',`The interval, ${rg(l.lo,l.hi,1)} hours, includes 0. It also includes ${hr(l.g,1)}, which is the truth. Calling the batteries equal would be a mistake.`);
+ if(l.g!==0&&!s&&!(l.lo<=l.g&&l.g<=l.hi))$('hf').querySelector('.interp-ctx').textContent=`The interval, ${rg(l.lo,l.hi,1)} hours, includes 0, but the real difference is ${hr(l.g,1)}. Calling the batteries equal would be a mistake.`;
+ $('m1').innerHTML=Ms([['Observed difference',hr(l.d,1)],['p-value',pf(l.p).replace(/^p\s*=?\s*/,'')],['95% interval',rg(l.lo,l.hi,1)]])}
+sl('g1',v=>v===0?'0: exactly the same':hr(v,1),()=>{S1=[];t1()});sl('n1',v=>v+' of each');$('go1').onclick=()=>{new1();t1()};draw[0]=t1;
+mcq('q1','A study of 12 batteries of each kind gives <em>p</em> = 0.40. The report says: "The two batteries last equally long." What is wrong?',[['Nothing. A large <em>p</em>-value shows that there is no difference',0,'A large <em>p</em>-value means that 0 is compatible with the data. In a small study, so are differences of several hours.'],['The study cannot tell "no difference" from "not enough data"',1,'Look at the interval. If it still includes differences that matter, the honest answer is "we do not know yet."'],['The <em>p</em>-value should have been close to 1',0,'Even a <em>p</em>-value near 1 only says that the observed difference was near 0. The interval could still be wide.']],0,()=>tick(0,'q'));
+
+// Tab 2
+function t2(){const r=plan(val('d2'),val('n2'),val('mg'));bar('iv',r,1,0,DN);if(tab===1||tab===names.length)tick(1,['eq','tiny','df','unk'][r.k]);$('ib').textContent=FOUR[r.k][0].toLowerCase();$('ik').innerHTML=key([[GN,'Inside the margin'],[r.eq?GR:B,'90% interval (thick) and 95% interval (thin)']]);
+ $('fo').innerHTML=FOUR.map((q,i)=>`<div class="${i===r.k?'on':''}"><strong>${q[0]}</strong>${q[1]}</div>`).join('');
+ $('t2').innerHTML=`<thead><tr><th>Question</th><th><em>p</em></th><th>Answer</th></tr></thead><tbody><tr><td>Different from 0?</td><td>${pv(r.p)}</td><td>${yn(r.sig,'Yes','Not shown')}</td></tr><tr><td>Above ${sgn(-r.m)}?</td><td>${pv(r.pl)}</td><td>${yn(r.pl<.05,'Yes','Not shown')}</td></tr><tr><td>Below ${sgn(r.m)}?</td><td>${pv(r.pu)}</td><td>${yn(r.pu<.05,'Yes','Not shown')}</td></tr><tr><td><strong>${tm('Equivalent?','tost')}</strong></td><td>${pv(r.pe)}</td><td>${yn(r.eq,'Yes','Not shown')}</td></tr><tr><td>90% interval</td><td colspan="2">${rg(r.l9,r.h9)} h</td></tr></tbody>`;
+ const m=nf(r.m,2).replace(/\.?0+$/,'');$('if').innerHTML=box(['sig','sig','marginal','marginal'][r.k],['Close enough to treat as the same','A real difference, but a harmless one','The batteries differ','The study cannot tell'][r.k],[`Every plausible difference is smaller than ${m} ${m==='1'?'hour':'hours'} either way. The shop can switch.`,`The data rule out 0, and they also rule out anything as large as ${m} ${m==='1'?'hour':'hours'}. Significant does not mean important.`,Math.abs(r.d)>r.m&&(r.l9>r.m||r.h9<-r.m)?'The whole interval lies outside the margin, so the difference is large enough to matter.':'The interval leaves out 0 and reaches past the margin. The difference is real, and it may be large enough to matter.','The interval includes 0, so no difference has been shown. It also reaches past the margin, so equivalence has not been shown either. Collect more data.'][r.k])}
+sl('d2',v=>hr(v,1),t2);sl('n2',v=>v+' of each',t2);sl('mg',v=>`${v} ${v===1?'hour':'hours'} either way`,t2);draw[1]=t2;
+mcq('q2','A team finds a 90% interval of −1.4 to +0.6 hours. Their margin was 1 hour. They now propose a margin of 1.5 hours. What do you say?',[['Fine, 1.5 hours is still quite small',0,'Maybe it is. But they chose it because it makes the result fit. With that freedom, every study could show equivalence.'],['The margin has to be set before seeing the data',1,'A margin chosen afterward says something about the result, not about what matters to customers. Report that equivalence was not shown.'],['They should use a 95% interval instead',0,'That interval would be wider and would fit even less. The problem is moving the margin.']],0,()=>tick(1,'q'));
+
+// Tab 3
+function t3(){const r=plan(val('d3'),val('n3'),val('m3'));bar('ni',r,1,1,DN);if(tab===2||tab===names.length){if(r.ni&&!r.eq)tick(2,'ni');if(r.sig&&r.d<0&&r.ni)tick(2,'sg')}$('nb').textContent=r.ni?'not worse':'not shown';$('nk').innerHTML=key([[GN,'Good enough'],[r.ni?GR:B,'One-sided 95% interval: the left end is what counts']]);
+ $('t3').innerHTML=`<thead><tr><th>Question</th><th>What has to happen</th><th>This study</th></tr></thead><tbody><tr><td><strong>Different?</strong></td><td>The 95% interval leaves out 0</td><td>${yn(r.sig,r.d<0?'Yes, worse':'Yes, better','Not shown')}</td></tr><tr><td><strong>Equivalent?</strong></td><td>The 90% interval fits inside the margin on both sides</td><td>${yn(r.eq,'Yes','Not shown')}</td></tr><tr><td><strong>${tm('Not worse?','ni')}</strong></td><td>The left end of the 90% interval is above ${sgn(-r.m)}</td><td>${yn(r.ni,'Yes','Not shown')}</td></tr></tbody>`;
+ $('nf3').innerHTML=r.ni?box('sig',r.sig&&r.d<0?'Worse, but good enough':r.sig?'Better, and so certainly not worse':'Not worse than the margin allows',r.sig&&r.d<0?`The cheaper battery really does run out sooner. But the loss is at most about ${nf(Math.abs(r.l9))} hours, and you decided that up to ${r.m} is acceptable.`:`The data rule out a loss of ${r.m} ${r.m===1?'hour':'hours'} or more. ${r.eq?'It is also equivalent.':'Equivalence is not shown, because the battery may be better by more than the margin. Nobody will mind.'}`):box('marginal','Not good enough yet',`The cheaper battery could be worse by as much as ${nf(Math.abs(r.l9))} hours, which is ${r.l9<=-r.m?'past':'near'} your limit of ${r.m}. ${r.h9<-r.m?'It is clearly too much worse.':'A larger study might settle it.'}`)}
+sl('d3',v=>hr(v,1),t3);sl('n3',v=>v+' of each',t3);sl('m3',v=>`up to ${v} ${v===1?'hour':'hours'} less is acceptable`,t3);draw[2]=t3;
+mcq('exQ','A school wants to replace a costly reading program with a free one. It will switch unless pupils read clearly less well. Which question should it ask?',[['Are the two programs different?',0,'A tiny difference in a large study would answer yes, and a big one in a small study could be missed. Neither helps the school decide.'],['Are the two programs equivalent?',0,'That would also count against the free program if pupils read <em>better</em> with it. The school would welcome that.'],['Is the free program not worse?',1,'Only one direction matters here. The school still has to say how much worse would be too much.']],0,()=>tick(2,'ex'));
+mcq('q3','The cheaper battery passes the "not worse" test with a margin of 1 hour. Which sentence is right?',[['"The cheaper battery lasts just as long"',0,'It may last up to 1 hour less. The test allows for that.'],['"Any loss is smaller than 1 hour"',1,'That is all the test shows. Give the margin whenever you report the result.'],['"The cheaper battery is better"',0,'Not worse is not the same as better. For that, the interval would have to lie above 0.']],0,()=>tick(2,'q'));
+
+// Tab 4: exact power of the two one-sided tests, averaging over the sample SD
+const Phi=z=>z>0?1-zP(z)/2:zP(z)/2,pwC={};
+function eqPow(n,d,m){const id=n+'|'+d+'|'+m;if(id in pwC)return pwC[id];const v=2*n-2,se=SDV*Math.sqrt(2/n),tc=t90(v),top=m/(tc*se),sv=1/Math.sqrt(2*v),a=Math.max(1e-6,1-8*sv),b=Math.min(top,1+8*sv);let s=0;if(b>a){const K=80,h=(b-a)/K,lc=Math.log(2)+v/2*Math.log(v/2)-lgam(v/2);for(let i=0;i<=K;i++){const u=a+i*h,f=Math.exp(lc+(v-1)*Math.log(u)-v*u*u/2),g=Phi((m-d)/se-tc*u)-Phi((-m-d)/se+tc*u);s+=(i===0||i===K?1:i%2?4:2)*f*Math.max(0,g)}s*=h/3}return pwC[id]=Math.min(1,Math.max(0,s))}
+function need(d,m,t=.8){if(d>=m)return null;let l=3,h=4;while(eqPow(h,d,m)<t){l=h;h*=2;if(h>2e5)return null}while(h-l>1){const c=(l+h)>>1;eqPow(c,d,m)<t?l=c:h=c}return h}
+let R4=null;function t4(){const n=val('n4'),m=val('m4'),d=val('g4'),p=eqPow(n,d,m),nd=need(d,m),w=W('pw'),H=300,sx=v=>44+v/800*(w-60),sy=v=>H-48-v*(H-78),pts=[];for(let k=5;k<=800;k+=k<100?5:15)pts.push([sx(k),sy(eqPow(k,d,m))]);
+ svg('pw',w,H,[0,.25,.5,.75,1].map(v=>L(44,sy(v),w-16,sy(v),'stroke="#eef0f3"')+T(38,sy(v)+4,Math.round(100*v)+'%','text-anchor="end"')).join('')+L(44,sy(.8),w-16,sy(.8),'stroke="#1f2937" stroke-width="1.5" stroke-dasharray="6 4"')+poly(pts,`stroke="${B}" stroke-width="3"`)+(nd&&nd<=800?L(sx(nd),sy(.8),sx(nd),H-48,`stroke="${GN}" stroke-width="2.5"`)+T(Math.max(80,Math.min(w-50,sx(nd))),H-56,`${nd} needed`,`text-anchor="${nd>600?'end':'start'}" font-weight="700" dx="${nd>600?-6:6}" style="fill:${GR}"`):'')+(R4?C(sx(n),sy(R4),7,`fill="none" stroke="${OR}" stroke-width="3"`):'')+C(sx(n),sy(p),6,'fill="#1f2937"')+xAxis(sx,0,800,H-48,w,'Batteries tested of each kind'),'Power curve');
+ if(tab===3||tab===names.length){if(m===1&&d===0&&p>=.8&&eqPow(Math.max(5,n-5),0,1)<.8)tick(3,'n80');if(m===.5&&d===0)tick(3,'half')}
+ $('pb').textContent=`${pct(p)} at ${n} of each`;$('pk').innerHTML=key([[B,'Calculated'],['#1f2937','Your study'],...(R4!==null?[[OR,'1,000 simulated studies']]:[]),...(nd&&nd<=800?[[GN,'80% reached']]:[])]);
+ $('pf4').innerHTML=d>=m?box('marginal','This would be a false claim',`The real difference is ${d===m?'exactly at':'past'} the margin, so "equivalent" is the wrong answer. The test gives it ${p<.001?'less than 0.1%':pct(p)} of the time. It never goes above 5%.`):nd===null?box('marginal','Out of reach','No realistic study would be large enough here.'):box(p>=.8?'sig':'marginal',p>=.8?'Large enough':p<.005?'This study cannot succeed':'Too small',`${p<.005?'Even a perfect result would leave the interval too wide for the margin. ':''}You need ${cm(nd)} of each kind for an 80% chance of showing equivalence. ${d>0?`If there were no difference at all, ${cm(need(0,m))} would do.`:''}`);
+ $('r4').innerHTML=Ms([[`${'Chance of showing equivalence'}`,pct(p)],['1,000 simulated studies',R4===null?'–':pct(R4)],['Needed for 80%',nd?cm(nd)+' of each':'–']])}
+const ch4=()=>{R4=null;t4()};sl('n4',v=>v+' of each',ch4);sl('m4',v=>`${v} ${v===1?'hour':'hours'} either way`,ch4);sl('g4',v=>v===0?'0: exactly the same':v+(v===1?' hour':' hours'),ch4);
+$('sim').onclick=()=>{const n=val('n4'),m=val('m4'),d=val('g4'),v=2*n-2,tc=t90(v);let k=0;for(let s=0;s<1000;s++){let a=0,b=0,p=0,q=0;for(let i=0;i<n;i++){const x=d+SDV*rn(),y=SDV*rn();a+=x;p+=x*x;b+=y;q+=y*y}const D=(a-b)/n,se=Math.sqrt((p-a*a/n+q-b*b/n)/v*2/n);k+=Math.abs(D)+tc*se<m}R4=k/1000;if(d===m)tick(3,'edge');t4()};draw[3]=t4;
+mcq('q5','An old study tested 15 batteries of each kind and found nothing significant. Can it show that the batteries are equivalent within 1 hour?',[['Yes, because it found no difference',0,'That was the mistake in the first tab. Set the sliders to 15 and a margin of 1 hour and read the chance.'],['Almost certainly not. The study is far too small',1,'Its interval is wider than the margin allows. You need more than 150 of each kind to have a good chance.'],['Only if the <em>p</em>-value was above 0.50',0,'The size of that <em>p</em>-value does not help. What counts is whether the interval fits inside the margin.']],0,()=>tick(3,'q'));
+
+// Your own study
+function ty(){const g=i=>$(i).value.trim()===''?NaN:+$(i).value,[a,b,s,u,n,k,m]=['ya1','ya2','ys1','ys2','yn1','yn2','ym0'].map(g),bad=![a,b,s,u,n,k,m].every(isFinite)?'Fill in every box with a number.':s<=0||u<=0?'Both standard deviations must be above 0.':n<2||k<2||n%1||k%1?'Each group needs a whole number of at least 2 people.':m<=0?'The margin must be above 0.':'';
+ if(bad){$('yi').innerHTML=`<p class="lead" style="padding:50px 10px;text-align:center">${bad}</p>`;$('yf').innerHTML=$('yt').innerHTML='';return}
+ const A=s*s/n,U=u*u/k,se=Math.sqrt(A+U),df=(A+U)**2/(A*A/(n-1)+U*U/(k-1)),r=res(a-b,se,df,m),dg=Math.max(se,m)<.1?4:se<1?2:se<20?1:0;bar('yi',r,0,0,'Group 1 minus group 2');
+ $('yf').innerHTML=box(r.eq?'sig':'marginal',FOUR[r.k][0],[`Every plausible difference is smaller than ${m} either way.`,`The difference is real, and every plausible value is smaller than ${m} either way.`,'The interval leaves out 0 and is not inside your margin.','The interval includes 0 and reaches past your margin. The study is too small to settle it.'][r.k]);
+ $('yt').innerHTML=`<tbody><tr><td>Difference</td><td>${sgn(r.d,dg)}</td></tr><tr><td>Standard error</td><td>${nf(se,dg+1)}</td></tr><tr><td>90% interval</td><td>${rg(r.l9,r.h9,dg)}</td></tr><tr><td>95% interval</td><td>${rg(r.l5,r.h5,dg)}</td></tr><tr><td>Degrees of freedom</td><td>${nf(df,1)}</td></tr><tr><td><em>p</em>, different from 0</td><td>${pv(r.p)}</td></tr><tr><td><em>p</em>, equivalent (larger of two)</td><td>${pv(r.pe)}</td></tr><tr><td><em>p</em>, not worse (group 1 above group 2 minus ${m})</td><td>${pv(r.pl)}</td></tr></tbody>`}
+['ya1','ya2','ys1','ys2','yn1','yn2','ym0'].forEach(i=>$(i).addEventListener('input',ty));draw[90]=ty;
+
+boot();
+</script>
+<script>
+{const IDEAS={"0": ["Find the smallest real difference that 300 batteries of each kind nearly always detect.", "With no real difference, how many studies does it take to get a false alarm?", "Use 5 batteries of each kind. How large a difference can hide in one interval?"], "1": ["Set the observed difference to 0. How few batteries are enough to show equivalence?", "Find a setting where the 90% interval fits and the 95% interval does not.", "What margin would you choose for your own phone battery?"], "2": ["Find a result that answers no to all three questions.", "Find a result that answers yes to all three.", "How much worse could a free app be before you would rather pay?"], "3": ["How many do you need if the real difference is half the margin?", "Find the margin that 100 batteries of each kind can handle.", "Why does the curve sit at 0 for very small studies?"], "90": ["Type in a study that claimed \"no difference.\" Could it have shown equivalence?", "Double both group sizes. Which numbers change, and which stay the same?", "Find the smallest margin at which this study shows equivalence."]},N=names.length,XN=typeof XT==='undefined'?{}:XT,K=[...Object.keys(XN),...Object.keys(IDEAS).filter(k=>!XN[k])].map(Number),QS=['q1','q2','q3','q5','pollQ','wtQ','svQ','missQ','sumQ','exQ'],nm=i=>XN[i]||names[i].replace(/^\d+\. /,'');
+ const host=document.createElement('div');host.className='tab-content';host.dataset.t=N;host.hidden=true;
+ host.innerHTML='<div class="card"><div class="own-h"><h3>Explore on Your Own</h3><span class="panel-badge">no steps, no score</span></div><p class="lead">Pick a tool and change anything you like. Nothing here counts toward your tasks.</p><div class="own-t">'+K.map(i=>`<button type="button" data-tool="${i}">${nm(i)}</button>`).join('')+'</div><div class="own-i" id="ownIdeas"></div></div><div id="ownHost"></div>';
+ const last=document.querySelector(`.tab-content[data-t="${N-1}"]`);last.after(host);
+ const nb=document.createElement('button');nb.className='next';nb.dataset.go=N;nb.style.width='100%';nb.textContent='Explore on your own';last.append(nb);
+ const h=document.querySelector('.tab-hint'),sep=document.createElement('span'),tb=document.createElement('button');sep.className='part-sep';tb.className='tab-btn';tb.dataset.go=N;tb.textContent='Explore on Your Own';h.before(sep,tb);
+ let cur=K[0],moved=[],hid=[];
+ const back=()=>{moved.forEach(([e,m])=>m.replaceWith(e));moved=[];hid.forEach(e=>e.hidden=false);hid=[]};
+ const open=i=>{back();cur=i;const src=document.querySelector(`.tab-content[data-t="${i}"]`);
+  [...src.children].filter(e=>e.matches('.two-panel,.part,p.lead')).forEach(e=>{const m=document.createComment('');e.before(m);moved.push([e,m]);$('ownHost').append(e)});
+  QS.forEach(q=>{const e=$(q);if(!e||!$('ownHost').contains(e))return;const c=e.closest('.card'),t=c.querySelector('input,select,.seg,.btn-primary')?e:c;if(!t.hidden){t.hidden=true;hid.push(t)}});
+  document.querySelectorAll('.own-t button').forEach(b=>{b.classList.toggle('on',+b.dataset.tool===i);b.setAttribute('aria-pressed',+b.dataset.tool===i)});
+  $('ownIdeas').innerHTML='<strong>Ideas, if you want them</strong><ul>'+IDEAS[i].map(x=>`<li>${x}</li>`).join('')+'</ul>';draw[i]()};
+ const t0=tick,g0=go;tick=function(i,k){if(tab!==N)t0(i,k)};
+ go=function(i){if(i===N){tab=N;draw[N]=()=>draw[cur]();document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==N);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===N);b.setAttribute('aria-current',j===N?'step':'false')});document.querySelector('.concept-row').hidden=true;const e=document.querySelector('.intro-subtitle');if(e&&e.dataset.a)e.innerHTML=e.dataset.a;$('tabs').scrollLeft=tb.offsetLeft-60;open(cur)}else{back();g0(i)}};
+ host.addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(b)open(+b.dataset.tool)});}
+</script>
+
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script>
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
+</body>
+</html>
