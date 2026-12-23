@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Variables & Graphs Lab</title>
+<style>
+
+:root {
+  --bg:#f6f7f9; --card:#ffffff; --border:#d9dde3;
+  --text:#1f2937; --muted:#6b7280; --soft:#f3f4f6;
+  --blue:#2563eb; --red:#dc2626; --green:#16a34a;
+  --amber:#d97706; --gray:#9ca3af;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);padding:20px;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+
+/* Tab bar */
+.tab-bar{display:flex;align-items:center;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab-btn{padding:10px 18px;border:none;border-bottom:2px solid transparent;background:none;font-family:Arial,sans-serif;font-size:.85rem;font-weight:700;color:var(--muted);cursor:pointer;margin-bottom:-2px;white-space:nowrap}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-hint{font-size:.76rem;color:var(--gray);font-style:italic;margin-left:auto;padding-right:6px}
+
+/* Header */
+.intro-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.intro-title{flex:1 1 400px}
+.intro-title h2{margin:0 0 5px;font-size:1.2rem}
+.intro-subtitle{font-size:.9rem;color:var(--muted);margin:0;line-height:1.5}
+.header-btns{display:flex;flex-direction:column;gap:8px;flex-shrink:0;margin-top:2px}
+
+/* Concept strip */
+.concept-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.concept-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft)}
+.concept-label{font-weight:700;font-size:.84rem;color:var(--text)}
+.concept-desc{font-size:.76rem;color:var(--muted);margin-top:4px;line-height:1.4}
+
+/* Guide */
+.guide-section{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+.guide-section.open{display:block}
+.guide-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.guide-col h4{margin:0 0 7px;font-size:.9rem;color:var(--text)}
+.guide-col ul{padding-left:18px;margin:0}
+.guide-col li{font-size:.83rem;color:var(--muted);line-height:1.5;margin-bottom:3px}
+.guide-col li strong{color:var(--text)}
+
+/* Buttons */
+button{padding:8px 13px;border:1px solid #bfc6d1;border-radius:10px;background:white;cursor:pointer;font-family:Arial,sans-serif;font-size:.84rem;color:var(--text);transition:background .15s}
+button:hover{background:#f8fafc}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:white}
+.btn-primary:hover{background:#1d4ed8}
+
+/* Layouts */
+.two-panel{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.sc-tab-grid{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+
+/* Scenario cards */
+.sc-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft);cursor:pointer;transition:all .15s}
+.sc-card:hover{border-color:var(--blue);background:#eff6ff}
+.sc-card.active{border-color:var(--blue);background:#eff6ff}
+.sc-name{font-weight:700;font-size:.88rem;margin-bottom:4px}
+.sc-desc{font-size:.78rem;color:var(--muted);line-height:1.4}
+
+/* Controls */
+.control-box{background:var(--soft);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px}
+.control-title{font-size:.82rem;font-weight:700;display:block;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-family:Arial,sans-serif;font-size:.84rem;background:white}
+.val-display{font-size:.8rem;color:var(--muted);margin-top:3px}
+
+/* Panel header */
+.panel-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.panel-header h3{margin:0;font-size:1rem}
+.panel-badge{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--soft);color:var(--muted)}
+
+/* What-to-watch */
+.wtw{margin:0 0 10px;padding:9px 11px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;font-size:.82rem;color:#075985;line-height:1.45}
+.wtw strong{color:#0c4a6e}
+
+/* Metrics */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric{border:1px solid var(--border);background:var(--soft);border-radius:8px;padding:8px 10px}
+.metric-label{font-size:.72rem;color:var(--muted)}
+.metric-value{font-weight:700;font-size:.95rem;font-family:ui-monospace,monospace;margin-top:1px}
+
+/* Interpretation */
+.interp-box{padding:12px 14px;border:1px solid;border-left:5px solid;border-radius:10px;transition:all .35s;margin-bottom:10px}
+.interp-box.pending{background:#eff6ff;border-color:#c7d2fe;border-left-color:var(--blue)}
+.interp-box.not-sig{background:var(--soft);border-color:var(--border);border-left-color:var(--gray)}
+.interp-box.marginal{background:#fff7ed;border-color:#fdba74;border-left-color:var(--amber)}
+.interp-box.sig{background:#ecfdf5;border-color:#86efac;border-left-color:var(--green)}
+.interp-box.very-sig{background:#f0fdf4;border-color:#4ade80;border-left-color:#15803d}
+.interp-verdict{font-weight:700;margin-bottom:4px}
+.interp-ctx{font-size:.84rem;color:var(--muted)}
+
+/* Null value prominent control */
+.null-hero{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.null-hero-label{font-size:.82rem;font-weight:700;color:var(--text);display:block;margin-bottom:4px}
+.null-hero-val{font-size:1.5rem;font-weight:700;font-family:ui-monospace,monospace;margin:6px 0;text-align:center;padding:6px;border-radius:8px;transition:color .3s,background .3s}
+.null-hero-val.excludes{color:#15803d;background:#f0fdf4}
+.null-hero-val.includes{color:#b91c1c;background:#fef2f2}
+.null-hero-sub{font-size:.74rem;color:var(--muted);text-align:center;margin-top:4px}
+.null-preset-row{display:flex;gap:6px;margin-top:8px}
+.null-preset-row button{flex:1;font-size:.78rem;padding:5px 8px}
+
+/* SVG charts */
+.chart-wrap svg{width:100%;display:block}
+
+/* Help / reference */
+.help-card{display:none}
+.help-card.open{display:block}
+.help-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.help-section{margin-bottom:18px}
+.help-section h4{margin:0 0 6px;font-size:.93rem;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:4px}
+.help-section p,.help-section li{font-size:.86rem;color:var(--muted);line-height:1.5;margin:4px 0}
+.help-section ul{padding-left:18px;margin:6px 0}
+.help-section li strong{color:var(--text)}
+.formula-box{background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-family:ui-monospace,monospace;font-size:.82rem;color:var(--text);margin:6px 0;line-height:1.7}
+
+@media(max-width:900px){
+  .two-panel,.sc-tab-grid,.guide-cols,.scenario-grid,.help-2col,.concept-row,.metric-grid{grid-template-columns:1fr}
+}
+@media(max-width:800px){.tab-hint{display:none}.tab-bar{flex-wrap:wrap}}
+/* Lab additions */
+h3{font-size:1rem}
+.lead{font-size:.84rem;color:var(--muted);margin:4px 0 10px}
+.step-row{display:flex;gap:8px;flex-wrap:wrap}
+.step-row button{flex:1 1 120px}
+.q{font-weight:700;font-size:.9rem;margin-bottom:8px}
+.opts{display:grid;gap:7px}
+.opts.row{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.opts button{text-align:left}
+.opts.row button{text-align:center}
+.opts button.right{background:#ecfdf5;border-color:#16a34a;color:#14532d}
+.opts button.wrong{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.fb{margin-top:10px}
+.fb:empty{display:none}
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+table{border-collapse:collapse;font-size:.8rem;width:100%}
+th,td{padding:6px 9px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th{background:var(--soft);text-align:left;font-weight:700}
+tr:last-child td{border-bottom:0}
+.grid-t th{padding:0}
+.grid-t th button{border:0;border-radius:0;background:none;width:100%;font-size:.78rem;font-weight:700;padding:8px 9px;text-align:right;color:var(--blue)}
+.grid-t th button.on{background:#dbeafe}
+.grid-t td.on{background:#eff6ff}
+.grid-t td.na{color:var(--gray);font-style:italic}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:.84rem;padding:5px 0;cursor:pointer}
+.ck input{margin-top:3px;accent-color:var(--blue);flex:none}
+.two-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=number]{width:100%;padding:7px 8px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:.88rem;background:#fff}
+textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.88rem;resize:vertical}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.see{font-size:.8rem;margin-top:10px;color:var(--muted)}
+.see a{color:var(--blue)}
+.log{font-size:.8rem;color:var(--muted);padding-left:18px;margin-top:6px}
+.log li{margin-bottom:2px}
+[hidden]{display:none!important}
+.task{border-color:#bfdbfe}
+.task h3{margin-bottom:3px}
+.task .why{font-size:.88rem;color:var(--text);margin-bottom:10px;max-width:90ch}
+.steps{list-style:none;display:grid;gap:6px}
+.steps button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border-color:var(--border);line-height:1.45}
+.steps i{flex:none;width:20px;height:20px;border:2px solid #9ca3af;border-radius:50%;font-style:normal;font-size:12px;line-height:16px;text-align:center;color:#fff;font-weight:700}
+.steps .ok{background:#f0fdf4;border-color:#bbf7d0}
+.steps .ok i{background:var(--green);border-color:var(--green)}
+.steps small{display:block;color:var(--muted);font-size:.78rem}
+.take{margin-top:10px}
+.part{font-size:1rem;margin:4px 0 10px}
+.term{border:0;border-bottom:1.5px dotted var(--blue);border-radius:0;background:none;padding:0;font:inherit;color:inherit;display:inline;text-align:inherit}
+.term:hover{background:#eff6ff}
+#pop{position:absolute;z-index:30;width:min(320px,calc(100vw - 24px));background:#1f2937;color:#fff;border-radius:10px;padding:12px 14px;font-size:.84rem;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#pop strong{display:block;margin-bottom:2px}
+.flash{outline:3px solid #93c5fd;outline-offset:2px}
+.chips{display:grid;gap:7px}
+.chips button{text-align:left}
+.chips button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.chips button.ok::after{content:' \2713';color:var(--green);font-weight:700}
+.ex td,.ex th{white-space:normal}
+.good{padding-left:18px;font-size:.84rem;color:var(--muted)}
+.good strong{color:var(--text)}
+button:disabled{opacity:.5;cursor:default}
+.opts button.right:disabled,.opts button.on:disabled{opacity:1}
+.tab-btn{margin-bottom:0;border-radius:0}
+.tab-btn:focus-visible{outline-offset:-3px}
+#flagged td{text-align:left}
+.next{margin-top:2px;margin-bottom:16px;width:100%}
+.dim{opacity:.55}
+svg text{font-family:Arial,sans-serif}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tab-bar{overflow-x:auto;overflow-y:hidden}
+.two-panel>*,.guide-cols>*{min-width:0}
+@media(max-width:900px){.metric-grid{grid-template-columns:1fr 1fr}.header-btns{flex-direction:row}.ctl-first>*:last-child{order:-1}}
+@media(max-width:800px){.tab-bar{flex-wrap:nowrap}.tab-btn{padding:10px 12px}body{padding:12px}}
+
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--muted);margin-top:8px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.seg4{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px}
+.seg4 button.on,.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.tall td{text-align:left;white-space:normal}
+canvas{display:block;width:100%}
+.metric-grid+button,.metric-grid+.ck{margin-top:10px}
+div:has(>.metric-grid)+button{margin-top:10px}
+.stack>*+*{margin-top:10px}
+.concept-row{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+@media(min-width:901px){.steps{grid-template-columns:1fr 1fr}}
+.tab-hint .dw{border-bottom:1.5px dotted var(--blue)}
+.part-l{font-size:.72rem;font-weight:700;color:#1e40af;background:#eff6ff;border:1px solid #bfdbfe;border-radius:99px;padding:3px 9px;white-space:nowrap;margin:0 4px 0 2px}
+.two-panel.even{grid-template-columns:1fr 1fr}
+.part-sep{flex:none;width:2px;height:24px;background:#bfc6d1;margin:0 12px 0 10px}
+.part-head{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:baseline;border-left:4px solid var(--blue);background:#eff6ff;color:#1e3a8a;border-radius:0 10px 10px 0;padding:11px 14px;margin-bottom:16px;font-size:.88rem;line-height:1.5}
+.part-head strong{font-size:1rem}
+@media(max-width:900px){.two-panel{display:flex;flex-direction:column;align-items:stretch;gap:0}.two-panel>div:not(.card){display:contents}.two-panel>.card:last-child{order:2}.two-panel>.card:first-child{order:1}
+.two-panel>div:not(.card):first-child>*{order:3}.two-panel>div:not(.card):first-child>*:first-child{order:1}.two-panel>div:not(.card):last-child>*{order:4}.two-panel>div:not(.card):last-child>*:first-child{order:2}
+.two-panel.ctl-first>*:last-child,.two-panel.ctl-first>div:last-child>*{order:0!important}.two-panel.plain>div>*{order:0!important}}
+
+.now-v{text-align:center;padding:14px 10px;border:2px solid var(--blue);border-radius:12px;background:#eff6ff}.now-v b{display:block;font-size:1.15rem;color:#1e3a8a}.now-v span{font-size:.9rem;color:var(--muted)}
+.yn td{text-align:center;white-space:normal}.yn td:first-child,.yn td:nth-child(2){text-align:left}.yes{color:#15803d;font-weight:700}.noo{color:#b91c1c;font-weight:700}
+@media(max-width:560px){.yn th,.yn td{padding:6px 4px;font-size:.74rem}.yn button{padding:4px 6px!important;font-size:.74rem}}
+.gp{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}.gp button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 4px;text-align:center}.gp button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}.gp svg{width:60px;height:36px}
+.qs button.ok::after{content:' \2713';color:var(--green);font-weight:700}
+
+.own-h{display:flex;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;align-items:baseline}
+.own-t{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.own-t button.on{background:#eff6ff;border-color:#2563eb;color:#1d4ed8;font-weight:700}
+.own-i{margin:14px 0 0;border-left:4px solid #2563eb;padding:2px 0 2px 12px;font-size:.88rem;line-height:1.5}
+.own-i ul{margin:5px 0 0;padding-left:18px}.own-i li{margin-top:3px}
+#ownHost{margin-top:16px}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+  <div class="intro-header">
+    <div class="intro-title"><h2>Variables & Graphs Lab</h2><p class="intro-subtitle">A sports club asks its members a few questions. Before any statistics, you need to know <strong>what kind of data</strong> you have, <strong>which graph</strong> fits, and <strong>how a graph can fool you</strong>.</p></div>
+    <div class="header-btns"><button id="btnGuide" aria-expanded="false">&#9660; Quick-Start Guide</button><button id="btnRef" aria-expanded="false">&#128218; Full Reference</button></div>
+  </div>
+  <div class="concept-row"><div class="concept-card"><div class="concept-label">The Question</div><div class="concept-desc">What can you fairly do with each answer: count it, put it in order, or average it?</div></div><div class="concept-card"><div class="concept-label">The Idea</div><div class="concept-desc">The kind of <button class="term" data-term="var">variable</button> decides the graph and the statistics. Get this right and most later choices are easy.</div></div></div>
+  <div class="guide-section" id="guideSection"><div class="guide-cols"><div class="guide-col"><h4>Start Here</h4><ul><li>Follow the task list at the top of each tab. Select a step to jump to it.</li><li>You can move between tabs at any time.</li><li>The last tab, <strong>Explore on Your Own</strong>, has no steps. Use it to test your own ideas.</li><li>Select any word with a <button class="term" data-term="demo">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</li><li>Nothing is scored or sent anywhere. Nothing is saved: refresh or close the page and you start fresh. <button id="wipe" style="padding:3px 9px;font-size:.78rem">Clear my ticks</button></li></ul></div><div class="guide-col"><h4>What You Will Do</h4><ul><li><strong>Sort</strong> variables into names, ordered groups and amounts.</li><li><strong>Match</strong> five questions to five graphs.</li><li><strong>Read</strong> a histogram, then catch three common graph tricks.</li></ul></div><div class="guide-col"><h4>Keep in Mind</h4><ul><li>Digits do not make a number. A postal code is a name written in digits.</li><li>Look at the axis before you look at the shape.</li></ul></div></div></div>
+</div>
+<div class="tab-bar" id="tabs"></div>
+<div class="tab-content" data-t="0">
+<div class="card task" id="task0"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Sort the Variables</h3><span class="panel-badge" id="vc"></span></div><p class="wtw"><strong>What to look for:</strong> ask two things. Do the values have an order? If so, are the steps between them equal?</p><div class="now-v" id="vn" aria-live="polite"></div><div style="height:10px"></div><div id="vb"></div><div class="fb" id="vf" aria-live="polite"></div></div>
+<div class="card"><div class="panel-header"><h3>What You Can Fairly Do</h3></div><div class="scroll"><div id="vt"></div></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Three Kinds of Data</h3></div><ul class="good"><li><strong>Names</strong> (<button class="term" data-term="nom">nominal</button>): groups with no order. Colors, cities, yes or no.</li><li><strong>Ordered groups</strong> (<button class="term" data-term="ord">ordinal</button>): there is an order, but the steps may not be equal. Small, medium, large.</li><li><strong>Amounts</strong> (<button class="term" data-term="num">numeric</button>): equal steps mean equal differences. Minutes, money, age.</li></ul><div style="height:12px"></div><button type="button" id="vr" class="" style="width:100%;margin-bottom:10px">Start over</button></div>
+<div class="card"><div id="q1"></div></div></div></div>
+<button class="btn-primary next" data-go="1">Next: Pick a Graph</button>
+</div>
+<div class="tab-content" data-t="1" hidden>
+<div class="card task" id="task1"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Your Graph</h3><span class="panel-badge" id="gb"></span></div><p class="wtw"><strong>What to look for:</strong> what is on each axis? A graph works when its axes match the kinds of data in the question.</p><div class="chart-wrap" id="gr"></div><div id="gk"></div><div class="fb" id="gf" aria-live="polite"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>1. Choose a Question</h3></div><div class="chips qs" id="gq"></div></div>
+<div class="card"><div class="panel-header"><h3>2. Choose a Graph</h3></div><div class="gp" id="gg"></div></div>
+<div class="card"><div id="q2"></div></div></div></div>
+<button class="btn-primary next" data-go="2">Next: Read a Histogram</button>
+</div>
+<div class="tab-content" data-t="2" hidden>
+<div class="card task" id="task2"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>300 Values, Sorted into Bars</h3><span class="panel-badge" id="hb"></span></div><p class="wtw"><strong>What to look for:</strong> where is the pile, how wide is it, and is it lopsided? The data stay the same while you change the bars.</p><div class="chart-wrap" id="hi"></div><div id="hk"></div><div class="fb" id="hf" aria-live="polite"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><span class="control-title">Which data?</span><div id="hd"></div></div><div class="control-box"><label class="control-title" for="hn">Number of bars</label><input autocomplete=off type="range" id="hn" min="2" max="60" step="1" value="15"><div class="val-display" id="hnV"></div></div><label class="ck"><input autocomplete=off type="checkbox" id="hm" ><span>Mark the mean and the median</span></label><div id="hs"></div></div>
+<div class="card"><div id="q3"></div><p class="see">Practice the idea: <a data-sim="centers8">Descriptive Statistics Explorer</a>, <a data-sim="dists3">Random Numbers and Distribution Explorer</a></p></div></div></div>
+<button class="btn-primary next" data-go="3">Next: Spot the Trick</button>
+</div>
+<div class="tab-content" data-t="3" hidden>
+<div class="card task" id="task3"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>The Same Data, Bent</h3></div><p class="wtw"><strong>What to look for:</strong> compare what your eye tells you with what the numbers say.</p><div class="chart-wrap" id="tr"></div><div id="tk2"></div><div class="fb" id="tf" aria-live="polite"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><span class="control-title">Which trick?</span><div id="tk"></div></div><div id="c0"><div class="control-box"><label class="control-title" for="ta">The axis starts at</label><input autocomplete=off type="range" id="ta" min="0" max="91" step="1" value="0"><div class="val-display" id="taV"></div></div></div><div id="c1" hidden><div class="control-box"><label class="control-title" for="td">First month shown</label><input autocomplete=off type="range" id="td" min="1" max="19" step="1" value="1"><div class="val-display" id="tdV"></div></div><label class="ck"><input autocomplete=off type="checkbox" id="tw" ><span>Show only 6 months</span></label></div><div id="c2" hidden><div class="control-box"><label class="control-title" for="tp">Club B has this many times the members</label><input autocomplete=off type="range" id="tp" min="1" max="4" step="0.5" value="1.5"><div class="val-display" id="tpV"></div></div><label class="ck"><input autocomplete=off type="checkbox" id="ts" checked><span>Grow the picture in both directions</span></label></div><div id="tm"></div></div>
+<div class="card"><div id="q5"></div><p class="see">Practice the idea: <a data-sim="graph1">Graph Builder</a>, <a data-sim="explore1">Data Exploration Lab</a></p></div></div></div>
+
+</div>
+<div class="card help-card" id="refCard"><h3 style="margin-bottom:14px">Full Reference</h3><div class="help-2col"><div><div class="help-section"><h4>Kinds of Data</h4><ul><li><strong>Nominal:</strong> names with no order. Count them and compare percentages.</li><li><strong>Ordinal:</strong> ordered groups. Count them, order them and find the middle one. Averages need the extra claim that all steps are equal.</li><li><strong>Numeric:</strong> amounts. Averages, spreads and differences all make sense. This covers the interval and ratio scales.</li><li>Not sure? Ask whether "twice as much" or "three more" makes sense.</li></ul></div><div class="help-section"><h4>Which Graph?</h4><ul><li><strong>One set of names or groups:</strong> bar chart.</li><li><strong>One amount:</strong> histogram.</li><li><strong>An amount in several groups:</strong> box plots side by side.</li><li><strong>Two amounts:</strong> scatterplot.</li><li><strong>An amount over time:</strong> line graph.</li></ul></div></div><div><div class="help-section"><h4>Bar Chart or Histogram?</h4><ul><li>A bar chart counts separate groups, so the bars have gaps.</li><li>A histogram counts amounts in ranges, so the bars touch.</li><li>You choose the ranges in a histogram, and that choice changes how it looks.</li></ul></div><div class="help-section"><h4>Checks Before You Trust a Graph</h4><ul><li>Do the bars start at zero? They should, because you compare their lengths.</li><li>A line graph may start elsewhere, but the axis should say so clearly.</li><li>Is the time span fair, or was it picked to show one thing?</li><li>If pictures stand for amounts, is the area right, or only the height?</li></ul></div></div></div></div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), nf=(x,d=2)=>x==null||!isFinite(x)?'–':x.toFixed(d).replace(/^-(?=0\.?0*$)/,'').replace('-','−');
+const pf=p=>p<.001?'p < 0.001':'p = '+p.toFixed(3), pct=x=>(100*x).toFixed(1)+'%', cm=n=>n.toLocaleString('en-US');
+
+const ok=x=>x!=null, mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const vr=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)}, sd=a=>Math.sqrt(vr(a));
+const quant=(a,q)=>{const s=[...a].sort((x,y)=>x-y),h=(s.length-1)*q,l=Math.floor(h);return s[l]+(h-l)*((s[l+1]??s[l])-s[l])};
+// ── Statistics ──
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-5.395239384953e-6];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));
+ const cf=(x,a,b)=>{let c=1,d=1-(a+b)*x/(a+1);if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<400;m++){const m2=2*m;let n=m*(b-m)*x/((a+m2-1)*(a+m2));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;n=-(a+m)*(a+b+m)*x/((a+m2)*(a+m2+1));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const e=d*c;h*=e;if(Math.abs(e-1)<1e-12)break}return h};
+ return x<(a+1)/(a+b+2)?bt*cf(x,a,b)/a:1-bt*cf(1-x,b,a)/b}
+const tP=(t,df)=>ibeta(df/(df+t*t),df/2,.5), fP=(f,a,b)=>ibeta(b/(b+a*f),b/2,a/2);
+const tQ=df=>{let l=1,h=20;for(let i=0;i<60;i++){const m=(l+h)/2;tP(m,df)>.05?l=m:h=m}return l};
+const chiP=(x,k)=>{const a=k/2;x/=2;if(x<=0)return 1;let s=1/a,t=s;for(let n=1;n<600;n++){t*=x/(a+n);s+=t;if(t<s*1e-14)break}return Math.max(0,1-s*Math.exp(-x+a*Math.log(x)-lgam(a)))};
+const zP=z=>{z=Math.abs(z);return z>8?0:chiP(z*z,1)};
+function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...r.map((_,j)=>+(i===j))]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];const d=M[c][c];for(let j=0;j<2*n;j++)M[c][j]/=d;for(let r=0;r<n;r++)if(r!==c){const f=M[r][c];if(f)for(let j=0;j<2*n;j++)M[r][j]-=f*M[c][j]}}return M.map(r=>r.slice(n))}
+const cross=(X,w)=>{const k=X[0].length,A=Array.from({length:k},()=>Array(k).fill(0));X.forEach((x,i)=>{const q=w?w[i]:1;for(let a=0;a<k;a++)for(let b=0;b<k;b++)A[a][b]+=q*x[a]*x[b]});return A};
+const mv=(A,v)=>A.map(r=>r.reduce((s,x,i)=>s+x*v[i],0)), XtY=(X,y)=>X[0].map((_,j)=>X.reduce((s,x,i)=>s+x[j]*y[i],0));
+const full=(rows,ks)=>rows.filter(r=>ks.every(k=>ok(r[k])));
+function ols(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]),I=inv(cross(X)),b=mv(I,XtY(X,Y)),n=R.length,df=n-X[0].length;
+ let e=0,t=0;const m=mean(Y);X.forEach((x,i)=>{const f=x.reduce((s,v,j)=>s+v*b[j],0);e+=(Y[i]-f)**2;t+=(Y[i]-m)**2});const se=I.map((r,i)=>Math.sqrt(r[i]*e/df)),q=tQ(df);
+ return{n,b,se,r2:1-e/t,est:b[1],lo:b[1]-q*se[1],hi:b[1]+q*se[1],p:tP(b[1]/se[1],df)}}
+function logit(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]);let b=X[0].map(()=>0),I;
+ for(let it=0;it<30;it++){const m=X.map(x=>1/(1+Math.exp(-x.reduce((s,v,j)=>s+v*b[j],0))));I=inv(cross(X,m.map(p=>p*(1-p))));const st=mv(I,XtY(X,Y.map((v,i)=>v-m[i])));b=b.map((v,i)=>v+st[i]);if(Math.max(...st.map(Math.abs))<1e-9)break}
+ const se=I.map((r,i)=>Math.sqrt(r[i]));return{n:R.length,b,se,est:Math.exp(b[1]),lo:Math.exp(b[1]-1.96*se[1]),hi:Math.exp(b[1]+1.96*se[1]),p:zP(b[1]/se[1])}}
+function ttest(a,b){const n=a.length+b.length-2,s2=((a.length-1)*vr(a)+(b.length-1)*vr(b))/n,se=Math.sqrt(s2*(1/a.length+1/b.length)),d=mean(a)-mean(b),q=tQ(n);return{diff:d,se,lo:d-q*se,hi:d+q*se,t:d/se,p:tP(d/se,n),d:d/Math.sqrt(s2)}}
+const corr=(a,b)=>{const x=mean(a),y=mean(b);let u=0,v=0,w=0;a.forEach((p,i)=>{u+=(p-x)*(b[i]-y);v+=(p-x)**2;w+=(b[i]-y)**2});return u/Math.sqrt(v*w)};
+// ── Drawing ──
+const B='#2563eb',A2='#d97706',G='#6b7280';
+const W=el=>Math.max(280,Math.min(900,$(el).clientWidth||560));
+const svg=(el,w,h,s,label)=>{$(el).innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${s}</svg>`};
+const T=(x,y,s,o='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="12" fill="${G}" ${o}>${s}</text>`;
+const L=(a,b,c,d,o='stroke="#9ca3af"')=>`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" ${o}/>`;
+const R_=(x,y,w,h,o)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" ${o}/>`;
+const C=(x,y,r,o)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" ${o}/>`;
+const ticks=(a,b,n=5)=>{const s=(b-a)/n,p=10**Math.floor(Math.log10(s)),m=[1,2,2.5,5,10].find(k=>k*p>=s-1e-9)*p,o=[];for(let v=Math.ceil(a/m-1e-9)*m;v<=b+1e-9;v+=m)o.push(+v.toFixed(6));return o};
+const xAxis=(sx,a,b,y,w,label,n=5)=>L(sx(a),y,sx(b),y)+ticks(a,b,n).map(v=>L(sx(v),y,sx(v),y+4)+T(sx(v),y+17,String(v).replace('-','−'),'text-anchor="middle"')).join('')+T((sx(a)+sx(b))/2,y+35,label,'text-anchor="middle"');
+const yAxis=(sy,a,b,x,w,label)=>ticks(a,b,4).map(v=>L(x,sy(v),w,sy(v),'stroke="#eef0f3"')+T(x-6,sy(v)+4,v,'text-anchor="end"')).join('')+T(4,13,label);
+const rng=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
+const box=(k,h,t)=>`<div class="interp-box ${k}" style="margin-bottom:0"><div class="interp-verdict">${h}</div><div class="interp-ctx">${t}</div></div>`;
+// ── Terms ──
+const TERMS={demo:['Just like this','Select a dotted word to open its meaning. Select anywhere else to close it.'],gpa:['GPA','Grade point average: course grades averaged on a US scale from 0 to 4, where 4 is the best.'],
+ p:['p-value','If there were truly no difference, how often would chance alone produce one at least this large? Small values make chance a poor explanation. It does not tell you how big or important the difference is.'],
+ ci:['95% interval','A range of plausible values for the true size, given these data. A narrow range means a more certain answer.'],
+ d:["Cohen's d",'The difference measured in standard deviations, so you can compare it across studies. About 0.2 is commonly called small, 0.5 medium and 0.8 large.'],
+ sd:['Standard deviation (SD)','How far values typically are from the average. A larger SD means more spread.'],med0:['Median','The middle value when everyone is lined up in order. Extreme values barely move it.'],mean:['Mean','The ordinary average: add up the values and divide by how many there are.'],
+ half:['Middle half','The range that holds the middle 50% of students. A quarter are below it and a quarter above.'],
+ alpha:["Cronbach's alpha",'How consistently a set of questions goes together, from about 0 to 1. Many researchers look for at least 0.70.'],
+ or:['Odds ratio','Compares the odds of a yes in two groups. 1 means no difference, and above 1 means higher odds.'],eta:['Eta squared','The share of the differences between students that goes with the groups they are in, from 0 to 1.'],
+ F:['F statistic','Compares the differences between groups with the differences inside them. Larger values mean the groups stand further apart.'],chi:['Chi-squared','Measures how far the percentages are from what you would see if the groups were all the same.'],
+ r:['Correlation (r)','How closely two numbers follow a straight line. It runs from −1 through 0 (no line) to 1.'],r2:['r squared','The share of the variation in one variable that a straight line on the other accounts for.'],
+ conf:['Confounder','Something that affects both the thing you are testing and the outcome, so it can create a misleading link.'],med:['Mediator','A step in between: A changes B, and B changes C.'],
+ type:['Variable type','What kind of values a variable holds: yes or no, ordered categories, a number, or just an identifier.'],adj:['Adjusting','Comparing people who are alike on some other variable, so that it cannot explain the difference.']};
+const LT={'p-value':'p','95% interval':'ci',"Cohen's d":'d',SD:'sd',Median:'med0',Mean:'mean','Middle half':'half','Odds ratio':'or','Eta squared':'eta','F statistic':'F','Chi-squared':'chi','Correlation r':'r','r squared':'r2'};
+const tm=(t,k)=>`<button class="term" data-term="${k}">${t}</button>`, lab=l=>LT[l]?tm(l,LT[l]):l;
+const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','status');document.body.append(pop);
+document.addEventListener('click',e=>{const b=e.target.closest('.term');if(!b){pop.hidden=true;return}e.preventDefault();const t=TERMS[b.dataset.term];pop.innerHTML=`<strong>${t[0]}</strong>${t[1]}`;pop.hidden=false;const q=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(12,Math.min(innerWidth-w-12,q.left))+'px';pop.style.top=scrollY+(q.bottom+h+12>innerHeight&&q.top>h+12?q.top-h-8:q.bottom+8)+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.hidden=true});
+
+// ── Task lists ──
+let prog={};
+const doneT=i=>TASKS[i].s.every(q=>prog[i+q[0]]);
+function task(i){const t=TASKS[i],n=t.s.filter(q=>prog[i+q[0]]).length;$('task'+i).innerHTML=`<div class="panel-header" style="margin-bottom:0"><h3>Your Task: ${t.t}</h3><span class="panel-badge">${n} of ${t.s.length} done</span></div><p class="why">${t.w}</p><ul class="steps">${t.s.map(q=>{const o=prog[i+q[0]];return `<li><button data-to="${q[2]}" class="${o?'ok':''}"><i aria-hidden="true">${o?'✓':''}</i><span>${q[1].replace(/<button[^>]*>|<\/button>/g,'')}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${o?' (done)':''}</span></span></button></li>`}).join('')}</ul>${n===t.s.length&&i===TASKS.length-1?`<div class="take">${box('very-sig','Finished',t.k)}</div>`:''}`;
+ const b=document.querySelectorAll('.tab-btn')[i];if(b)b.textContent=names[i]+(n===t.s.length?' ✓':'');foot(i)}
+function tick(i,k){if(prog[i+k]||!TASKS[i].s.some(q=>q[0]===k))return;prog[i+k]=1;task(i)}
+function foot(i){if(doneT(i)){const n=document.querySelector(`[data-t="${i}"] .next`);if(n){let d=n.previousElementSibling;if(!d||!d.classList.contains('take2')){d=document.createElement('div');d.className='take2';d.style.marginBottom='12px';n.before(d)}d.innerHTML=box('very-sig','Task complete. What to take with you',TASKS[i].k)}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const c=$(b.dataset.to).closest('.card')||$(b.dataset.to);c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600)});
+
+// ── Multiple choice ──
+function mcq(el,q,opts,row,win){const h=$(el);h.innerHTML=`<div class="q">${q}</div><div class="opts${row?' row':''}">${opts.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+ h.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=opts[b.dataset.i];h.querySelectorAll('.opts button').forEach(x=>x.classList.remove('wrong','right'));b.classList.add(o[1]?'right':'wrong');h.querySelector('.fb').innerHTML=box(o[1]?'sig':'marginal',o[1]?'Yes':'Not quite',o[2]);if(o[1]&&win)win()}}
+
+
+// ── Tabs ──
+let tab=0;const draw=[];
+function go(i){tab=i;document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==i);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-current',j===i?'step':'false')});const tb=document.querySelectorAll('.tab-btn')[i];document.querySelector('.concept-row').hidden=i>0;if(PART&&PART.sub){const e=document.querySelector('.intro-subtitle');e.dataset.a=e.dataset.a||e.innerHTML;e.innerHTML=i>=PART.at?PART.sub:e.dataset.a}$('tabs').scrollLeft=tb.offsetLeft-60;draw[i]()}
+function boot(){
+ $('tabs').innerHTML=names.map((n,i)=>(PART&&i===0?'<span class="part-l">Part 1</span>':PART&&i===PART.at?'<span class="part-sep"></span><span class="part-l">Part 2</span>':'')+`<button class="tab-btn${i?'':' active'}" data-go="${i}">${n}</button>`).join('')+'<span class="tab-hint">Select any <span class="dw">dotted word</span> to see what it means.</span>';
+ $('wipe').onclick=()=>{prog={};TASKS.forEach((_,i)=>task(i));document.querySelectorAll('.take2').forEach(d=>d.remove())};
+ TASKS.forEach((_,i)=>task(i));go(0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(+b.dataset.go);if(b.classList.contains('next'))$('tabs').scrollIntoView()}});
+[['btnGuide','guideSection'],['btnRef','refCard']].forEach(([b,s])=>$(b).onclick=()=>{const o=$(s).classList.toggle('open');$(b).setAttribute('aria-expanded',o);if(b==='btnGuide')$(b).innerHTML=(o?'▲':'▼')+' Quick-Start Guide';if(o&&b==='btnRef')$(s).scrollIntoView({block:'start'})});
+document.querySelectorAll('[data-sim]').forEach(a=>{const id=a.dataset.sim;a.href=id+'.html';a.onclick=e=>{if(window.parent!==window){e.preventDefault();window.parent.postMessage({type:'statssims-open',id},'*')}}});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>draw[tab](),120)});
+
+// ── Small helpers ──
+const val=id=>+$(id).value, OR='#d97706', RED='#dc2626', GN='#16a34a';
+const rn=(r=Math.random)=>Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());
+function sl(id,fmt,fn){const e=$(id),s=()=>{$(id+'V').textContent=fmt(+e.value)};e.addEventListener('input',()=>{s();if(fn)fn()});s();return s}
+const key=a=>'<div class="key">'+a.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')+'</div>';
+const M=(l,v)=>`<div class="metric"><div class="metric-label">${lab(l)}</div><div class="metric-value">${v}</div></div>`;
+const Ms=a=>`<div class="metric-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${a.map(q=>M(...q)).join('')}</div>`;
+function pick(el,opts,fn,cur=0){const h=$(el);h.classList.add('seg4');h.innerHTML=opts.map((o,i)=>`<button type="button" data-i="${i}" class="${i===cur?'on':''}" aria-pressed="${i===cur}">${o}</button>`).join('');h.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(+b.dataset.i);fn(+b.dataset.i)};const set=i=>h.querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-pressed',j===i)});return set}
+const tQa=(df,a)=>{let l=0,h=200;for(let i=0;i<80;i++){const m=(l+h)/2;tP(m,df)>a?l=m:h=m}return l};
+const poly=(p,o)=>`<path d="${p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')}" fill="none" ${o}/>`;
+const bold='font-weight="700" style="fill:#1f2937"';
+
+const names=['1. What Kind of Data?', '2. Pick a Graph', '3. Read a Histogram', '4. Spot the Trick'],PART=null;
+
+Object.assign(TERMS,{var:['Variable','Something you record for each person, such as age or favorite sport. Its values differ from person to person.'],nom:['Nominal','Names or groups with no order.'],ord:['Ordinal','Groups with an order, but the steps between them may not be equal.'],num:['Numeric','Amounts where equal steps mean equal differences.'],bin:['Bars (bins)','Ranges of equal width. Each bar counts the values that fall in its range.']});
+Object.assign(LT,{Bars:'bin'});
+const TASKS=[
+ {t:'Work out what kind of data you have',w:'Here are nine things the club records about each member. Decide what kind of data each one is.',s:[['all','Sort all nine variables.','vb'],['zip','In the finished table, select the variable that is written in digits but should never be averaged.','vt'],['q','Answer the question about star ratings.','q1']],k:'Names can be counted. Ordered groups can also be ranked. Only amounts can safely be averaged. Digits alone prove nothing.'},
+ {t:'Match the graph to the question',w:'Start from the question, not from the graph. Wrong picks are free and tell you why.',s:[['one','Match one question to its graph.','gq'],['all','Match all five.','gg'],['q','Answer the question about bars that touch.','q2']],k:'Ask what goes on each axis. Groups call for bars or boxes, one amount calls for a histogram, two amounts for a scatterplot, and time for a line.'},
+ {t:'See what a histogram hides and shows',w:'A histogram sorts amounts into ranges. You choose how many, and the choice can hide the most important thing in the data.',s:[['few','Choose the pool ages and set 4 bars or fewer.','hd'],['good','Now use 12 to 25 bars. What was hidden?','hn'],['many','Go up to 50 bars or more. What happens to the shape?','hn'],['mm','Choose the waiting times and mark the mean and the median. Which one is larger?','hm'],['q','Answer the question about two peaks.','q3']],k:'Try several bar counts before you describe a shape. A long tail pulls the mean toward it, while the median stays put.'},
+ {t:'Bend a graph, then learn to catch it',w:'Every graph here uses true numbers. See how far you can push the message without telling a single lie.',s:[['cut','Make a gap of 4 points look at least 3 times as tall.','ta'],['date','Find 6 months in which a growing club seems to shrink.','td'],['pic','Make Club B twice as big. How big does its picture look?','tp'],['q','Answer the question about a news graph.','q5']],k:'Read the axis first. Then ask what was left out, and whether length or area is doing the talking.'}];
+const VA=[['Favorite sport','Swimming, Tennis, Yoga',0,'These are names. No sport comes before another.'],['Age in years','19, 34, 61',2,'One year is one year at any age, so averages make sense.'],['How often they train','Rarely, Sometimes, Often',1,'There is a clear order, but the step from rarely to sometimes may not equal the next one.'],['Postal code','10115, 75004, 20121',0,'The digits are only a name for a place. A higher code is not more of anything.'],['Satisfaction','1 to 5 stars',1,'More stars is better, but nobody can promise that the steps between stars are equal.'],['Minutes in the last session','45, 60, 90',2,'Fifteen minutes is the same amount anywhere on the scale.'],['Shirt size','S, M, L, XL',1,'Sizes have an order, but no fixed distance between them.'],['Has a locker','Yes, No',0,'Two groups with no order. You can count them.'],['Visits last month','0, 3, 12',2,'These are counts of visits, so sums and averages make sense.']],KD=['Names','Ordered groups','Amounts'];
+let vi=0,vd=[];
+function t1(){const v=VA[vi];$('vc').textContent=`${vd.length} of 9 sorted`;$('vn').innerHTML=v?`<b>${v[0]}</b><span>For example: ${v[1]}</span>`:'<b>All nine are sorted</b><span>Compare them in the table.</span>';document.querySelectorAll('#vb button').forEach(b=>b.disabled=!v);
+ $('vt').innerHTML=`<table class="yn"><thead><tr><th>Variable</th><th>Kind</th><th>Count</th><th>Order</th><th>Average</th></tr></thead><tbody>${vd.length?vd.map(i=>{const k=VA[i][2],y='<span class="yes">Yes</span>',n='<span class="noo">No</span>';return`<tr><td><button type="button" data-i="${i}" style="padding:4px 9px;text-align:left">${VA[i][0]}</button></td><td>${KD[k]}</td><td>${y}</td><td>${k?y:n}</td><td>${k===2?y:k===1?'With care':n}</td></tr>`}).join(''):'<tr><td colspan="5">Sort a variable to fill this table.</td></tr>'}</tbody></table>`}
+const setK=pick('vb',KD,k=>{setK(-1);const v=VA[vi];if(!v)return;if(v[2]===k){vd.push(vi++);$('vf').innerHTML=box('sig',`Yes: ${v[0]} holds ${KD[k].toLowerCase()}`,v[3]);if(vi>=9)tick(0,'all')}else $('vf').innerHTML=box('marginal','Not quite',k===2?(v[2]?'You can rank these, but are the steps between them equal amounts?':'Would adding two of these values mean anything?'):k===1?(v[2]?'There is an order, and there is more: do equal steps mean equal differences?':'Can you put these in one natural order?'):'Look again. Do these values have a natural order?');t1()},-1);
+$('vr').onclick=()=>{vi=0;vd=[];$('vf').innerHTML='';t1()};
+$('vt').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,v=VA[i];if(vd.length<9){$('vf').innerHTML=box('pending',v[0],v[3]);return}if(i===3){tick(0,'zip');$('vf').innerHTML=box('sig','Yes: the postal code','It looks like a number, but averaging two codes gives a place that may not even exist.')}else $('vf').innerHTML=box('marginal',`Not ${v[0].toLowerCase()}`,v[2]===2?'This one is a real amount, so an average is fair.':'Look for the one written entirely in digits whose digits are only a label.')};draw[0]=t1;
+mcq('q1','One club averages 4.2 stars and another 4.1. What do you need to believe before you compare these averages?',[['That each step between stars means the same amount',1,'That is the claim hiding inside every average rating. Many people accept it, but it helps to show the counts for each star as well.'],['Nothing, because stars are numbers',0,'The stars are ordered groups written as digits.'],['That averages are never allowed here',0,'They are used all the time. They rest on an assumption that you should know about.']],0,()=>{tick(0,'q')});
+/* ---- 2. pick a graph ---- */
+const rr=rng(2024),ri=(a,b)=>a+rr()*(b-a),SP=['Swimming','Football','Tennis','Yoga'],SC=[42,34,26,18],SM_=[48,82,70,58];
+const MB=SP.flatMap((s,k)=>Array.from({length:SC[k]},()=>{const age=Math.round(Math.max(16,Math.min(78,18+Math.exp(2.9+.55*rn(rr))))),m=Math.round(Math.max(15,Math.min(130,SM_[k]+12*rn(rr)-(age-38)*.35)));return{k,age,m}}));
+const GN2=['Bar chart','Histogram','Box plots','Scatterplot','Line graph'],IC=['<path d="M8 32V16h9v16zM24 32V6h9v26zM40 32V20h9v12z" fill="#2563eb"/>','<path d="M6 32v-8h9v8zM15 32V16h9v16zM24 32V6h9v26zM33 32V13h9v19zM42 32v-9h9v9z" fill="#2563eb" stroke="#fff"/>','<path d="M16 5v26M42 9v22" stroke="#2563eb" stroke-width="2"/><path d="M9 12h14v12H9zM35 15h14v9H35z" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/>','<g fill="#2563eb"><circle cx="10" cy="27" r="3"/><circle cx="18" cy="21" r="3"/><circle cx="25" cy="24" r="3"/><circle cx="31" cy="15" r="3"/><circle cx="40" cy="17" r="3"/><circle cx="48" cy="8" r="3"/></g>','<path d="M6 28l11-7 10 4 11-12 13-6" fill="none" stroke="#2563eb" stroke-width="3"/>'];
+const MO=[212,219,223,231,228,236,241,240,252,259,263,271];
+const QN=[['Which sport is the most popular?',0,['',"A histogram sorts amounts into ranges. Sports are names, so there are no ranges to make.","Box plots show how an amount is spread. This question only asks for counts.","A scatterplot needs two amounts. A sport is a name.","A line suggests a path from one sport to the next, and names have no order."]],
+ ['How are the ages of members spread out?',1,["A bar for every single age gives dozens of thin bars and no shape. Ranges work better.",'',"Box plots shine when you compare groups. For one amount, a histogram shows more of the shape.","A scatterplot needs two amounts. You have only age.","A line graph needs time or another order along the bottom."]],
+ ['Do sessions last longer in some sports than in others?',2,["A bar could show one average for each sport, but it would hide how much members differ.","One histogram mixes all the sports together, so you could not compare them.",'',"A scatterplot needs two amounts. Sport is a name.","Sports have no order, so a line between them means nothing."]],
+ ['Do older members train for longer?',3,["Bars count groups. Age and minutes are both amounts.","A histogram shows one amount at a time. You need to see two together.","Box plots need groups. You could cut age into groups, but you would lose detail.",'',"A line would join one member to the next, which means nothing here."]],
+ ['How has membership changed over the past year?',4,["Bars can show this, but a line makes the path over time easier to follow.","A histogram would sort the monthly totals by size and lose the order of the months.","Box plots need many values in each group. You have one total for each month.","Dots alone hide the path. Joining them shows the change from month to month.",'']]];
+let gq=0,gg=-1;const gd=new Set();
+function drawG(q){const w=W('gr'),h=300;if(q===0){const sx=k=>50+(w-62)/4*(k+.5),bw=(w-62)/4*.62,sy=v=>h-44-v/48*(h-80);svg('gr',w,h,yAxis(sy,0,48,50,w-10,'Members')+SP.map((s,k)=>R_(sx(k)-bw/2,sy(SC[k]),bw,sy(0)-sy(SC[k]),`rx="4" fill="${B}"`)+T(sx(k),sy(SC[k])-6,SC[k],`text-anchor="middle" ${bold}`)+T(sx(k),h-24,s,'text-anchor="middle"')).join('')+L(50,sy(0),w-10,sy(0)),'Members by sport')}
+ if(q===1)hist('gr',MB.map(d=>d.age),15,80,13,'Age in years',B,'Members');
+ if(q===2){const sx=k=>50+(w-62)/4*(k+.5),sy=v=>h-44-v/135*(h-80);svg('gr',w,h,yAxis(sy,0,135,50,w-10,'Minutes in the last session')+SP.map((s,k)=>{const a=MB.filter(d=>d.k===k).map(d=>d.m),q1=quant(a,.25),q2=quant(a,.5),q3=quant(a,.75),i=1.5*(q3-q1),lo=Math.min(...a.filter(v=>v>=q1-i)),hi=Math.max(...a.filter(v=>v<=q3+i)),x=sx(k),b=Math.min(38,(w-62)/12);return L(x,sy(lo),x,sy(q1),`stroke="${B}" stroke-width="2"`)+L(x,sy(q3),x,sy(hi),`stroke="${B}" stroke-width="2"`)+R_(x-b,sy(q3),2*b,sy(q1)-sy(q3),`fill="#bfdbfe" stroke="${B}" stroke-width="2"`)+L(x-b,sy(q2),x+b,sy(q2),`stroke="${B}" stroke-width="4"`)+a.filter(v=>v<lo||v>hi).map(v=>C(x,sy(v),3.5,`fill="${B}"`)).join('')+T(x,h-24,s,'text-anchor="middle"')}).join(''),'Session length by sport')}
+ if(q===3){const sx=v=>50+(v-14)/66*(w-66),sy=v=>h-50-v/135*(h-86);svg('gr',w,h,yAxis(sy,0,135,50,w-10,'Minutes in the last session')+MB.map(d=>C(sx(d.age),sy(d.m),4.5,`fill="${B}" fill-opacity=".6"`)).join('')+xAxis(sx,14,80,h-50,w,'Age in years'),'Session length by age')}
+ if(q===4){const sx=k=>58+(w-80)/11*k,sy=v=>h-50-(v-200)/80*(h-86);svg('gr',w,h,yAxis(sy,200,280,50,w-10,'Members (the axis starts at 200)')+poly(MO.map((v,k)=>[sx(k),sy(v)]),`stroke="${B}" stroke-width="3"`)+MO.map((v,k)=>C(sx(k),sy(v),4.5,`fill="${B}"`)+(w>480||k%2===0?T(sx(k),h-32,k+1,'text-anchor="middle"'):'')).join('')+T((50+w)/2,h-12,'Month','text-anchor="middle"'),'Members by month')}}
+function hist(el,a,lo,hi,n,lab,col,yl,ex=''){const w=W(el),h=300,bw=(hi-lo)/n,c=Array(n).fill(0);a.forEach(v=>c[Math.min(n-1,Math.max(0,Math.floor((v-lo)/bw)))]++);const mx=Math.max(...c)*1.12,sx=v=>50+(v-lo)/(hi-lo)*(w-66),sy=v=>h-50-v/mx*(h-86);svg(el,w,h,yAxis(sy,0,mx,50,w-10,yl)+c.map((v,i)=>v?R_(sx(lo+i*bw)+.5,sy(v),Math.max(1,sx(lo+bw)-sx(lo)-1),sy(0)-sy(v),`fill="${col}" fill-opacity=".85"`):'').join('')+(typeof ex==='function'?ex(sx,sy,mx):'')+xAxis(sx,lo,hi,h-50,w,lab),lab);return c}
+function t2(){$('gq').innerHTML=QN.map((q,i)=>`<button type="button" data-i="${i}" class="${i===gq?'on':''}${gd.has(i)?' ok':''}" aria-pressed="${i===gq}">${q[0]}</button>`).join('');$('gg').innerHTML=GN2.map((n,i)=>`<button type="button" data-i="${i}" class="${i===gg?'on':''}" aria-pressed="${i===gg}"><svg viewBox="0 0 57 36" aria-hidden="true">${IC[i]}</svg>${n}</button>`).join('');$('gb').textContent=`${gd.size} of 5 matched`;
+ const q=QN[gq],good=gg===q[1];if(good){drawG(gq);$('gf').innerHTML=box('sig',`A ${GN2[gg].toLowerCase().replace('box plots','set of box plots')} answers this`,['Swimming leads with 42 members. Compare the lengths, which all start at zero.','Most members are between 20 and 45, with a long tail of older members.','Football sessions run longest and swimming sessions shortest. The boxes hold the middle half of each group.','Only slightly, if at all. The dots drift a little downward and scatter a lot.','Membership grew by 59 in twelve months, with small dips along the way.'][gq])}else{$('gr').innerHTML=`<div style="padding:70px 16px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:10px">${gg<0?'Choose a graph to answer:<br><strong style="color:var(--text)">'+q[0]+'</strong>':'This graph does not fit the question.'}</div>`;$('gf').innerHTML=gg<0?'':box('marginal',`Not a ${GN2[gg].toLowerCase()}`,q[2][gg])}}
+$('gq').onclick=e=>{const b=e.target.closest('button');if(!b)return;gq=+b.dataset.i;gg=gd.has(gq)?QN[gq][1]:-1;t2();$('gq').children[gq].focus({preventScroll:true})};
+$('gg').onclick=e=>{const b=e.target.closest('button');if(!b)return;gg=+b.dataset.i;if(gg===QN[gq][1]){gd.add(gq);tick(1,'one');if(gd.size===5)tick(1,'all')}t2();$('gg').children[gg].focus({preventScroll:true})};draw[1]=t2;
+mcq('q2','In a histogram the bars touch. In a bar chart they have gaps. Why?',[['It is only a matter of style',0,'The gap carries a message about the data.'],['A histogram cuts one continuous amount into ranges, so one range ends where the next begins',1,'Bar charts count separate groups, and the gaps show that they are separate.'],['Histograms have more data',0,'Both can show any number of values.']],0,()=>tick(1,'q'));
+/* ---- 3. histogram ---- */
+const g3=rng(515),HD=[['Pool visitor ages',Array.from({length:300},(_,i)=>i%2?Math.min(17,Math.max(3,9.5+2.6*rn(g3))):Math.min(84,Math.max(48,66+6.5*rn(g3)))),0,90,'Age in years'],['Waiting times',Array.from({length:300},()=>Math.min(59.9,-9*Math.log(1-g3()*.999))),0,60,'Minutes'],['Heights',Array.from({length:300},()=>Math.min(204,Math.max(136,170+9*rn(g3)))),130,210,'Centimeters']];let hd=0;
+function t3(){const[,a,lo,hi,lab]=HD[hd],n=val('hn'),m=mean(a),md=quant(a,.5),mk=$('hm').checked;hist('hi',a,lo,hi,n,lab,B,'People',mk?(sx,sy,mx)=>[[m,RED,'Mean',0],[md,'#1f2937','Median',1]].map(([v,c,t,k])=>{const r=k===(m>md?1:0);return L(sx(v),22,sx(v),sy(0),`stroke="${c}" stroke-width="3"${k?' stroke-dasharray="6 4"':''}`)+T(sx(v)+(r?-6:6),34,`${t} ${nf(v,1)}`,`text-anchor="${r?'end':'start'}" style="fill:${c};font-weight:700" paint-order="stroke" stroke="#fff" stroke-width="4"`)}).join(''):'');
+ $('hb').textContent=`${n} bars`;$('hk').innerHTML=mk?key([[RED,'Mean: the balance point'],['#1f2937','Median: half the people are on each side']]):'';$('hs').innerHTML=Ms([['Bars',n],['Each bar covers',nf((hi-lo)/n,1)],...(mk?[['Mean',nf(m,1)],['Median',nf(md,1)]]:[])]);
+ $('hf').innerHTML=hd===0?(n<=4?box('marginal','Too few bars: the story is gone','You cannot see the empty gap between two very different groups.'):n<=30?box('sig','Two separate groups','Children come with their grandparents, and hardly anyone is in between. '+(mk?`The mean, ${nf(m,0)}, is an age that almost nobody has.`:'What would an average age tell you here?')):box('marginal','Too many bars: noise takes over','Random bumps start to look important.')):hd===1?box('not-sig','Lopsided, with a long tail to the right',mk?`A few long waits pull the mean up to ${nf(m,1)}, while the median stays at ${nf(md,1)}.`:'Most waits are short and a few are very long. Mark the mean and the median to see what the tail does.'):box('not-sig','One pile, roughly even on both sides',mk?'The mean and the median almost agree, which is typical for this shape.':'This is close to a bell shape. Most people are near the middle.')}
+const c3=()=>{const n=val('hn');if(hd===0){if(n<=4)tick(2,'few');if(n>=12&&n<=25)tick(2,'good')}if(n>=50)tick(2,'many');if(hd===1&&$('hm').checked)tick(2,'mm');t3()};pick('hd',HD.map(d=>d[0]),i=>{hd=i;c3()});sl('hn',v=>v+' bars',c3);$('hm').onchange=c3;draw[2]=t3;
+mcq('q3','The pool reports an average visitor age of about 37. What is the best thing to say?',[['The typical visitor is about 37',0,'Look at the histogram again. Nobody is near 37.'],['The average is wrong',0,'It is worked out correctly. It just describes nobody.'],['There are two groups, so describe each one separately',1,'Always look at the shape before you trust a single number.']],0,()=>tick(2,'q'));
+/* ---- 4. tricks ---- */
+let tk=0;const GM=Array.from({length:24},(_,m)=>Math.round(200+6*m+34*Math.sin((m+1)*Math.PI/6)));
+const slope=a=>{const n=a.length,x=(n-1)/2,y=mean(a);return a.reduce((s,v,i)=>s+(i-x)*(v-y),0)/a.reduce((s,_,i)=>s+(i-x)**2,0)};
+function t4(){[0,1,2].forEach(i=>$('c'+i).hidden=i!==tk);const w=W('tr'),h=300;$('tk2').innerHTML='';
+ if(tk===0){const s=val('ta'),a=92,b=96,r=(b-s)/(a-s),sy=v=>h-44-(v-s)/(100-s)*(h-80),bw=Math.min(110,w*.2),X=[w*.36,w*.7];svg('tr',w,h,yAxis(sy,s,100,50,w-10,'Percent satisfied')+[a,b].map((v,i)=>R_(X[i]-bw/2,sy(v),bw,sy(s)-sy(v),`rx="3" fill="${i?OR:B}"`)+T(X[i],sy(v)-7,v+'%',`text-anchor="middle" ${bold}`)+T(X[i],h-22,'Club '+'AB'[i],'text-anchor="middle"')).join('')+L(50,sy(s),w-10,sy(s)),'Satisfaction in two clubs');
+  $('tm').innerHTML=Ms([['What the numbers say','4 points more'],['What the bars show',`${nf(r,r<2?2:1)} times as tall`]]);$('tf').innerHTML=s===0?box('sig','An honest bar chart','The bars start at zero, so their lengths can be compared. The clubs are almost the same.'):box('marginal',`Club B now looks ${nf(r,r<2?2:1)} times as good`,`The axis starts at ${s}, so most of each bar is missing. Every number on the graph is still true.`)}
+ if(tk===1){const st=val('td')-1,sm=$('tw').checked,D=sm?GM.slice(st,st+6):GM,off=sm?st:0,lo=Math.min(...D),hi=Math.max(...D),p=(hi-lo)*.15,sx=k=>62+(w-86)/(D.length-1)*k,sy=v=>h-50-(v-lo+p)/(hi-lo+2*p)*(h-86),sp=slope(D);svg('tr',w,h,yAxis(sy,lo-p,hi+p,50,w-10,'Members').replace(/>(\d+\.\d+)</g,(_,v)=>`>${Math.round(v)}<`)+poly(D.map((v,k)=>[sx(k),sy(v)]),`stroke="${sp<0?RED:B}" stroke-width="3"`)+D.map((v,k)=>C(sx(k),sy(v),4,`fill="${sp<0?RED:B}"`)+(D.length<8||k%(w<480?4:2)===0?T(sx(k),h-32,k+1+off,'text-anchor="middle"'):'')).join('')+T((50+w)/2,h-12,'Month','text-anchor="middle"'),'Members by month');
+  const full=GM[23]-GM[0],part=D[D.length-1]-D[0];$('tm').innerHTML=Ms([['Change over 24 months','+'+full],['Change in the graph',(part>0?'+':'−')+Math.abs(part)]]);$('tf').innerHTML=!sm?box('sig','The full picture','Membership goes up and down with the seasons and grows over the two years. Now show only 6 months.'):sp<0?box('marginal','"Members are leaving the club!"',`Months ${st+1} to ${st+6} fall, and every number is true. The two years together still show growth.`):box('not-sig',`Months ${st+1} to ${st+6} go up`,'Move the first month until the club seems to shrink.')}
+ if(tk===2){const r=val('tp'),bo=$('ts').checked,u=Math.min((w-60)/(bo?5.4:6),58),y=h-52,b1=x=>C(x,y-u/2,u/2,`fill="${B}"`)+poly([[x-u/2,y-u/2],[x+u/2,y-u/2]],'stroke="#fff" stroke-width="2"'),x1=30+u/2;let g=b1(x1);if(bo){const R=u*r/2;g+=C(x1+u*.9+R,y-R,R,`fill="${OR}"`)+poly([[x1+u*.9,y-R],[x1+u*.9+2*R,y-R]],'stroke="#fff" stroke-width="2"')+T(x1+u*.9+R,h-28,'Club B',`text-anchor="middle" ${bold}`)}else{for(let k=0;k<Math.ceil(r);k++){const f=Math.min(1,r-k),x=x1+u*1.5+k*u*1.08;g+=`<clipPath id="cp${k}"><rect x="${x-u/2}" y="${y-u}" width="${u*f}" height="${u}"/></clipPath><g clip-path="url(#cp${k})">${C(x,y-u/2,u/2,`fill="${OR}"`)}</g>`}g+=T(x1+u*1.5+(Math.ceil(r)-1)*u*.54,h-28,'Club B',`text-anchor="middle" ${bold}`)}svg('tr',w,h,L(10,y,w-10,y)+g+T(x1,h-28,'Club A',`text-anchor="middle" ${bold}`),'Club sizes as pictures');
+  $('tm').innerHTML=Ms([['What the numbers say',`${nf(r,1)} times`],['Area of the picture',`${nf(bo?r*r:r,2)} times`]]);$('tf').innerHTML=bo&&r>1?box('marginal',`${nf(r,1)} times the members, ${nf(r*r,2)} times the ink`,'The picture grew in width and in height, so its area grew far more than the number. Untick the box for a fair version.'):box('sig','A fair picture',r>1?'One ball stands for the same number of members everywhere, so the area matches the number.':'Both clubs are the same size.')}}
+const c4=()=>{if(tk===0&&(96-val('ta'))/(92-val('ta'))>=3-1e-9)tick(3,'cut');if(tk===1&&$('tw').checked&&slope(GM.slice(val('td')-1,val('td')+5))<0)tick(3,'date');if(tk===2&&val('tp')===2&&$('ts').checked)tick(3,'pic');t4()};
+pick('tk',['Cut the axis','Pick the dates','Blow up the picture'],i=>{tk=i;t4()});sl('ta',v=>v+'%',c4);sl('td',v=>'month '+v,()=>{$('tw').checked=true;c4()});$('tw').onchange=c4;sl('tp',v=>nf(v,1)+' times',c4);$('ts').onchange=c4;draw[3]=t4;
+mcq('q5','A news graph shows prices "soaring." The axis runs from 99.0 to 99.8. What should you do first?',[['Trust it, because the numbers are real',0,'Real numbers can still give a false impression.'],['Ignore it, because the axis does not start at zero',0,'A line graph may start elsewhere. What matters is whether the change is large enough to care about.'],['Read the axis and work out how big the change really is',1,'It is under 1%. The picture is steep only because the axis is so short.']],0,()=>tick(3,'q'));
+
+boot();
+</script>
+<script>
+{const IDEAS={"0": ["Think of three facts about yourself. Which kind of data is each one?", "Is a school grade such as A, B or C a name, an ordered group or an amount?", "Find something written in digits near you that is not an amount."], "1": ["Pick a wrong graph on purpose for each question and read why it fails.", "Think of a question about your own week. Which of the five graphs would answer it?", "Could two of these graphs both work for one question?"], "2": ["Find the number of bars that you think tells the truest story for each dataset.", "Which dataset changes its look the most when you change the bars?", "Describe each shape in one sentence without using a number."], "3": ["How far do you have to cut the axis before the gap looks alarming?", "Find the 6 months that make the club look best.", "Look for one of these three tricks in the news this week."]},N=names.length,XN=typeof XT==='undefined'?{}:XT,K=[...Object.keys(XN),...Object.keys(IDEAS).filter(k=>!XN[k])].map(Number),QS=['q1','q2','q3','q5','pollQ','wtQ','svQ','missQ','sumQ','exQ'],nm=i=>XN[i]||names[i].replace(/^\d+\. /,'');
+ const host=document.createElement('div');host.className='tab-content';host.dataset.t=N;host.hidden=true;
+ host.innerHTML='<div class="card"><div class="own-h"><h3>Explore on Your Own</h3><span class="panel-badge">no steps, no score</span></div><p class="lead">Pick a tool and change anything you like. Nothing here counts toward your tasks.</p><div class="own-t">'+K.map(i=>`<button type="button" data-tool="${i}">${nm(i)}</button>`).join('')+'</div><div class="own-i" id="ownIdeas"></div></div><div id="ownHost"></div>';
+ const last=document.querySelector(`.tab-content[data-t="${N-1}"]`);last.after(host);
+ const nb=document.createElement('button');nb.className='next';nb.dataset.go=N;nb.style.width='100%';nb.textContent='Explore on your own';last.append(nb);
+ const h=document.querySelector('.tab-hint'),sep=document.createElement('span'),tb=document.createElement('button');sep.className='part-sep';tb.className='tab-btn';tb.dataset.go=N;tb.textContent='Explore on Your Own';h.before(sep,tb);
+ let cur=K[0],moved=[],hid=[];
+ const back=()=>{moved.forEach(([e,m])=>m.replaceWith(e));moved=[];hid.forEach(e=>e.hidden=false);hid=[]};
+ const open=i=>{back();cur=i;const src=document.querySelector(`.tab-content[data-t="${i}"]`);
+  [...src.children].filter(e=>e.matches('.two-panel,.part,p.lead')).forEach(e=>{const m=document.createComment('');e.before(m);moved.push([e,m]);$('ownHost').append(e)});
+  QS.forEach(q=>{const e=$(q);if(!e||!$('ownHost').contains(e))return;const c=e.closest('.card'),t=c.querySelector('input,select,.seg,.btn-primary')?e:c;if(!t.hidden){t.hidden=true;hid.push(t)}});
+  document.querySelectorAll('.own-t button').forEach(b=>{b.classList.toggle('on',+b.dataset.tool===i);b.setAttribute('aria-pressed',+b.dataset.tool===i)});
+  $('ownIdeas').innerHTML='<strong>Ideas, if you want them</strong><ul>'+IDEAS[i].map(x=>`<li>${x}</li>`).join('')+'</ul>';draw[i]()};
+ const t0=tick,g0=go;tick=function(i,k){if(tab!==N)t0(i,k)};
+ go=function(i){if(i===N){tab=N;draw[N]=()=>draw[cur]();document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==N);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===N);b.setAttribute('aria-current',j===N?'step':'false')});document.querySelector('.concept-row').hidden=true;const e=document.querySelector('.intro-subtitle');if(e&&e.dataset.a)e.innerHTML=e.dataset.a;$('tabs').scrollLeft=tb.offsetLeft-60;open(cur)}else{back();g0(i)}};
+ host.addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(b)open(+b.dataset.tool)});}
+</script>
+
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script>
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
+</body>
+</html>

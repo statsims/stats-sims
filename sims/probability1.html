@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Probability Basics Lab</title>
+<style>
+
+:root {
+  --bg:#f6f7f9; --card:#ffffff; --border:#d9dde3;
+  --text:#1f2937; --muted:#6b7280; --soft:#f3f4f6;
+  --blue:#2563eb; --red:#dc2626; --green:#16a34a;
+  --amber:#d97706; --gray:#9ca3af;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);padding:20px;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+
+/* Tab bar */
+.tab-bar{display:flex;align-items:center;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab-btn{padding:10px 18px;border:none;border-bottom:2px solid transparent;background:none;font-family:Arial,sans-serif;font-size:.85rem;font-weight:700;color:var(--muted);cursor:pointer;margin-bottom:-2px;white-space:nowrap}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-hint{font-size:.76rem;color:var(--gray);font-style:italic;margin-left:auto;padding-right:6px}
+
+/* Header */
+.intro-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.intro-title{flex:1 1 400px}
+.intro-title h2{margin:0 0 5px;font-size:1.2rem}
+.intro-subtitle{font-size:.9rem;color:var(--muted);margin:0;line-height:1.5}
+.header-btns{display:flex;flex-direction:column;gap:8px;flex-shrink:0;margin-top:2px}
+
+/* Concept strip */
+.concept-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.concept-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft)}
+.concept-label{font-weight:700;font-size:.84rem;color:var(--text)}
+.concept-desc{font-size:.76rem;color:var(--muted);margin-top:4px;line-height:1.4}
+
+/* Guide */
+.guide-section{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+.guide-section.open{display:block}
+.guide-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.guide-col h4{margin:0 0 7px;font-size:.9rem;color:var(--text)}
+.guide-col ul{padding-left:18px;margin:0}
+.guide-col li{font-size:.83rem;color:var(--muted);line-height:1.5;margin-bottom:3px}
+.guide-col li strong{color:var(--text)}
+
+/* Buttons */
+button{padding:8px 13px;border:1px solid #bfc6d1;border-radius:10px;background:white;cursor:pointer;font-family:Arial,sans-serif;font-size:.84rem;color:var(--text);transition:background .15s}
+button:hover{background:#f8fafc}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:white}
+.btn-primary:hover{background:#1d4ed8}
+
+/* Layouts */
+.two-panel{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.sc-tab-grid{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+
+/* Scenario cards */
+.sc-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft);cursor:pointer;transition:all .15s}
+.sc-card:hover{border-color:var(--blue);background:#eff6ff}
+.sc-card.active{border-color:var(--blue);background:#eff6ff}
+.sc-name{font-weight:700;font-size:.88rem;margin-bottom:4px}
+.sc-desc{font-size:.78rem;color:var(--muted);line-height:1.4}
+
+/* Controls */
+.control-box{background:var(--soft);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px}
+.control-title{font-size:.82rem;font-weight:700;display:block;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-family:Arial,sans-serif;font-size:.84rem;background:white}
+.val-display{font-size:.8rem;color:var(--muted);margin-top:3px}
+
+/* Panel header */
+.panel-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.panel-header h3{margin:0;font-size:1rem}
+.panel-badge{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--soft);color:var(--muted)}
+
+/* What-to-watch */
+.wtw{margin:0 0 10px;padding:9px 11px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;font-size:.82rem;color:#075985;line-height:1.45}
+.wtw strong{color:#0c4a6e}
+
+/* Metrics */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric{border:1px solid var(--border);background:var(--soft);border-radius:8px;padding:8px 10px}
+.metric-label{font-size:.72rem;color:var(--muted)}
+.metric-value{font-weight:700;font-size:.95rem;font-family:ui-monospace,monospace;margin-top:1px}
+
+/* Interpretation */
+.interp-box{padding:12px 14px;border:1px solid;border-left:5px solid;border-radius:10px;transition:all .35s;margin-bottom:10px}
+.interp-box.pending{background:#eff6ff;border-color:#c7d2fe;border-left-color:var(--blue)}
+.interp-box.not-sig{background:var(--soft);border-color:var(--border);border-left-color:var(--gray)}
+.interp-box.marginal{background:#fff7ed;border-color:#fdba74;border-left-color:var(--amber)}
+.interp-box.sig{background:#ecfdf5;border-color:#86efac;border-left-color:var(--green)}
+.interp-box.very-sig{background:#f0fdf4;border-color:#4ade80;border-left-color:#15803d}
+.interp-verdict{font-weight:700;margin-bottom:4px}
+.interp-ctx{font-size:.84rem;color:var(--muted)}
+
+/* Null value prominent control */
+.null-hero{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.null-hero-label{font-size:.82rem;font-weight:700;color:var(--text);display:block;margin-bottom:4px}
+.null-hero-val{font-size:1.5rem;font-weight:700;font-family:ui-monospace,monospace;margin:6px 0;text-align:center;padding:6px;border-radius:8px;transition:color .3s,background .3s}
+.null-hero-val.excludes{color:#15803d;background:#f0fdf4}
+.null-hero-val.includes{color:#b91c1c;background:#fef2f2}
+.null-hero-sub{font-size:.74rem;color:var(--muted);text-align:center;margin-top:4px}
+.null-preset-row{display:flex;gap:6px;margin-top:8px}
+.null-preset-row button{flex:1;font-size:.78rem;padding:5px 8px}
+
+/* SVG charts */
+.chart-wrap svg{width:100%;display:block}
+
+/* Help / reference */
+.help-card{display:none}
+.help-card.open{display:block}
+.help-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.help-section{margin-bottom:18px}
+.help-section h4{margin:0 0 6px;font-size:.93rem;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:4px}
+.help-section p,.help-section li{font-size:.86rem;color:var(--muted);line-height:1.5;margin:4px 0}
+.help-section ul{padding-left:18px;margin:6px 0}
+.help-section li strong{color:var(--text)}
+.formula-box{background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-family:ui-monospace,monospace;font-size:.82rem;color:var(--text);margin:6px 0;line-height:1.7}
+
+@media(max-width:900px){
+  .two-panel,.sc-tab-grid,.guide-cols,.scenario-grid,.help-2col,.concept-row,.metric-grid{grid-template-columns:1fr}
+}
+@media(max-width:800px){.tab-hint{display:none}.tab-bar{flex-wrap:wrap}}
+/* Lab additions */
+h3{font-size:1rem}
+.lead{font-size:.84rem;color:var(--muted);margin:4px 0 10px}
+.step-row{display:flex;gap:8px;flex-wrap:wrap}
+.step-row button{flex:1 1 120px}
+.q{font-weight:700;font-size:.9rem;margin-bottom:8px}
+.opts{display:grid;gap:7px}
+.opts.row{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.opts button{text-align:left}
+.opts.row button{text-align:center}
+.opts button.right{background:#ecfdf5;border-color:#16a34a;color:#14532d}
+.opts button.wrong{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.fb{margin-top:10px}
+.fb:empty{display:none}
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+table{border-collapse:collapse;font-size:.8rem;width:100%}
+th,td{padding:6px 9px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th{background:var(--soft);text-align:left;font-weight:700}
+tr:last-child td{border-bottom:0}
+.grid-t th{padding:0}
+.grid-t th button{border:0;border-radius:0;background:none;width:100%;font-size:.78rem;font-weight:700;padding:8px 9px;text-align:right;color:var(--blue)}
+.grid-t th button.on{background:#dbeafe}
+.grid-t td.on{background:#eff6ff}
+.grid-t td.na{color:var(--gray);font-style:italic}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:.84rem;padding:5px 0;cursor:pointer}
+.ck input{margin-top:3px;accent-color:var(--blue);flex:none}
+.two-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=number]{width:100%;padding:7px 8px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:.88rem;background:#fff}
+textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.88rem;resize:vertical}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.see{font-size:.8rem;margin-top:10px;color:var(--muted)}
+.see a{color:var(--blue)}
+.log{font-size:.8rem;color:var(--muted);padding-left:18px;margin-top:6px}
+.log li{margin-bottom:2px}
+[hidden]{display:none!important}
+.task{border-color:#bfdbfe}
+.task h3{margin-bottom:3px}
+.task .why{font-size:.88rem;color:var(--text);margin-bottom:10px;max-width:90ch}
+.steps{list-style:none;display:grid;gap:6px}
+.steps button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border-color:var(--border);line-height:1.45}
+.steps i{flex:none;width:20px;height:20px;border:2px solid #9ca3af;border-radius:50%;font-style:normal;font-size:12px;line-height:16px;text-align:center;color:#fff;font-weight:700}
+.steps .ok{background:#f0fdf4;border-color:#bbf7d0}
+.steps .ok i{background:var(--green);border-color:var(--green)}
+.steps small{display:block;color:var(--muted);font-size:.78rem}
+.take{margin-top:10px}
+.part{font-size:1rem;margin:4px 0 10px}
+.term{border:0;border-bottom:1.5px dotted var(--blue);border-radius:0;background:none;padding:0;font:inherit;color:inherit;display:inline;text-align:inherit}
+.term:hover{background:#eff6ff}
+#pop{position:absolute;z-index:30;width:min(320px,calc(100vw - 24px));background:#1f2937;color:#fff;border-radius:10px;padding:12px 14px;font-size:.84rem;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#pop strong{display:block;margin-bottom:2px}
+.flash{outline:3px solid #93c5fd;outline-offset:2px}
+.chips{display:grid;gap:7px}
+.chips button{text-align:left}
+.chips button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.chips button.ok::after{content:' \2713';color:var(--green);font-weight:700}
+.ex td,.ex th{white-space:normal}
+.good{padding-left:18px;font-size:.84rem;color:var(--muted)}
+.good strong{color:var(--text)}
+button:disabled{opacity:.5;cursor:default}
+.opts button.right:disabled,.opts button.on:disabled{opacity:1}
+.tab-btn{margin-bottom:0;border-radius:0}
+.tab-btn:focus-visible{outline-offset:-3px}
+#flagged td{text-align:left}
+.next{margin-top:2px;margin-bottom:16px;width:100%}
+.dim{opacity:.55}
+svg text{font-family:Arial,sans-serif}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tab-bar{overflow-x:auto;overflow-y:hidden}
+.two-panel>*,.guide-cols>*{min-width:0}
+@media(max-width:900px){.metric-grid{grid-template-columns:1fr 1fr}.header-btns{flex-direction:row}.ctl-first>*:last-child{order:-1}}
+@media(max-width:800px){.tab-bar{flex-wrap:nowrap}.tab-btn{padding:10px 12px}body{padding:12px}}
+
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--muted);margin-top:8px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.seg4{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px}
+.seg4 button.on,.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.tall td{text-align:left;white-space:normal}
+canvas{display:block;width:100%}
+.metric-grid+button,.metric-grid+.ck{margin-top:10px}
+div:has(>.metric-grid)+button{margin-top:10px}
+.stack>*+*{margin-top:10px}
+.concept-row{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+@media(min-width:901px){.steps{grid-template-columns:1fr 1fr}}
+.tab-hint .dw{border-bottom:1.5px dotted var(--blue)}
+.part-l{font-size:.72rem;font-weight:700;color:#1e40af;background:#eff6ff;border:1px solid #bfdbfe;border-radius:99px;padding:3px 9px;white-space:nowrap;margin:0 4px 0 2px}
+.two-panel.even{grid-template-columns:1fr 1fr}
+.part-sep{flex:none;width:2px;height:24px;background:#bfc6d1;margin:0 12px 0 10px}
+.part-head{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:baseline;border-left:4px solid var(--blue);background:#eff6ff;color:#1e3a8a;border-radius:0 10px 10px 0;padding:11px 14px;margin-bottom:16px;font-size:.88rem;line-height:1.5}
+.part-head strong{font-size:1rem}
+@media(max-width:900px){.two-panel{display:flex;flex-direction:column;align-items:stretch;gap:0}.two-panel>div:not(.card){display:contents}.two-panel>.card:last-child{order:2}.two-panel>.card:first-child{order:1}
+.two-panel>div:not(.card):first-child>*{order:3}.two-panel>div:not(.card):first-child>*:first-child{order:1}.two-panel>div:not(.card):last-child>*{order:4}.two-panel>div:not(.card):last-child>*:first-child{order:2}
+.two-panel.ctl-first>*:last-child,.two-panel.ctl-first>div:last-child>*{order:0!important}.two-panel.plain>div>*{order:0!important}}
+
+.own-h{display:flex;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;align-items:baseline}
+.own-t{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.own-t button.on{background:#eff6ff;border-color:#2563eb;color:#1d4ed8;font-weight:700}
+.own-i{margin:14px 0 0;border-left:4px solid #2563eb;padding:2px 0 2px 12px;font-size:.88rem;line-height:1.5}
+.own-i ul{margin:5px 0 0;padding-left:18px}.own-i li{margin-top:3px}
+#ownHost{margin-top:16px}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+  <div class="intro-header">
+    <div class="intro-title"><h2>Probability Basics Lab</h2><p class="intro-subtitle">Rain, late buses, rare events and test results. Four small ideas about chance sit underneath almost all of statistics. No formulas to memorize: <strong>change something and count</strong>.</p></div>
+    <div class="header-btns"><button id="btnGuide" aria-expanded="false">&#9660; Quick-Start Guide</button><button id="btnRef" aria-expanded="false">&#128218; Full Reference</button></div>
+  </div>
+  <div class="concept-row"><div class="concept-card"><div class="concept-label">The Question</div><div class="concept-desc">What does "a 30% chance" really promise, and what does it not?</div></div><div class="concept-card"><div class="concept-label">The Idea</div><div class="concept-desc">A <button class="term" data-term="pr">probability</button> describes what happens over many tries. Picture 100 or 1,000 people, count them, and most puzzles solve themselves.</div></div></div>
+  <div class="guide-section" id="guideSection"><div class="guide-cols"><div class="guide-col"><h4>Start Here</h4><ul><li>Follow the task list at the top of each tab. Select a step to jump to it.</li><li>You can move between tabs at any time.</li><li>The last tab, <strong>Explore on Your Own</strong>, has no steps. Use it to test your own ideas.</li><li>Select any word with a <button class="term" data-term="demo">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</li><li>Nothing is scored or sent anywhere. Nothing is saved: refresh or close the page and you start fresh. <button id="wipe" style="padding:3px 9px;font-size:.78rem">Clear my ticks</button></li></ul></div><div class="guide-col"><h4>What You Will Do</h4><ul><li><strong>Repeat</strong> a chance event thousands of times.</li><li><strong>Combine</strong> two events with "and", "or" and "not".</li><li><strong>Find out</strong> why rare things happen, and why a positive test can still be wrong.</li></ul></div><div class="guide-col"><h4>Keep in Mind</h4><ul><li>Chance has no memory. It does not owe anyone anything.</li><li>When a percentage confuses you, ask "percent of whom?"</li></ul></div></div></div>
+</div>
+<div class="tab-bar" id="tabs"></div>
+<div class="tab-content" data-t="0">
+<div class="card task" id="task0"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Share of Spins That Land on Blue</h3><span class="panel-badge" id="lb"></span></div><p class="wtw"><strong>What to look for:</strong> the line jumps about at first and then settles. Each step along the bottom is ten times as many spins.</p><div class="chart-wrap" id="lr"></div><div id="lk"></div><div class="fb" id="lf" aria-live="polite"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><label class="control-title" for="sp">Blue share of the spinner</label><input autocomplete=off type="range" id="sp" min="5" max="95" step="5" value="30"><div class="val-display" id="spV"></div></div><button type="button" id="s1" class="" style="width:100%;margin-bottom:10px">Spin once</button><button type="button" id="s10" class="" style="width:100%;margin-bottom:10px">Spin 10 times</button><button type="button" id="s1k" class="btn-primary" style="width:100%;margin-bottom:10px">Spin 1,000 times</button><button type="button" id="s0" class="" style="width:100%;margin-bottom:10px">Start over</button><div id="lm"></div></div>
+<div class="card"><div id="q1"></div></div></div></div>
+<button class="btn-primary next" data-go="1">Next: And, Or, Not</button>
+</div>
+<div class="tab-content" data-t="1" hidden>
+<div class="card task" id="task1"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>100 Mornings as One Square</h3></div><p class="wtw"><strong>What to look for:</strong> the whole square is every morning. The size of each part is its chance.</p><div class="chart-wrap" id="sq"></div><div id="sk"></div><div class="fb" id="sf" aria-live="polite"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><span class="control-title">Show the chance of</span><div id="ev"></div></div><div class="control-box"><label class="control-title" for="ra">Chance of rain</label><input autocomplete=off type="range" id="ra" min="5" max="95" step="5" value="30"><div class="val-display" id="raV"></div></div><div class="control-box"><label class="control-title" for="la">Chance the bus is late if it rains</label><input autocomplete=off type="range" id="la" min="0" max="100" step="5" value="50"><div class="val-display" id="laV"></div></div><div class="control-box"><label class="control-title" for="lb2">Chance the bus is late if it is dry</label><input autocomplete=off type="range" id="lb2" min="0" max="100" step="5" value="10"><div class="val-display" id="lb2V"></div></div><div id="sm"></div></div>
+<div class="card"><div id="q2"></div></div></div></div>
+<button class="btn-primary next" data-go="2">Next: At Least Once</button>
+</div>
+<div class="tab-content" data-t="2" hidden>
+<div class="card task" id="task2"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Chance That It Happens at Least Once</h3></div><p class="wtw"><strong>What to look for:</strong> the curve climbs fast and then flattens. It gets close to 100% but never reaches it.</p><div class="chart-wrap" id="al"></div><div class="fb" id="af" aria-live="polite"></div></div>
+<div class="card"><div class="panel-header"><h3>100 People Try It</h3><span class="panel-badge" id="wb"></span></div><div class="chart-wrap" id="wf"></div><div id="wk"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><label class="control-title" for="p1">Chance on each try</label><input autocomplete=off type="range" id="p1" min="1" max="50" step="1" value="1"><div class="val-display" id="p1V"></div></div><div class="control-box"><label class="control-title" for="nt">Number of tries</label><input autocomplete=off type="range" id="nt" min="1" max="400" step="1" value="10"><div class="val-display" id="ntV"></div></div><button type="button" id="go" class="btn-primary" style="width:100%;margin-bottom:10px">Let 100 people try</button><div id="am"></div></div>
+<div class="card"><div id="q3"></div><p class="see">Practice the idea: <a data-sim="multitest1">Multiple Testing Lab</a></p></div></div></div>
+<button class="btn-primary next" data-go="3">Next: The Positive Test</button>
+</div>
+<div class="tab-content" data-t="3" hidden>
+<div class="card task" id="task3"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>1,000 People Take a Test</h3></div><p class="wtw"><strong>What to look for:</strong> look only at the people who test positive. How many of them really have the condition?</p><div class="chart-wrap" id="pt"></div><div id="pk"></div><div class="fb" id="pf2" aria-live="polite"></div></div>
+</div><div><div class="card"><div id="pollQ"></div></div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><label class="control-title" for="co">People who have the condition</label><input autocomplete=off type="range" id="co" min="1" max="50" step="1" value="1"><div class="val-display" id="coV"></div></div><div class="control-box"><label class="control-title" for="se">The test catches this many of them</label><input autocomplete=off type="range" id="se" min="50" max="99" step="1" value="90"><div class="val-display" id="seV"></div></div><div class="control-box"><label class="control-title" for="fa">Healthy people who test positive anyway</label><input autocomplete=off type="range" id="fa" min="1" max="30" step="1" value="9"><div class="val-display" id="faV"></div></div><label class="ck"><input autocomplete=off type="checkbox" id="tw" ><span>Test everyone who was positive a second time</span></label><div id="pm"></div></div>
+<div class="card"><div id="q5"></div><p class="see">Practice the idea: <a data-sim="categorical1">Categorical Data Lab</a>, <a data-sim="bayes1">Bayesian vs. Frequentist Explorer</a></p></div></div></div>
+
+</div>
+<div class="card help-card" id="refCard"><h3 style="margin-bottom:14px">Full Reference</h3><div class="help-2col"><div><div class="help-section"><h4>What a Probability Means</h4><ul><li>A number from 0 (never) to 1 or 100% (always).</li><li>It describes the share you expect over many tries. It says little about the next one.</li><li>With more tries the <strong>share</strong> settles down. The <strong>count</strong> can still drift further from what you expected.</li></ul></div><div class="help-section"><h4>Combining Events</h4><ul><li><strong>Not A:</strong> 100% minus the chance of A.</li><li><strong>A and B:</strong> chance of A &times; chance of B when A has happened.</li><li><strong>A or B:</strong> add the two, then subtract "A and B" so that it is not counted twice.</li><li><strong>Independent:</strong> knowing A does not change the chance of B. Then "A and B" is simply one chance times the other.</li></ul></div></div><div><div class="help-section"><h4>At Least Once</h4><ul><li>Work out the chance that it never happens, then subtract from 100%.</li><li>Never in <em>n</em> tries: (1 &minus; chance) multiplied by itself <em>n</em> times. This assumes that tries do not affect one another.</li><li>Many tries make rare events likely. Somewhere, somebody gets very lucky every day.</li></ul></div><div class="help-section"><h4>Reading a Test Result</h4><ul><li><strong>Sensitivity:</strong> the share of people with the condition that the test catches.</li><li><strong>False alarm rate:</strong> the share of healthy people who test positive.</li><li><strong>What you want to know</strong> is the share of positive people who have the condition. It also depends on how common the condition is.</li><li>The second test here is assumed to make its errors independently of the first. Real repeat tests often share the same mistakes.</li><li>These numbers are made up. For a real result, ask the people who gave you the test.</li></ul></div></div></div></div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), nf=(x,d=2)=>x==null||!isFinite(x)?'–':x.toFixed(d).replace(/^-(?=0\.?0*$)/,'').replace('-','−');
+const pf=p=>p<.001?'p < 0.001':'p = '+p.toFixed(3), pct=x=>(100*x).toFixed(1)+'%', cm=n=>n.toLocaleString('en-US');
+
+const ok=x=>x!=null, mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const vr=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)}, sd=a=>Math.sqrt(vr(a));
+const quant=(a,q)=>{const s=[...a].sort((x,y)=>x-y),h=(s.length-1)*q,l=Math.floor(h);return s[l]+(h-l)*((s[l+1]??s[l])-s[l])};
+// ── Statistics ──
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-5.395239384953e-6];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));
+ const cf=(x,a,b)=>{let c=1,d=1-(a+b)*x/(a+1);if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<400;m++){const m2=2*m;let n=m*(b-m)*x/((a+m2-1)*(a+m2));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;n=-(a+m)*(a+b+m)*x/((a+m2)*(a+m2+1));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const e=d*c;h*=e;if(Math.abs(e-1)<1e-12)break}return h};
+ return x<(a+1)/(a+b+2)?bt*cf(x,a,b)/a:1-bt*cf(1-x,b,a)/b}
+const tP=(t,df)=>ibeta(df/(df+t*t),df/2,.5), fP=(f,a,b)=>ibeta(b/(b+a*f),b/2,a/2);
+const tQ=df=>{let l=1,h=20;for(let i=0;i<60;i++){const m=(l+h)/2;tP(m,df)>.05?l=m:h=m}return l};
+const chiP=(x,k)=>{const a=k/2;x/=2;if(x<=0)return 1;let s=1/a,t=s;for(let n=1;n<600;n++){t*=x/(a+n);s+=t;if(t<s*1e-14)break}return Math.max(0,1-s*Math.exp(-x+a*Math.log(x)-lgam(a)))};
+const zP=z=>{z=Math.abs(z);return z>8?0:chiP(z*z,1)};
+function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...r.map((_,j)=>+(i===j))]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];const d=M[c][c];for(let j=0;j<2*n;j++)M[c][j]/=d;for(let r=0;r<n;r++)if(r!==c){const f=M[r][c];if(f)for(let j=0;j<2*n;j++)M[r][j]-=f*M[c][j]}}return M.map(r=>r.slice(n))}
+const cross=(X,w)=>{const k=X[0].length,A=Array.from({length:k},()=>Array(k).fill(0));X.forEach((x,i)=>{const q=w?w[i]:1;for(let a=0;a<k;a++)for(let b=0;b<k;b++)A[a][b]+=q*x[a]*x[b]});return A};
+const mv=(A,v)=>A.map(r=>r.reduce((s,x,i)=>s+x*v[i],0)), XtY=(X,y)=>X[0].map((_,j)=>X.reduce((s,x,i)=>s+x[j]*y[i],0));
+const full=(rows,ks)=>rows.filter(r=>ks.every(k=>ok(r[k])));
+function ols(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]),I=inv(cross(X)),b=mv(I,XtY(X,Y)),n=R.length,df=n-X[0].length;
+ let e=0,t=0;const m=mean(Y);X.forEach((x,i)=>{const f=x.reduce((s,v,j)=>s+v*b[j],0);e+=(Y[i]-f)**2;t+=(Y[i]-m)**2});const se=I.map((r,i)=>Math.sqrt(r[i]*e/df)),q=tQ(df);
+ return{n,b,se,r2:1-e/t,est:b[1],lo:b[1]-q*se[1],hi:b[1]+q*se[1],p:tP(b[1]/se[1],df)}}
+function logit(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]);let b=X[0].map(()=>0),I;
+ for(let it=0;it<30;it++){const m=X.map(x=>1/(1+Math.exp(-x.reduce((s,v,j)=>s+v*b[j],0))));I=inv(cross(X,m.map(p=>p*(1-p))));const st=mv(I,XtY(X,Y.map((v,i)=>v-m[i])));b=b.map((v,i)=>v+st[i]);if(Math.max(...st.map(Math.abs))<1e-9)break}
+ const se=I.map((r,i)=>Math.sqrt(r[i]));return{n:R.length,b,se,est:Math.exp(b[1]),lo:Math.exp(b[1]-1.96*se[1]),hi:Math.exp(b[1]+1.96*se[1]),p:zP(b[1]/se[1])}}
+function ttest(a,b){const n=a.length+b.length-2,s2=((a.length-1)*vr(a)+(b.length-1)*vr(b))/n,se=Math.sqrt(s2*(1/a.length+1/b.length)),d=mean(a)-mean(b),q=tQ(n);return{diff:d,se,lo:d-q*se,hi:d+q*se,t:d/se,p:tP(d/se,n),d:d/Math.sqrt(s2)}}
+const corr=(a,b)=>{const x=mean(a),y=mean(b);let u=0,v=0,w=0;a.forEach((p,i)=>{u+=(p-x)*(b[i]-y);v+=(p-x)**2;w+=(b[i]-y)**2});return u/Math.sqrt(v*w)};
+// ── Drawing ──
+const B='#2563eb',A2='#d97706',G='#6b7280';
+const W=el=>Math.max(280,Math.min(900,$(el).clientWidth||560));
+const svg=(el,w,h,s,label)=>{$(el).innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${s}</svg>`};
+const T=(x,y,s,o='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="12" fill="${G}" ${o}>${s}</text>`;
+const L=(a,b,c,d,o='stroke="#9ca3af"')=>`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" ${o}/>`;
+const R_=(x,y,w,h,o)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" ${o}/>`;
+const C=(x,y,r,o)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" ${o}/>`;
+const ticks=(a,b,n=5)=>{const s=(b-a)/n,p=10**Math.floor(Math.log10(s)),m=[1,2,2.5,5,10].find(k=>k*p>=s-1e-9)*p,o=[];for(let v=Math.ceil(a/m-1e-9)*m;v<=b+1e-9;v+=m)o.push(+v.toFixed(6));return o};
+const xAxis=(sx,a,b,y,w,label,n=5)=>L(sx(a),y,sx(b),y)+ticks(a,b,n).map(v=>L(sx(v),y,sx(v),y+4)+T(sx(v),y+17,String(v).replace('-','−'),'text-anchor="middle"')).join('')+T((sx(a)+sx(b))/2,y+35,label,'text-anchor="middle"');
+const yAxis=(sy,a,b,x,w,label)=>ticks(a,b,4).map(v=>L(x,sy(v),w,sy(v),'stroke="#eef0f3"')+T(x-6,sy(v)+4,v,'text-anchor="end"')).join('')+T(4,13,label);
+const rng=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
+const box=(k,h,t)=>`<div class="interp-box ${k}" style="margin-bottom:0"><div class="interp-verdict">${h}</div><div class="interp-ctx">${t}</div></div>`;
+// ── Terms ──
+const TERMS={demo:['Just like this','Select a dotted word to open its meaning. Select anywhere else to close it.'],gpa:['GPA','Grade point average: course grades averaged on a US scale from 0 to 4, where 4 is the best.'],
+ p:['p-value','If there were truly no difference, how often would chance alone produce one at least this large? Small values make chance a poor explanation. It does not tell you how big or important the difference is.'],
+ ci:['95% interval','A range of plausible values for the true size, given these data. A narrow range means a more certain answer.'],
+ d:["Cohen's d",'The difference measured in standard deviations, so you can compare it across studies. About 0.2 is commonly called small, 0.5 medium and 0.8 large.'],
+ sd:['Standard deviation (SD)','How far values typically are from the average. A larger SD means more spread.'],med0:['Median','The middle value when everyone is lined up in order. Extreme values barely move it.'],mean:['Mean','The ordinary average: add up the values and divide by how many there are.'],
+ half:['Middle half','The range that holds the middle 50% of students. A quarter are below it and a quarter above.'],
+ alpha:["Cronbach's alpha",'How consistently a set of questions goes together, from about 0 to 1. Many researchers look for at least 0.70.'],
+ or:['Odds ratio','Compares the odds of a yes in two groups. 1 means no difference, and above 1 means higher odds.'],eta:['Eta squared','The share of the differences between students that goes with the groups they are in, from 0 to 1.'],
+ F:['F statistic','Compares the differences between groups with the differences inside them. Larger values mean the groups stand further apart.'],chi:['Chi-squared','Measures how far the percentages are from what you would see if the groups were all the same.'],
+ r:['Correlation (r)','How closely two numbers follow a straight line. It runs from −1 through 0 (no line) to 1.'],r2:['r squared','The share of the variation in one variable that a straight line on the other accounts for.'],
+ conf:['Confounder','Something that affects both the thing you are testing and the outcome, so it can create a misleading link.'],med:['Mediator','A step in between: A changes B, and B changes C.'],
+ type:['Variable type','What kind of values a variable holds: yes or no, ordered categories, a number, or just an identifier.'],adj:['Adjusting','Comparing people who are alike on some other variable, so that it cannot explain the difference.']};
+const LT={'p-value':'p','95% interval':'ci',"Cohen's d":'d',SD:'sd',Median:'med0',Mean:'mean','Middle half':'half','Odds ratio':'or','Eta squared':'eta','F statistic':'F','Chi-squared':'chi','Correlation r':'r','r squared':'r2'};
+const tm=(t,k)=>`<button class="term" data-term="${k}">${t}</button>`, lab=l=>LT[l]?tm(l,LT[l]):l;
+const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','status');document.body.append(pop);
+document.addEventListener('click',e=>{const b=e.target.closest('.term');if(!b){pop.hidden=true;return}e.preventDefault();const t=TERMS[b.dataset.term];pop.innerHTML=`<strong>${t[0]}</strong>${t[1]}`;pop.hidden=false;const q=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(12,Math.min(innerWidth-w-12,q.left))+'px';pop.style.top=scrollY+(q.bottom+h+12>innerHeight&&q.top>h+12?q.top-h-8:q.bottom+8)+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.hidden=true});
+
+// ── Task lists ──
+let prog={};
+const doneT=i=>TASKS[i].s.every(q=>prog[i+q[0]]);
+function task(i){const t=TASKS[i],n=t.s.filter(q=>prog[i+q[0]]).length;$('task'+i).innerHTML=`<div class="panel-header" style="margin-bottom:0"><h3>Your Task: ${t.t}</h3><span class="panel-badge">${n} of ${t.s.length} done</span></div><p class="why">${t.w}</p><ul class="steps">${t.s.map(q=>{const o=prog[i+q[0]];return `<li><button data-to="${q[2]}" class="${o?'ok':''}"><i aria-hidden="true">${o?'✓':''}</i><span>${q[1].replace(/<button[^>]*>|<\/button>/g,'')}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${o?' (done)':''}</span></span></button></li>`}).join('')}</ul>${n===t.s.length&&i===TASKS.length-1?`<div class="take">${box('very-sig','Finished',t.k)}</div>`:''}`;
+ const b=document.querySelectorAll('.tab-btn')[i];if(b)b.textContent=names[i]+(n===t.s.length?' ✓':'');foot(i)}
+function tick(i,k){if(prog[i+k]||!TASKS[i].s.some(q=>q[0]===k))return;prog[i+k]=1;task(i)}
+function foot(i){if(doneT(i)){const n=document.querySelector(`[data-t="${i}"] .next`);if(n){let d=n.previousElementSibling;if(!d||!d.classList.contains('take2')){d=document.createElement('div');d.className='take2';d.style.marginBottom='12px';n.before(d)}d.innerHTML=box('very-sig','Task complete. What to take with you',TASKS[i].k)}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const c=$(b.dataset.to).closest('.card')||$(b.dataset.to);c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600)});
+
+// ── Multiple choice ──
+function mcq(el,q,opts,row,win){const h=$(el);h.innerHTML=`<div class="q">${q}</div><div class="opts${row?' row':''}">${opts.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+ h.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=opts[b.dataset.i];h.querySelectorAll('.opts button').forEach(x=>x.classList.remove('wrong','right'));b.classList.add(o[1]?'right':'wrong');h.querySelector('.fb').innerHTML=box(o[1]?'sig':'marginal',o[1]?'Yes':'Not quite',o[2]);if(o[1]&&win)win()}}
+
+
+// ── Tabs ──
+let tab=0;const draw=[];
+function go(i){tab=i;document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==i);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-current',j===i?'step':'false')});const tb=document.querySelectorAll('.tab-btn')[i];document.querySelector('.concept-row').hidden=i>0;if(PART&&PART.sub){const e=document.querySelector('.intro-subtitle');e.dataset.a=e.dataset.a||e.innerHTML;e.innerHTML=i>=PART.at?PART.sub:e.dataset.a}$('tabs').scrollLeft=tb.offsetLeft-60;draw[i]()}
+function boot(){
+ $('tabs').innerHTML=names.map((n,i)=>(PART&&i===0?'<span class="part-l">Part 1</span>':PART&&i===PART.at?'<span class="part-sep"></span><span class="part-l">Part 2</span>':'')+`<button class="tab-btn${i?'':' active'}" data-go="${i}">${n}</button>`).join('')+'<span class="tab-hint">Select any <span class="dw">dotted word</span> to see what it means.</span>';
+ $('wipe').onclick=()=>{prog={};TASKS.forEach((_,i)=>task(i));document.querySelectorAll('.take2').forEach(d=>d.remove())};
+ TASKS.forEach((_,i)=>task(i));go(0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(+b.dataset.go);if(b.classList.contains('next'))$('tabs').scrollIntoView()}});
+[['btnGuide','guideSection'],['btnRef','refCard']].forEach(([b,s])=>$(b).onclick=()=>{const o=$(s).classList.toggle('open');$(b).setAttribute('aria-expanded',o);if(b==='btnGuide')$(b).innerHTML=(o?'▲':'▼')+' Quick-Start Guide';if(o&&b==='btnRef')$(s).scrollIntoView({block:'start'})});
+document.querySelectorAll('[data-sim]').forEach(a=>{const id=a.dataset.sim;a.href=id+'.html';a.onclick=e=>{if(window.parent!==window){e.preventDefault();window.parent.postMessage({type:'statssims-open',id},'*')}}});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>draw[tab](),120)});
+
+// ── Small helpers ──
+const val=id=>+$(id).value, OR='#d97706', RED='#dc2626', GN='#16a34a';
+const rn=(r=Math.random)=>Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());
+function sl(id,fmt,fn){const e=$(id),s=()=>{$(id+'V').textContent=fmt(+e.value)};e.addEventListener('input',()=>{s();if(fn)fn()});s();return s}
+const key=a=>'<div class="key">'+a.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')+'</div>';
+const M=(l,v)=>`<div class="metric"><div class="metric-label">${lab(l)}</div><div class="metric-value">${v}</div></div>`;
+const Ms=a=>`<div class="metric-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${a.map(q=>M(...q)).join('')}</div>`;
+function pick(el,opts,fn,cur=0){const h=$(el);h.classList.add('seg4');h.innerHTML=opts.map((o,i)=>`<button type="button" data-i="${i}" class="${i===cur?'on':''}" aria-pressed="${i===cur}">${o}</button>`).join('');h.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(+b.dataset.i);fn(+b.dataset.i)};const set=i=>h.querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-pressed',j===i)});return set}
+const tQa=(df,a)=>{let l=0,h=200;for(let i=0;i<80;i++){const m=(l+h)/2;tP(m,df)>a?l=m:h=m}return l};
+const poly=(p,o)=>`<path d="${p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')}" fill="none" ${o}/>`;
+const bold='font-weight="700" style="fill:#1f2937"';
+
+const names=['1. The Long Run', '2. And, Or, Not', '3. At Least Once', '4. The Positive Test'],PART=null;
+
+Object.assign(TERMS,{pr:['Probability','The share of times something happens over many tries, from 0% to 100%.'],ind:['Independent','Knowing that one thing happened does not change the chance of the other.'],cp:['Conditional probability','The chance of one thing when you already know another. "How often is the bus late when it rains?"'],br:['Base rate','How common something is before you test anyone.'],fp:['False alarm','A positive result for someone who does not have the condition. Also called a false positive.'],sen:['Sensitivity','The share of people with the condition that the test catches.']});
+const TASKS=[
+ {t:'See what chance promises',w:'A spinner is 30% blue. Spin it a few times, then thousands of times, and compare.',s:[['ten','Spin 10 times. Did you get exactly 3 blue?','s10'],['k','Spin until you pass 5,000 spins. Where does the line settle?','s1k'],['gap','Find a moment when the share is within 1 point of the truth but the count is off by 10 or more.','lm'],['q','Answer the question about rain.','q1']],k:'Probability is a promise about the long run, not about the next spin. Shares settle down. Luck is diluted, never paid back.'},
+ {t:'Combine two events',w:'Rain and late buses often come together. Use the square to see how "and" and "or" work.',s:[['and','Show "rain and late". Which part of the square is it?','ev'],['or','Show "rain or late". What has to be counted only once?','ev'],['ind','Make the two events independent.','lb2'],['q','Answer the question about two events.','q2']],k:'"And" shrinks a chance and "or" grows it. You may multiply two chances directly only when the events are independent.'},
+ {t:'Find out how rare things happen',w:'One try in a hundred sounds unlikely. Now try many times.',s:[['hun','Set the chance to 1% and make 100 tries. Is it certain?','nt'],['sim','Let 100 people try it. How many never succeed?','go'],['sure','Keep the chance at 1%. Find how many tries give at least a 95% chance.','nt'],['q','Answer the question about ten tries.','q3']],k:'Give a rare event enough chances and it becomes likely. Remember this when someone runs many tests and reports the one that worked.'},
+ {t:'Read a positive test',w:'A condition affects 1 person in 100. The test catches 90% of cases and gives a false alarm for 9% of healthy people. First, take a guess.',s:[['guess','Guess the chance that a positive person has the condition.','pollQ'],['com','Make the condition more common until a positive result is right more than half of the time.','co'],['two','Return to 1 in 100 and test the positives a second time.','tw'],['q','Answer the question about a better test.','q5']],k:'A positive result means more when the condition is common, and less when it is rare. Count the false alarms as well as the hits.'}];
+/* ---- 1. long run ---- */
+let sn=0,sb=0,tr=[];const p10=x=>Math.log10(x);
+function spin(k){const p=val('sp')/100;for(let i=0;i<k&&sn<100000;i++){sn++;if(Math.random()<p)sb++;if(sn<100||sn%Math.max(1,Math.floor(sn/60))===0||i===k-1)tr.push([sn,sb/sn])}}
+function t1(){const p=val('sp')/100,w=W('lr'),h=310,top=sn>10000?5:sn>1000?4:3,sx=v=>50+p10(v)/top*(w-70),sy=v=>h-50-v*(h-84);
+ svg('lr',w,h,yAxis(v=>sy(v/100),0,100,50,w-14,'Percent blue so far')+L(50,sy(p),w-14,sy(p),`stroke="${RED}" stroke-width="2" stroke-dasharray="6 4"`)+Array.from({length:top+1},(_,i)=>T(sx(10**i),h-31,cm(10**i),`text-anchor="${i===top?'end':'middle'}"`)+L(sx(10**i),h-50,sx(10**i),h-45)).join('')+L(50,h-50,w-14,h-50)+T((50+w)/2,h-11,'Number of spins','text-anchor="middle"')+(tr.length>1?poly(tr.map(q=>[sx(q[0]),sy(q[1])]),`stroke="${B}" stroke-width="2.5"`):'')+(tr.length?C(sx(sn),sy(sb/sn),5,`fill="${B}"`):''),'Share of blue spins');
+ $('lk').innerHTML=key([[B,'Your spins'],[RED,`The true chance, ${val('sp')}% (dashed)`]]);$('lb').textContent=`${cm(sn)} ${sn===1?'spin':'spins'}`;const d=sb-p*sn;$('lm').innerHTML=Ms([['Blue',cm(sb)],['Blue expected',cm(Math.round(p*sn))],['Percent blue',sn?pct(sb/sn):'n/a'],['Share is off by',sn?`${nf(100*Math.abs(sb/sn-p),1)} points`:'n/a'],['Count is off by',sn?cm(Math.round(Math.abs(d))):'n/a']]);
+ $('lf').innerHTML=!sn?box('pending','No spins yet','What do you expect after 10 spins?'):sn<50?box('not-sig',`${sb} blue out of ${sn}`,'Few spins can land far from the true chance. That is normal, not a broken spinner.'):sn<1000?box('not-sig','The line is calming down',`${pct(sb/sn)} so far, against a true chance of ${val('sp')}%.`):box('sig','The share has settled close to the true chance',`It is off by ${nf(100*Math.abs(sb/sn-p),1)} points, ${Math.abs(d)<10?'and right now the count happens to be close too. Keep spinning and it will drift again.':`yet the count is still off by ${cm(Math.round(Math.abs(d)))} spins. Nothing was "paid back".`}`)}
+const s1=(k,t)=>{spin(k);if(t)tick(0,t);if(sn>5000)tick(0,'k');const p=val('sp')/100;if(sn>=1000&&Math.abs(sb/sn-p)<.01&&Math.abs(sb-p*sn)>=10)tick(0,'gap');t1()};$('s1').onclick=()=>s1(1);$('s10').onclick=()=>s1(10,'ten');$('s1k').onclick=()=>s1(1000);const rs=()=>{sn=sb=0;tr=[];t1()};$('s0').onclick=rs;sl('sp',v=>v+'%',rs);draw[0]=t1;
+mcq('q1','The forecast says there is a 30% chance of rain tomorrow. What does that mean?',[['It will rain for 30% of the day',0,'That would be about how long it rains, not how likely it is.'],['On days like tomorrow, it rains about 3 times in 10',1,'You cannot check one forecast alone. Over many such days, rain should come on about 30% of them.'],['It will not rain, because 30% is less than half',0,'Three times in ten is quite often. You would notice it.']],0,()=>tick(0,'q'));
+/* ---- 2. and, or, not ---- */
+let ev=0;const EV=['Rain and late','Rain or late','Late','Not late'];
+function t2(){const r=val('ra')/100,a=val('la')/100,b=val('lb2')/100,ra=r*a,rn_=r*(1-a),da=(1-r)*b,dn=(1-r)*(1-b),on=[[1,0,0,0],[1,1,1,0],[1,0,1,0],[0,1,0,1]][ev],v=[ra,rn_,da,dn],tot=v.reduce((s,x,i)=>s+x*on[i],0),w=W('sq'),s=Math.min(w-20,360),x0=(w-s)/2,y0=26,cl=[B,'#93c5fd',OR,'#cbd5e1'],R=[[x0,y0+s*(1-a),s*r,s*a],[x0,y0,s*r,s*(1-a)],[x0+s*r,y0+s*(1-b),s*(1-r),s*b],[x0+s*r,y0,s*(1-r),s*(1-b)]],nm=['Rain, late','Rain, on time','Dry, late','Dry, on time'];
+ svg('sq',w,s+54,R.map((q,i)=>R_(q[0],q[1],q[2],q[3],`fill="${cl[i]}" fill-opacity="${on[i]?1:.22}" stroke="#fff" stroke-width="2"`)+(q[2]>74&&q[3]>34?T(q[0]+q[2]/2,q[1]+q[3]/2-3,nm[i],`text-anchor="middle" style="font-weight:700;fill:${on[i]&&i%2===0?'#fff':'#1f2937'}"`)+T(q[0]+q[2]/2,q[1]+q[3]/2+13,pct(v[i]),`text-anchor="middle" style="fill:${on[i]&&i%2===0?'#fff':'#1f2937'}"`):'')).join('')+T(x0+s*r/2,y0-8,r>=.15?`Rain ${val('ra')}%`:'',`text-anchor="middle" ${bold}`)+T(x0+s*r+s*(1-r)/2,y0-8,r<=.85?`Dry ${100-val('ra')}%`:'',`text-anchor="middle" ${bold}`)+T(x0,y0+s+20,`Bright parts: ${EV[ev].toLowerCase()} = ${pct(tot)}`,bold),'Chance of rain and late buses');
+ $('sk').innerHTML=key([[cl[0],'Rain, late'],[cl[1],'Rain, on time'],[cl[2],'Dry, late'],[cl[3],'Dry, on time']]);
+ $('sm').innerHTML=Ms([[EV[ev],pct(tot)],['Late',pct(ra+da)],['If late, it had rained',ra+da?pct(ra/(ra+da)):'n/a']]);const f=x=>nf(100*x,1).replace('.0','')+'%';
+ $('sf').innerHTML=box(a===b?'sig':'not-sig',a===b?'These events are independent':`Rain changes the chance of a late bus`,(a===b?`The bus is late ${f(a)} of the time whether it rains or not. So you may multiply: ${f(r)} × ${f(a)} = ${f(ra)}. `:`${f(a)} when it rains, ${f(b)} when it is dry. `)+[`Rain and late: ${f(r)} of ${f(a)} = ${f(ra)}.`,`Rain or late: ${f(r)} + ${f(ra+da)} − ${f(ra)} = ${f(r+da)}. The rainy, late mornings are in both, so subtract them once.`,`Late: ${f(ra)} with rain + ${f(da)} when dry = ${f(ra+da)}.`,`Not late: 100% − ${f(ra+da)} = ${f(1-ra-da)}.`][ev])}
+pick('ev',EV,i=>{ev=i;if(i===0)tick(1,'and');if(i===1)tick(1,'or');t2()});const c2=()=>{if(val('la')===val('lb2')&&val('la')>0&&val('la')<100)tick(1,'ind');t2()};sl('ra',v=>v+'%',c2);sl('la',v=>v+'%',c2);sl('lb2',v=>v+'%',c2);draw[1]=t2;
+mcq('q2','Which is more likely tomorrow morning?',[['It rains and the bus is late',0,'It sounds like a fuller story, but every rainy, late morning is also a rainy morning.'],['It rains',1,'"Rain" includes rainy mornings with a late bus and rainy mornings without one. Adding a detail can never make something more likely.'],['They are equally likely',0,'They would be equal only if the bus were late on every rainy morning.']],0,()=>tick(1,'q'));
+/* ---- 3. at least once ---- */
+let ppl=null;const once=(p,n)=>1-(1-p)**n;
+function t3(){const p=val('p1')/100,n=val('nt'),v=once(p,n),w=W('al'),h=300,mx=Math.max(20,Math.min(400,Math.ceil(Math.max(n*1.25,Math.log(.02)/Math.log(1-p))/10)*10)),sx=x=>50+x/mx*(w-70),sy=x=>h-50-x*(h-84);svg('al',w,h,yAxis(q=>sy(q/100),0,100,50,w-14,'Chance of at least one')+poly(Array.from({length:161},(_,i)=>[sx(mx*i/160),sy(once(p,mx*i/160))]),`stroke="${B}" stroke-width="3"`)+L(sx(n),sy(0),sx(n),sy(v),`stroke="${OR}" stroke-width="2" stroke-dasharray="5 4"`)+C(sx(n),sy(v),6,`fill="${OR}"`)+T(sx(n)+(sx(n)>w*.6?-10:10),sy(v)+20,`${n} ${n===1?'try':'tries'}: ${pct(v)}`,`${bold} text-anchor="${sx(n)>w*.6?'end':'start'}" paint-order="stroke" stroke="#fff" stroke-width="4"`)+xAxis(sx,0,mx,h-50,w,'Number of tries'),'Chance of at least one');
+ $('am').innerHTML=Ms([['At least once',pct(v)],['Never',pct(1-v)],['Average number of times',nf(p*n,1)]]);$('af').innerHTML=box('not-sig',`Never: ${nf(1-p,2)} multiplied by itself ${n} ${n===1?'time':'times'} = ${pct(1-v)}`,`So at least once: 100% − ${pct(1-v)} = ${pct(v)}.${Math.abs(p*n-1)<.005&&n>5?` On average it happens once in ${n} tries, but that is an average. Some people get two, and many get none.`:''}`);
+ const w2=W('wf'),k=w2<420?10:20,s=Math.min((w2-10)/k,26),rows=100/k;svg('wf',w2,rows*s+8,Array.from({length:100},(_,i)=>C(6+s*(i%k+.5),4+s*(Math.floor(i/k)+.5),s*.38,`fill="${ppl?ppl[i]?B:'#fca5a5':'#e5e7eb'}"`)).join(''),'One hundred people');const ok_=ppl?ppl.filter(Boolean).length:0;$('wb').textContent=ppl?`${ok_} of 100 at least once`:'not tried yet';$('wk').innerHTML=key([[B,`At least once${ppl?': '+ok_:''}`],['#fca5a5',`Never${ppl?': '+(100-ok_):''}`]])}
+const c3=()=>{ppl=null;const p=val('p1'),n=val('nt');if(p===1&&n===100)tick(2,'hun');if(p===1&&once(.01,n)>=.95)tick(2,'sure');t3()};sl('p1',v=>v+'% (1 in '+nf(100/v,0)+(100%v?', about':'')+')',c3);sl('nt',v=>v+(v===1?' try':' tries'),c3);
+$('go').onclick=()=>{const p=val('p1')/100,n=val('nt');ppl=Array.from({length:100},()=>{for(let i=0;i<n;i++)if(Math.random()<p)return 1;return 0}).sort((a,b)=>b-a);tick(2,'sim');t3()};draw[2]=t3;
+mcq('q3','A game gives you a 10% chance to win each time. You play 10 times. What is the chance of at least one win?',[['100%, because 10 times 10% is 100%',0,'By that logic, 11 games would give 110%. Chances do not add up like that.'],['10%, the same as one game',0,'That is the chance for each game on its own. More games give you more chances.'],['About 65%',1,'The chance of losing all ten is 0.9 multiplied by itself ten times, about 35%. The rest is 65%.']],0,()=>tick(2,'q'));
+/* ---- 4. the positive test ---- */
+let guessed=0;const seenIt=()=>guessed||tab>=names.length;const ppv=(c,s,f,t)=>{const a=c*s**t,b=(1-c)*f**t;return a/(a+b)};
+function t4(){const c=val('co')/100,s=val('se')/100,f=val('fa')/100,two=$('tw').checked,t=two?2:1,H=Math.round(1000*c),hit=Math.round(H*s**t),fa=Math.round((1000-H)*f**t),mis=H-hit,okk=1000-H-fa,v=ppv(c,s,f,t),w=W('pt'),k=w<520?25:40,z=Math.min((w-10)/k,20),rows=1000/k,cl=[B,'#93c5fd',RED,'#e2e8f0'],seq=[...Array(hit).fill(0),...Array(mis).fill(1),...Array(fa).fill(2),...Array(okk).fill(3)];
+ svg('pt',w,rows*z+8,seq.map((q,i)=>C(5+z*(i%k+.5),4+z*(Math.floor(i/k)+.5),z*.38,`fill="${cl[q]}"`)).join(''),'One thousand people by condition and test result');$('pk').innerHTML=key([[cl[0],`Has it, tests positive: ${hit}`],[cl[1],`Has it, ${two?'missed at least once':'missed'}: ${mis}`],[cl[2],`Healthy, ${two?'two false alarms':'false alarm'}: ${fa}`],[cl[3],`Healthy, ${two?'cleared':'tests negative'}: ${okk}`]]);
+ $('pm').innerHTML=Ms([[two?'Positive both times':'Positive tests',hit+fa],['Really have it',hit],['A positive is right',seenIt()?pct(v):'guess first']]);
+ $('pf2').innerHTML=!seenIt()?box('pending','Take a guess first','Use the question beside this card. Then the answer appears here.'):box(v>.5?'sig':'marginal',`Of ${hit+fa} positive people, ${hit} ${hit===1?'has':'have'} the condition: about ${pct(v)}`,v<.5?`Only ${H} people have the condition, but ${1000-H} do not. A small share of a large group gives ${fa} false alarms.`:two?'The second test clears most of the false alarms, because few healthy people are unlucky twice.':'The condition is common enough, or false alarms rare enough, for most positives to be right.')}
+const c4=()=>{const c=val('co')/100,s=val('se')/100,f=val('fa')/100;if(guessed&&!$('tw').checked&&c>.01&&ppv(c,s,f,1)>.5)tick(3,'com');if(guessed&&$('tw').checked&&val('co')===1)tick(3,'two');t4()};
+sl('co',v=>`${v} in 100`,c4);sl('se',v=>v+'%',c4);sl('fa',v=>v+'%',c4);$('tw').onchange=c4;draw[3]=t4;
+{const show=()=>{guessed=1;tick(3,'guess');t4()};mcq('pollQ','1 person in 100 has the condition. The test catches 90% of them, and 9% of healthy people test positive anyway. Someone tests positive. How likely is it that they have the condition?',[['About 90%',0,'That is how often the test catches people who have it. You start from people who test positive, and many of them are healthy.'],['About 50%',0,'It is much lower. Count the red dots: they are healthy people with a false alarm.'],['About 9%',1,'Of 1,000 people, 9 are true positives and 89 are false alarms. 9 out of 98 is about 9%.']],0,show);$('pollQ').querySelector('.opts').addEventListener('click',e=>{if(e.target.closest('button'))show()})}
+mcq('q5','A company improves its test so that it catches 99% of cases instead of 90%. The false alarm rate stays at 9%, and 1 person in 100 has the condition. What happens to the meaning of a positive result?',[['It becomes almost certain',0,'Try it with the slider. The false alarms are still there.'],['Hardly anything changes',1,'It moves from about 9% to about 10%. Most positives are still false alarms, so cutting those would help far more.'],['It gets worse',0,'It improves slightly, because a few more real cases are caught.']],0,()=>tick(3,'q'));
+
+boot();
+</script>
+<script>
+{const IDEAS={"0": ["Set the spinner to 50% and spin 10 times. How often do you get exactly 5?", "Compare 100 spins with 10,000. How much closer is the share?", "Does a run of blue make the next spin any less likely to be blue?"], "1": ["Make \"rain and late\" as likely as \"rain\". What had to be true?", "Find a setting where most late buses happen on dry days.", "Can \"or\" ever be less likely than \"and\"?"], "2": ["A lucky event has a 2% chance each day. How likely is it within a year?", "Find the number of tries that makes the event a coin flip at 5% per try.", "Run the 100 people several times. How much does the count change?"], "3": ["What false alarm rate makes a positive result right half of the time at 1 in 100?", "Which helps more: catching more cases or cutting false alarms?", "Raise the condition to 50 in 100. Why does the same test now look so good?"]},N=names.length,XN=typeof XT==='undefined'?{}:XT,K=[...Object.keys(XN),...Object.keys(IDEAS).filter(k=>!XN[k])].map(Number),QS=['q1','q2','q3','q5','pollQ','wtQ','svQ','missQ','sumQ','exQ'],nm=i=>XN[i]||names[i].replace(/^\d+\. /,'');
+ const host=document.createElement('div');host.className='tab-content';host.dataset.t=N;host.hidden=true;
+ host.innerHTML='<div class="card"><div class="own-h"><h3>Explore on Your Own</h3><span class="panel-badge">no steps, no score</span></div><p class="lead">Pick a tool and change anything you like. Nothing here counts toward your tasks.</p><div class="own-t">'+K.map(i=>`<button type="button" data-tool="${i}">${nm(i)}</button>`).join('')+'</div><div class="own-i" id="ownIdeas"></div></div><div id="ownHost"></div>';
+ const last=document.querySelector(`.tab-content[data-t="${N-1}"]`);last.after(host);
+ const nb=document.createElement('button');nb.className='next';nb.dataset.go=N;nb.style.width='100%';nb.textContent='Explore on your own';last.append(nb);
+ const h=document.querySelector('.tab-hint'),sep=document.createElement('span'),tb=document.createElement('button');sep.className='part-sep';tb.className='tab-btn';tb.dataset.go=N;tb.textContent='Explore on Your Own';h.before(sep,tb);
+ let cur=K[0],moved=[],hid=[];
+ const back=()=>{moved.forEach(([e,m])=>m.replaceWith(e));moved=[];hid.forEach(e=>e.hidden=false);hid=[]};
+ const open=i=>{back();cur=i;const src=document.querySelector(`.tab-content[data-t="${i}"]`);
+  [...src.children].filter(e=>e.matches('.two-panel,.part,p.lead')).forEach(e=>{const m=document.createComment('');e.before(m);moved.push([e,m]);$('ownHost').append(e)});
+  QS.forEach(q=>{const e=$(q);if(!e||!$('ownHost').contains(e))return;const c=e.closest('.card'),t=c.querySelector('input,select,.seg,.btn-primary')?e:c;if(!t.hidden){t.hidden=true;hid.push(t)}});
+  document.querySelectorAll('.own-t button').forEach(b=>{b.classList.toggle('on',+b.dataset.tool===i);b.setAttribute('aria-pressed',+b.dataset.tool===i)});
+  $('ownIdeas').innerHTML='<strong>Ideas, if you want them</strong><ul>'+IDEAS[i].map(x=>`<li>${x}</li>`).join('')+'</ul>';draw[i]()};
+ const t0=tick,g0=go;tick=function(i,k){if(tab!==N)t0(i,k)};
+ go=function(i){if(i===N){tab=N;draw[N]=()=>draw[cur]();document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==N);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===N);b.setAttribute('aria-current',j===N?'step':'false')});document.querySelector('.concept-row').hidden=true;const e=document.querySelector('.intro-subtitle');if(e&&e.dataset.a)e.innerHTML=e.dataset.a;$('tabs').scrollLeft=tb.offsetLeft-60;open(cur)}else{back();g0(i)}};
+ host.addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(b)open(+b.dataset.tool)});}
+</script>
+
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script>
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
+</body>
+</html>
