@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik.
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from Chris Stefancik.
 This page includes Plotly.js, which keeps its own license:
 
 The MIT License (MIT)
@@ -255,7 +255,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           </div>
         </div>
 
-        <div class="guide-section" id="guideSection">
+        <div style="margin-top:14px;padding:12px 14px;border:1px solid var(--border);border-left:4px solid #2563eb;background:#f0f9ff;border-radius:0 10px 10px 0"><div style="font-size:.78rem;font-weight:700;color:#2563eb;margin-bottom:4px;letter-spacing:.04em;text-transform:uppercase">Scenario</div><div style="font-size:.9rem;color:#1e3a8a;line-height:1.55">Two groups take the same test, on which about 50 points is typical. Group A had the usual lessons and Group B had a new program. Scores vary by about 4 points from student to student. The program costs money, so the question is not only whether there is a difference, but <strong>whether it is large enough to matter</strong>. You decide how large that is with the practical significance threshold.</div></div>
+<div class="guide-section" id="guideSection">
           <div class="guide-cols">
             <div class="guide-col">
               <h4>Purpose</h4>
@@ -524,7 +525,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 
           <div class="control-box">
             <span class="control-title">Group size (n per group)</span>
-            <input autocomplete=off type="range" id="groupSize" min="8" max="600" value="30" />
+            <input autocomplete=off type="range" id="groupSize" aria-label="Group size, per group" min="8" max="600" value="30" />
             <div id="groupSizeVal" class="small">30 per group</div>
             <div class="small" style="margin-top:4px;">
               Sliding this is the single most instructive action in the explorer. The observed
@@ -541,7 +542,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
               "Is the improvement greater than 2 points?". All test statistics and p-values
               update to reflect the chosen null.
             </div>
-            <input autocomplete=off type="range" id="nullValue" min="-8" max="8" step="0.1" value="0" />
+            <input autocomplete=off type="range" id="nullValue" aria-label="Null value" min="-8" max="8" step="0.1" value="0" />
             <div id="nullValueVal" class="small">0.0</div>
           </div>
 
@@ -553,7 +554,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
               statistical null; a difference can be statistically detectable and still
               be practically negligible or practically important but statistically inconclusive.
             </div>
-            <input autocomplete=off type="range" id="practicalThreshold" min="0" max="6" step="0.1" value="1.0" />
+            <input autocomplete=off type="range" id="practicalThreshold" aria-label="Practical significance threshold" min="0" max="6" step="0.1" value="1.0" />
             <div id="practicalThresholdVal" class="small">Differences between −1.0 and +1.0 are treated as practically small</div>
           </div>
 
@@ -578,10 +579,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <div class="control-box">
             <span class="control-title">Display options</span>
             <div class="display-list">
-              <div class="display-row"><input autocomplete=off type="checkbox" id="showHistogram" checked /><span>Histogram bars (raw sample)</span></div>
-              <div class="display-row"><input autocomplete=off type="checkbox" id="showDistributionBackdrop" checked /><span>Smooth fitted curves</span></div>
-                                          <div class="display-row"><input autocomplete=off type="checkbox" id="showMDE" checked /><span>MDE line on power curve</span></div>
-                            <div class="display-row"><input autocomplete=off type="checkbox" id="showNumericalSummary" /><span>Numerical summary card</span></div>
+              <div class="display-row"><input autocomplete=off type="checkbox" id="showHistogram" aria-label="Show histogram bars" checked /><span>Histogram bars (raw sample)</span></div>
+              <div class="display-row"><input autocomplete=off type="checkbox" id="showDistributionBackdrop" aria-label="Show smooth fitted curves" checked /><span>Smooth fitted curves</span></div>
+                                          <div class="display-row"><input autocomplete=off type="checkbox" id="showMDE" aria-label="Show the smallest detectable effect on the power curve" checked /><span>MDE line on power curve</span></div>
+                            <div class="display-row"><input autocomplete=off type="checkbox" id="showNumericalSummary" aria-label="Show the numerical summary card" /><span>Numerical summary card</span></div>
             </div>
           </div>
 
@@ -1014,7 +1015,7 @@ function drawObservedPlot() {
 
   Plotly.react(observedPlot, traces, {
     margin:{t:18,r:20,b:50,l:50},
-    xaxis:{title:'Outcome value', range:[minX,maxX]},
+    xaxis:{title:'Test score', range:[minX,maxX]},
     yaxis:{title:'Density', range:[0,peak*1.1], showticklabels:showHistogram.checked},
     barmode:'overlay',
     showlegend:showHistogram.checked,
@@ -1082,7 +1083,7 @@ function drawDecisionPlot() {
 
   Plotly.react(decisionPlot, traces, {
     margin:{t:16,r:20,b:55,l:55},
-    xaxis:{title:'Difference in means (Group B − Group A)', range:[minX,maxX]},
+    xaxis:{title:'Difference in average score, points (Group B − Group A)', range:[minX,maxX]},
     yaxis:{visible:false, range:[-0.6,0.6]},
     showlegend:false, shapes, annotations
   }, {responsive:true});
@@ -1153,7 +1154,7 @@ function drawPowerPlot() {
 
   Plotly.react(powerPlot, traces, {
     margin:{t:16,r:20,b:55,l:55},
-    xaxis:{title:'True mean difference (Group B − Group A)', range:[xMin,xMax], zeroline:true, zerolinecolor:'#d1d5db', zerolinewidth:1},
+    xaxis:{title:'True difference in average score, points (Group B − Group A)', range:[xMin,xMax], zeroline:true, zerolinecolor:'#d1d5db', zerolinewidth:1},
     yaxis:{title:'Power', range:[0,1]},
     showlegend:false, shapes, annotations
   }, {responsive:true});
@@ -1374,5 +1375,12 @@ try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssi
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
+<style>.sc-card:focus-visible,.chip:focus-visible{outline:3px solid #2563eb;outline-offset:2px}</style>
+<script>
+{const S='.sc-card,span.chip',fix=()=>{document.querySelectorAll(S).forEach(e=>{e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-pressed',e.classList.contains('active'))});
+ document.querySelectorAll('svg,.js-plotly-plot').forEach(e=>{if(e.getAttribute('aria-label')||e.getAttribute('aria-hidden')||e.tagName==='svg'&&(e.closest('.js-plotly-plot,button')||e.getBoundingClientRect().width<120))return;const c=e.closest('.card,.sub-viz,.panel'),h=c&&c.querySelector('h2,h3,h4,.sub-viz-title');e.setAttribute('role',e.tagName==='svg'?'img':'figure');e.setAttribute('aria-label','Chart: '+(h?h.textContent.replace(/\s+/g,' ').trim():document.title))})};
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest(S);if(!c||e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const t=c.textContent;c.click();setTimeout(()=>{fix();const n=[...document.querySelectorAll(S)].find(x=>x.textContent===t);const g=n&&n.offsetParent?n:document.querySelector('.tab-btn.active');if(g)g.focus()},30)});
+document.addEventListener('click',()=>setTimeout(fix,60));['observationPanel','t2InterpBox','prominentDecisionVal'].forEach(i=>{const e=document.getElementById(i);if(e)e.setAttribute('aria-live','polite')});setTimeout(fix,400)}
+</script>
 </body>
 </html>

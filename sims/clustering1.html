@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik. -->
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from Chris Stefancik. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -231,7 +231,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       <button id="toggleHelp">&#128218; Full Reference</button>
     </div>
   </div>
-  <div class="guide-section" id="guideSection">
+  <div style="margin-top:14px;padding:12px 14px;border:1px solid var(--border);border-left:4px solid #2563eb;background:#f0f9ff;border-radius:0 10px 10px 0"><div style="font-size:.78rem;font-weight:700;color:#2563eb;margin-bottom:4px;letter-spacing:.04em;text-transform:uppercase">Scenario</div><div style="font-size:.9rem;color:#1e3a8a;line-height:1.55">Picture the customers of a shop. Each dot is one customer: further right means that they buy more often, and further up means that they spend more. Nobody has labeled them. <strong>Do they fall into natural groups?</strong> Some of the shapes are odd on purpose, to show where a method breaks down.</div></div>
+<div class="guide-section" id="guideSection">
     <div class="guide-cols">
       <div class="guide-col">
         <h4>Start Here</h4>
@@ -295,12 +296,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       <div class="svg-wrap"><svg id="ovSvg" viewBox="0 0 460 380"></svg></div>
       <div class="control-box" style="margin-top:10px">
         <span class="control-title">Point count</span>
-        <input autocomplete=off type="range" id="nPoints" min="40" max="220" step="10" value="140">
+        <input autocomplete=off type="range" id="nPoints" aria-label="Point count" min="40" max="220" step="10" value="140">
         <div class="val-display" id="nPointsVal">140 points</div>
       </div>
       <div class="control-box" style="margin-bottom:0">
         <span class="control-title">Noise level</span>
-        <input autocomplete=off type="range" id="noiseLevel" min="0" max="10" step="0.5" value="3">
+        <input autocomplete=off type="range" id="noiseLevel" aria-label="Noise level" min="0" max="10" step="0.5" value="3">
         <div class="val-display" id="noiseLevelVal">3.0</div>
       </div>
     </div>
@@ -321,7 +322,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
     </div>
     <div class="control-box" style="max-width:360px">
       <span class="control-title">Number of clusters (k)</span>
-      <input autocomplete=off type="range" id="kmK" min="2" max="6" step="1" value="4">
+      <input autocomplete=off type="range" id="kmK" aria-label="Number of clusters, k" min="2" max="6" step="1" value="4">
       <div class="val-display" id="kmKVal">k = 4</div>
     </div>
 
@@ -400,7 +401,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
     </div>
     <div class="control-box" style="max-width:360px">
       <span class="control-title">Linkage criterion</span>
-      <select autocomplete=off id="hcLinkageSel">
+      <select autocomplete=off id="hcLinkageSel" aria-label="Linkage criterion">
         <option value="single">Single (nearest point)</option>
         <option value="complete">Complete (farthest point)</option>
         <option value="average" selected>Average</option>
@@ -442,7 +443,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <div class="svg-wrap"><svg id="hcFullDendroSvg" viewBox="0 0 460 340"></svg></div>
           <div class="control-box" style="margin-top:10px">
             <span class="control-title">Cut height</span>
-            <input autocomplete=off type="range" id="hcCutSlider" min="0" max="100" step="0.5" value="50">
+            <input autocomplete=off type="range" id="hcCutSlider" aria-label="Cut height" min="0" max="100" step="0.5" value="50">
             <div class="val-display" id="hcCutVal">--</div>
           </div>
           <div class="action-row"><button onclick="hcRebuildFull()">New Subset</button></div>
@@ -477,12 +478,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
     <div class="controls-row">
       <div class="control-box">
         <span class="control-title">eps (neighborhood radius)</span>
-        <input autocomplete=off type="range" id="dbEpsSlider" min="1" max="20" step="0.5" value="7">
+        <input autocomplete=off type="range" id="dbEpsSlider" aria-label="Neighborhood radius, eps" min="1" max="20" step="0.5" value="7">
         <div class="val-display" id="dbEpsVal">7.0</div>
       </div>
       <div class="control-box">
         <span class="control-title">minPts (density threshold)</span>
-        <input autocomplete=off type="range" id="dbMinPtsSlider" min="2" max="12" step="1" value="4">
+        <input autocomplete=off type="range" id="dbMinPtsSlider" aria-label="Density threshold, minPts" min="2" max="12" step="1" value="4">
         <div class="val-display" id="dbMinPtsVal">4</div>
       </div>
     </div>
@@ -551,7 +552,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
     </div>
     <div class="control-box" style="max-width:360px">
       <span class="control-title">Number of components (k)</span>
-      <input autocomplete=off type="range" id="gmK" min="2" max="6" step="1" value="3">
+      <input autocomplete=off type="range" id="gmK" aria-label="Number of components, k" min="2" max="6" step="1" value="3">
       <div class="val-display" id="gmKVal">k = 3</div>
     </div>
 
@@ -662,7 +663,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <div>
           <div class="control-box">
             <span class="control-title">Metric</span>
-            <select autocomplete=off id="dmMetricSel">
+            <select autocomplete=off id="dmMetricSel" aria-label="Distance metric">
               <option value="euclid" selected>Euclidean</option>
               <option value="manhattan">Manhattan</option>
               <option value="cosine">Cosine</option>
@@ -692,7 +693,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
     <div id="cvSub0">
       <div class="control-box" style="max-width:360px">
         <span class="control-title">k for this demonstration</span>
-        <input autocomplete=off type="range" id="cvStepK" min="2" max="6" step="1" value="4">
+        <input autocomplete=off type="range" id="cvStepK" aria-label="k for this demonstration" min="2" max="6" step="1" value="4">
         <div class="val-display" id="cvStepKVal">k = 4</div>
       </div>
       <div class="two-panel">
@@ -731,7 +732,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <div class="panel-header"><h4 style="margin:0;font-size:.95rem">Silhouette Diagram</h4></div>
           <div class="control-box" style="max-width:220px">
             <span class="control-title">Show k</span>
-            <select autocomplete=off id="cvDiagKSel"></select>
+            <select autocomplete=off id="cvDiagKSel" aria-label="Show the diagram for this k"></select>
           </div>
           <div class="svg-wrap"><svg id="cvSilDiagramSvg" viewBox="0 0 460 340"></svg></div>
           <div id="cvSweepInterpBox" class="interp-box pending" style="margin-top:10px">
@@ -2602,5 +2603,12 @@ try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssi
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
+<style>.sc-card:focus-visible,.chip:focus-visible{outline:3px solid #2563eb;outline-offset:2px}</style>
+<script>
+{const S='.sc-card,span.chip',fix=()=>{document.querySelectorAll(S).forEach(e=>{e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-pressed',e.classList.contains('active'))});
+ document.querySelectorAll('svg,.js-plotly-plot').forEach(e=>{if(e.getAttribute('aria-label')||e.getAttribute('aria-hidden')||e.tagName==='svg'&&(e.closest('.js-plotly-plot,button')||e.getBoundingClientRect().width<120))return;const c=e.closest('.card,.sub-viz,.panel'),h=c&&c.querySelector('h2,h3,h4,.sub-viz-title');e.setAttribute('role',e.tagName==='svg'?'img':'figure');e.setAttribute('aria-label','Chart: '+(h?h.textContent.replace(/\s+/g,' ').trim():document.title))})};
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest(S);if(!c||e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const t=c.textContent;c.click();setTimeout(()=>{fix();const n=[...document.querySelectorAll(S)].find(x=>x.textContent===t);const g=n&&n.offsetParent?n:document.querySelector('.tab-btn.active');if(g)g.focus()},30)});
+document.addEventListener('click',()=>setTimeout(fix,60));['observationPanel','t2InterpBox','prominentDecisionVal'].forEach(i=>{const e=document.getElementById(i);if(e)e.setAttribute('aria-live','polite')});setTimeout(fix,400)}
+</script>
 </body>
 </html>

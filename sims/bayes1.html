@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik.
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from Chris Stefancik.
 This page includes Plotly.js, which keeps its own license:
 
 The MIT License (MIT)
@@ -287,7 +287,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <div class="concept-desc">P(θ ∈ interval | data) = 95%. A direct probability statement about the parameter, which is what most people want.</div>
       </div>
     </div>
-    <div class="guide-section" id="guideSection">
+    <div style="margin-top:14px;padding:12px 14px;border:1px solid var(--border);border-left:4px solid #2563eb;background:#f0f9ff;border-radius:0 10px 10px 0"><div style="font-size:.78rem;font-weight:700;color:#2563eb;margin-bottom:4px;letter-spacing:.04em;text-transform:uppercase">Scenario</div><div style="font-size:.9rem;color:#1e3a8a;line-height:1.55">You found a coin and suspect that it is not fair. You flip it 30 times and get 18 heads. Both schools of thought look at the same flips. The unknown is the coin's true chance of landing heads, written as θ in the boxes above and as <em>p</em> in the charts. It is not the same thing as a p-value.</div></div>
+<div class="guide-section" id="guideSection">
       <div class="guide-cols">
         <div class="guide-col">
           <h4>How to Use This App</h4>
@@ -351,6 +352,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <p><strong>Conjugate prior for coin flips:</strong> Beta prior × Binomial likelihood → Beta posterior.</p>
           <div class="formula-box">Prior: Beta(α₀, β₀)<br>Data: k heads, n−k tails<br>Posterior: Beta(α₀ + k, β₀ + n − k)<br>Posterior mean: (α₀ + k) / (α₀ + β₀ + n)</div>
           <p><strong>Credible interval:</strong> The central 95% of the posterior. Directly interpreted as: "Given the data and prior, P(θ ∈ interval) = 95%."</p>
+        </div>
+        <div class="ref-sec">
+          <h4>Is the Coin Fair?</h4>
+          <p>If P(p &gt; 0.5 | data) is 98%, then given this prior, there is a 98% chance that the coin <strong>favors heads</strong>, even if only by a hair. It is not a 98% chance that the coin is unfair, and it does not leave a 2% chance that it is fair.</p>
+          <p>These priors spread belief over every value between 0 and 1, so the chance of <em>exactly</em> 0.5 is always zero. For a useful answer, ask how likely it is that p lies close to 0.5, such as between 0.48 and 0.52. Weighing "exactly fair" against "unfair" takes a different tool, called a Bayes factor.</p>
         </div>
         <div class="ref-sec">
           <h4>Prior Choices for a Coin</h4>
@@ -419,7 +425,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             <span class="ctrl-val" id="nFlipsLabel">30</span>
           </div>
           <div class="slider-row">
-            <input autocomplete=off type="range" id="nFlips" min="5" max="400" value="30" oninput="onFlipsChange()"/>
+            <input autocomplete=off type="range" id="nFlips" aria-label="Number of flips" min="5" max="400" value="30" oninput="onFlipsChange()"/>
           </div>
           <div class="ctrl-note">Total observations collected</div>
         </div>
@@ -429,7 +435,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             <span class="ctrl-val" id="nHeadsLabel">18</span>
           </div>
           <div class="slider-row">
-            <input autocomplete=off type="range" id="nHeads" min="0" max="30" value="18" oninput="onHeadsChange()"/>
+            <input autocomplete=off type="range" id="nHeads" aria-label="Heads observed" min="0" max="30" value="18" oninput="onHeadsChange()"/>
           </div>
           <div class="ctrl-note" id="pHatNote">p̂ = 0.60: sample proportion</div>
         </div>
@@ -439,7 +445,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             <span class="ctrl-val" id="truePLabel">0.65</span>
           </div>
           <div class="slider-row">
-            <input autocomplete=off type="range" id="trueP" min="10" max="90" value="65" oninput="onTruePChange()"/>
+            <input autocomplete=off type="range" id="trueP" aria-label="True chance of heads, for the simulation" min="10" max="90" value="65" oninput="onTruePChange()"/>
           </div>
           <div class="ctrl-note">The actual coin bias: drives the simulated CIs in Lesson 3 and the observed heads in Lesson 4</div>
         </div>
@@ -449,7 +455,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             <span class="ctrl-val" id="nSimsLabel">40</span>
           </div>
           <div class="slider-row">
-            <input autocomplete=off type="range" id="nSims" min="10" max="80" value="40" step="5" oninput="onNSimsChange()"/>
+            <input autocomplete=off type="range" id="nSims" aria-label="Number of simulations" min="10" max="80" value="40" step="5" oninput="onNSimsChange()"/>
           </div>
           <div class="ctrl-note">Number of CI experiments to display</div>
           <button class="btn" style="margin-top:8px" onclick="newCISims()">New simulated samples</button>
@@ -460,7 +466,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <h3><i class="u-dot" style="background:#7c3aed"></i>Bayesian Prior</h3>
         <div class="ctrl-sec">
           <div class="ctrl-label"><span>Prior belief about coin fairness</span></div>
-          <select autocomplete=off id="priorSel" onchange="onPriorChange()">
+          <select autocomplete=off id="priorSel" aria-label="Prior belief about the coin" onchange="onPriorChange()">
             <option value="flat">Uniform: Beta(1, 1), no prior knowledge</option>
             <option value="weak" selected>Weakly fair: Beta(5, 5), slight pull to 0.5</option>
             <option value="moderate">Moderately fair: Beta(10, 10)</option>
@@ -864,7 +870,7 @@ function renderCoin(){
 
   el('statBar').innerHTML=`
     <div class="stat-cell">
-      <div class="stat-name"><i class="u-dot" style="background:#7c3aed"></i>P(p > 0.5 | data) <span class="info-tip">i<span class="tip-text">Bayesian probability the coin is biased toward heads, given data and prior.</span></span></div>
+      <div class="stat-name"><i class="u-dot" style="background:#7c3aed"></i>P(p > 0.5 | data) <span class="info-tip">i<span class="tip-text">The chance that the coin favors heads, even slightly, given the data and the prior. It is not the chance that the coin is unfair.</span></span></div>
       <div class="stat-val" style="color:${believeBiased?'var(--red)':tailProb>0.75?'var(--amber)':'var(--text)'}">${(probBiased*100).toFixed(1)}%</div>
       <div class="stat-sub">Posterior mean: ${postMean.toFixed(3)}</div>
     </div>
@@ -1160,5 +1166,12 @@ try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssi
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
+<style>.sc-card:focus-visible,.chip:focus-visible{outline:3px solid #2563eb;outline-offset:2px}</style>
+<script>
+{const S='.sc-card,span.chip',fix=()=>{document.querySelectorAll(S).forEach(e=>{e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-pressed',e.classList.contains('active'))});
+ document.querySelectorAll('svg,.js-plotly-plot').forEach(e=>{if(e.getAttribute('aria-label')||e.getAttribute('aria-hidden')||e.tagName==='svg'&&(e.closest('.js-plotly-plot,button')||e.getBoundingClientRect().width<120))return;const c=e.closest('.card,.sub-viz,.panel'),h=c&&c.querySelector('h2,h3,h4,.sub-viz-title');e.setAttribute('role',e.tagName==='svg'?'img':'figure');e.setAttribute('aria-label','Chart: '+(h?h.textContent.replace(/\s+/g,' ').trim():document.title))})};
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest(S);if(!c||e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const t=c.textContent;c.click();setTimeout(()=>{fix();const n=[...document.querySelectorAll(S)].find(x=>x.textContent===t);const g=n&&n.offsetParent?n:document.querySelector('.tab-btn.active');if(g)g.focus()},30)});
+document.addEventListener('click',()=>setTimeout(fix,60));['observationPanel','t2InterpBox','prominentDecisionVal'].forEach(i=>{const e=document.getElementById(i);if(e)e.setAttribute('aria-live','polite')});setTimeout(fix,400)}
+</script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik.
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from Chris Stefancik.
 This page includes Plotly.js, which keeps its own license:
 
 The MIT License (MIT)
@@ -265,7 +265,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <!-- Scenario context -->
         <div style="margin-top:14px;padding:12px 14px;border:1px solid var(--border);border-left:4px solid var(--blue);background:#f0f9ff;border-radius:0 10px 10px 0">
           <div style="font-size:.78rem;font-weight:700;color:var(--blue);margin-bottom:4px;letter-spacing:.04em;text-transform:uppercase;">Scenario</div>
-          <div style="font-size:.9rem;color:#1e3a8a;line-height:1.55;">A regional university offers an optional first-year seminar aimed at boosting academic engagement and sense of belonging. Participation is voluntary, so students who enroll may already differ in motivation, preparation, and background. This lab asks: <strong>after accounting for engagement, belonging, and pre-existing differences, is there still a seminar effect on first-year GPA?</strong> Four nested models build the answer one theoretically justified block at a time.</div>
+          <div style="font-size:.9rem;color:#1e3a8a;line-height:1.55;">A regional university offers an optional first-year seminar aimed at boosting academic engagement and sense of belonging. Students choose for themselves whether to join, unlike in the Data Exploration Lab, where a computer assigned them at random. So students who enroll may already differ in motivation, preparation, and background. The question is: <strong>after accounting for engagement, belonging, and pre-existing differences, is there still a seminar effect on first-year GPA?</strong> Four nested models build the answer one theoretically justified block at a time.</div><div style="font-size:.84rem;color:#1e3a8a;line-height:1.55;margin-top:8px"><strong>US terms used here:</strong> GPA is a student's average grade, from 0 to 4. The ACT is a college entrance test. Pell grants go to students from lower-income families. First-generation (first-gen) students are the first in their family to attend college.</div>
         </div>
         <div class="guide-section" id="guideSection">
           <div class="guide-cols">
@@ -510,7 +510,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 
           <div class="control-box">
             <span class="control-title">Displayed model</span>
-            <select autocomplete=off id="displayModel">
+            <select autocomplete=off id="displayModel" aria-label="Displayed model">
               <option value="0">Model 1: Seminar only</option>
               <option value="1">Model 2: + Course engagement</option>
               <option value="2">Model 3: + Belonging</option>
@@ -520,7 +520,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 
           <div class="control-box">
             <span class="control-title">Sample size</span>
-            <input autocomplete=off type="range" id="sampleSize" min="120" max="900" step="20" value="320" />
+            <input autocomplete=off type="range" id="sampleSize" aria-label="Sample size" min="120" max="900" step="20" value="320" />
             <div id="sampleSizeVal" class="small">320 students</div>
             <div class="small" style="margin-top:4px;">Sliding this widens or narrows confidence intervals while the coefficient path shape stays roughly the same.</div>
           </div>
@@ -528,8 +528,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <div class="control-box">
             <span class="control-title">Residual display</span>
             <div class="display-list">
-              <div class="display-row"><input autocomplete=off type="radio" name="residMode" value="predicted" checked /><span>Residuals vs predicted GPA</span></div>
-              <div class="display-row"><input autocomplete=off type="radio" name="residMode" value="subgroup" /><span>Residuals by background subgroup</span></div>
+              <div class="display-row"><input autocomplete=off type="radio" name="residMode" aria-label="Residuals vs predicted GPA" value="predicted" checked /><span>Residuals vs predicted GPA</span></div>
+              <div class="display-row"><input autocomplete=off type="radio" name="residMode" aria-label="Residuals by background subgroup" value="subgroup" /><span>Residuals by background subgroup</span></div>
             </div>
           </div>
 
@@ -1288,5 +1288,12 @@ try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssi
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
+<style>.sc-card:focus-visible,.chip:focus-visible{outline:3px solid #2563eb;outline-offset:2px}</style>
+<script>
+{const S='.sc-card,span.chip',fix=()=>{document.querySelectorAll(S).forEach(e=>{e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-pressed',e.classList.contains('active'))});
+ document.querySelectorAll('svg,.js-plotly-plot').forEach(e=>{if(e.getAttribute('aria-label')||e.getAttribute('aria-hidden')||e.tagName==='svg'&&(e.closest('.js-plotly-plot,button')||e.getBoundingClientRect().width<120))return;const c=e.closest('.card,.sub-viz,.panel'),h=c&&c.querySelector('h2,h3,h4,.sub-viz-title');e.setAttribute('role',e.tagName==='svg'?'img':'figure');e.setAttribute('aria-label','Chart: '+(h?h.textContent.replace(/\s+/g,' ').trim():document.title))})};
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest(S);if(!c||e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const t=c.textContent;c.click();setTimeout(()=>{fix();const n=[...document.querySelectorAll(S)].find(x=>x.textContent===t);const g=n&&n.offsetParent?n:document.querySelector('.tab-btn.active');if(g)g.focus()},30)});
+document.addEventListener('click',()=>setTimeout(fix,60));['observationPanel','t2InterpBox','prominentDecisionVal'].forEach(i=>{const e=document.getElementById(i);if(e)e.setAttribute('aria-live','polite')});setTimeout(fix,400)}
+</script>
 </body>
 </html>

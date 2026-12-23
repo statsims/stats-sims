@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik. -->
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from Chris Stefancik. -->
 <html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -444,7 +444,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         </div>
         <div class="small">Each preset illustrates a different statistical story. Notice how center and spread behave differently across distribution shapes.</div>
         <div class="preset-grid" id="scenario-btns" style="margin-top:10px"><button class="preset-btn active-btn">Test Scores</button><button class="preset-btn">House Prices</button><button class="preset-btn">Incomes</button><button class="preset-btn">Product Ratings</button><button class="preset-btn">Normal Distribution</button><button class="preset-btn">Outlier Effect</button></div>
-        <div id="scenario-descs"><p id="active-desc" class="preset-desc">Roughly symmetric</p></div>
+        <div id="scenario-descs"><p id="active-desc" class="preset-desc">Scores of 20 students on a 100-point test. Roughly symmetric.</p></div>
 
         <div class="custom-data-box">
           <label for="custom-input">Your Own Data</label>
@@ -557,6 +557,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 
       <div>
         <div class="help-section">
+          <h4>How These Numbers Are Calculated</h4>
+          <p><strong>Percentiles:</strong> programs use slightly different rules. This one lines up the values and reads between two neighbors when a percentile falls between them, as Excel's PERCENTILE.INC and R do by default. A textbook that takes the median of each half can give slightly different quartiles.</p>
+          <p style="margin-top:6px"><strong>Mode:</strong> when no value repeats, no mode is reported, because every value would tie.</p>
+        </div>
+        <div class="help-section">
           <h4>Robust Alternatives to the Mean</h4>
           <p><strong>Trimmed mean:</strong> Remove the top and bottom p% of values, then take the arithmetic mean of what remains. Olympic judges have used this for decades: drop the highest and lowest scores to reduce the influence of any single judge's extreme rating.</p>
           <p><strong>Winsorized mean:</strong> Instead of removing the extremes, replace them with the value at the trim boundary, then average. This preserves the sample size while limiting distortion. Preferred over trimming when n is small.</p>
@@ -612,17 +617,17 @@ LY.m([document.querySelector('.app-grid .card'),1],['main-viz' in window&&LY.$('
 // SCENARIOS
 // ============================================================
 const SCENARIOS = {
-  test:      { name:'Test Scores',         desc:'Roughly symmetric',
+  test:      { name:'Test Scores',         desc:'Scores of 20 students on a 100-point test. Roughly symmetric.',
                data:[62,68,71,72,74,75,76,77,78,78,79,80,81,82,83,84,85,87,91,95] },
-  housing:   { name:'House Prices',        desc:'Right-skewed, luxury outlier',
+  housing:   { name:'House Prices',        desc:'Sale prices of 20 homes, in thousands of dollars. Right-skewed, with one luxury home.',
                data:[185,195,210,220,225,230,240,245,250,255,260,270,280,295,310,320,350,420,580,1200] },
-  income:    { name:'Incomes',             desc:'Extreme right skew',
+  income:    { name:'Incomes',             desc:'Yearly incomes of 20 people, in thousands of dollars. Extreme right skew.',
                data:[32,38,42,45,48,50,52,55,58,60,62,65,70,75,80,90,110,145,220,850] },
-  ratings:   { name:'Product Ratings',     desc:'Bimodal: love or hate',
+  ratings:   { name:'Product Ratings',     desc:'Star ratings from 20 customers, 1 to 5. Two peaks: most love it, some hate it.',
                data:[1,1,1,1,2,2,3,4,5,5,5,5,5,5,5,5,5,5,5,5] },
-  symmetric: { name:'Normal Distribution', desc:'Mean, median, mode agree',
+  symmetric: { name:'Normal Distribution', desc:'Twenty test scores in a bell shape. Mean, median, and mode agree.',
                data:[56,60,63,65,67,69,70,72,73,74,74,75,76,78,79,81,83,85,88,92] },
-  outlier:   { name:'Outlier Effect',      desc:'Watch the mean get dragged',
+  outlier:   { name:'Outlier Effect',      desc:'Twenty test scores, one of them mistyped as 200. Watch the mean get dragged.',
                data:[70,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,90,200] }
 };
 
@@ -1440,4 +1445,11 @@ try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssi
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
+<style>.sc-card:focus-visible,.chip:focus-visible{outline:3px solid #2563eb;outline-offset:2px}</style>
+<script>
+{const S='.sc-card,span.chip',fix=()=>{document.querySelectorAll(S).forEach(e=>{e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-pressed',e.classList.contains('active'))});
+ document.querySelectorAll('svg,.js-plotly-plot').forEach(e=>{if(e.getAttribute('aria-label')||e.getAttribute('aria-hidden')||e.tagName==='svg'&&(e.closest('.js-plotly-plot,button')||e.getBoundingClientRect().width<120))return;const c=e.closest('.card,.sub-viz,.panel'),h=c&&c.querySelector('h2,h3,h4,.sub-viz-title');e.setAttribute('role',e.tagName==='svg'?'img':'figure');e.setAttribute('aria-label','Chart: '+(h?h.textContent.replace(/\s+/g,' ').trim():document.title))})};
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest(S);if(!c||e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const t=c.textContent;c.click();setTimeout(()=>{fix();const n=[...document.querySelectorAll(S)].find(x=>x.textContent===t);const g=n&&n.offsetParent?n:document.querySelector('.tab-btn.active');if(g)g.focus()},30)});
+document.addEventListener('click',()=>setTimeout(fix,60));['observationPanel','t2InterpBox','prominentDecisionVal'].forEach(i=>{const e=document.getElementById(i);if(e)e.setAttribute('aria-live','polite')});setTimeout(fix,400)}
+</script>
 </body></html>

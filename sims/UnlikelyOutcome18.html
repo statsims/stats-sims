@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik. -->
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from Chris Stefancik. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -242,7 +242,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       <button id="toggleHelp">&#128218; Full Reference</button>
     </div>
   </div>
-  <div class="guide-section" id="guideSection">
+  <div style="margin-top:14px;padding:12px 14px;border:1px solid var(--border);border-left:4px solid #2563eb;background:#f0f9ff;border-radius:0 10px 10px 0"><div style="font-size:.78rem;font-weight:700;color:#2563eb;margin-bottom:4px;letter-spacing:.04em;text-transform:uppercase">Scenario</div><div style="font-size:.9rem;color:#1e3a8a;line-height:1.55">Students were assigned <strong>at random</strong> to the usual lessons (Group A) or to new ones (Group B). The number on each card is how many points that student gained on a test. One group gained more on average. Did the lessons matter, or could dealing the same cards out at random produce a gap that large?</div></div>
+<div class="guide-section" id="guideSection">
     <div class="guide-cols">
       <div class="guide-col">
         <h4>Start Here</h4>
@@ -295,25 +296,25 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       <h3 style="margin-bottom:10px">Controls</h3>
       <div class="control-box">
         <span class="control-title">Group size (Tab 2 only)</span>
-        <input autocomplete=off type="range" id="groupSize" min="4" max="600" value="25">
+        <input autocomplete=off type="range" id="groupSize" aria-label="Group size, for tab 2 only" min="4" max="600" value="25">
         <div class="val-display" id="groupSizeVal">25 per group</div>
         <div style="font-size:.74rem;color:var(--muted);margin-top:4px">Tab 1 always uses its own 16 per group for animation clarity, so the two tabs analyze different samples.</div>
       </div>
       <div class="control-box">
         <span class="control-title">True separation</span>
-        <input autocomplete=off type="range" id="effectSize" min="0" max="12" step="0.1" value="2.5">
+        <input autocomplete=off type="range" id="effectSize" aria-label="True separation" min="0" max="12" step="0.1" value="2.5">
         <div class="val-display" id="effectSizeVal">2.5</div>
       </div>
       <div class="control-box">
         <span class="control-title">Direction</span>
-        <select autocomplete=off id="directionSel">
+        <select autocomplete=off id="directionSel" aria-label="Direction">
           <option value="positive">Group B higher than Group A</option>
           <option value="negative">Group A higher than Group B</option>
         </select>
       </div>
       <div class="control-box">
         <span class="control-title">Tail rule</span>
-        <select autocomplete=off id="tailRuleSel">
+        <select autocomplete=off id="tailRuleSel" aria-label="Tail rule">
           <option value="two-sided">Two-sided</option>
           <option value="greater">One-sided (greater)</option>
           <option value="less">One-sided (less)</option>
@@ -491,6 +492,13 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <li><strong>Stopping at a good moment:</strong> choose the number of shuffles before you start. Stopping as soon as p looks small makes the result misleading.</li>
           <li><strong>Significance without importance:</strong> at large n, trivially small differences become unusual. Always assess practical magnitude.</li>
           <li><strong>Multiple testing:</strong> running many comparisons inflates the chance of at least one false positive. This test is not immune.</li>
+        </ul>
+      </div>
+      <div class="help-section">
+        <h4>Shuffle or Bootstrap?</h4>
+        <ul>
+          <li><strong>Shuffling labels</strong> (this explorer) puts nothing back. It asks whether chance alone could explain the difference, and it gives a p-value. The results pile up around 0.</li>
+          <li><strong>The bootstrap</strong> draws from each group with replacement and keeps the labels. It asks how big the difference is, give or take, and it gives an interval. The results pile up around the difference you observed. The Bootstrap Lab shows how.</li>
         </ul>
       </div>
       <div class="help-section">
@@ -1203,7 +1211,7 @@ function drawHist(svgId, diffs, obsDiff, tail, VW, VH) {
   });
 
   // Axis labels
-  h+=`<text x="${ML+PW/2}" y="${MT+PH+35}" text-anchor="middle" fill="#6b7280" font-size="11" font-family="Arial">Shuffled difference in means</text>`;
+  h+=`<text x="${ML+PW/2}" y="${MT+PH+35}" text-anchor="middle" fill="#6b7280" font-size="11" font-family="Arial">Shuffled difference in means, points</text>`;
   h+=`<text x="12" y="${MT+PH/2}" text-anchor="middle" fill="#6b7280" font-size="11" font-family="Arial" transform="rotate(-90,12,${MT+PH/2})">Count</text>`;
 
   // Percentile lines
@@ -1236,7 +1244,7 @@ function emptyHist(ML,MR,MT,MB,PW,PH,VW,VH,obsX,obsDiff) {
 <text x="${ML+PW/2}" y="${MT+PH/2+12}" text-anchor="middle" fill="#bfdbfe" font-size="11" font-family="Arial">Each shuffle will add one bar here</text>
 <line x1="${obsX}" y1="${MT-5}" x2="${obsX}" y2="${MT+PH}" stroke="#111827" stroke-width="2.5"/>
 <text x="${obsX>ML+PW*0.6?obsX-4:obsX+4}" y="${MT-7}" text-anchor="${obsX>ML+PW*0.6?'end':'start'}" fill="#111827" font-size="10" font-weight="700" font-family="Arial">Observed (${fmt(obsDiff)})</text>
-<text x="${ML+PW/2}" y="${MT+PH+35}" text-anchor="middle" fill="#6b7280" font-size="11" font-family="Arial">Shuffled difference in means</text>`;
+<text x="${ML+PW/2}" y="${MT+PH+35}" text-anchor="middle" fill="#6b7280" font-size="11" font-family="Arial">Shuffled difference in means, points</text>`;
 }
 
 function drawT1Hist() {
@@ -1354,5 +1362,12 @@ try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssi
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
+<style>.sc-card:focus-visible,.chip:focus-visible{outline:3px solid #2563eb;outline-offset:2px}</style>
+<script>
+{const S='.sc-card,span.chip',fix=()=>{document.querySelectorAll(S).forEach(e=>{e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-pressed',e.classList.contains('active'))});
+ document.querySelectorAll('svg,.js-plotly-plot').forEach(e=>{if(e.getAttribute('aria-label')||e.getAttribute('aria-hidden')||e.tagName==='svg'&&(e.closest('.js-plotly-plot,button')||e.getBoundingClientRect().width<120))return;const c=e.closest('.card,.sub-viz,.panel'),h=c&&c.querySelector('h2,h3,h4,.sub-viz-title');e.setAttribute('role',e.tagName==='svg'?'img':'figure');e.setAttribute('aria-label','Chart: '+(h?h.textContent.replace(/\s+/g,' ').trim():document.title))})};
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest(S);if(!c||e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const t=c.textContent;c.click();setTimeout(()=>{fix();const n=[...document.querySelectorAll(S)].find(x=>x.textContent===t);const g=n&&n.offsetParent?n:document.querySelector('.tab-btn.active');if(g)g.focus()},30)});
+document.addEventListener('click',()=>setTimeout(fix,60));['observationPanel','t2InterpBox','prominentDecisionVal'].forEach(i=>{const e=document.getElementById(i);if(e)e.setAttribute('aria-live','polite')});setTimeout(fix,400)}
+</script>
 </body>
 </html>

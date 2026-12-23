@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik.
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from Chris Stefancik.
 This page includes Plotly.js, which keeps its own license:
 
 The MIT License (MIT)
@@ -315,7 +315,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
     </div>
 
     <!-- Quick-Start Guide (collapsible) -->
-    <div class="guide-section" id="guideSection">
+    <div id='scn' style="margin-top:14px;padding:12px 14px;border:1px solid var(--border);border-left:4px solid #2563eb;background:#f0f9ff;border-radius:0 10px 10px 0"><div style="font-size:.78rem;font-weight:700;color:#2563eb;margin-bottom:4px;letter-spacing:.04em;text-transform:uppercase">Scenario</div><div id='scnT' style="font-size:.9rem;color:#1e3a8a;line-height:1.55">Each dot is one day at a small café. X is the outdoor temperature in °C. Y is how many more drinks were sold than on a slow day, so it can fall below 0. Think of iced tea for a positive direction and hot chocolate for a negative one. <strong>How closely do sales follow the temperature?</strong></div></div>
+<div class="guide-section" id="guideSection">
       <div class="guide-cols">
         <div class="guide-col">
           <h4>Purpose</h4>
@@ -373,6 +374,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <p><strong>Partial r(X,Y|Z)</strong> is the correlation between X and Y after removing the linear influence of Z from both variables. It is computed by regressing both X and Y on Z, taking the residuals from each regression, and correlating those residuals.</p>
           <p>The formula is: r<sub>XY·Z</sub> = (r<sub>XY</sub> − r<sub>XZ</sub>·r<sub>YZ</sub>) / √[(1−r<sub>XZ</sub>²)(1−r<sub>YZ</sub>²)]</p>
           <p><strong>When to use it:</strong> whenever you suspect a third variable Z may be creating or inflating the X–Y correlation. Classic example: ice cream sales and drowning rates are correlated, but both are caused by hot weather (Z). Partial correlation controlling for temperature would reveal the direct X–Y link is near zero.</p>
+          <p><strong>When it backfires:</strong> controlling for a variable can also create a correlation that was not there. That happens when X and Y both <em>cause</em> Z. The formula cannot tell a common cause from a common effect, so you have to know which it is. The DAG Explorer shows how to decide.</p>
         </div>
       </div>
       <div>
@@ -560,7 +562,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <span class="ctrl-label">Sample size &nbsp;<span class="mono" id="nLabel" style="color:var(--blue)">n = 24</span></span>
           <span class="ctrl-note">Lesson 4's core insight: slide this while holding everything else constant.</span>
           <div class="slider-row">
-            <input autocomplete=off type="range" id="nSlider" min="10" max="60" step="1" value="24" oninput="onNChange()">
+            <input autocomplete=off type="range" id="nSlider" aria-label="Sample size" min="10" max="60" step="1" value="24" oninput="onNChange()">
             <span class="slider-val" id="nDisp">24</span>
           </div>
         </div>
@@ -573,7 +575,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <span class="ctrl-label">Noise &nbsp;<span class="mono" id="noiseLabel" style="color:var(--blue)">2.5</span></span>
           <span class="ctrl-note">Increases vertical spread. More noise → weaker r even if trend direction is obvious.</span>
           <div class="slider-row">
-            <input autocomplete=off type="range" id="noiseSlider" min="0" max="20" step="0.1" value="2.5" oninput="onNoiseChange()">
+            <input autocomplete=off type="range" id="noiseSlider" aria-label="Noise" min="0" max="20" step="0.1" value="2.5" oninput="onNoiseChange()">
             <span class="slider-val" id="noiseDisp">2.5</span>
           </div>
         </div>
@@ -601,7 +603,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <span class="ctrl-label">Z → X strength &nbsp;<span class="mono purple" id="zxLabel">1.0</span></span>
           <span class="ctrl-note">How strongly the confound Z drives X. Set to 0 for no influence.</span>
           <div class="slider-row">
-            <input autocomplete=off type="range" class="purple-thumb" id="zxSlider" min="0" max="2" step="0.05" value="1.0" oninput="onPartialChange(&#39;zx&#39;)">
+            <input autocomplete=off type="range" class="purple-thumb" id="zxSlider" aria-label="How strongly Z drives X" min="0" max="2" step="0.05" value="1.0" oninput="onPartialChange(&#39;zx&#39;)">
             <span class="slider-val purple" id="zxDisp">1.0</span>
           </div>
         </div>
@@ -609,7 +611,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <span class="ctrl-label">Z → Y strength &nbsp;<span class="mono purple" id="zyLabel">1.0</span></span>
           <span class="ctrl-note">How strongly the confound Z drives Y.</span>
           <div class="slider-row">
-            <input autocomplete=off type="range" class="purple-thumb" id="zySlider" min="0" max="2" step="0.05" value="1.0" oninput="onPartialChange(&#39;zy&#39;)">
+            <input autocomplete=off type="range" class="purple-thumb" id="zySlider" aria-label="How strongly Z drives Y" min="0" max="2" step="0.05" value="1.0" oninput="onPartialChange(&#39;zy&#39;)">
             <span class="slider-val purple" id="zyDisp">1.0</span>
           </div>
         </div>
@@ -617,14 +619,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <span class="ctrl-label">X → Y direct &nbsp;<span class="mono purple" id="xyLabel">0.0</span></span>
           <span class="ctrl-note">A genuine direct effect from X to Y, independent of Z. When 0, all X–Y correlation is spurious.</span>
           <div class="slider-row">
-            <input autocomplete=off type="range" class="purple-thumb" id="xySlider" min="0" max="2" step="0.05" value="0.0" oninput="onPartialChange(&#39;xy&#39;)">
+            <input autocomplete=off type="range" class="purple-thumb" id="xySlider" aria-label="Direct effect of X on Y" min="0" max="2" step="0.05" value="0.0" oninput="onPartialChange(&#39;xy&#39;)">
             <span class="slider-val purple" id="xyDisp">0.0</span>
           </div>
         </div>
         <div class="ctrl-section">
           <span class="ctrl-label">Noise &nbsp;<span class="mono purple" id="partialNoiseLabel">3.0</span></span>
           <div class="slider-row">
-            <input autocomplete=off type="range" class="purple-thumb" id="partialNoiseSlider" min="0" max="10" step="0.1" value="3.0" oninput="onPartialChange(&#39;noise&#39;)">
+            <input autocomplete=off type="range" class="purple-thumb" id="partialNoiseSlider" aria-label="Noise" min="0" max="10" step="0.1" value="3.0" oninput="onPartialChange(&#39;noise&#39;)">
             <span class="slider-val purple" id="partialNoiseDisp">3.0</span>
           </div>
         </div>
@@ -1105,8 +1107,8 @@ function drawPlotNormal() {
 
   Plotly.react(document.getElementById('plot'),traces,{
     margin:{t:16,r:16,b:48,l:52},
-    xaxis:{title:'X',range:xRange},
-    yaxis:{title:'Y',range:yRange},
+    xaxis:{title:'X: temperature, °C',range:xRange},
+    yaxis:{title:document.getElementById('cbCurve').checked&&document.getElementById('curveShape').value==='u'?'Y: electricity used':'Y: drinks sold, compared with a slow day',range:yRange},
     showlegend:true,
     legend:{orientation:'h',x:0,y:1.06,xanchor:'left',yanchor:'bottom'},
     uirevision:'keep'
@@ -1168,8 +1170,8 @@ function drawPlotPartial() {
 
   Plotly.react(document.getElementById('plot'),traces,{
     margin:{t:16,r:16,b:48,l:52},
-    xaxis:{title:'X',range:xRange},
-    yaxis:{title:'Y',range:yRange},
+    xaxis:{title:'X: ice cream sold, compared with a cool day',range:xRange},
+    yaxis:{title:'Y: people with sunburn, compared with a cool day',range:yRange},
     showlegend:true,
     legend:{orientation:'h',x:0,y:1.06,xanchor:'left',yanchor:'bottom'},
     uirevision:'keep'
@@ -1382,4 +1384,12 @@ try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssi
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
+<script>{const M={"noise": "Each dot is one day at a small café. X is the outdoor temperature in °C. Y is how many more drinks were sold than on a slow day, so it can fall below 0. Think of iced tea for a positive direction and hot chocolate for a negative one. <strong>How closely do sales follow the temperature?</strong>", "outlier": "Each dot is one day at a small café. X is the outdoor temperature in °C. Y is how many more drinks were sold than on a slow day. On one day the thermometer broke and showed more than 40 degrees. <strong>What does that single wrong reading do to the correlation?</strong>", "curve": "Each dot is one day at a small café. X is the outdoor temperature in °C. With the monotone curve, Y is sales of iced tea: slow at first, then rising fast in the heat. With the U shape, Y is the café's electricity use: high on cold days for heating, high on hot days for cooling, and low in between.", "n": "Each dot is one day at a small café. X is the outdoor temperature in °C. Y is how many more drinks were sold than on a slow day, and many other things affect it. After watching for only a few days, <strong>can you tell a real link from luck?</strong>", "partial": "Each dot is one day at a beach. X is ice cream sold and Y is people with sunburn, both compared with a cool, quiet day. Z is how hot the day was. Hot days raise both, so X and Y rise together although neither causes the other. The <strong>X → Y direct</strong> slider is the exception: it adds a real link between them."},b=setLesson;setLesson=function(k){b(k);const h=document.getElementById('scn');h.style.display=M[k]?'':'none';if(M[k])document.getElementById('scnT').innerHTML=M[k]}}</script>
+<style>.sc-card:focus-visible,.chip:focus-visible{outline:3px solid #2563eb;outline-offset:2px}</style>
+<script>
+{const S='.sc-card,span.chip',fix=()=>{document.querySelectorAll(S).forEach(e=>{e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-pressed',e.classList.contains('active'))});
+ document.querySelectorAll('svg,.js-plotly-plot').forEach(e=>{if(e.getAttribute('aria-label')||e.getAttribute('aria-hidden')||e.tagName==='svg'&&(e.closest('.js-plotly-plot,button')||e.getBoundingClientRect().width<120))return;const c=e.closest('.card,.sub-viz,.panel'),h=c&&c.querySelector('h2,h3,h4,.sub-viz-title');e.setAttribute('role',e.tagName==='svg'?'img':'figure');e.setAttribute('aria-label','Chart: '+(h?h.textContent.replace(/\s+/g,' ').trim():document.title))})};
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest(S);if(!c||e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const t=c.textContent;c.click();setTimeout(()=>{fix();const n=[...document.querySelectorAll(S)].find(x=>x.textContent===t);const g=n&&n.offsetParent?n:document.querySelector('.tab-btn.active');if(g)g.focus()},30)});
+document.addEventListener('click',()=>setTimeout(fix,60));['observationPanel','t2InterpBox','prominentDecisionVal'].forEach(i=>{const e=document.getElementById(i);if(e)e.setAttribute('aria-live','polite')});setTimeout(fix,400)}
+</script>
 </body></html>

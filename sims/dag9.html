@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik.
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from Chris Stefancik.
 This page includes Plotly.js, which keeps its own license:
 
 The MIT License (MIT)
@@ -294,7 +294,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <div class="controls">
           <div class="control-box">
             <span class="control-title">Preset DAG</span>
-            <select autocomplete=off id="scenarioSelect">
+            <select autocomplete=off id="scenarioSelect" aria-label="Preset diagram">
               <option value="confounding">Confounding</option>
               <option value="mediation">Mediation</option>
               <option value="collider">Collider</option>
@@ -307,7 +307,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 
           <div class="control-box">
             <span class="control-title">Target effect</span>
-            <select autocomplete=off id="estimandSelect">
+            <select autocomplete=off id="estimandSelect" aria-label="Target effect">
               <option value="total" selected>Total effect</option>
               <option value="direct">Direct effect</option>
               <option value="badcontrol">Bias-inducing control demo</option>
@@ -317,14 +317,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <div class="control-box">
             <span class="control-title">Simulation settings</span>
             <label class="small">Sample size</label>
-            <select autocomplete=off id="sampleSizeSelect">
+            <select autocomplete=off id="sampleSizeSelect" aria-label="Sample size">
               <option value="200">200</option>
               <option value="500" selected>500</option>
               <option value="1000">1000</option>
             </select>
             <div style="height:8px"></div>
             <label class="small">Outcome noise</label>
-            <select autocomplete=off id="noiseSelect">
+            <select autocomplete=off id="noiseSelect" aria-label="Outcome noise">
               <option value="0.5">Low</option>
               <option value="1" selected>Medium</option>
               <option value="2">High</option>
@@ -342,10 +342,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <div class="control-box">
             <span class="control-title">Display</span>
             <div class="display-list">
-              <div class="display-row"><input autocomplete=off type="checkbox" id="showRoleHints" checked /><span>Show variable role hints</span></div>
-              <div class="display-row"><input autocomplete=off type="checkbox" id="highlightBackdoors" checked /><span>Highlight open bias paths</span></div>
-              <div class="display-row"><input autocomplete=off type="checkbox" id="showAdjustmentReasoning" checked /><span>Show adjustment reasoning text</span></div>
-              <div class="display-row"><input autocomplete=off type="checkbox" id="showRegressionLines" checked /><span>Show unadjusted and adjusted lines</span></div>
+              <div class="display-row"><input autocomplete=off type="checkbox" id="showRoleHints" aria-label="Show variable role hints" checked /><span>Show variable role hints</span></div>
+              <div class="display-row"><input autocomplete=off type="checkbox" id="highlightBackdoors" aria-label="Highlight open bias paths" checked /><span>Highlight open bias paths</span></div>
+              <div class="display-row"><input autocomplete=off type="checkbox" id="showAdjustmentReasoning" aria-label="Show adjustment reasoning text" checked /><span>Show adjustment reasoning text</span></div>
+              <div class="display-row"><input autocomplete=off type="checkbox" id="showRegressionLines" aria-label="Show unadjusted and adjusted lines" checked /><span>Show unadjusted and adjusted lines</span></div>
             </div>
           </div>
         </div>
@@ -447,7 +447,7 @@ const scenarios = {
     roleHints:{Z:'Confounder: common cause of X and Y',X:'Treatment',Y:'Outcome'},
     trueEffects:{ total:0.8, direct:0.8 },
     suggested:{ total:['Z'], direct:['Z'], badcontrol:[] },
-    example:'Real-world example: estimating the effect of attending a pre-college seminar (X) on first-year GPA (Y), where prior academic preparation or family resources (Z) influence both participation and GPA.'
+    example:'Real-world example: estimating the effect of attending a pre-college seminar (X) on first-year grades (Y), where prior academic preparation or family resources (Z) influence both participation and grades.'
   },
   mediation: {
     title: 'Mediation: post-treatment control changes the estimand',
@@ -910,5 +910,12 @@ try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssi
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
+<style>.sc-card:focus-visible,.chip:focus-visible{outline:3px solid #2563eb;outline-offset:2px}</style>
+<script>
+{const S='.sc-card,span.chip',fix=()=>{document.querySelectorAll(S).forEach(e=>{e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-pressed',e.classList.contains('active'))});
+ document.querySelectorAll('svg,.js-plotly-plot').forEach(e=>{if(e.getAttribute('aria-label')||e.getAttribute('aria-hidden')||e.tagName==='svg'&&(e.closest('.js-plotly-plot,button')||e.getBoundingClientRect().width<120))return;const c=e.closest('.card,.sub-viz,.panel'),h=c&&c.querySelector('h2,h3,h4,.sub-viz-title');e.setAttribute('role',e.tagName==='svg'?'img':'figure');e.setAttribute('aria-label','Chart: '+(h?h.textContent.replace(/\s+/g,' ').trim():document.title))})};
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest(S);if(!c||e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const t=c.textContent;c.click();setTimeout(()=>{fix();const n=[...document.querySelectorAll(S)].find(x=>x.textContent===t);const g=n&&n.offsetParent?n:document.querySelector('.tab-btn.active');if(g)g.focus()},30)});
+document.addEventListener('click',()=>setTimeout(fix,60));['observationPanel','t2InterpBox','prominentDecisionVal'].forEach(i=>{const e=document.getElementById(i);if(e)e.setAttribute('aria-live','polite')});setTimeout(fix,400)}
+</script>
 </body>
 </html>

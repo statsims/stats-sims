@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik.
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from Chris Stefancik.
 This page includes Plotly.js, which keeps its own license:
 
 The MIT License (MIT)
@@ -242,7 +242,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <div class="u-head"><div><h2 class="app-title">Sampling Distribution Explorer</h2><p>Draw sample after sample from the same population and record each average. The pile of averages has a shape of its own, and that shape is what most of statistics relies on.</p></div>
         <div class="u-btns"><button type="button" id="uGuide" aria-expanded="false">▼ Quick-Start Guide</button><button type="button" id="uRef" aria-expanded="false">📚 Full Reference</button></div></div>
         <div class="u-trio"><div><b>Population</b>Everyone or everything you care about. In real research you never see all of it.</div><div><b>One Sample</b>A few cases drawn at random. Its average is close to the population average, but not equal to it.</div><div><b>Sampling Distribution</b>The averages from many samples. Its spread is called the standard error.</div></div>
-        <div class="u-more" id="uGuideSec" hidden><div class="u-cols"><div><h4>Start Here</h4><ol><li>Press <strong>Draw 1 sample</strong> a few times and watch where each average lands.</li><li>Press <strong>Draw 1000</strong> to see the full shape.</li><li>Change the sample size and repeat.</li></ol></div><div><h4>Things to Try</h4><ul><li>Set the population shape to right skewed with a sample size of 2, then 30. When do the averages start to look like a bell?</li><li>Raise the sample size from 10 to 40. The standard error should be cut in half.</li><li>Turn on the normal overlay and compare it with the bars.</li></ul></div></div></div>
+        <div style="margin-top:14px;padding:12px 14px;border:1px solid var(--border);border-left:4px solid #2563eb;background:#f0f9ff;border-radius:0 10px 10px 0"><div style="font-size:.78rem;font-weight:700;color:#2563eb;margin-bottom:4px;letter-spacing:.04em;text-transform:uppercase">Scenario</div><div style="font-size:.9rem;color:#1e3a8a;line-height:1.55">A school has 800 students. The population chart shows all of their scores on a test, centered near 50 points. You cannot test everyone, so you draw a small sample and take its average. A different sample would give a different average. <strong>How different?</strong> Changing the shape or spread gives you a different school.</div></div>
+<div class="u-more" id="uGuideSec" hidden><div class="u-cols"><div><h4>Start Here</h4><ol><li>Press <strong>Draw 1 sample</strong> a few times and watch where each average lands.</li><li>Press <strong>Draw 1000</strong> to see the full shape.</li><li>Change the sample size and repeat.</li></ol></div><div><h4>Things to Try</h4><ul><li>Set the population shape to right skewed with a sample size of 2, then 30. When do the averages start to look like a bell?</li><li>Raise the sample size from 10 to 40. The standard error should be cut in half.</li><li>Turn on the normal overlay and compare it with the bars.</li></ul></div></div></div>
         <div class="u-more" id="uRefSec" hidden><div class="u-cols"><div><h4>Standard Error</h4><ul><li>How much sample averages typically vary: the population SD divided by the square root of n.</li><li>To cut it in half, you need four times as many cases.</li></ul></div><div><h4>Central Limit Theorem</h4><ul><li>As samples get larger, the pile of averages looks more like a bell curve, whatever the shape of the population.</li><li>Strong skew needs larger samples. There is no magic number, and 30 is only a rule of thumb.</li></ul></div><div><h4>Do Not Confuse</h4><ul><li>The SD of the population describes individuals.</li><li>The standard error describes averages.</li><li>Drawing more samples fills in the picture. It does not make the pile narrower.</li></ul></div></div></div>
 </div>
 
@@ -263,19 +264,19 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <div class="controls">
           <div class="control-box">
             <span class="control-title">Sample size (n)</span>
-            <input autocomplete=off type="range" id="sampleSize" min="2" max="100" value="10" />
+            <input autocomplete=off type="range" id="sampleSize" aria-label="Sample size" min="2" max="100" value="10" />
             <div id="nVal" class="small">10</div>
           </div>
 
           <div class="control-box">
             <span class="control-title">Population spread</span>
-            <input autocomplete=off type="range" id="spread" min="1" max="20" value="8" />
+            <input autocomplete=off type="range" id="spread" aria-label="Population spread" min="1" max="20" value="8" />
             <div id="spreadVal" class="small">8</div>
           </div>
 
           <div class="control-box">
             <span class="control-title">Population shape</span>
-            <select autocomplete=off id="distType">
+            <select autocomplete=off id="distType" aria-label="Population shape">
               <option value="normal">Normal</option>
               <option value="skewed">Right skewed</option>
               <option value="uniform">Uniform</option>
@@ -459,7 +460,7 @@ function drawPopulation() {
 
   const layout = {
     margin: { t: 10, r: 20, b: 50, l: 50 },
-    xaxis: { title: "Value", range: [popMin - 2, popMax + 2] },
+    xaxis: { title: "Test score", range: [popMin - 2, popMax + 2] },
     yaxis: { title: "Count" },
     showlegend: false,
     shapes: []
@@ -526,7 +527,7 @@ function drawSamplingDistribution() {
 
   const layout = {
     margin: { t: 10, r: 20, b: 50, l: 50 },
-    xaxis: { title: "Sample mean", range: [xMin - 1, xMax + 1] },
+    xaxis: { title: "Average score in each sample", range: [xMin - 1, xMax + 1] },
     yaxis: { title: "Density" },
     legend: {
       orientation: "h",
@@ -671,5 +672,12 @@ try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssi
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
+<style>.sc-card:focus-visible,.chip:focus-visible{outline:3px solid #2563eb;outline-offset:2px}</style>
+<script>
+{const S='.sc-card,span.chip',fix=()=>{document.querySelectorAll(S).forEach(e=>{e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-pressed',e.classList.contains('active'))});
+ document.querySelectorAll('svg,.js-plotly-plot').forEach(e=>{if(e.getAttribute('aria-label')||e.getAttribute('aria-hidden')||e.tagName==='svg'&&(e.closest('.js-plotly-plot,button')||e.getBoundingClientRect().width<120))return;const c=e.closest('.card,.sub-viz,.panel'),h=c&&c.querySelector('h2,h3,h4,.sub-viz-title');e.setAttribute('role',e.tagName==='svg'?'img':'figure');e.setAttribute('aria-label','Chart: '+(h?h.textContent.replace(/\s+/g,' ').trim():document.title))})};
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest(S);if(!c||e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const t=c.textContent;c.click();setTimeout(()=>{fix();const n=[...document.querySelectorAll(S)].find(x=>x.textContent===t);const g=n&&n.offsetParent?n:document.querySelector('.tab-btn.active');if(g)g.focus()},30)});
+document.addEventListener('click',()=>setTimeout(fix,60));['observationPanel','t2InterpBox','prominentDecisionVal'].forEach(i=>{const e=document.getElementById(i);if(e)e.setAttribute('aria-live','polite')});setTimeout(fix,400)}
+</script>
 </body>
 </html>

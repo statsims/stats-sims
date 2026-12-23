@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik.
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from Chris Stefancik.
 This page includes Plotly.js, which keeps its own license:
 
 The MIT License (MIT)
@@ -269,11 +269,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
   <div class="app-grid">
     <div class="left-column">
       <div class="card">
-        <div class="u-head"><div><h2 class="app-title">Panel Models Explorer</h2><p>The same people, schools or countries are measured several times. Should you compare them with each other, or each with itself? <strong>Pooled OLS</strong> mixes both, <strong>fixed effects</strong> uses only change within each group, and <strong>random effects</strong> uses both under an extra assumption.</p></div>
+        <div class="u-head"><div><h2 class="app-title">Panel Models Explorer</h2><p>The same people, schools, or countries are measured several times. Should you compare them with each other, or each with itself? <strong>Pooled OLS</strong> mixes both, <strong>fixed effects</strong> uses only change within each group, and <strong>random effects</strong> uses both under an extra assumption.</p></div>
         <div class="u-btns"><button type="button" id="uGuide" aria-expanded="false">▼ Quick-Start Guide</button><button type="button" id="uRef" aria-expanded="false">📚 Full Reference</button></div></div>
         <div class="u-trio"><div><b>Between</b>How groups differ from one another. This can reflect anything about them, measured or not.</div><div><b>Within</b>How each group changes over time. Whatever stays constant about the group drops out.</div><div><b>The Choice</b>If unmeasured group traits are related to x, random effects is biased and fixed effects is safer.</div></div>
-        <div class="u-more" id="uGuideSec" hidden><div class="u-cols"><div><h4>Start Here</h4><ol><li>Load <strong>Scenario 1</strong>. All the lines should be close to the true slope.</li><li>Load <strong>Scenario 2</strong>. See which lines move away from it.</li><li>Load <strong>Scenario 3</strong> and compare the standard errors, not the slopes.</li></ol></div><div><h4>Things to Try</h4><ul><li>Press <strong>Run 200 simulations</strong> and see which method centers on the true slope.</li><li>In the decomposition chart, compare the slope of the left panel with the right one.</li><li>Press <strong>Resimulate data</strong> several times. One dataset can mislead you.</li></ul></div></div></div>
-        <div class="u-more" id="uRefSec" hidden><div class="u-cols"><div><h4>Pooled OLS</h4><ul><li>Treats every row as a separate case.</li><li>Biased when group traits are related to x, and its ordinary standard errors are usually too small.</li></ul></div><div><h4>Fixed Effects</h4><ul><li>Compares each group only with itself.</li><li>Removes every trait that stays constant, even those you did not measure.</li><li>Cannot estimate the effect of something that never changes, such as birthplace.</li></ul></div><div><h4>Random Effects</h4><ul><li>More precise, because it uses both kinds of variation.</li><li>Assumes that unmeasured group traits are unrelated to x.</li></ul></div><div><h4>Clustered Standard Errors</h4><ul><li>Rows from one group are alike, so they hold less information than their number suggests.</li><li>Clustering corrects the uncertainty. It does not correct a biased slope.</li></ul></div></div></div>
+        <div style="margin-top:14px;padding:12px 14px;border:1px solid var(--border);border-left:4px solid #2563eb;background:#f0f9ff;border-radius:0 10px 10px 0"><div style="font-size:.78rem;font-weight:700;color:#2563eb;margin-bottom:4px;letter-spacing:.04em;text-transform:uppercase">Scenario</div><div style="font-size:.9rem;color:#1e3a8a;line-height:1.55">Each group is a school, measured once a year for several years. <strong>x</strong> is how many hours of tutoring the school offers, and <strong>y</strong> is its average test score. Both are compared with a typical school, so values below 0 are normal. In truth, one more hour of tutoring raises scores by 1 point. Can each method recover that? OLS is short for ordinary least squares, FE for fixed effects, and RE for random effects.</div></div>
+<div class="u-more" id="uGuideSec" hidden><div class="u-cols"><div><h4>Start Here</h4><ol><li>Load <strong>Scenario 1</strong>. All the lines should be close to the true slope.</li><li>Load <strong>Scenario 2</strong>. See which lines move away from it.</li><li>Load <strong>Scenario 3</strong> and compare the standard errors, not the slopes.</li></ol></div><div><h4>Things to Try</h4><ul><li>Press <strong>Run 200 simulations</strong> and see which method centers on the true slope.</li><li>In the decomposition chart, compare the slope of the left panel with the right one.</li><li>Press <strong>Resimulate data</strong> several times. One dataset can mislead you.</li></ul></div></div></div>
+        <div class="u-more" id="uRefSec" hidden><div class="u-cols"><div><h4>Pooled OLS</h4><ul><li>Treats every row as a separate case.</li><li>Biased when group traits are related to x, and its ordinary standard errors are usually too small.</li></ul></div><div><h4>Fixed Effects</h4><ul><li>Compares each group only with itself.</li><li>Removes every trait that stays constant, even those you did not measure.</li><li>Cannot estimate the effect of something that never changes, such as birthplace.</li></ul></div><div><h4>Random Effects</h4><ul><li>More precise, because it uses both kinds of variation.</li><li>Assumes that unmeasured group traits are unrelated to x.</li></ul></div><div><h4>What None of Them Fix</h4><ul><li>Things that change over time along with x. If a school adds tutoring in the same year that it hires better teachers, every method here mixes up the two.</li><li>Effects that run backward. Falling scores may be the reason why a school adds tutoring.</li><li>Groups that hardly change. Fixed effects then has little to learn from, and its estimate jumps around.</li></ul></div><div><h4>Clustered Standard Errors</h4><ul><li>Rows from one group are alike, so they hold less information than their number suggests.</li><li>Clustering corrects the uncertainty. It does not correct a biased slope.</li><li>It needs plenty of groups. With fewer than about 30 to 40, clustered standard errors tend to be too small. Scenario 2 has only 10 schools.</li></ul></div></div></div>
 
         <div class="legend-note" style="grid-template-columns:repeat(5,minmax(120px,1fr));margin-top:8px;">
           <div class="legend-item"><span class="swatch" style="border-top-color:var(--truth);"></span><span>True slope</span></div>
@@ -441,7 +442,7 @@ LY.quiz('q1',"Which of these can fixed effects not estimate?",[["The effect of b
 const scenarios = {
   re_works: {
     name: 'Scenario 1: RE works fairly well',
-    description: 'Group effects matter, but they are unrelated to x. Between and within slopes estimate the same quantity, so OLS, FE and RE should land in roughly the same place, with RE more precise than FE.',
+    description: 'Schools differ, but the ones that tutor more are otherwise no different from the rest. Group effects matter, but they are unrelated to x. Between and within slopes estimate the same quantity, so OLS, FE, and RE should land in roughly the same place, with RE more precise than FE.',
     groups: 24,
     periods: 7,
     beta: 1.0,
@@ -455,7 +456,7 @@ const scenarios = {
   },
   fe_needed: {
     name: 'Scenario 2: FE is needed',
-    description: 'The group effect is strongly correlated with x. The between relationship is distorted by stable group differences, so pooled OLS and RE drift away from the true within-group slope. FE should be closer.',
+    description: 'Well-funded schools offer more tutoring, and they also score higher for other reasons. The group effect is strongly correlated with x. The between relationship is distorted by stable group differences, so pooled OLS and RE drift away from the true within-group slope. FE should be closer.',
     groups: 10,
     periods: 7,
     beta: 1.0,
@@ -469,7 +470,7 @@ const scenarios = {
   },
   clustered: {
     name: 'Scenario 3: Clustering matters for uncertainty',
-    description: 'Group effects are unrelated to x, so the slopes agree. But both x and the unexplained shocks drift slowly inside each group, so neighboring observations are not independent. Compare the two FE standard errors in the summary: the one that assumes independence is too small.',
+    description: 'Changes such as a new principal affect a school for several years in a row. Group effects are unrelated to x, so the slopes agree. But both x and the unexplained shocks drift slowly inside each group, so neighboring observations are not independent. Compare the two FE standard errors in the summary: the one that assumes independence is too small.',
     groups: 20,
     periods: 12,
     beta: 1.0,
@@ -749,8 +750,8 @@ function drawObservedPlot() {
 
   Plotly.react(plotObserved, traces, {
     margin: { t: 10, r: 20, b: 50, l: 55 },
-    xaxis: { title: 'x', zeroline: false },
-    yaxis: { title: 'y', zeroline: false },
+    xaxis: { title: 'x: tutoring hours, compared with a typical school', zeroline: false },
+    yaxis: { title: 'y: average score, compared with a typical school', zeroline: false },
     legend: { orientation: 'h', x: 0, y: 1.13 },
     hovermode: 'closest'
   }, { responsive: true });
@@ -1014,5 +1015,12 @@ try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssi
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
+<style>.sc-card:focus-visible,.chip:focus-visible{outline:3px solid #2563eb;outline-offset:2px}</style>
+<script>
+{const S='.sc-card,span.chip',fix=()=>{document.querySelectorAll(S).forEach(e=>{e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-pressed',e.classList.contains('active'))});
+ document.querySelectorAll('svg,.js-plotly-plot').forEach(e=>{if(e.getAttribute('aria-label')||e.getAttribute('aria-hidden')||e.tagName==='svg'&&(e.closest('.js-plotly-plot,button')||e.getBoundingClientRect().width<120))return;const c=e.closest('.card,.sub-viz,.panel'),h=c&&c.querySelector('h2,h3,h4,.sub-viz-title');e.setAttribute('role',e.tagName==='svg'?'img':'figure');e.setAttribute('aria-label','Chart: '+(h?h.textContent.replace(/\s+/g,' ').trim():document.title))})};
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest(S);if(!c||e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const t=c.textContent;c.click();setTimeout(()=>{fix();const n=[...document.querySelectorAll(S)].find(x=>x.textContent===t);const g=n&&n.offsetParent?n:document.querySelector('.tab-btn.active');if(g)g.focus()},30)});
+document.addEventListener('click',()=>setTimeout(fix,60));['observationPanel','t2InterpBox','prominentDecisionVal'].forEach(i=>{const e=document.getElementById(i);if(e)e.setAttribute('aria-live','polite')});setTimeout(fix,400)}
+</script>
 </body>
 </html>

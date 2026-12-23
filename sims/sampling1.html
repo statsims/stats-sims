@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik. -->
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from Chris Stefancik. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -434,7 +434,7 @@ function planes(){if(!fl)launch();const ok0=fl.map(f=>home(f,0)),b0=ok0.filter(B
  $('plFb').innerHTML=!ar?box('not-sig',`${300-bk} planes did not come back`,`You cannot inspect those. The ${PT[top][0].toLowerCase()} show the most holes on the planes you can see. Where would you put the armor?`):best?box('sig',`${sv} with armor on the ${nm}`,'This is the best single choice for this fleet. '+(ar===4?'Returning planes had few holes in the engines because planes hit there often did not return.':'With so few hits, luck decides between the close choices. Raise the average hits per plane and compare again.')):ar-1===top?box('marginal',`${sv} with armor on the ${nm}`,'This part has the most holes because it is large, and because planes can take hits there and still fly home. The holes show where a plane can be hit and survive.'):box('not-sig',`${sv} with armor on the ${nm}`,'Compare this with the other parts. Which one has fewer holes than its size would lead you to expect?');
  return{top,best}}
 pick('arm',['Nothing',...PT.map(q=>q[0])],i=>{ar=i;const q=planes();if(i&&i-1===q.top)tick(3,'naive');if(i&&q.best)tick(3,'best')});sl('hits',v=>v+(v===1?' hit':' hits'),()=>{launch();planes()});$('fly').onclick=()=>{launch();planes()};$('lost').onchange=()=>{if($('lost').checked)tick(3,'lost');planes()};draw[3]=planes;
-mcq('svQ','A book studies 50 founders who became billionaires. Most of them left college early. Should you leave college to get rich?',[['Yes. The pattern is clear among successful founders',0,'The book looked only at people who made it. Many others left college, started companies and failed, and they are not in it.'],['You cannot tell without the founders who failed',1,'They are the planes that did not come back. Compare how often people succeed after leaving with how often they succeed after staying.'],['No. Leaving college causes failure',0,'The book does not show that either. It has no information about people who failed.']],0,()=>tick(3,'q'));
+mcq('svQ','A book studies 50 founders who became billionaires. Most of them left college early. Should you leave college to get rich?',[['Yes. The pattern is clear among successful founders',0,'The book looked only at people who made it. Many others left college, started companies, and failed, and they are not in it.'],['You cannot tell without the founders who failed',1,'They are the planes that did not come back. Compare how often people succeed after leaving with how often they succeed after staying.'],['No. Leaving college causes failure',0,'The book does not show that either. It has no information about people who failed.']],0,()=>tick(3,'q'));
 
 boot();
 </script>

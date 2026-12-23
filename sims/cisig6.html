@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik. -->
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from Chris Stefancik. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -228,7 +228,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       <div class="concept-desc">Moving the null value doesn't change the data or the interval, only what you compare it to. The boundary of the interval is the exact significance threshold.</div>
     </div>
   </div>
-  <div class="guide-section" id="guideSection">
+  <div style="margin-top:14px;padding:12px 14px;border:1px solid var(--border);border-left:4px solid #2563eb;background:#f0f9ff;border-radius:0 10px 10px 0"><div style="font-size:.78rem;font-weight:700;color:#2563eb;margin-bottom:4px;letter-spacing:.04em;text-transform:uppercase">Scenario</div><div style="font-size:.9rem;color:#1e3a8a;line-height:1.55">Students take either the usual course (Group A) or a new one (Group B). Each value is the number of <strong>points a student gained</strong> between a test before the course and a test after it. Group A gains about 10 points on average. A student can also lose points, so values below 0 are possible.</div></div>
+<div class="guide-section" id="guideSection">
     <div class="guide-cols">
       <div class="guide-col">
         <h4>Start Here</h4>
@@ -280,29 +281,29 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       <h3 style="margin-bottom:10px">Controls</h3>
       <div class="control-box">
         <span class="control-title">Group size</span>
-        <input autocomplete=off type="range" id="groupSize" min="5" max="100" value="25">
+        <input autocomplete=off type="range" id="groupSize" aria-label="Group size" min="5" max="100" value="25">
         <div class="val-display" id="groupSizeVal">25 per group</div>
       </div>
       <div class="control-box">
         <span class="control-title">Noise / spread</span>
-        <input autocomplete=off type="range" id="noise" min="0.5" max="15" step="0.1" value="4">
+        <input autocomplete=off type="range" id="noise" aria-label="Noise or spread" min="0.5" max="15" step="0.1" value="4">
         <div class="val-display" id="noiseVal">4.0</div>
       </div>
       <div class="control-box">
         <span class="control-title">True separation</span>
-        <input autocomplete=off type="range" id="effectSize" min="0" max="15" step="0.1" value="3">
+        <input autocomplete=off type="range" id="effectSize" aria-label="True separation" min="0" max="15" step="0.1" value="3">
         <div class="val-display" id="effectSizeVal">3.0</div>
       </div>
       <div class="control-box">
         <span class="control-title">Direction</span>
-        <select autocomplete=off id="direction">
+        <select autocomplete=off id="direction" aria-label="Direction">
           <option value="positive">Group B higher than Group A</option>
           <option value="negative">Group A higher than Group B</option>
         </select>
       </div>
       <div class="control-box">
         <span class="control-title">Confidence level</span>
-        <select autocomplete=off id="confLevel">
+        <select autocomplete=off id="confLevel" aria-label="Confidence level">
           <option value="0.90">90%</option>
           <option value="0.95" selected>95%</option>
           <option value="0.99">99%</option>
@@ -310,7 +311,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       </div>
       <div class="control-box">
         <span class="control-title">Method</span>
-        <select autocomplete=off id="method">
+        <select autocomplete=off id="method" aria-label="Method">
           <option value="welch" selected>Welch (unequal variances)</option>
           <option value="pooled">Pooled variance</option>
         </select>
@@ -347,7 +348,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       <!-- Null value hero control -->
       <div class="null-hero">
         <span class="null-hero-label">Null value (hypothesized difference)</span>
-        <input autocomplete=off type="range" id="nullSlider" min="-20" max="20" step="0.1" value="0" style="width:100%;accent-color:var(--blue);margin:6px 0">
+        <input autocomplete=off type="range" id="nullSlider" aria-label="Null value, the hypothesized difference" min="-20" max="20" step="0.1" value="0" style="width:100%;accent-color:var(--blue);margin:6px 0">
         <div class="null-hero-val includes" id="nullHeroVal">0.0</div>
         <div class="null-hero-sub" id="nullHeroSub">Drag to change the null: the interval stays fixed</div>
         <div class="null-preset-row">
@@ -358,7 +359,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       <!-- Confidence level (quick access) -->
       <div class="control-box">
         <span class="control-title">Confidence level</span>
-        <select autocomplete=off id="confLevelExplore">
+        <select autocomplete=off id="confLevelExplore" aria-label="Confidence level">
           <option value="0.90">90%</option>
           <option value="0.95" selected>95%</option>
           <option value="0.99">99%</option>
@@ -704,7 +705,7 @@ function drawObservedSVG() {
     h+=`<line x1="${x}" y1="${yAxis}" x2="${x}" y2="${yAxis+4}" stroke="#9ca3af" stroke-width="1"/>`;
     h+=`<text x="${x}" y="${yAxis+15}" text-anchor="middle" fill="#9ca3af" font-size="10" font-family="Arial">${v.toFixed(1)}</text>`;
   }
-  h+=`<text x="${ML+PW/2}" y="${VH-3}" text-anchor="middle" fill="#6b7280" font-size="11" font-family="Arial">Value</text>`;
+  h+=`<text x="${ML+PW/2}" y="${VH-3}" text-anchor="middle" fill="#6b7280" font-size="11" font-family="Arial">Points gained</text>`;
 
   svg.innerHTML=h;
 }
@@ -929,5 +930,12 @@ try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssi
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
+<style>.sc-card:focus-visible,.chip:focus-visible{outline:3px solid #2563eb;outline-offset:2px}</style>
+<script>
+{const S='.sc-card,span.chip',fix=()=>{document.querySelectorAll(S).forEach(e=>{e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-pressed',e.classList.contains('active'))});
+ document.querySelectorAll('svg,.js-plotly-plot').forEach(e=>{if(e.getAttribute('aria-label')||e.getAttribute('aria-hidden')||e.tagName==='svg'&&(e.closest('.js-plotly-plot,button')||e.getBoundingClientRect().width<120))return;const c=e.closest('.card,.sub-viz,.panel'),h=c&&c.querySelector('h2,h3,h4,.sub-viz-title');e.setAttribute('role',e.tagName==='svg'?'img':'figure');e.setAttribute('aria-label','Chart: '+(h?h.textContent.replace(/\s+/g,' ').trim():document.title))})};
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest(S);if(!c||e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const t=c.textContent;c.click();setTimeout(()=>{fix();const n=[...document.querySelectorAll(S)].find(x=>x.textContent===t);const g=n&&n.offsetParent?n:document.querySelector('.tab-btn.active');if(g)g.focus()},30)});
+document.addEventListener('click',()=>setTimeout(fix,60));['observationPanel','t2InterpBox','prominentDecisionVal'].forEach(i=>{const e=document.getElementById(i);if(e)e.setAttribute('aria-live','polite')});setTimeout(fix,400)}
+</script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik.
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from Chris Stefancik.
 This page includes Plotly.js, which keeps its own license:
 
 The MIT License (MIT)
@@ -247,8 +247,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <div class="u-head"><div><h2 class="app-title">OLS Regression Explorer</h2><p>Draw your own line through the data by choosing two points. Then see how it compares with the line that ordinary least squares would choose, and what "best" means.</p></div>
         <div class="u-btns"><button type="button" id="uGuide" aria-expanded="false">▼ Quick-Start Guide</button><button type="button" id="uRef" aria-expanded="false">📚 Full Reference</button></div></div>
         <div class="u-trio"><div><b>Residual</b>The vertical distance from a point to the line: the actual value minus the predicted one.</div><div><b>SSE</b>Square every residual and add them up. A smaller total means a closer fit.</div><div><b>OLS</b>The one line with the smallest possible SSE. No other line can beat it.</div></div>
-        <div class="u-more" id="uGuideSec" hidden><div class="u-cols"><div><h4>Start Here</h4><ol><li>Select two points on the chart. The line through them is your model.</li><li>Read your vertical SSE in the summary.</li><li>Turn on the <strong>OLS model</strong> and compare the two.</li></ol></div><div><h4>Things to Try</h4><ul><li>Pick other points and see how close you can get to the OLS score.</li><li>Turn on the <strong>mean-of-y model</strong>. It ignores x, so it shows how much x helps.</li><li>Turn on the <strong>orthogonal-fit model</strong> and see how it differs from OLS.</li></ul></div></div></div>
-        <div class="u-more" id="uRefSec" hidden><div class="u-cols"><div><h4>Why Squares?</h4><ul><li>Positive and negative errors would cancel out if you only added them.</li><li>Squaring also counts large misses more heavily, so one unusual point can pull the line.</li></ul></div><div><h4>OLS and Orthogonal Fit</h4><ul><li>OLS measures distance straight up and down, because it predicts y from x.</li><li>Orthogonal fit measures the shortest distance to the line and treats x and y alike. It suits cases where both are measured with error.</li></ul></div><div><h4>Error in X</h4><ul><li>Here x is measured with some error, so the OLS line tends to be a little too flat.</li><li>The orthogonal line assumes that errors in x and y are the same size. Here the y errors are twice as large, so it tends to be too steep.</li><li>The true line usually lies between the two.</li></ul></div><div><h4>R²</h4><ul><li>One minus the OLS SSE divided by the SSE of the mean-of-y model.</li><li>It is the share of variation in y that the line accounts for. It does not show that x causes y.</li></ul></div></div></div>
+        <div style="margin-top:14px;padding:12px 14px;border:1px solid var(--border);border-left:4px solid #2563eb;background:#f0f9ff;border-radius:0 10px 10px 0"><div style="font-size:.78rem;font-weight:700;color:#2563eb;margin-bottom:4px;letter-spacing:.04em;text-transform:uppercase">Scenario</div><div style="font-size:.9rem;color:#1e3a8a;line-height:1.55">Each dot is one day at a small café. X is the outdoor temperature in °C, read from a slightly inaccurate thermometer. Y is how many more or fewer cups of one drink were sold than on a freezing day. With <strong>New data</strong> the drink may be iced tea, which sells better as it gets warmer, or hot chocolate, which sells worse.</div></div>
+<div class="u-more" id="uGuideSec" hidden><div class="u-cols"><div><h4>Start Here</h4><ol><li>Select two points on the chart. The line through them is your model.</li><li>Read your vertical SSE in the summary.</li><li>Turn on the <strong>OLS model</strong> and compare the two.</li></ol></div><div><h4>Things to Try</h4><ul><li>Pick other points and see how close you can get to the OLS score.</li><li>Turn on the <strong>mean-of-y model</strong>. It ignores x, so it shows how much x helps.</li><li>Turn on the <strong>orthogonal-fit model</strong> and see how it differs from OLS.</li></ul></div></div></div>
+        <div class="u-more" id="uRefSec" hidden><div class="u-cols"><div><h4>Why Squares?</h4><ul><li>Positive and negative errors would cancel out if you only added them.</li><li>Squaring also counts large misses more heavily, so one unusual point can pull the line.</li></ul></div><div><h4>OLS and Orthogonal Fit</h4><ul><li>OLS measures distance straight up and down, because it predicts y from x.</li><li>Orthogonal fit measures the shortest distance to the line and treats x and y alike. It suits cases where both are measured with error.</li></ul></div><div><h4>Error in X</h4><ul><li>Here x is measured with some error, so the OLS line tends to be a little too flat.</li><li>The orthogonal line assumes that errors in x and y are the same size. Here the y errors are twice as large, so it tends to be too steep.</li><li>The true line usually lies between the two.</li></ul></div><div><h4>Units Matter for the Orthogonal Line</h4><ul><li>Switch the thermometer from °C to °F and the orthogonal fit becomes a different line with different predictions, because distances sideways now count differently.</li><li>The OLS slope changes its number, but its predictions stay the same.</li><li>So use an orthogonal fit only when x and y share a scale, or after you put them on one.</li></ul></div><div><h4>R²</h4><ul><li>One minus the OLS SSE divided by the SSE of the mean-of-y model.</li><li>It is the share of variation in y that the line accounts for. It does not show that x causes y.</li></ul></div></div></div>
 
       </div>
 
@@ -256,7 +257,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <h3>Observed Data and Competing Models</h3>
         <div id="plot"></div>
         <div class="small" style="margin-top:8px;">
-          Click two data points to define your own line. Residuals for your chosen model are shown as vertical distances.
+          Click two data points to define your own line, or let the button pick two. Residuals for your chosen model are shown as vertical distances.
         </div>
       </div>
     </div>
@@ -269,14 +270,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             <span class="control-title">Actions</span>
             <button id="newData">New data</button>
             <button id="resetSelection">Reset selection</button>
+            <button id="pickTwo">Pick two points for me</button>
           </div>
 
           <div class="control-box">
             <span class="control-title">Display</span>
             <div class="display-list">
-              <div class="display-row"><input autocomplete=off type="checkbox" id="showMeanLine" /><span>Show mean-of-y model</span></div>
-              <div class="display-row"><input autocomplete=off type="checkbox" id="showBestFit" /><span>Show OLS model</span></div>
-              <div class="display-row"><input autocomplete=off type="checkbox" id="showOrthogonalFit" /><span>Show orthogonal-fit model</span></div>
+              <div class="display-row"><input autocomplete=off type="checkbox" id="showMeanLine" aria-label="Show mean-of-y model" /><span>Show mean-of-y model</span></div>
+              <div class="display-row"><input autocomplete=off type="checkbox" id="showBestFit" aria-label="Show OLS model" /><span>Show OLS model</span></div>
+              <div class="display-row"><input autocomplete=off type="checkbox" id="showOrthogonalFit" aria-label="Show orthogonal-fit model" /><span>Show orthogonal-fit model</span></div>
             </div>
           </div>
         </div>
@@ -658,12 +660,12 @@ function drawPlot() {
     {
       margin: { t: 20, r: 20, b: 60, l: 60 },
       xaxis: {
-        title: "X",
+        title: "X: temperature, °C",
         range: xRange,
         fixedrange: true
       },
       yaxis: {
-        title: "Y",
+        title: "Y: cups sold, compared with a freezing day",
         range: yRange,
         fixedrange: true
       },
@@ -687,6 +689,12 @@ function regenerateData() {
   drawPlot();
 }
 
+document.getElementById('pickTwo').addEventListener('click', () => {
+  const a = Math.floor(Math.random() * points.length);
+  let b = a; while (Math.abs(b - a) < 3) b = Math.floor(Math.random() * points.length);
+  selectedIndices = [a, b];
+  drawPlot();
+});
 function handlePlotClick(event) {
   if (!event || !event.points || !event.points.length) return;
   const pt = event.points[0];
@@ -728,5 +736,12 @@ try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssi
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
+<style>.sc-card:focus-visible,.chip:focus-visible{outline:3px solid #2563eb;outline-offset:2px}</style>
+<script>
+{const S='.sc-card,span.chip',fix=()=>{document.querySelectorAll(S).forEach(e=>{e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-pressed',e.classList.contains('active'))});
+ document.querySelectorAll('svg,.js-plotly-plot').forEach(e=>{if(e.getAttribute('aria-label')||e.getAttribute('aria-hidden')||e.tagName==='svg'&&(e.closest('.js-plotly-plot,button')||e.getBoundingClientRect().width<120))return;const c=e.closest('.card,.sub-viz,.panel'),h=c&&c.querySelector('h2,h3,h4,.sub-viz-title');e.setAttribute('role',e.tagName==='svg'?'img':'figure');e.setAttribute('aria-label','Chart: '+(h?h.textContent.replace(/\s+/g,' ').trim():document.title))})};
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest(S);if(!c||e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const t=c.textContent;c.click();setTimeout(()=>{fix();const n=[...document.querySelectorAll(S)].find(x=>x.textContent===t);const g=n&&n.offsetParent?n:document.querySelector('.tab-btn.active');if(g)g.focus()},30)});
+document.addEventListener('click',()=>setTimeout(fix,60));['observationPanel','t2InterpBox','prominentDecisionVal'].forEach(i=>{const e=document.getElementById(i);if(e)e.setAttribute('aria-live','polite')});setTimeout(fix,400)}
+</script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik.
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from Chris Stefancik.
 This page includes Plotly.js, which keeps its own license:
 
 The MIT License (MIT)
@@ -251,7 +251,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           </div>
         </div>
 
-        <div class="guide-section" id="guideSection">
+        <div style="margin-top:14px;padding:12px 14px;border:1px solid var(--border);border-left:4px solid #2563eb;background:#f0f9ff;border-radius:0 10px 10px 0"><div style="font-size:.78rem;font-weight:700;color:#2563eb;margin-bottom:4px;letter-spacing:.04em;text-transform:uppercase">Scenario</div><div style="font-size:.9rem;color:#1e3a8a;line-height:1.55">A school has 800 students, and their true average on a test is about 50 points. A researcher who cannot test everyone draws a sample and reports an interval for the average. Each line in the chart is <strong>one researcher with one sample from the same school</strong>. You know the true average. They do not.</div></div>
+<div class="guide-section" id="guideSection">
           <div class="guide-cols">
             <div class="guide-col">
               <h4>Purpose</h4>
@@ -421,7 +422,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 
           <div class="control-box">
             <span class="control-title">Actions</span>
-            <div class="small" style="margin-bottom:8px;">Draw a fresh set of intervals from the same population to focus on sampling variation, or generate a new population to change the underlying distribution. Cumulative coverage accumulates across draws and resets when you change the population, n, confidence level or method.</div>
+            <div class="small" style="margin-bottom:8px;">Draw a fresh set of intervals from the same population to focus on sampling variation, or generate a new population to change the underlying distribution. Cumulative coverage accumulates across draws and resets when you change the population, n, confidence level, or method.</div>
             <button id="reset" style="width:100%;margin:0 0 8px 0;">Draw new intervals</button>
             <button id="newPopulation" style="width:100%;margin:0;">New population</button>
           </div>
@@ -475,8 +476,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             <span class="control-title">Display options</span>
             <div class="small" style="margin-bottom:6px;">These change only how results are shown. They do not alter the interval procedure or the underlying sampling.</div>
             <div class="display-list">
-              <div class="display-row"><input autocomplete=off type="checkbox" id="showMissesOnly" /><span>Show misses only</span></div>
-              <div class="display-row"><input autocomplete=off type="checkbox" id="sortByMean" /><span>Sort intervals by sample mean</span></div>
+              <div class="display-row"><input autocomplete=off type="checkbox" id="showMissesOnly" aria-label="Show misses only" /><span>Show misses only</span></div>
+              <div class="display-row"><input autocomplete=off type="checkbox" id="sortByMean" aria-label="Sort intervals by sample mean" /><span>Sort intervals by sample mean</span></div>
             </div>
           </div>
 
@@ -494,7 +495,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       <!-- Summary -->
       <div class="card">
         <div class="panel-header"><h3>Numerical Summary</h3></div>
-        <div class="small" style="margin-bottom:8px;">Key diagnostics for the current batch and the cumulative record. Cumulative coverage resets when the population, n, confidence level or method changes.</div>
+        <div class="small" style="margin-bottom:8px;">Key diagnostics for the current batch and the cumulative record. Cumulative coverage resets when the population, n, confidence level, or method changes.</div>
         <div class="metric-grid">
           <div class="metric"><div class="metric-label">Nominal level</div><div id="nominalVal" class="metric-value mono">95.0%</div></div>
           <div class="metric"><div class="metric-label">Observed coverage (this draw)</div><div id="coverageVal" class="metric-value mono">--</div></div>
@@ -709,7 +710,7 @@ function drawPop() {
        marker:{color:"rgba(107,114,128,0.72)",line:{color:"rgba(75,85,99,0.95)",width:0.7}},
        opacity:0.95, hovertemplate:"Value=%{x:.2f}<br>Frequency=%{y}<extra></extra>" }],
     { margin:{t:10,r:20,b:50,l:50},
-      xaxis:{title:"Value",range:[minX-2,maxX+2]},
+      xaxis:{title:"Test score",range:[minX-2,maxX+2]},
       yaxis:{title:"Frequency"},
       showlegend:false, bargap:0,
       plot_bgcolor:"#fcfcfd", paper_bgcolor:"#ffffff",
@@ -769,7 +770,7 @@ function drawCI() {
        marker:{ color:colors, size:sizes, line:{width:0} },
        hovertemplate:"Mean=%{x:.3f}<extra></extra>" }],
     { margin:{t:10,r:20,b:50,l:30},
-      xaxis:{ title:"Confidence interval for the mean", range:fixedCiRange, side:"bottom" },
+      xaxis:{ title:"Confidence interval for the average score", range:fixedCiRange, side:"bottom" },
       yaxis:{ title:"", range:[0,data.length+1], showticklabels:false, ticks:"" },
       showlegend:false, shapes },
     {responsive:true});
@@ -936,5 +937,12 @@ try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssi
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
+<style>.sc-card:focus-visible,.chip:focus-visible{outline:3px solid #2563eb;outline-offset:2px}</style>
+<script>
+{const S='.sc-card,span.chip',fix=()=>{document.querySelectorAll(S).forEach(e=>{e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-pressed',e.classList.contains('active'))});
+ document.querySelectorAll('svg,.js-plotly-plot').forEach(e=>{if(e.getAttribute('aria-label')||e.getAttribute('aria-hidden')||e.tagName==='svg'&&(e.closest('.js-plotly-plot,button')||e.getBoundingClientRect().width<120))return;const c=e.closest('.card,.sub-viz,.panel'),h=c&&c.querySelector('h2,h3,h4,.sub-viz-title');e.setAttribute('role',e.tagName==='svg'?'img':'figure');e.setAttribute('aria-label','Chart: '+(h?h.textContent.replace(/\s+/g,' ').trim():document.title))})};
+document.addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest(S);if(!c||e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const t=c.textContent;c.click();setTimeout(()=>{fix();const n=[...document.querySelectorAll(S)].find(x=>x.textContent===t);const g=n&&n.offsetParent?n:document.querySelector('.tab-btn.active');if(g)g.focus()},30)});
+document.addEventListener('click',()=>setTimeout(fix,60));['observationPanel','t2InterpBox','prominentDecisionVal'].forEach(i=>{const e=document.getElementById(i);if(e)e.setAttribute('aria-live','polite')});setTimeout(fix,400)}
+</script>
 </body>
 </html>
