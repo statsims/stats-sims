@@ -3,6 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Graph Builder</title>
 <style>
@@ -257,6 +258,8 @@ input[type=color]{width:38px;height:32px;padding:2px;border:1px solid var(--bord
 @media(max-width:900px){.stick{position:static}.pick{grid-template-columns:1fr 1fr}.pick .swap{padding:0;align-items:center}.pick .control-box:nth-child(3){grid-column:1}.work{gap:0}}
 @media(max-width:900px){.pick{grid-template-columns:minmax(0,1fr) auto}.pick .control-box:nth-child(1),.pick .control-box:nth-child(3),.pick .control-box:nth-child(4){grid-column:1}.pick .swap{grid-column:2;grid-row:1/3}}
 @media(max-width:900px){.two-panel.work>div:not(.card){display:block}}
+.priv{margin-top:8px;padding:9px 12px;border:1px solid var(--border);border-left:4px solid var(--blue);border-radius:8px;background:var(--soft);font-size:.82rem;line-height:1.5}
+.priv details{margin-top:3px}.priv summary{cursor:pointer;color:#1d4ed8;font-weight:700}.priv ul{margin:6px 0 2px;padding-left:18px}.priv li{margin-top:4px}
 </style>
 </head>
 <body>
@@ -279,6 +282,7 @@ input[type=color]{width:38px;height:32px;padding:2px;border:1px solid var(--bord
       <li><strong>Choose</strong> one, two or three columns and a graph.</li>
       <li><strong>Customize</strong> it, then save it as an image.</li></ul></div>
     <div class="guide-col"><h4>Things to Add</h4><ul>
+      <li>The count, mean and SD in any corner of the graph.</li>
       <li>A normal curve, a density curve, or lines at the mean and median.</li>
       <li>A trend line with its equation and 95% band.</li>
       <li>Reference lines and bands. Type a number, or something like <code>mean + 2*sd</code>.</li>
@@ -295,6 +299,15 @@ input[type=color]{width:38px;height:32px;padding:2px;border:1px solid var(--bord
     <div class="panel-header"><h3>1. Bring In Your Data</h3><span class="panel-badge" id="dBadge"></span></div>
     <label class="control-title" for="paste">Paste data here, with column names in the first row</label>
     <textarea autocomplete=off id="paste" spellcheck="false" wrap="off"></textarea>
+    <div class="priv"><strong>Your data stay on this device.</strong> This page does not upload, store or share them. Refreshing or closing the page clears them.
+      <details><summary>Before you use real data</summary><ul>
+        <li>Reading, counting and drawing all happen in this browser tab. The page is also set to block connections to other sites.</li>
+        <li>The website's host can record that you visited, as with any site. It does not receive what you paste.</li>
+        <li>Remove names, ID numbers and anything else you do not need. Follow your school's or employer's rules for private data.</li>
+        <li>A graph can reveal people too. Watch for very small groups, labels and lone points. An SVG file also holds the exact position of every point drawn.</li>
+        <li>This page cannot control browser extensions or who else uses this computer. Saved and copied graphs remain after you close it.</li>
+        <li>This is a learning tool with no warranty. Check important results in other software before you rely on them.</li>
+      </ul></details></div>
     <div class="step-row" style="margin-top:10px">
       <button class="btn-primary" id="useBtn">Use this data</button><button id="fileBtn">Open a CSV file</button><button id="clearBtn">Clear</button><input autocomplete=off type="file" id="file" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden>
     </div>
@@ -1034,10 +1047,15 @@ function wrap(s,z,b,w){const o=[];let l='';for(const q of String(s).split(/\s+/)
 const cut=(s,z,w)=>{s=String(s);if(mw(s,z)<=w)return s;while(s.length>1&&mw(s+'…',z)>w)s=s.slice(0,-1);return s.trimEnd()+'…'};
 const pnum=(s,ax)=>{s=String(s??'').trim();if(!s)return null;if(ax&&ax.date){const d=date(s,false);if(d!==null)return d;return null}return num(s,false)};
 let CLIP=0,INFO={};
+/* n, mean and SD in a corner. R: [name, values or a count] */
+function statBox(R,A,fs,T){if(!S.stat||!R||!R.length)return null;const z=fs*.92,nums=R.some(r=>Array.isArray(r[1])),H=[['n',S.stn||!nums],['Mean',S.stm&&nums],['SD',S.sts&&nums]].filter(h=>h[1]).map(h=>h[0]);if(!H.length)return null;const val=(a,h)=>Array.isArray(a)?h==='n'?n0(a.length):h==='Mean'?nf(mean(a)):a.length>1?nf(sd(a)):'n/a':h==='n'?n0(a):'',p=7,lh=z*1.4;let w,h,cells;
+ if(R.length===1){cells=H.map((q,i)=>[[0,i,q+' = '+val(R[0][1],q),0]]).flat();w=Math.max(...cells.map(c=>mw(c[2],z)))+2*p;h=H.length*lh+p*1.3}
+ else{const nm=R.map(r=>cut(r[0],z,(A.r-A.l)*.36)),cw=[Math.max(...nm.map(s=>mw(s,z))),...H.map(q=>Math.max(mw(q,z,1),...R.map(r=>mw(val(r[1],q),z)))+12)],ex=[0];cw.forEach((c,i)=>ex.push(ex[i]+c));cells=[...H.map((q,j)=>[ex[j+2],0,q,2]),...R.flatMap((r,i)=>[[0,i+1,nm[i],0],...H.map((q,j)=>[ex[j+2],i+1,val(r[1],q),1])])];w=ex[ex.length-1]+2*p;h=(R.length+1)*lh+p*1.3}
+ const x=S.stc[1]==='l'?A.l+7:A.r-w-7,y=S.stc[0]==='t'?A.t+5:A.b-h-7;return{x,y,w,h,s:re(x,y,x+w,y+h,'#ffffff',.9,'stroke="#d1d5db" stroke-width="1" rx="4" class="stat"')+cells.map(c=>tx(x+p+c[0],y+p*.4+lh*(c[1]+.8),c[2],z,`fill="${T.ink}"${c[3]?' text-anchor="end"':''}${c[3]===2?' font-weight="bold"':''}`)).join('')}}
 /* Builds the whole picture. p: x and y axes, draw(X,Y,box), legend items, values behind each axis. */
 function frame(p){
- const W=Math.max(300,Math.min(1100,$('chart').clientWidth||760)),fs=+S.fs,T=th(),H=Math.max(280,Math.min(900,Math.round(W*(W<520?Math.max(.8,+S.ratio):+S.ratio)))),pad=10,zt=fs*1.35,zs=fs*1.05,info=INFO={out:0,msg:[]};
- const xl=S.xl.trim()||p.x?.label||'',yl=S.yl.trim()||p.y?.label||'',tl=S.title.trim()?wrap(S.title.trim(),zt,1,W-24):[],sl=S.sub.trim()?wrap(S.sub.trim(),zs,0,W-24):[],cp=S.cap.trim()?wrap(S.cap.trim(),fs*.88,0,W-24):[];
+ const W=Math.max(300,Math.min(1100,$('chart').clientWidth||760)),fs=+S.fs,T=th();let H=Math.max(280,Math.min(900,Math.round(W*(W<520?Math.max(.8,+S.ratio):+S.ratio))));const pad=10,zt=fs*1.35,zs=fs*1.05,info=INFO={out:0,msg:[]};
+ const xT=S.xl.trim()||p.x?.label||'',yT_=S.yl.trim()||p.y?.label||'',xl=S.atit?xT:'',yl=S.atit?yT_:'',tl=S.title.trim()?wrap(S.title.trim(),zt,1,W-24):[],sl=S.sub.trim()?wrap(S.sub.trim(),zs,0,W-24):[],cp=S.cap.trim()?wrap(S.cap.trim(),fs*.88,0,W-24):[];
  let top=pad+tl.length*zt*1.25+(sl.length?sl.length*zs*1.3+2:0)+(tl.length||sl.length?6:4),bot=H-pad-(cp.length?cp.length*fs*1.15+4:0);
  /* user limits */
  for(const[k,ax]of[['x',p.x],['y',p.y]])if(ax&&ax.t==='num'){const a=pnum(S[k+'0'],ax),b=pnum(S[k+'1'],ax),o=[ax.lo,ax.hi];ax.user=false;if(a!==null&&!ax.zero)ax.lo=a;if(b!==null&&!(ax.zero&&b<=0))ax.hi=b;if(!(ax.hi>ax.lo)||ax.log&&!(ax.lo>0)){[ax.lo,ax.hi]=o;info.msg.push(`The ${k.toUpperCase()} axis limits do not work together, so I ignored them.`)}else ax.user=ax.lo!==o[0]||ax.hi!==o[1]}
@@ -1045,28 +1063,30 @@ function frame(p){
  const fnOK=p.fn!==false&&p.x?.t==='num'&&!p.x.date&&p.y?.t==='num'&&!p.y.date,FL=FNS.map(f=>({...f}));
  if(fnOK)for(const f of FL)if(f.on&&f.go)fsS.push({t:f.label.trim()||'y = '+f.src.trim().replace(/^\s*(y|f\(x\))\s*=\s*/i,''),c:f.col,k:'line',st:f.st});
  /* legend */
- const pos=S.leg==='auto'?(W<620?'top':'right'):S.leg,lz=fs*.95,items=pos==='none'?[]:fsS;let lw=0,Lg='';const lt=S.legt.trim()||p.legTitle||'';
+ let pos=S.leg==='auto'?(W<620?'top':'right'):S.leg;const lz=fs*.95,items=pos==='none'?[]:fsS;let lw=0,Lg='';const lt=S.legt.trim()||p.legTitle||'';
  const key=(i,x,y)=>i.k==='line'?li(x,y,x+20,y,i.c,2.5,i.st||'solid'):i.k==='pt'?pt(x+10,y,Math.min(6,+S.ps+1),i.c,.85,i.sh||0):re(x+3,y-6,x+17,y+6,i.c,i.op||.8);
  if(items.length&&pos==='right'){lw=Math.min(W*.32,Math.max(lt?mw(lt,lz,1):0,...items.map(i=>mw(i.t,lz)+28)))+16}
  const rowL=(y0)=>{let x=pad+2,y=y0+lz,s='';if(lt){const w=mw(lt,lz,1);s+=tx(x,y,lt,lz,`font-weight="bold" fill="${T.ink}"`);x+=w+12}for(const i of items){const t=cut(i.t,lz,W-60),w=mw(t,lz)+40;if(x+w>W-pad&&x>pad+2){x=pad+2;y+=lz*1.6}s+=key(i,x,y-lz*.35)+tx(x+25,y,t,lz);x+=w}return[s,y-y0+lz*.6]};
  if(items.length&&pos==='top'){const[s,h]=rowL(top);Lg=s;top+=h}
+ if(items.length&&pos==='row'&&(lt?mw(lt,8.5,1)+14:0)+sum(items.map(i=>mw(i.t,8.5)+39))>(W-2*pad)*1.25){pos='col';info.msg.push('There is not enough width for the legend in one row, so it has one name per line.')}
+ if(items.length&&(pos==='row'||pos==='col')){const h=pos==='row'?lz*1.9:(items.length+(lt?1:0))*lz*1.55+lz*.4;H+=h}
  if(items.length&&pos==='bottom'){const[,h]=rowL(0);bot-=h;Lg=rowL(bot+4)[0]}
  const right=W-pad-lw-(p.pie?0:4);
  let svg='',left=pad;
- if(p.pie){svg=p.draw({l:pad,r:right,t:top,b:bot,W,H})}
+ if(p.pie){const A={l:pad,r:right,t:top,b:bot,W,H},SB=statBox(p.box,A,fs,T);svg=p.draw(A)+(SB?SB.s:'')}
  else{
   const xh=xl?fs*1.5:0,yw=yl?fs*1.5:0;top+=fs*.5;
   let tilt=S.tilt,tb=fs*1.5,xt=null,lines=null;
   const yt=ax=>ax.t==='cat'?null:ax.log?lticks(ax.lo,ax.hi):ax.date?dticks(ax.lo,ax.hi,6):nticks(ax.lo,ax.hi,Math.max(3,Math.round((bot-top)/55)),pnum(S.ystep));
-  const yT=yt(p.y),yL=p.y.t==='cat'?p.y.cats.map(c=>cut(c,fs,W*.3)):yT.map(t=>t[1]);left=pad+yw+Math.max(...(p.y.hide?[0]:yL).map(s=>mw(s,fs)),0)+9;
+  const yT=yt(p.y),yL=p.y.t==='cat'?p.y.cats.map(c=>cut(c,fs,W*.3)):yT.map(t=>t[1]);left=pad+yw+Math.max(...(!S.tlab?[]:yL).map(s=>mw(s,fs)),0)+(S.tlab?9:6);
   const aw=right-left;
-  if(p.x.t==='cat'){const bw=aw/p.x.cats.length;lines=p.x.cats.map(c=>wrap(c,fs,0,bw-6));const fit=lines.every(l=>l.length<=3&&l.every(q=>mw(q,fs)<=bw-4));if(!tilt&&!fit)tilt=true;if(tilt){lines=p.x.cats.map(c=>[cut(c,fs,130)]);tb=Math.max(...lines.map(l=>mw(l[0],fs)))*.6+fs*1.4}else tb=hi_(lines.map(l=>l.length))*fs*1.2+fs*.4}
+  if(p.x.t==='cat'){const bw=aw/p.x.cats.length;lines=p.x.cats.map(c=>wrap(c,fs,0,bw-6));const fit=lines.every(l=>l.length<=3&&l.every(q=>mw(q,fs)<=bw-4));if(!tilt&&!fit)tilt=true;if(tilt){lines=p.x.cats.map((c,i)=>[cut(c,fs,Math.min(130,(left+bw*(i+.5)-2)/.82))]);tb=Math.max(...lines.map(l=>mw(l[0],fs)))*.6+fs*1.4}else tb=hi_(lines.map(l=>l.length))*fs*1.2+fs*.4}
   else{const many=Math.max(2,Math.floor(aw/(p.x.date?80:62)));xt=p.x.log?lticks(p.x.lo,p.x.hi):p.x.date?dticks(p.x.lo,p.x.hi,many):nticks(p.x.lo,p.x.hi,many,pnum(S.xstep));const mxw=Math.max(...xt.map(t=>mw(t[1],fs)),0);if(tilt)tb=mxw*.6+fs*1.4;else{let k=1;while(xt.length/k*(mxw+8)>aw+mxw)k++;if(k>1)xt=xt.filter((_,i)=>i%k===0)}}
-  const b=bot-xh-tb,X=scale(p.x,left,right),Y=p.y.t==='cat'&&!p.up?scale(p.y,top,b):scale(p.y,b,top),B={l:left,r:right,t:top,b};
+  if(!S.tlab)tb=6;const b=bot-xh-tb,X=scale(p.x,left,right),Y=p.y.t==='cat'&&!p.up?scale(p.y,top,b):scale(p.y,b,top),B={l:left,r:right,t:top,b};
   /* grid */
-  const gm=S.grid==='auto'?(T.grid?(p.y.t==='cat'?'x':p.xgrid?'both':'y'):'none'):S.grid;let g='';
+  const gm=!S.gridon?'none':S.grid==='auto'?(p.y.t==='cat'?'x':p.xgrid?'both':'y'):S.grid;let g='';
   if((gm==='y'||gm==='both')&&yT&&!p.y.hide)g+=yT.map(t=>li(left,Y(t[0]),right,Y(t[0]),'#e5e7eb')).join('');if((gm==='x'||gm==='both')&&xt)g+=xt.map(t=>li(X(t[0]),top,X(t[0]),b,'#e5e7eb')).join('');
-  const put=[],slot=(x0,x1)=>{let r=0;while(r<8&&put.some(q=>q[2]===r&&q[0]<x1+4&&q[1]>x0-4))r++;put.push([x0,x1,r]);return top+fs*(1+1.25*r)};const id='clip'+(++CLIP);let body=p.draw(X,Y,B),over='',lab='',under='';
+  const put=[],slot=(x0,x1)=>{let r=0;while(r<8&&put.some(q=>q[2]===r&&q[0]<x1+4&&q[1]>x0-4))r++;put.push([x0,x1,r]);return top+fs*(1+1.25*r)};const SB=statBox(p.box,{l:left,r:right,t:top,b},fs,T);if(SB&&S.stc[0]==='t')for(let r=0;top+fs*1.25*r<SB.y+SB.h;r++)put.push([SB.x,SB.x+SB.w,r]);const id='clip'+(++CLIP);let body=p.draw(X,Y,B),over='',lab='',under='';
   /* functions */
   if(fnOK){const vx=p.x.vals||[],s=vx.length?asc(vx):null,env={rad:S.deg?Math.PI/180:1,...K,mean:s?mean(vx):NaN,sd:s?sd(vx):NaN,median:s?quant(s,.5):NaN,min:s?s[0]:NaN,max:s?s[s.length-1]:NaN,n:vx.length};
    FL.forEach((f,i)=>{if(!f.on||!f.go)return;const lo=pnum(f.lo)??p.x.lo,hi=pnum(f.hi)??p.x.hi,a=Math.max(lo,p.x.lo),z=Math.min(hi,p.x.hi);if(!(z>a)){FNS[i].note='Its x range is outside this graph.';return}const x0=X(a),x1=X(z),n=Math.max(2,Math.ceil((x1-x0)/1.2)),segs=[[]];let inr=0,ok=0;const h=b-top,cl=y=>Math.max(-9999,Math.min(9999,y));let pv=null;
@@ -1083,19 +1103,23 @@ function frame(p){
    if(r.k==='xb'||r.k==='yb'){const u=ev(r.v2,ax,nm);if(u===null)return;const a=Math.max(ax.lo,Math.min(v,u)),z=Math.min(ax.hi,Math.max(v,u));if(!(z>a))return off(nm);under+=vert?re(P(a),top,P(z),b,r.col,.14):re(left,P(a),right,P(z),r.col,.14);if(r.label){const bw=mw(r.label,fs*.95,1),bx=(P(a)+P(z))/2;lab+=vert?tx(bx,slot(bx-bw/2,bx+bw/2),r.label,fs*.95,`text-anchor="middle" font-weight="bold" fill="${r.col}" paint-order="stroke" stroke="#fff" stroke-width="3"`):tx(right-4,P(z)+fs,r.label,fs*.95,`text-anchor="end" font-weight="bold" fill="${r.col}" paint-order="stroke" stroke="#fff" stroke-width="3"`)}return}
    if(!inA(v,ax)||ax.log&&v<=0)return off(nm);const q=P(v);over+=vert?li(q,top,q,b,r.col,+S.lw,r.st):li(left,q,right,q,r.col,+S.lw,r.st);
    if(r.label){const o=`font-weight="bold" fill="${r.col}" paint-order="stroke" stroke="#fff" stroke-width="3"`;if(vert){const w=mw(r.label,fs*.95,1),e=q+5+w>right;lab+=tx(e?q-5:q+5,slot(e?q-5-w:q+5,e?q-5:q+5+w),r.label,fs*.95,o+(e?' text-anchor="end"':''))}else lab+=tx(right-4,q-5<top+fs?q+fs+2:q-5,r.label,fs*.95,o+' text-anchor="end"')}});
-  svg+=(S.bgp?'':'')+g+`<clipPath id="${id}"><rect x="${f1(left)}" y="${f1(top)}" width="${f1(aw)}" height="${f1(b-top)}"/></clipPath><g clip-path="url(#${id})">${under}${body}${over}</g>${p.top?p.top(X,Y,B):''}${lab}`;
+  svg+=(S.bgp?'':'')+g+`<clipPath id="${id}"><rect x="${f1(left)}" y="${f1(top)}" width="${f1(aw)}" height="${f1(b-top)}"/></clipPath><g clip-path="url(#${id})">${under}${body}${over}</g>${p.top?p.top(X,Y,SB&&S.stc==='tl'?{...B,t:SB.y+SB.h+2}:B):''}${lab}${SB?SB.s:''}`;
   /* axes */
-  svg+=li(left,b,right,b,T.ax,1.2);if(!T.grid||T.frame||p.y.t==='cat')svg+=li(left,top,left,b,T.ax,1.2);if(T.frame)svg+=li(left,top,right,top,T.ax,1.2)+li(right,top,right,b,T.ax,1.2);
-  if(yT){if(!p.y.hide)svg+=yT.map(t=>tx(left-7,Y(t[0])+fs*.35,t[1],fs,'text-anchor="end"')+(T.grid?'':li(left-4,Y(t[0]),left,Y(t[0]),T.ax,1.2))).join('')}else svg+=yL.map((s,i)=>tx(left-7,Y(i)+fs*.35,s,fs,'text-anchor="end"')).join('');
-  const tick=(x,l)=>tilt?`<text transform="translate(${f1(x+fs*.3)} ${f1(b+fs*1.1)}) rotate(-35)" text-anchor="end" font-size="${fs}" fill="${G_}">${esc(l[0])}</text>`:l.map((q,i)=>tx(x,b+fs*(1.25+1.2*i),q,fs,'text-anchor="middle"')).join('');
-  svg+=xt?xt.map(t=>(T.grid?'':li(X(t[0]),b,X(t[0]),b+4,T.ax,1.2))+tick(X(t[0]),[t[1]])).join(''):lines.map((l,i)=>tick(X(i),l)).join('');
+  if(S.axl)svg+=li(left,b,right,b,T.ax,1.2)+li(left,top,left,b,T.ax,1.2);if(T.frame&&S.axl)svg+=li(left,top,right,top,T.ax,1.2)+li(right,top,right,b,T.ax,1.2);
+  if(yT){if(!p.y.hide)svg+=yT.map(t=>(S.tlab?tx(left-7,Y(t[0])+fs*.35,t[1],fs,'text-anchor="end"'):'')+(S.ticks?li(left-4,Y(t[0]),left,Y(t[0]),T.ax,1.2):'')).join('')}else if(S.tlab)svg+=yL.map((s,i)=>tx(left-7,Y(i)+fs*.35,s,fs,'text-anchor="end"')).join('');
+  const tick=(x,l)=>!S.tlab?'':tilt?`<text transform="translate(${f1(x+fs*.3)} ${f1(b+fs*1.1)}) rotate(-35)" text-anchor="end" font-size="${fs}" fill="${G_}">${esc(l[0])}</text>`:l.map((q,i)=>tx(x,b+fs*(1.25+1.2*i),q,fs,'text-anchor="middle"')).join('');
+  svg+=xt?xt.map(t=>(S.ticks?li(X(t[0]),b,X(t[0]),b+4,T.ax,1.2):'')+tick(X(t[0]),[t[1]])).join(''):lines.map((l,i)=>tick(X(i),l)).join('');
   if(xl)svg+=tx((left+right)/2,b+tb+fs*1.05,cut(xl,fs*1.05,aw+left),fs*1.05,`text-anchor="middle" font-weight="bold" fill="${T.ink}"`);
   if(yl)svg+=`<text transform="translate(${f1(pad+fs*.85)} ${f1((top+b)/2)}) rotate(-90)" text-anchor="middle" font-size="${fs*1.05}" font-weight="bold" fill="${T.ink}">${esc(cut(yl,fs*1.05,b-top+20))}</text>`;
  }
+ if(items.length&&(pos==='row'||pos==='col')){const y0=bot+(p.pie?4:xl||S.tlab?6:2),mid=p.pie?W/2:(left+right)/2,av=W-2*pad;
+  if(pos==='row'){let z=lz;const need=()=>(lt?mw(lt,z,1)+14:0)+sum(items.map(i=>mw(i.t,z)+25+14))-14;while(need()>av&&z>8.5)z-=.5;let nm=items.map(i=>i.t),lt2=lt;if(need()>av){const room=(av-(lt?Math.min(mw(lt,z,1),av*.2)+14:0))/items.length-39;lt2=lt&&cut(lt,z,av*.2);nm=nm.map(s=>cut(s,z,Math.max(10,room)));info.msg.push('Some legend names were shortened to stay in one row. Try one per line, or a smaller text size.')}
+   const w=(lt2?mw(lt2,z,1)+14:0)+sum(nm.map(s=>mw(s,z)+39))-14;let x=Math.max(pad,Math.min(W-pad-w,mid-w/2));const y=y0+lz;if(lt2){Lg+=tx(x,y,lt2,z,`font-weight="bold" fill="${T.ink}"`);x+=mw(lt2,z,1)+14}items.forEach((i,j)=>{Lg+=key(i,x,y-z*.35)+tx(x+25,y,nm[j],z);x+=mw(nm[j],z)+39})}
+  else{const w=Math.min(av,Math.max(lt?mw(lt,lz,1):0,...items.map(i=>mw(i.t,lz)+25))),x=Math.max(pad,mid-w/2);let y=y0+lz;if(lt){Lg+=tx(x,y,cut(lt,lz,av),lz,`font-weight="bold" fill="${T.ink}"`);y+=lz*1.55}items.forEach(i=>{Lg+=key(i,x,y-lz*.35)+tx(x+25,y,cut(i.t,lz,av-25),lz);y+=lz*1.55})}}
  let y=pad;for(const l of tl){y+=zt;svg+=tx(pad+2,y,l,zt,`font-weight="bold" fill="${T.ink}"`);y+=zt*.25}for(const l of sl){y+=zs;svg+=tx(pad+2,y,l,zs);y+=zs*.3}
  cp.forEach((l,i)=>svg+=tx(pad+2,H-pad-(cp.length-1-i)*fs*1.15,l,fs*.88));
  if(pos==='right'&&items.length){let x=right+16,q=top+lz;if(lt){Lg+=tx(x,q,cut(lt,lz,lw-16),lz,`font-weight="bold" fill="${T.ink}"`);q+=lz*1.6}const mxI=Math.floor((bot-q)/(lz*1.6))+1;items.slice(0,mxI).forEach(i=>{Lg+=key(i,x,q-lz*.35)+tx(x+25,q,cut(i.t,lz,lw-42),lz);q+=lz*1.6})}
- return{W,H,svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Arial,Helvetica,sans-serif" role="img" aria-label="${esc((S.title.trim()||p.aria||'Graph')+(xl?'. X: '+xl:'')+(yl?'. Y: '+yl:''))}">${S.clear?'':`<rect width="${W}" height="${H}" fill="#ffffff"/>`}${svg}${Lg}</svg>`}}
+ return{W,H,svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Arial,Helvetica,sans-serif" role="img" aria-label="${esc((S.title.trim()||p.aria||'Graph')+(xT?'. X: '+xT:'')+(yT_?'. Y: '+yT_:''))}">${S.clear?'':`<rect width="${W}" height="${H}" fill="#ffffff"/>`}${svg}${Lg}</svg>`}}
 /* ---------- the graphs ---------- */
 const lbl=(c,k)=>c.lab[k]??k,isC=c=>c&&(c.kind==='nom'||c.kind==='ord');
 const vis=c=>c.cats.filter(k=>!c.off.has(k)),MAXC=40,MAXG=12;
@@ -1151,7 +1175,7 @@ const hx=(c,t)=>{const q=i=>parseInt(c.slice(i,i+2),16);return'#'+[1,3,5].map(i=
 const DRAW={
  blank(){const ax=(k,d)=>{const a=pnum(S[k+'0']),b=pnum(S[k+'1']);return a!==null&&b!==null&&b>a?[a,b]:a!==null&&!(d[1]>a)?[a,a+10]:[a??d[0],b??d[1]]};const[x0,x1]=ax('x',[-10,10]),ys=[];FNS.forEach(f=>{if(!f.on||!f.go)return;const e={rad:S.deg?Math.PI/180:1,...K,mean:NaN,sd:NaN,median:NaN,min:NaN,max:NaN,n:NaN},a=pnum(f.lo)??x0,b=pnum(f.hi)??x1;for(let i=0;i<=300;i++){e.x=a+(b-a)*i/300;const v=f.go(e);if(isFinite(v))ys.push(v)}});
   let lo=-10,hi=10;if(ys.length){const s=asc(ys);lo=quant(s,.03);hi=quant(s,.97);if(s[s.length-1]-s[0]<4*(hi-lo)){lo=s[0];hi=s[s.length-1]}if(!(hi>lo)){lo-=1;hi+=1}const p=(hi-lo)*.08;lo-=p;hi+=p}
-  return{p:{x:{t:'num',lo:x0,hi:x1,label:'x'},y:{t:'num',lo,hi,label:'y'},xgrid:1,draw:(X,Y,B)=>(x0<0&&x1>0?li(X(0),B.t,X(0),B.b,'#6b7280',1.2):'')+li(B.l,Y(0),B.r,Y(0),'#6b7280',1.2)},nums:FNS.some(f=>f.on&&f.go)?'':'<p class="hint" style="margin:8px 0 0">Add a function to see something here.</p>',n:0,warn:[]}},
+  return{p:{x:{t:'num',lo:x0,hi:x1,label:'x'},y:{t:'num',lo,hi,label:'y'},xgrid:1,draw:(X,Y,B)=>!S.axl?'':(x0<0&&x1>0?li(X(0),B.t,X(0),B.b,'#6b7280',1.2):'')+li(B.l,Y(0),B.r,Y(0),'#6b7280',1.2)},nums:FNS.some(f=>f.on&&f.go)?'':'<p class="hint" style="margin:8px 0 0">Add a function to see something here.</p>',n:0,warn:[]}},
  hist(c){const g=c.g||c.cat||null,date=c.v.kind==='date',R=rows([c.v,g].filter(Boolean)),all=R.I.map(i=>gv(c.v,i));if(!all.length)return null;const Q=groups(g,R.I),B=binsOf(all,c,date),E=B.lo+B.w*B.n,stack=g&&S.hstack==='stack',tot=all.length;
   const cnt=Q.map(q=>{const a=Array(B.n).fill(0);q.I.forEach(i=>a[bi(gv(c.v,i),B)]++);return a}),k=q=>{const n=stack?tot:q.I.length;return S.hy==='count'?1:S.hy==='pct'?100/n:date?1/n/(B.w/864e5):1/n/B.w},H=cnt.map((a,j)=>a.map(v=>v*k(Q[j]))),mode=S.hy;
   const curves=[];let mx=stack?hi_(H[0].map((_,b)=>sum(H.map(h=>h[b])))):hi_(H.flat());const src=stack||!g?[{a:all,c:g?'#1f2937':'#dc2626',t:'',f:mode==='count'?tot*B.w:mode==='pct'?100*B.w:1}]:Q.map(q=>({a:q.I.map(i=>gv(c.v,i)),c:q.c,t:q.t,f:mode==='count'?q.I.length*B.w:mode==='pct'?100*B.w:1}));
@@ -1223,6 +1247,8 @@ const DRAW={
   const M=Array.from({length:nx},()=>Array(ny).fill(0));R.I.forEach(i=>{const a=fx(i),b=fy(i);if(a>=0&&b>=0)M[a][b]++});const mx=hi_(M.flat()),col=v=>hx(one(),.08+.92*Math.sqrt(v/mx)),F=nn?fits(c,groups(null,R.I),R.I,[],xa):null,stp=[1,Math.round(mx/3),mx].filter((v,i,a)=>v>0&&a.indexOf(v)===i);
   return{p:{x:xa,y:ya,legend:[...stp.map(v=>({t:n0(v),c:col(v),k:'box',op:1})),...(F?F.L:[])],legTitle:'Rows',up:!nn,draw:(X,Y)=>{let s='';M.forEach((r,i)=>r.forEach((v,j)=>{if(!v&&nn)return;const[a,b,d,e]=tl(X,Y,i,j);s+=re(a,b,d,e,v?col(v):'#f3f4f6',1);if(S.vlab&&!nn&&Math.abs(d-a)>18)s+=tx((a+d)/2,(b+e)/2+4,n0(v),+S.fs,`text-anchor="middle" fill="${v/mx>.3?'#ffffff':'#1f2937'}"`)}));return s+(F?F.band(X,Y)+F.line(X,Y):'')},top:F?F.eq:null},nums:nn?F.nums+sumT([[c.x.n,xa.vals],[c.y.n,ya.vals]]):DRAW.bar({...c,cat:c.x,g2:c.y,g:null}).nums,n:R.I.length,left:R,warn:[]}}
 };
+/* what the corner box describes, using exactly the rows drawn */
+function boxRows(c,t,o){if(t==='blank'||!o.left)return null;const I=o.left.I,cat=c.m==='1c'||c.m==='cc',date=c.v&&c.v.kind==='date';if(cat||c.m==='1d')return[['',I.length]];if(t==='resid')return[['Residuals',o.p.y.vals]];const vs=c.v?[c.v]:t==='line'?[c.y]:[c.x,c.y].filter(v=>v.kind==='num'),g=c.g||c.cat,G=S.stf==='grp'&&g?vis(g).map(k=>[lbl(g,k),I.filter(i=>g.raw[i]===k)]).filter(q=>q[1].length).slice(0,8):[['',I]];return G.flatMap(([t,J])=>vs.map(v=>[[t,vs.length>1?v.n:''].filter(Boolean).join(', ')||v.n,J.map(i=>v.num[i])]))}
 /* mean and median lines on one-variable graphs */
 function mlines(c,Q,date,L){if(S.meanl)L.push({t:'Mean',c:c.g||c.cat?'#6b7280':'#dc2626',k:'line'});if(S.medl)L.push({t:'Median',c:c.g||c.cat?'#6b7280':'#1f2937',k:'line',st:'dash'});const g=c.g||c.cat;return(X,A)=>Q.map(q=>{const a=q.I.map(i=>gv(c.v,i));return(S.meanl?li(X(mean(a)),A.t,X(mean(a)),A.b,g?q.c:'#dc2626',+S.lw+.4):'')+(S.medl?li(X(quant(asc(a),.5)),A.t,X(quant(asc(a),.5)),A.b,g?q.c:'#1f2937',+S.lw,'dash'):'')}).join('')}
 const eqs=(f,x='x')=>'y = '+f.b.map((v,i)=>[v,i]).filter(q=>isFinite(q[0])).map(([v,i],k)=>(k?(v<0?' − ':' + '):v<0?'−':'')+nf(Math.abs(v))+(i?x+(i===2?'²':i===3?'³':''):'')).join('');
@@ -1278,7 +1304,11 @@ const CT={
   ['donut','Cut out the middle','chk',false,0,is('pie')],
   ['fillc','Fill under the curve','chk',true,0,is('dens')],
   ['smooth','Smoothing','rng',1,[.3,3,.1,v=>'× '+(+v).toFixed(1)],(t)=>t==='dens'||t==='vio'||t==='hist'&&S.densl,1]]],
- add:['Curves and Reference Lines',[
+ add:['Statistics, Curves and Reference Lines',[
+  ['stat',(t)=>C.m==='1c'||C.m==='cc'||C.m==='1d'?'Show the count (n) on the graph':'Show n, mean and SD on the graph','chk',false,0,(t)=>t!=='blank',1],
+  ['stc','Corner','sel','tr',{tr:'Top right',tl:'Top left',br:'Bottom right',bl:'Bottom left'},(t)=>t!=='blank'&&S.stat],
+  ['stf','Work them out for','sel','all',{all:'All rows together',grp:'Each group'},(t,c)=>t!=='blank'&&t!=='resid'&&S.stat&&['1n','cn','nn','dn'].includes(c.m)&&!!(c.g||c.cat)],
+  ...[['stn','Count (n)'],['stm','Mean'],['sts','Standard deviation (SD)']].map(q=>[...q,'chk',true,0,(t,c)=>t!=='blank'&&S.stat&&['1n','cn','nn','dn'].includes(c.m)]),
   ['norm','Normal curve','chk',false,0,is(...num1)],
   ['densl','Density curve','chk',false,0,(t,c)=>t==='hist'&&c.v.kind!=='date'],
   ['meanl',(t)=>t==='scat'?'Lines at both averages':'Line at the mean','chk',false,0,is(...num1,'scat')],
@@ -1290,17 +1320,18 @@ const CT={
  fn:['Functions',[]],
  lab:['Titles and Labels',[
   ['title','Title','txt','','None',()=>1,1],['sub','Subtitle','txt','','None',()=>1,1],['xl','X axis label','txt','','Column name',t=>t!=='pie'],['yl','Y axis label','txt','','Automatic',t=>t!=='pie'],['legt','Legend title','txt','','Column name',()=>1],['cap','Note at the bottom','txt','','None',()=>1]]],
- ax:['Axes',[
+ ax:['Axes and Grid',[
+  ['axl','Axis lines','chk',true,0,t=>t!=='pie'],['ticks','Tick marks','chk',true,0,t=>t!=='pie'&&(PIC?.x?.t==='num'||PIC?.y?.t==='num')],['tlab','Numbers and names along the axes','chk',true,0,t=>t!=='pie'],['atit','Axis labels','chk',true,0,t=>t!=='pie'],['gridon','Grid lines','chk',true,0,t=>t!=='pie'],
   ['x0','X from','txt','','Automatic',()=>PIC?.x?.t==='num'],['x1','X to','txt','','Automatic',()=>PIC?.x?.t==='num'],['y0','Y from','txt','','Automatic',()=>PIC?.y?.t==='num'],['y1','Y to','txt','','Automatic',()=>PIC?.y?.t==='num'],
   ['xstep','X marks every','txt','','Automatic',()=>PIC?.x?.t==='num'&&!PIC.x.date],['ystep','Y marks every','txt','','Automatic',()=>PIC?.y?.t==='num'&&!PIC.y.date],
   ['xlog','Log scale on X','chk',false,0,(t,c)=>is('scat','line')(t)&&PIC?.x?.t==='num'&&!PIC.x.date||catT.includes(t)&&t!=='barm'&&PIC?.x?.t==='num'],['ylog','Log scale on Y','chk',false,0,(t)=>(is('scat','line')(t)||catT.includes(t)&&t!=='barm')&&PIC?.y?.t==='num'],
-  ['grid','Grid lines','sel','auto',{auto:'Automatic',both:'Both ways',y:'Across only',x:'Up and down only',none:'None'},t=>t!=='pie'],['tilt','Tilt the X labels','chk',false,0,t=>t!=='pie']]],
+  ['grid','Grid direction','sel','auto',{auto:'Automatic',both:'Both ways',y:'Across only',x:'Up and down only'},t=>t!=='pie'&&S.gridon],['tilt','Tilt the X labels','chk',false,0,t=>t!=='pie']]],
  sty:['Colors and Style',[
   ['theme','Style','sel','clean',{clean:'Clean',classic:'Classic frame',journal:'Journal, black and white'},()=>1],['pal','Color set','sel','auto',{auto:'From the style',site:'Bright',safe:'Colorblind friendly',soft:'Soft',gray:'Grays'},()=>1],
   ['col','Main color','colr','',0,(t,c)=>t!=='blank'&&t!=='pie'&&(!grpFor(t,c)&&!S.each||t==='heat')],
   ['op','Color strength','rng',.75,[.1,1,.05,v=>Math.round(v*100)+'%'],t=>t!=='blank'],['ps','Point size','rng',4,[1,12,.5,v=>v],is('scat','strip','line','means','box','vio','barm','qq','resid')],['lw','Line thickness','rng',2,[.5,6,.5,v=>v],()=>1],
   ['shapes','A shape for each color','chk',false,0,(t,c)=>grpFor(t,c)&&is('scat','strip','means','line','dot','qq','resid','box')(t)],['outl','Outline the bars','chk',false,0,is('hist','bar','barm')],
-  ['fs','Text size','rng',13,[9,22,1,v=>v],()=>1],['ratio','Shape','sel','.6',{'.42':'Wide','.6':'Standard','.75':'Tall (4:3)','1':'Square'},()=>1],['leg','Legend','sel','auto',{auto:'Automatic',right:'Right',top:'Top',bottom:'Bottom',none:'Hidden'},()=>1],['clear','See-through background','chk',false,0,()=>1]]],
+  ['fs','Text size','rng',13,[9,22,1,v=>v],()=>1],['ratio','Shape','sel','.6',{'.42':'Wide','.6':'Standard','.75':'Tall (4:3)','1':'Square'},()=>1],['leg','Legend','sel','auto',{auto:'Automatic',right:'Right',top:'Top',row:'Under the X axis, in one row',col:'Under the X axis, one per line',bottom:'Under the X axis, wrapped',none:'Hidden'},()=>1],['clear','See-through background','chk',false,0,()=>1]]],
  cat:['Categories',[['sort','Order','sel','cat',{cat:'As listed below',hi:'Largest first',lo:'Smallest first'},(t,c)=>is('bar','pie')(t)||catT.includes(t)&&!!c.cat,1]]]};
 function grpFor(t,c){return t==='bar'?!!(c.g2||c.g):catT.includes(t)?!!c.g:!!(c.g||c.cat&&num1.concat('qq').includes(t))}
 const ALL=Object.values(CT).flatMap(s=>s[1]);ALL.forEach(q=>S[q[0]]=q[3]);
@@ -1315,9 +1346,11 @@ function draw(){C=ctx();C.g2=C.m==='cc'?C.y:null;const t=tyOf(TYPE),w=[];let o=n
  try{o=C.m==='none'&&TYPE!=='blank'?null:DRAW[TYPE](C)}catch(e){console.error(e);w.push('This combination could not be drawn. Try another graph or reset the settings.')}
  $('gName').textContent=t.n;$('tip').innerHTML='<strong>What to look for:</strong> '+t.tip;OUT=o;
  if(!o){PIC=null;$('chart').innerHTML='<div style="padding:48px 16px;text-align:center;color:var(--muted)">'+(D.length?C.m==='none'?'Choose a column to see a graph.':'There are not enough complete rows for this graph.':'Bring in some data, or choose Functions only.')+'</div>';$('gBadge').textContent='';$('nums').innerHTML=''}
- else{PIC=o.p;o.p.aria=t.n;let F;try{F=frame(o.p)}catch(e){console.error(e);F={W:600,H:200,svg:'<p class="hint" style="padding:40px">This combination could not be drawn. Try another graph or reset the settings.</p>'}}OUT.F=F;$('chart').innerHTML=F.svg;$('gBadge').textContent=TYPE==='blank'?'no data':n0(o.n)+(o.n===1?' row':' rows');$('nums').innerHTML=$('numsT').checked?(typeof o.nums==='string'?o.nums:''):'';
+ else{PIC=o.p;o.p.aria=t.n;o.p.box=boxRows(C,TYPE,o);let F;try{F=frame(o.p)}catch(e){console.error(e);F={W:600,H:200,svg:'<p class="hint" style="padding:40px">This combination could not be drawn. Try another graph or reset the settings.</p>'}}OUT.F=F;$('chart').innerHTML=F.svg;$('gBadge').textContent=TYPE==='blank'?'no data':n0(o.n)+(o.n===1?' row':' rows');$('nums').innerHTML=$('numsT').checked?(typeof o.nums==='string'?o.nums:''):'';
   if(o.left&&o.left.miss)w.push(`${n0(o.left.miss)} ${o.left.miss===1?'row was':'rows were'} left out because a value is missing.`);if(o.left&&o.left.off)w.push(`${n0(o.left.off)} ${o.left.off===1?'row belongs':'rows belong'} to categories you have hidden.`);w.push(...(o.warn||[]),...INFO.msg);
   for(const k of['x','y']){const a=o.p[k];if(a?.user&&a.vals&&!(k==='y'&&catT.includes('')))if(a.vals.length){let n=0;for(const v of a.vals)if(v<a.lo||v>a.hi)n++;if(n)w.push(`Your ${k.toUpperCase()} axis limits hide ${n0(n)} ${n===1?'row':'rows'}.`)}}
+  const lim=o.left?.I?(S.rug&&is('hist','dens','scat')(TYPE)&&o.left.I.length>3000?['tick marks for rows',3000]:0):0;if(lim)w.push(`Only the first ${n0(lim[1])} ${lim[0]} are drawn. The numbers use every row.`);
+  if((TYPE==='strip'||S.pts&&is('box','vio','means','barm')(TYPE))&&o.left?.I.length>4000)w.push('Up to 4,000 points are drawn in each group. The numbers use every row.');if(TYPE==='resid'&&o.left?.I.length>6000)w.push('Up to 6,000 points are drawn for each color. The numbers and trend use every row.');
   if(C.g&&vis(C.g).length>MAXG)w.push(`Color shows only the first ${MAXG} categories.`)}
  $('warn').innerHTML=w.length?`<div class="interp-box marginal" style="margin:0"><div class="interp-ctx" style="color:#7c2d12"><ul class="warns">${w.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></div></div>`:'';
  sync();FNS.forEach((f,i)=>{const e=$('fe'+i);if(e)e.textContent=f.err||f.note||''});REFS.forEach((r,i)=>{const e=$('re'+i);if(e)e.textContent=r.on?r.note||'':''})}
@@ -1344,7 +1377,7 @@ function clearAxes(){['x0','x1','y0','y1','xstep','ystep','binw','bin0','xl','yl
 for(const k of['x','y','g'])$('p'+k).onchange=e=>{const was=C.m;SEL[k]=e.target.value;if(k==='g'&&SEL.g&&(SEL.g===SEL.x||SEL.g===SEL.y))SEL.g=$('pg').value='';gallery.pick=ctx().m!==was;picked()};
 $('swap').onclick=()=>{[SEL.x,SEL.y]=[SEL.y,SEL.x];$('px').value=SEL.x;$('py').value=SEL.y;picked()};
 /* ---------- settings ---------- */
-$('panel').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;S[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(['each','pal','theme'].includes(k))$('cats').dataset.key='';if(k==='lmode'&&S.lmode==='each'&&!S.lid){const c=D.find(c=>c.kind==='id'&&c.u.size<N)||D.find(c=>c.kind==='nom'&&c.u.size>2&&c.n!==SEL.x);if(c){S.lid=c.n;$('c_lid').value=c.n}}redraw()});
+$('panel').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;S[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(['each','pal','theme'].includes(k))$('cats').dataset.key='';if(k==='lmode'&&S.lmode==='each'&&!S.lid){const c=D.find(c=>c.kind==='id'&&c.u.size<N)||D.find(c=>c.kind==='nom'&&c.u.size>2&&c.n!==SEL.x);if(c){S.lid=c.n;$('c_lid').value=c.n}}if(k==='theme'){S.gridon=S.theme==='clean';$('c_gridon').checked=S.gridon}redraw()});
 $('panel').addEventListener('click',e=>{if(e.target.dataset.unc){S.col='';redraw()}});
 $('resetL').onclick=()=>{ALL.forEach(([k,,kd,d])=>{S[k]=d;const e=$('c_'+k);kd==='chk'?e.checked=d:kd==='colr'?0:e.value=d});FNS=[];REFS=[];K={a:1,b:1,c:0};S.deg=false;$('deg').checked=false;D.forEach(order);$('cats').dataset.key='';fnUI();refUI();draw()};
 $('numsT').onchange=draw;
