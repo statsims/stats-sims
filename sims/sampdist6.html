@@ -417,6 +417,9 @@ function sd(arr) {
   return Math.sqrt(variance);
 }
 
+// The population is known in full, so its SD divides by N, not N - 1
+function popSd(a) { const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / a.length); }
+
 function normalPdf(x, mu, sigma) {
   if (sigma <= 0) return 0;
   const z = (x - mu) / sigma;
@@ -487,7 +490,7 @@ function drawSamplingDistribution() {
   const mu = mean(population);
   const muMeans = mean(sampleMeans);
   const sdMeans = sd(sampleMeans);
-  const theoreticalSE = sd(population) / Math.sqrt(Number(nSlider.value));
+  const theoreticalSE = popSd(population) / Math.sqrt(Number(nSlider.value));
   const minVal = Math.min(...sampleMeans);
   const maxVal = Math.max(...sampleMeans);
   const xMin = Math.min(minVal, mu - 4 * theoreticalSE);
@@ -598,7 +601,7 @@ function drawManySamples(k) {
 
 function updateSummary() {
   const popMu = mean(population);
-  const popSigma = sd(population);
+  const popSigma = popSd(population);
     const muMeans = sampleMeans.length ? mean(sampleMeans) : NaN;
   const sdOfMeans = sampleMeans.length > 1 ? sd(sampleMeans) : NaN;
   const theoreticalSE = popSigma / Math.sqrt(Number(nSlider.value));

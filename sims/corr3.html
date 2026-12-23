@@ -811,12 +811,12 @@ function generatePartialData() {
    STATISTICS
 ═══════════════════════════════════ */
 function pearson(data, xKey='x', yKey='y') {
-  const n=data.length; if(n<2) return 0;
+  const n=data.length; if(n<2) return NaN;
   const mx=data.reduce((s,p)=>s+p[xKey],0)/n;
   const my=data.reduce((s,p)=>s+p[yKey],0)/n;
   let num=0,sxx=0,syy=0;
   for(const p of data){ const dx=p[xKey]-mx,dy=p[yKey]-my; num+=dx*dy; sxx+=dx*dx; syy+=dy*dy; }
-  return(sxx===0||syy===0)?0:num/Math.sqrt(sxx*syy);
+  return(sxx<1e-18||syy<1e-18)?NaN:num/Math.sqrt(sxx*syy); // undefined without variation
 }
 
 function rankArr(vals) {
@@ -852,7 +852,7 @@ function partialCorr(data) {
   const rxz=pearson(data,'x','z');
   const ryz=pearson(data,'y','z');
   const denom=Math.sqrt((1-rxz*rxz)*(1-ryz*ryz));
-  if(denom<1e-10) return 0;
+  if(!(denom>1e-7)) return NaN; // nothing left over after removing Z
   return(rxy-rxz*ryz)/denom;
 }
 
@@ -885,7 +885,9 @@ function rStrength(r){
   return 'very strong';
 }
 
+const r3=r=>Number.isFinite(r)?r.toFixed(3):'undefined';
 function rCol(r){
+  if(!Number.isFinite(r)) return 'var(--gray)';
   const a=Math.abs(r);
   if(a<0.10) return 'var(--gray)';
   if(a<0.40) return 'var(--red)';
@@ -946,33 +948,40 @@ function updateStatsPartial() {
   const p   = pValue(rxy,n);
 
   const rEl=document.getElementById('rVal');
-  rEl.textContent=rxy.toFixed(3); rEl.style.color=rCol(rxy);
+  rEl.textContent=r3(rxy); rEl.style.color=rCol(rxy);
   document.getElementById('rLabel').textContent='raw X–Y correlation';
 
   document.querySelector('#cellRho .stat-name').childNodes[0].textContent='r(X,Z) ';
-  document.getElementById('rhoVal').textContent=rxz.toFixed(3);
+  document.getElementById('rhoVal').textContent=r3(rxz);
   document.getElementById('rhoVal').style.color=rCol(rxz);
   document.getElementById('rhoLabel').textContent='r(X,Z): confound on X';
 
   const prEl=document.getElementById('partialVal');
-  prEl.textContent=pr.toFixed(3); prEl.style.color=rCol(pr);
+  prEl.textContent=r3(pr); prEl.style.color=rCol(pr);
   document.getElementById('partialLabel').textContent='after removing Z from X and Y';
 
-  document.getElementById('r2Val').textContent=ryz.toFixed(3);
+  document.getElementById('r2Val').textContent=r3(ryz);
   document.getElementById('r2Val').style.color=rCol(ryz);
   document.getElementById('r2Label').textContent='r(Y,Z): confound on Y';
   document.getElementById('stat4name').childNodes[0].textContent='r(Y,Z) ';
 
   // Update breakdown panel
-  document.getElementById('pcRaw').textContent=rxy.toFixed(3);
-  document.getElementById('pcPartial').textContent=pr.toFixed(3);
-  document.getElementById('pcRxz').textContent=rxz.toFixed(3);
-  document.getElementById('pcRyz').textContent=ryz.toFixed(3);
+  document.getElementById('pcRaw').textContent=r3(rxy);
+  document.getElementById('pcPartial').textContent=r3(pr);
+  document.getElementById('pcRxz').textContent=r3(rxz);
+  document.getElementById('pcRyz').textContent=r3(ryz);
   document.getElementById('pcRaw').style.color=rCol(rxy);
   document.getElementById('pcPartial').style.color=rCol(pr);
   document.getElementById('pcRxz').style.color=rCol(rxz);
   document.getElementById('pcRyz').style.color=rCol(ryz);
 
+  if(![rxy,rxz,ryz,pr].every(Number.isFinite)){
+    const flat=k=>{const v=data.map(q=>q[k]);return Math.max(...v)-Math.min(...v)<1e-9},c=['x','y'].filter(flat).map(k=>k.toUpperCase()),o=document.getElementById('observationPanel');
+    o.className='obs-card amber';
+    o.innerHTML=c.length?`${c.join(' and ')} ${c.length>1?'have':'has'} the same value for everyone. Correlation asks whether two things vary together, so without variation it is undefined. That is not the same as a correlation of 0. Add some noise.`
+      :`${Math.abs(rxz)>1-1e-9?'X':'Y'} is completely determined by Z. Once Z is removed, nothing is left to correlate, so the partial correlation is undefined. That is not the same as 0. Add some noise.`;
+    return;
+  }
   updateObsPanel(rxy,null,rxy*rxy,p,n,pr,rxz,ryz);
 }
 
@@ -1147,7 +1156,7 @@ function drawPlotPartial() {
     marker:{color:'#ef4444',size:9,symbol:'circle'},showlegend:true
   });
 
-  if(document.getElementById('cbFit').checked){
+  if(document.getElementById('cbFit').checked&&xRange[1]-xRange[0]>4+1e-9){ // no line without variation in X
     const fit=ols(data,'x','y');
     traces.push({
       x:[xRange[0],xRange[1]],

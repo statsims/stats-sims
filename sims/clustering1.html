@@ -735,7 +735,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           </div>
           <div class="svg-wrap"><svg id="cvSilDiagramSvg" viewBox="0 0 460 340"></svg></div>
           <div id="cvSweepInterpBox" class="interp-box pending" style="margin-top:10px">
-            <div class="interp-verdict" id="cvSweepVerdict">Run the sweep to get a recommendation.</div>
+            <div class="interp-verdict" id="cvSweepVerdict">Run the sweep to compare values of k.</div>
             <div class="interp-ctx" id="cvSweepCtx">Each k re-runs k-Means (best of 5 restarts) and scores every point's silhouette.</div>
           </div>
         </div>
@@ -2551,13 +2551,13 @@ function cvRunSweep() {
   drawKSweepChart('cvSilKSvg', ks, results.map(r=>r.meanSil), {yLabel:'mean silhouette', xLabel:'k', highlightK:best.k});
 
   const sel = document.getElementById('cvDiagKSel');
-  sel.innerHTML = ks.map(k=>`<option value="${k}"${k===best.k?' selected':''}>k = ${k}${k===best.k?' (recommended)':''}</option>`).join('');
+  sel.innerHTML = ks.map(k=>`<option value="${k}"${k===best.k?' selected':''}>k = ${k}${k===best.k?' (highest silhouette)':''}</option>`).join('');
   cvDrawDiagramForK(best.k);
 
   const tier = cvSilhouetteTier(best.meanSil);
   const box = document.getElementById('cvSweepInterpBox');
   box.className = `interp-box ${tier}`;
-  document.getElementById('cvSweepVerdict').textContent = `Recommended: k = ${best.k} (mean silhouette ${fmt(best.meanSil,3)})`;
+  document.getElementById('cvSweepVerdict').textContent = `Highest silhouette: k = ${best.k} (mean ${fmt(best.meanSil,3)})`;
   document.getElementById('cvSweepCtx').textContent = `This is the k with the highest average silhouette across the sweep: the most internally-consistent partition found, not necessarily the "true" number of groups. Compare against the elbow chart, and check the "No real structure" scenario to see what a bad case looks like (scores stay around 0.3 to 0.4 and no k stands out). The silhouette cannot score k = 1.`;
 }
 
@@ -2582,7 +2582,7 @@ function cvOnDatasetChanged() {
   document.getElementById('cvDiagKSel').innerHTML = '';
   const box = document.getElementById('cvSweepInterpBox');
   box.className = 'interp-box pending';
-  document.getElementById('cvSweepVerdict').textContent = 'Run the sweep to get a recommendation.';
+  document.getElementById('cvSweepVerdict').textContent = 'Run the sweep to compare values of k.';
   document.getElementById('cvSweepCtx').textContent = 'Each k re-runs k-Means (best of 5 restarts) and scores every point\'s silhouette.';
 }
 onDatasetChangedHandlers.push(cvOnDatasetChanged);

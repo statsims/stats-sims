@@ -583,6 +583,9 @@ function sd(a) {
   return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1));
 }
 
+// The population is known in full, so its SD divides by N, not N - 1
+function popSd(a) { const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / a.length); }
+
 // Rational inverse normal (Beasley-Springer-Moro), used as seed for t-quantile
 function inverseNormal(p) {
   const a = [-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239];
@@ -690,8 +693,8 @@ function genPop() {
   }
 }
 
-function computeMuBandWidth() { return Math.max(sd(population) * 0.03, 0.35); }
-function computeCiXRange(mu)  { const pad = Math.max(sd(population) * 3.5, 8); return [mu - pad, mu + pad]; }
+function computeMuBandWidth() { return Math.max(popSd(population) * 0.03, 0.35); }
+function computeCiXRange(mu)  { const pad = Math.max(popSd(population) * 3.5, 8); return [mu - pad, mu + pad]; }
 
 function drawPop() {
   const mu = mean(population);
@@ -725,7 +728,7 @@ function buildInterval() {
   const sample  = Array.from({ length: n }, () => population[Math.floor(Math.random() * population.length)]);
   const xbar    = mean(sample);
   const sampleSd  = sd(sample);
-  const popSigma  = sd(population);
+  const popSigma  = popSd(population);
   const usedSigma = mode === "known-z" ? popSigma : sampleSd;
   const se    = usedSigma / Math.sqrt(n);
   const lower = xbar - crit * se;

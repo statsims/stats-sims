@@ -434,7 +434,9 @@ function computeOrthogonalFit(data) {
   }
 
   if (Math.abs(sxy) < 1e-10) {
-    return { slope: 0, intercept: meanY };
+    // A very steep line stands in for a vertical one. Equal spreads have no single best line.
+    const slope = syy > sxx ? 1e6 : 0;
+    return { slope, intercept: meanY - slope * meanX };
   }
 
   const term = (syy - sxx + Math.sqrt((syy - sxx) ** 2 + 4 * sxy ** 2)) / (2 * sxy);

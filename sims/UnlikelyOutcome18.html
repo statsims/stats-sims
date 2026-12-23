@@ -400,7 +400,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
     <div>
       <div class="card">
         <h3 style="margin-bottom:8px">Build the Null Distribution</h3>
-        <p style="font-size:.84rem;color:var(--muted);margin-bottom:12px">Run many shuffles to build the reference distribution. The p-value stabilises after around 1,000 shuffles.</p>
+        <p style="font-size:.84rem;color:var(--muted);margin-bottom:12px">Run many shuffles to build the reference distribution. The p-value is rough at first and settles as you add more. Near 0.05, even 1,000 shuffles leave it uncertain by about 0.014 either way.</p>
         <div class="control-box">
           <span class="control-title">Add shuffles</span>
           <button onclick="t2Shuffle(100)" style="margin-right:6px;margin-bottom:6px">Shuffle 100</button>
@@ -430,7 +430,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         </div>
         <p class="wtw"><strong>What to look for:</strong> the black line is the observed difference. Red bars mark shuffles as extreme as the observed result. Their fraction is the p-value approximation.</p>
         <div class="hist-wrap"><svg id="t2Svg" viewBox="0 0 560 300"></svg></div>
-        <p style="font-size:.76rem;color:var(--muted);margin-top:7px">Dashed blue lines mark reference percentiles (2.5th/97.5th for two-sided, 5th/95th for one-sided). Run at least 1,000 shuffles for a stable p-value.</p>
+        <p style="font-size:.76rem;color:var(--muted);margin-top:7px">Dashed blue lines mark reference percentiles (2.5th/97.5th for two-sided, 5th/95th for one-sided). Run at least 1,000 shuffles for a steady p-value, and more if it lands close to 0.05.</p>
       </div>
       <div class="card" style="margin-top:0">
         <div class="panel-header">
@@ -454,12 +454,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <p><strong>Permutation test</strong> (shuffle test, randomization test) asks whether the observed difference between groups is unusual under a null world where labels are arbitrary. It builds its reference distribution from the actual data, making it distribution-free.</p>
         <p><strong>Null hypothesis:</strong> the group label carries no information. Any assignment of values to groups is equally plausible, which justifies random reshuffling.</p>
         <p><strong>Fixed values, changing labels.</strong> Values never move. On each shuffle only the group assignment changes. This is why cards keep their face values in every step.</p>
-        <p><strong>p-value approximation:</strong> the fraction of shuffles producing a result at least as extreme as observed. With enough shuffles this converges to the exact permutation p-value.</p>
+        <p><strong>p-value approximation:</strong> count the shuffles at least as extreme as the observed result, add 1, and divide by the number of shuffles plus 1. The observed arrangement is itself one possible shuffle, so it counts, and p can never be exactly 0. With enough shuffles this settles at the exact permutation p-value.</p>
       </div>
       <div class="help-section">
         <h4>The Five Teaching Scenarios</h4>
         <div class="case-grid">
-          <div class="case-box"><div class="case-label">Null is true</div><div class="case-desc">Zero true separation. p is equally likely to be anywhere from 0 to 1.</div></div>
+          <div class="case-box"><div class="case-label">Null is true</div><div class="case-desc">Zero true separation. Over many studies, p spreads about evenly from 0 to 1. In small groups it moves in steps, because only so many shuffles are possible.</div></div>
           <div class="case-box"><div class="case-label">Small but real</div><div class="case-desc">Genuine but uncertain separation. p often 0.10 to 0.30.</div></div>
           <div class="case-box"><div class="case-label">Clear separation</div><div class="case-desc">Large separation, far tail, unambiguous small p.</div></div>
           <div class="case-box"><div class="case-label">Underpowered</div><div class="case-desc">Real effect, tiny sample. Wide distribution obscures the result.</div></div>
@@ -487,7 +487,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <h4>When the Test Can Mislead</h4>
         <ul>
           <li><strong>Non-exchangeability:</strong> if groups differ in variance or data have dependencies, the null (any assignment is equally likely) fails.</li>
-          <li><strong>Small samples:</strong> the p-value cannot go below 1 divided by the number of distinct permutations.</li>
+          <li><strong>Small samples:</strong> only so many arrangements exist, so p can take only certain values. With 4 in each group there are 70 ways to split the cards, and the smallest exact two-sided p is 2 in 70, or 0.029.</li>
+          <li><strong>Stopping at a good moment:</strong> choose the number of shuffles before you start. Stopping as soon as p looks small makes the result misleading.</li>
           <li><strong>Significance without importance:</strong> at large n, trivially small differences become unusual. Always assess practical magnitude.</li>
           <li><strong>Multiple testing:</strong> running many comparisons inflates the chance of at least one false positive. This test is not immune.</li>
         </ul>
@@ -518,7 +519,7 @@ var LY={$:i=>document.getElementById(i),card:i=>LY.$(i).closest('.card'),
  clamp(p){const b=document.createElement('button');b.type='button';b.className='xmore';const s=p.filter(Boolean);s.forEach(e=>e.classList.add('xc'));b.textContent='Read more';b.setAttribute('aria-expanded','false');b.onclick=()=>{const o=s[0].classList.contains('xc');s.forEach(e=>e.classList.toggle('xc',!o));b.textContent=o?'Show less':'Read more';b.setAttribute('aria-expanded',o)};s[s.length-1].after(b)}
 };
 LY.tryit('Step through one shuffle, then press <strong>Run 10 More</strong>. How often does chance alone match the observed difference?',LY.$('tab1').firstElementChild);LY.quiz('q1',"Why do we shuffle the group labels?",[["To see what differences appear when the labels mean nothing", 1, "If the groups do not really differ, any labeling is as good as another. Shuffling shows how large a difference luck alone can make."], ["To make the two groups more equal", 0, "The goal is not to fix the groups. It is to build a picture of chance."], ["To collect more data", 0, "No new data are collected. The same numbers are dealt again."]],LY.$('tab1'));
-LY.tryit('Press <strong>Shuffle 100</strong> several times and watch the p-value settle.',LY.$('tab2').firstElementChild);LY.quiz('q2',"Out of 1,000 shuffles, 30 gave a difference at least as large as yours. What is the p-value?",[["About 0.03", 1, "It is the share of shuffles at least as extreme as your result: 30 out of 1,000."], ["About 0.97", 0, "That is the share of shuffles that were less extreme."], ["30", 0, "That is a count. Divide it by the number of shuffles."]],LY.$('tab2'));</script>
+LY.tryit('Press <strong>Shuffle 100</strong> several times and watch the p-value settle.',LY.$('tab2').firstElementChild);LY.quiz('q2',"Out of 1,000 shuffles, 30 gave a difference at least as large as yours. What is the p-value?",[["About 0.03", 1, "It is the share of shuffles at least as extreme as your result: 30 out of 1,000. Counting your own result too gives 31 out of 1,001, which is still about 0.03."], ["About 0.97", 0, "That is the share of shuffles that were less extreme."], ["30", 0, "That is a count. Divide it by the number of shuffles."]],LY.$('tab2'));</script>
 <script>
 // ══════════════════════════════════════════════════════
 // CONSTANTS
@@ -529,7 +530,7 @@ const ANIM_MS = 520;
 const BASE_MEAN = 10;
 
 const SCENARIOS = [
-  {id:'null',    label:'Null is true',        desc:'Zero separation, moderate noise. The p-value can land anywhere from 0 to 1, all equally likely. About 1 draw in 20 will look "significant" by luck: click New Observed Data and see.',                              n:25, effect:0,   dir:'positive', tail:'two-sided'},
+  {id:'null',    label:'Null is true',        desc:'Zero separation, moderate noise. The p-value can land almost anywhere from 0 to 1. About 1 draw in 20 will look "significant" by luck: click New Observed Data and see.',                              n:25, effect:0,   dir:'positive', tail:'two-sided'},
   {id:'small',   label:'Small but real',       desc:'Small group size, genuine separation. The p-value varies a lot run to run, sometimes clearly significant, sometimes not. This is what true ambiguity looks like.',  n:12, effect:2.5, dir:'positive', tail:'two-sided'},
   {id:'clear',   label:'Clear separation',     desc:'Large separation relative to noise. The observed line falls firmly in the far tail, producing a very small p-value.',               n:25, effect:8,   dir:'positive', tail:'two-sided'},
   {id:'under',   label:'Underpowered',         desc:'Small group size, moderate separation. The effect exists, but with few observations the null distribution is wide and ambiguous.',  n:6,  effect:3.5, dir:'positive', tail:'two-sided'},
@@ -882,33 +883,49 @@ async function animateSwapAsync(oldA, oldB, newA, newB) {
 // STATS UPDATES
 // ══════════════════════════════════════════════════════
 
-// Returns {cls, friendly, verdict, ctx} for a given p-value
-function interpTiers(pval, n) {
-  const pStr = pval === 0 ? `< ${fmt(1/n, 4)}` : pval.toFixed(4);
-  const extPct = pval === 0 ? 'fewer than 1 in ' + n : (pval*100).toFixed(1) + '%';
-  if(pval <= 0.01) return {
+// Monte Carlo p-value: the observed arrangement counts as one more result
+const MIN_SHUFFLES = 100;
+const mcP = (ext, n) => (ext + 1) / (n + 1);
+// 95% Wilson range for the p-value that unlimited shuffles would give
+function mcRange(ext, n) {
+  const z = 1.96, q = ext/n, m = 1 + z*z/n, c = (q + z*z/(2*n))/m, h = z*Math.sqrt(q*(1-q)/n + z*z/(4*n*n))/m;
+  return [ext ? Math.max(0, c-h) : 0, Math.min(1, c+h)];
+}
+// Returns {cls, friendly, verdict, ctx} for ext extreme results in n shuffles
+function interpTiers(ext, n) {
+  const p = mcP(ext, n), N = v => v.toLocaleString('en-US');
+  if(n < MIN_SHUFFLES) return {
+    cls: 'pending',
+    friendly: 'Too few shuffles to judge. Keep going.',
+    verdict:  '',
+    ctx: `${ext ? ext : 'None'} of the ${n} shuffles ${ext===1?'was':'were'} at least as extreme as the observed difference. Run at least ${MIN_SHUFFLES} before you read anything into it.`,
+  };
+  const [lo, hi] = mcRange(ext, n);
+  const how = `p = (${N(ext)} + 1) ÷ (${N(n)} + 1) = ${p.toFixed(4)}. The extra 1 counts the result you observed. With unlimited shuffles, p would probably land between ${lo.toFixed(3)} and ${hi.toFixed(3)}.`;
+  const near = lo < 0.05 && hi >= 0.05 ? ' The range includes 0.05, so more shuffles could change the verdict.' : '';
+  if(p < 0.01 && hi < 0.01) return {
     cls: 'very-sig',
-    friendly: 'The observed result would be very unlikely to occur by chance alone.',
+    friendly: 'A difference this large would be very unusual if the labels did not matter.',
     verdict:  'Very unusual under the null.',
-    ctx: `About ${extPct} of random shuffles produce a difference this large (p = ${pStr}). Strong evidence against the null hypothesis.`,
+    ctx: `${how} Strong evidence against the null hypothesis.`,
   };
-  if(pval <= 0.05) return {
+  if(p < 0.05) return {
     cls: 'sig',
-    friendly: 'The observed result would be unlikely to occur by chance alone.',
+    friendly: 'A difference this large would be unusual if the labels did not matter.',
     verdict:  'Fairly unusual under the null.',
-    ctx: `About ${extPct} of random shuffles are at least this extreme (p = ${pStr}). Below the conventional 0.05 threshold.`,
+    ctx: `${how} Below the conventional 0.05 threshold.${near}`,
   };
-  if(pval <= 0.20) return {
+  if(p <= 0.20) return {
     cls: 'marginal',
     friendly: 'The observed result is somewhat uncommon, but not strongly unusual.',
     verdict:  'Moderately uncommon under the null.',
-    ctx: `About ${extPct} of random shuffles are at least this extreme (p = ${pStr}). Ambiguous: could go either way with more data.`,
+    ctx: `${how} Ambiguous: new data could point either way.${near}`,
   };
   return {
     cls: 'not-sig',
-    friendly: 'The observed result is quite likely to occur by chance alone.',
+    friendly: 'Shuffled labels often produce a difference this large.',
     verdict:  'Consistent with the null.',
-    ctx: `About ${extPct} of random shuffles are at least this extreme (p = ${pStr}). No clear evidence against the null hypothesis.`,
+    ctx: `${how} No clear evidence against the null hypothesis.${near}`,
   };
 }
 
@@ -917,17 +934,18 @@ function updateT1Stats() {
   const tail = document.getElementById('tailRuleSel').value;
   const n = tab1Diffs.length;
   const ext = n ? tab1Diffs.filter(d=>isExtreme(d,obsDiff,tail)).length : 0;
-  const pval = n ? ext/n : null;
+  const pval = n ? mcP(ext,n) : null;
   document.getElementById('t1ObsDiff').textContent = fmt(obsDiff);
-  document.getElementById('t1Pval').textContent = pval!==null ? (pval===0?`< ${fmt(1/n,4)}`:pval.toFixed(3)) : '--';
+  document.getElementById('t1Pval').textContent = pval!==null ? pval.toFixed(3) : '--';
   document.getElementById('t1NullBadge').textContent = `${n} shuffle${n!==1?'s':''}`;
 
   const box = document.getElementById('t1FriendlyBox');
   if(!box) return;
   if(pval === null || n < 5) { box.style.display='none'; return; }
 
-  const t = interpTiers(pval, n);
+  const t = interpTiers(ext, n);
   const colours = {
+    'pending':  {bg:'#eff6ff', border:'#c7d2fe', left:'#2563eb', txt:'#1e3a8a'},
     'very-sig': {bg:'#f0fdf4', border:'#4ade80', left:'#15803d', txt:'#14532d'},
     'sig':      {bg:'#ecfdf5', border:'#86efac', left:'#16a34a', txt:'#14532d'},
     'marginal': {bg:'#fff7ed', border:'#fdba74', left:'#d97706', txt:'#78350f'},
@@ -940,7 +958,7 @@ function updateT1Stats() {
   box.style.borderLeftColor = c.left;
   document.getElementById('t1FriendlyText').style.color = c.left;
   document.getElementById('t1FriendlyText').textContent = t.friendly;
-  document.getElementById('t1FriendlyCtx').textContent = `(p ≈ ${pval===0?`< ${fmt(1/n,4)}`:pval.toFixed(3)} from ${n} shuffles)`;
+  document.getElementById('t1FriendlyCtx').textContent = t.ctx;
 }
 
 function updateT2Stats() {
@@ -948,14 +966,14 @@ function updateT2Stats() {
   const tail = document.getElementById('tailRuleSel').value;
   const n = tab2Diffs.length;
   const ext = n ? tab2Diffs.filter(d=>isExtreme(d,obsDiff,tail)).length : 0;
-  const pval = n ? ext/n : null;
+  const pval = n ? mcP(ext,n) : null;
   document.getElementById('t2ObsDiff').textContent = fmt(obsDiff);
   document.getElementById('t2MeanA').textContent = fmt(mean(tab2ObsA.map(p=>p.value)));
   document.getElementById('t2MeanB').textContent = fmt(mean(tab2ObsB.map(p=>p.value)));
   document.getElementById('t2ShCount').textContent = n.toLocaleString();
   document.getElementById('t2ExtCount').textContent = ext.toLocaleString();
   document.getElementById('t2NullBadge').textContent = `${n.toLocaleString()} shuffle${n!==1?'s':''}`;
-  document.getElementById('t2Pval').textContent = pval!==null ? (pval===0?`< ${fmt(1/n,4)}`:pval.toFixed(4)) : '--';
+  document.getElementById('t2Pval').textContent = pval!==null ? pval.toFixed(4) : '--';
 
   const box = document.getElementById('t2InterpBox');
   const friendly = document.getElementById('t2Friendly');
@@ -970,7 +988,7 @@ function updateT2Stats() {
     return;
   }
 
-  const t = interpTiers(pval, n);
+  const t = interpTiers(ext, n);
   box.className = `interp-box ${t.cls}`;
   friendly.textContent = t.friendly;
   v.textContent = t.verdict;
@@ -988,7 +1006,7 @@ function rebuildPvalHistory() {   // recomputed in one pass, so changing the tai
   let ext = 0; pvalHistory = [];
   tab2Diffs.forEach((d,i)=>{
     if(isExtreme(d,obsDiff,tail)) ext++;
-    if((i+1) % PVAL_SAMPLE === 0) pvalHistory.push({n:i+1, pval:ext/(i+1)});
+    if((i+1) % PVAL_SAMPLE === 0) pvalHistory.push({n:i+1, pval:mcP(ext,i+1)});
   });
 }
 
@@ -1026,7 +1044,7 @@ function drawPvalChart() {
   }
 
   const last = pvalHistory[pvalHistory.length-1];
-  if(badge) badge.textContent = `current p ≈ ${last.pval===0?`< ${fmt(1/last.n,4)}`:last.pval.toFixed(3)}`;
+  if(badge) badge.textContent = `current p ≈ ${last.pval.toFixed(3)}`;
 
   const xMax = Math.max(last.n, 100);
   const xPx = n => ML + (n/xMax)*PW;
@@ -1101,7 +1119,7 @@ function drawPvalChart() {
   // Terminal dot + callout
   const lx = xPx(last.n), ly = yPx(last.pval);
   h+=`<circle cx="${lx}" cy="${ly}" r="4" fill="#6366f1"/>`;
-  const pStr = last.pval===0 ? `< ${fmt(1/last.n,4)}` : last.pval.toFixed(3);
+  const pStr = last.pval.toFixed(3);
   const cAnchor = lx > ML+PW*0.7 ? 'end' : 'start';
   const cx = lx > ML+PW*0.7 ? lx-8 : lx+8;
   const cy = ly < MT+16 ? ly+16 : ly-8;

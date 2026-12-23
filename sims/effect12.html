@@ -284,7 +284,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
                 <li>An understanding that the <strong>same observed data can be "significant" or not</strong> depending purely on n, not because the effect changed.</li>
                 <li>A feel for why <strong>one-sided tests commit to a direction</strong> at a real cost: power falls below alpha, toward zero, on the wrong side.</li>
                 <li>A practical tool for <strong>prospective design decisions</strong>: use the MDE and n-for-power readout to plan studies before you collect data.</li>
-                <li>The difference between <strong>z-approximation and exact Welch t</strong> and why it matters at small sample sizes.</li>
+                <li>The difference between <strong>the z approximation and Welch's t</strong> and why it matters at small sample sizes.</li>
               </ul>
             </div>
           </div>
@@ -369,15 +369,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         </div>
         <p class="what-to-watch">
           <strong>What to look for:</strong> Three features of the curve. (1) <strong>Where the curve
-          crosses .80</strong> that x-value is the MDE, the smallest effect this design can reliably
-          detect. (2) <strong>The current dot</strong> is your assumed true effect to the left or
-          right of the MDE? Left means underpowered. (3) <strong>For one-sided tests</strong>, watch
-          what happens on the opposite side of zero: power falls below alpha, toward zero, showing the cost
+          crosses .80:</strong> the distance from the null to that point is the MDE, the smallest departure this
+          design can reliably detect. (2) <strong>The current dot</strong> is your assumed true
+          difference. If it sits closer to the null than the MDE, power for it is low. (3) <strong>For one-sided tests</strong>, watch
+          what happens on the opposite side of the null: power falls below alpha, toward zero, showing the cost
           of committing to a direction.
         </p>
         <div class="small" id="powerSubtitle" style="margin-bottom:8px;">
-          Power across all possible true signed differences. The amber vertical line marks the MDE or the
-          smallest absolute difference this design detects with ≥.80 power.
+          Power across all possible true signed differences. Each amber line marks the MDE, the
+          smallest distance from the null that this design detects with .80 power.
         </div>
         <div id="plotPower"></div>
       </div>
@@ -395,7 +395,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <p><strong>Statistical significance</strong> answers: is this result incompatible with the null value under the chosen decision rule (alpha level and test direction)? It depends on the observed difference, the variability, the sample size, and the null. It says nothing about practical importance.</p>
           <p><strong>Effect size</strong> answers: how large is the difference in meaningful units? Cohen's d expresses the raw difference in pooled standard deviation units. Conventional labels (small ≈ 0.2, medium ≈ 0.5, large ≈ 0.8) are rough guides. Domain context should always inform what counts as practically important.</p>
           <p><strong>Power</strong> answers: if the true effect is this large, how often would this design produce a statistically significant result? Power depends on n, alpha, SD, and the assumed true effect. Low power means an underpowered study or a real effect will often go undetected.</p>
-          <p><strong>MDE (Minimum Detectable Effect)</strong> is the smallest effect that reaches .80 power at the current n and alpha. It is useful for planning: if your MDE is larger than the smallest effect you care about, you need more participants.</p>
+          <p><strong>MDE (Minimum Detectable Effect)</strong> is the smallest distance between the true difference and the null that reaches .80 power at the current n and alpha. With a null of 0, it is simply the smallest difference. It is useful for planning: if your MDE is larger than the smallest departure you care about, you need more participants.</p>
+          <p><strong>Power here is a planning estimate.</strong> It uses a normal curve with a known SD of 4, while the result itself uses Welch's t with estimated SDs. At 8 per group, a planned .80 is really about .73. At 30 per group it is about .79.</p>
+          <p><strong>A null other than 0</strong> is a benchmark. Rejecting it shows that the difference is not that benchmark. It does not show that the groups differ, so check whether the interval also leaves out 0.</p>
         </div>
 
         <div class="help-section">
@@ -403,7 +405,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <div class="case-grid">
             <div class="case-box">
               <div class="case-label" style="color:var(--green)">✓ Significant + Practical</div>
-              <div class="case-desc">CI excludes the null AND lies outside the practically small region. The strongest verdict: the effect is real and matters.</div>
+              <div class="case-desc">CI excludes the null AND lies outside the practically small region. The strongest verdict: good evidence of a difference that matters.</div>
             </div>
             <div class="case-box">
               <div class="case-label" style="color:var(--amber)">⚠ Significant, not Practical</div>
@@ -411,11 +413,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             </div>
             <div class="case-box">
               <div class="case-label" style="color:var(--amber)">⚠ Practical estimate, Inconclusive</div>
-              <div class="case-desc">Point estimate looks notable but CI still spans the null. The classic underpowered scenario. The effect may be real but the design cannot confirm it.</div>
+              <div class="case-desc">Point estimate looks notable but CI still spans the null. The data cannot yet separate a real difference from none. Check the power for the smallest effect you care about.</div>
             </div>
             <div class="case-box">
               <div class="case-label" style="color:var(--red)">✗ Neither</div>
-              <div class="case-desc">CI spans the null and even plausible effects remain practically small. Genuine null result, or possibly an underpowered study with a small true effect.</div>
+              <div class="case-desc">CI spans the null and even plausible effects remain practically small. Good evidence against a difference large enough to matter, though a small one is still possible.</div>
             </div>
           </div>
         </div>
@@ -434,8 +436,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         </div>
 
         <div class="help-section">
-          <h4>z Approximation vs Exact Welch t</h4>
-          <p>Both test statistics use the same numerator: <code>(observed difference − null value) / SE</code>. They differ in how the p-value is computed. The z approximation uses the standard normal distribution. The exact Welch t-test uses the t-distribution with Welch–Satterthwaite degrees of freedom, which accounts for the additional uncertainty in estimating the SD from a small sample. At n ≥ 30 the difference is negligible. At n = 10–15 the exact t gives a larger (more conservative) p-value, which is more appropriate.</p>
+          <h4>z Approximation vs Welch's t</h4>
+          <p>Both test statistics use the same numerator: <code>(observed difference − null value) / SE</code>. They differ in how the p-value is computed. The z approximation uses the standard normal distribution. Welch's t-test uses the t-distribution with Welch–Satterthwaite degrees of freedom. That is also an approximation, but a much closer one, because it accounts for the additional uncertainty in estimating the SD from a small sample. At n ≥ 30 the difference is negligible. At n = 10–15 Welch's t gives a larger (more conservative) p-value, which is more appropriate.</p>
         </div>
 
         <div class="help-section">
@@ -449,7 +451,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             <li>Decide the smallest difference that would matter in your domain (practical threshold).</li>
             <li>Set the true mean difference slider to that value.</li>
             <li>Read the n-for-power recommendation. That is the minimum n to reach .80 power.</li>
-            <li>Alternatively, read the MDE at your intended n. If MDE &gt; your smallest meaningful difference, the design is underpowered for that question.</li>
+            <li>Alternatively, read the MDE at your intended n. If the MDE is larger than the smallest departure from the null that matters, the design is underpowered for that question.</li>
             <li>Tighten alpha to .01 for high-stakes decisions and observe how n requirements grow.</li>
           </ul>
         </div>
@@ -476,7 +478,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           </div>
           <div class="preset-item">
             <button id="presetNotableInconclusive">Practically notable but inconclusive</button>
-            <p class="preset-desc">A moderate true effect. The point estimate looks meaningful, but the wide CI still crosses the null.  A classic underpowered study with an encouraging but unconfirmed result.</p>
+            <p class="preset-desc">A moderate true effect. The point estimate looks meaningful, but the wide CI still crosses the null.  Encouraging, but unconfirmed.</p>
           </div>
           <div class="preset-item">
             <button id="presetBalanced">Balanced case</button>
@@ -600,7 +602,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       <div class="card" id="summaryCard" style="display:none;">
         <div class="panel-header"><h3>Numerical Summary</h3></div>
         <div class="small" style="margin-bottom:10px;">
-          All statistics update live. Compare the z approximation with the exact Welch t at small n
+          All statistics update live. Compare the z approximation with Welch's t at small n
           to see where the approximation breaks down.
         </div>
         <div class="metric-grid">
@@ -610,13 +612,13 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <div class="metric"><div class="metric-label">Cohen's d (standardized effect)</div><div id="dVal" class="metric-value mono">--</div></div>
           <div class="metric"><div class="metric-label">Standard error of difference</div><div id="seVal" class="metric-value mono">--</div></div>
           <div class="metric"><div class="metric-label">z vs null (normal approx.)</div><div id="tVal" class="metric-value mono">--</div></div>
-          <div class="metric"><div class="metric-label">Exact t vs null (Welch df)</div><div id="tExactVal" class="metric-value mono">--</div></div>
+          <div class="metric"><div class="metric-label">Welch t vs null (approx. df)</div><div id="tExactVal" class="metric-value mono">--</div></div>
           <div class="metric"><div class="metric-label">p-value (z approx.)</div><div id="pVal" class="metric-value mono">--</div></div>
-          <div class="metric"><div class="metric-label">p-value (exact Welch t)</div><div id="pExactVal" class="metric-value mono">--</div></div>
+          <div class="metric"><div class="metric-label">p-value (Welch t-test)</div><div id="pExactVal" class="metric-value mono">--</div></div>
           <div class="metric"><div class="metric-label">Confidence interval</div><div id="ciVal" class="metric-value mono">--</div></div>
           <div class="metric"><div class="metric-label">Null value inside CI?</div><div id="nullInCiVal" class="metric-value">--</div></div>
           <div class="metric"><div class="metric-label">Current power</div><div id="powerVal" class="metric-value mono">--</div></div>
-          <div class="metric"><div class="metric-label">MDE at current n &amp; α</div><div id="mdeVal" class="metric-value mono">--</div></div>
+          <div class="metric"><div class="metric-label">MDE (distance from the null)</div><div id="mdeVal" class="metric-value mono">--</div></div>
           <div class="metric"><div class="metric-label">Sample drawn from</div><div id="sampleSourceVal" class="metric-value">--</div></div>
                   </div>
       </div>
@@ -648,7 +650,7 @@ LY.$('prominentDecisionVal').after(LY.$('interpretiveBadgeRow'));LY.$('interpret
 LY.tryit('Load <strong>Trivial but significant</strong>. The interval excludes zero, but does it reach outside the green band?',LY.$('plotDecision'));
 LY.tryit('Move <strong>Group size</strong> until the dot on the curve reaches 0.80. How many people do you need?',LY.$('plotPower'));
 LY.m([document.querySelector('.left-column>.card'),1],[LY.h('Teaching Presets'),2],['plotObserved',3],['groupSize',4]);
-LY.quiz('q1',"With 5,000 people per group, a difference of 1 point on a 100-point test has p = 0.001. What should you say?",[["The difference is probably real, but small", 1, "Large samples can detect very small differences. Whether 1 point matters is a separate judgment."], ["The program has a large effect", 0, "A small p-value means the difference is hard to explain by chance. It does not mean that the difference is large."], ["There is no effect", 0, "The evidence points to a real difference. The question is whether anyone should care about 1 point."]],LY.card('plotDecision'));LY.quiz('q2',"Your study has 40% power for the effect you care about. What is the best fix?",[["Include more people", 1, "Power rises with sample size. With 40% power, you would miss a real effect of that size more often than you would find it."], ["Run it and hope for p below 0.05", 0, "You would miss the effect 60% of the time, and the results that do reach significance tend to be exaggerated."], ["Make the green band narrower", 0, "The band is your judgment about what matters. Moving it does not make the study better at detecting anything."]],LY.card('plotPower'));</script>
+LY.quiz('q1',"With 5,000 people per group, a difference of 1 point on a 100-point test has p = 0.001. What should you say?",[["There is strong evidence of a difference, but a small one", 1, "Large samples can detect very small differences. Whether 1 point matters is a separate judgment."], ["The program has a large effect", 0, "A small p-value means the difference is hard to explain by chance. It does not mean that the difference is large."], ["There is no effect", 0, "The evidence points to a real difference. The question is whether anyone should care about 1 point."]],LY.card('plotDecision'));LY.quiz('q2',"Your study has 40% power for the effect you care about. What is the best fix?",[["Include more people", 1, "Power rises with sample size. With 40% power, you would miss a real effect of that size more often than you would find it."], ["Run it and hope for p below 0.05", 0, "You would miss the effect 60% of the time, and the results that do reach significance tend to be exaggerated."], ["Make the green band narrower", 0, "The band is your judgment about what matters. Moving it does not make the study better at detecting anything."]],LY.card('plotPower'));</script>
 <script>
 // ─── DOM references ────────────────────────────────────────────────────────────
 const observedPlot   = document.getElementById('plotObserved');
@@ -921,13 +923,17 @@ function computePowerAtEffect(effectSigned, nOverride = null) {
   else                               return normalCdf(-zCrit - mu);
 }
 
-function findMDE(direction, n) {
-  for (let x = 0; x <= 30; x += 0.02) {
-    const signed = direction === 'positive' ? x : -x;
-    if (computePowerAtEffect(signed, n) >= 0.8) return x;
-  }
+// Smallest distance from the null that reaches .80 power, on the side(s) the test looks at
+function findMDE(n) {
+  const nullValue = +nullValueSlider.value, side = testTypeSelect.value === 'less' ? -1 : 1;
+  for (let x = 0; x <= 30; x += 0.01) if (computePowerAtEffect(nullValue + side * x, n) >= 0.8) return x;
   return null;
 }
+function mdePoints(d) { // the true differences where that power is reached
+  const v = +nullValueSlider.value, t = testTypeSelect.value;
+  return d === null ? [] : t === 'greater' ? [v + d] : t === 'less' ? [v - d] : [v - d, v + d];
+}
+const sg = x => (x < 0 ? '−' : '') + Math.abs(x).toFixed(2);
 
 function findNForTargetPower(targetPower, effectSigned) {
   for (let n = 4; n <= 5000; n++) {
@@ -1063,7 +1069,9 @@ function drawDecisionPlot() {
   ];
 
   let sentence = '';
-  if      (excludeNull && intervalEntirelyOutsidePracticalSmall) sentence = 'The interval misses the null and sits outside the practically small region.';
+  const zeroIn = lower <= 0 && 0 <= upper;
+  if (nullValue !== 0) sentence = `The interval ${excludeNull ? 'leaves out' : 'includes'} the null of ${sg(nullValue).replace(/\.00$/, '')} and ${zeroIn ? 'includes' : 'leaves out'} 0. The green band is centered on 0, not on the null.`;
+  else if (excludeNull && intervalEntirelyOutsidePracticalSmall) sentence = 'The interval misses the null and sits outside the practically small region.';
   else if (excludeNull && intervalEntirelyPracticalSmall) sentence = 'The interval misses the null, and all of it lies inside the practically small region: detectable but too small to matter.';
   else if (excludeNull && !intervalEntirelyOutsidePracticalSmall) sentence = 'The interval misses the null, but part of it still touches the practically small region.';
   else if (!excludeNull && outsidePractical) sentence = 'The observed difference is outside the practically small region, but the interval still includes the null.';
@@ -1089,7 +1097,8 @@ function drawPowerPlot() {
   const alpha        = alphaFromConfidence(+confidenceLevelSelect.value);
   const n            = +groupSizeSlider.value;
 
-  const maxAbs = Math.max(Math.abs(sharedEffectRange[0]), Math.abs(sharedEffectRange[1]), absEffect + 1, 4);
+  const nullValue = +nullValueSlider.value, mde = findMDE(n), mdeAt = mdePoints(mde);
+  const maxAbs = Math.max(Math.abs(sharedEffectRange[0]), Math.abs(sharedEffectRange[1]), absEffect + 1, 4, ...mdeAt.map(x => Math.abs(x) + 1));
   const xMin = -maxAbs, xMax = maxAbs;
   const step = Math.max((xMax - xMin) / 300, 0.04);
 
@@ -1113,8 +1122,6 @@ function drawPowerPlot() {
     });
   }
 
-  const mde = findMDE(direction, n);
-  const mdeSign = direction === 'positive' ? (mde || 0) : -(mde || 0);
 
   const shapes = [
     { type:'line', x0:signedEffect, x1:signedEffect, y0:0, y1:1, xref:'x', yref:'y', line:{color:'#111827',width:2,dash:'dash'} },
@@ -1128,17 +1135,21 @@ function drawPowerPlot() {
     { text:`True diff = ${signedEffect >= 0 ? '+' : ''}${signedEffect.toFixed(1)}`, x:signedEffect, y:1.04, xref:'x', yref:'paper', showarrow:false, font:{size:11,color:'#111827'} }
   ];
 
+  if (nullValue !== 0) {
+    shapes.push({ type:'line', x0:nullValue, x1:nullValue, y0:0, y1:1, xref:'x', yref:'y', line:{color:'#6b7280',width:1.5,dash:'dot'} });
+    annotations.push({ text:'Null', x:nullValue, y:0.97, xref:'x', yref:'y', showarrow:false, font:{size:11,color:'#6b7280'}, bgcolor:'rgba(255,255,255,0.85)' });
+  }
   if (showMDE.checked && mde !== null) {
-    shapes.push({ type:'line', x0:mdeSign, x1:mdeSign, y0:0, y1:1, xref:'x', yref:'y', line:{color:'#d97706',width:2,dash:'solid'} });
+    mdeAt.forEach(x => shapes.push({ type:'line', x0:x, x1:x, y0:0, y1:1, xref:'x', yref:'y', line:{color:'#d97706',width:2,dash:'solid'} }));
     annotations.push({
-      text:`MDE = ${mde.toFixed(2)}`, x:mdeSign, y:0.42, xref:'x', yref:'y',
-      showarrow:true, arrowhead:2, ax:44, ay:-20,
+      text:nullValue ? `MDE = ${mde.toFixed(2)} from the null` : `MDE = ${mde.toFixed(2)}`, x:nullValue > 0 ? mdeAt[0] : mdeAt[mdeAt.length-1], y:0.42, xref:'x', yref:'y',
+      showarrow:true, arrowhead:2, ax:nullValue > 0 ? -44 : 44, ay:-20, xanchor:nullValue > 0 ? 'right' : 'left',
       font:{size:11,color:'#92400e'}, bgcolor:'rgba(255,251,235,0.92)', borderpad:3
     });
   }
 
   const dirLabel = direction === 'positive' ? 'Assumed direction: Group B higher' : 'Assumed direction: Group A higher';
-  powerSubtitle.textContent = `The dot shows the current assumed true difference. The amber line marks the minimum detectable effect at .80 power. For one-sided tests, power equals α at the null and falls toward zero on the opposite side. ${dirLabel}.`;
+  powerSubtitle.textContent = `The dot shows the current assumed true difference. Each amber line marks the minimum detectable effect: how far the true difference must be from the null for .80 power. For one-sided tests, power equals α at the null and falls toward zero on the opposite side. Planning uses a normal curve with a known SD, so Welch’s test has a little less power in small groups. ${dirLabel}.`;
 
   Plotly.react(powerPlot, traces, {
     margin:{t:16,r:20,b:55,l:55},
@@ -1161,7 +1172,7 @@ function updateSummary() {
 
   const currentEffectSigned = directionSelect.value === 'positive' ? +effectSizeSlider.value : -(+effectSizeSlider.value);
   const currentPower = computePowerAtEffect(currentEffectSigned);
-  const mde    = findMDE(directionSelect.value, +groupSizeSlider.value);
+  const mde    = findMDE(+groupSizeSlider.value), mdeAt = mdePoints(mde);
   const targetN = findNForTargetPower(0.8, currentEffectSigned);
 
   const intervalEntirelyPracticalSmall        = lower >= -practical && upper <= practical;
@@ -1187,14 +1198,21 @@ function updateSummary() {
 
   nullInCiVal.textContent = nullInside ? 'Yes, so null is compatible with data' : 'No, so null excluded';
   powerVal.textContent    = currentPower.toFixed(3);
-  mdeVal.textContent      = mde !== null ? mde.toFixed(2) : '> 30';
+  mdeVal.innerHTML        = mde === null ? '> 30' : `${mde.toFixed(2)}<div class="small" style="font-weight:400;margin-top:3px">True difference of ${testType === 'two-sided' ? `${sg(mdeAt[0])} or lower, or ${sg(mdeAt[1])} or higher` : `${sg(mdeAt[0])} or ${testType === 'less' ? 'lower' : 'higher'}`}</div>`;
   sampleSourceVal.textContent = `effect ${sampleMeta.direction === 'positive' ? '+' : '−'}${sampleMeta.effect.toFixed(1)}, same base sample`;
 
   onesidedCINote.style.display = testType !== 'two-sided' ? 'block' : 'none';
 
   // Decision classification
   let decisionCase = 'mixed', decisionText = '', designText = '';
-  if (!nullInside && intervalEntirelyOutsidePracticalSmall) {
+  const zeroInside = lower <= 0 && 0 <= upper;
+  if (nullValue !== 0 && !(nullInside && ((testType === 'greater' && result.diff < nullValue) || (testType === 'less' && result.diff > nullValue)))) {
+    decisionCase = 'benchmark';
+    const b = sg(nullValue).replace(/\.00$/, '');
+    decisionText = nullInside ? `The data are compatible with the null of ${b}.` : `The data support a difference ${result.diff > nullValue ? 'above' : 'below'} the null of ${b}.`;
+    designText = (zeroInside ? 'The interval includes 0, so the data are also compatible with no difference between the groups. ' : 'The interval leaves out 0, so there is evidence that the groups differ. ')
+      + (intervalEntirelyPracticalSmall ? 'Every plausible difference is inside the practically small region.' : intervalEntirelyOutsidePracticalSmall ? 'Every plausible difference is outside the practically small region.' : 'Some plausible differences are practically small and others are not.');
+  } else if (!nullInside && intervalEntirelyOutsidePracticalSmall) {
     decisionCase = 'sig_practical';
     decisionText = 'Clear evidence of a practically meaningful effect.';
     designText   = 'The design separates the null from a meaningfully sized difference. Both statistical and practical verdicts are positive.';
@@ -1205,7 +1223,7 @@ function updateSummary() {
   } else if (!nullInside && intervalEntirelyPracticalSmall) {
     decisionCase = 'sig_trivial';
     decisionText = 'Statistically detectable, but practically small.';
-    designText = 'The whole interval lies inside the region you defined as too small to matter. The effect is probably real and probably unimportant.';
+    designText = 'The whole interval lies inside the region you defined as too small to matter. There is evidence of a difference, but not of one that matters.';
   } else if (!nullInside && !intervalEntirelyOutsidePracticalSmall) {
     decisionCase = 'sig_not_practical';
     decisionText = 'Statistically detectable, but practical importance is uncertain.';
@@ -1213,11 +1231,11 @@ function updateSummary() {
   } else if (nullInside && observedPracticallyNotable) {
     decisionCase = 'nonsig_practical';
     decisionText = 'Potentially notable, but still inconclusive under this design.';
-    designText   = 'The point estimate looks meaningful, but the interval is too wide to rule out the null. Classic underpowered study: the effect may be real, but the design cannot confirm it yet.';
+    designText   = 'The point estimate looks meaningful, but the interval is too wide to rule out the null. One result cannot tell you whether the study was too small. For that, check the power for the smallest effect you would care about.';
   } else if (intervalEntirelyPracticalSmall) {
     decisionCase = 'nonsig_not_practical';
     decisionText = 'Little evidence of a practically meaningful effect.';
-    designText   = 'Even the plausible upper end of the interval remains inside the practically small region. This is a genuine null-like result given your practical threshold.';
+    designText   = 'Even the plausible upper end of the interval remains inside the practically small region. That is evidence against a difference large enough to matter.';
   } else {
     decisionCase = 'mixed';
     decisionText = 'Mixed result, so the study does not clearly separate null, trivial, and notable effects.';
@@ -1236,14 +1254,18 @@ function updateSummary() {
     const joinText = suggestions.length === 1 ? suggestions[0]
       : suggestions.slice(0,-1).join(', ') + ', or ' + suggestions[suggestions.length-1];
     designCueBox.style.display = 'block';
-    designCueBox.innerHTML = '<strong>Design cue:</strong> This is the classic underpowered scenario where the estimated effect looks practically meaningful, but the study cannot confirm it statistically. Detectability would improve with ' + joinText + '.';
+    designCueBox.innerHTML = '<strong>Design cue:</strong> The estimate looks practically meaningful, but the interval still includes the null. For the true difference set above, power is ' + currentPower.toFixed(2) + '. It would rise with ' + joinText + '.';
   } else {
     designCueBox.style.display = 'none';
   }
 
-  if (targetN === null) {
+  const pull = currentEffectSigned - nullValue;
+  if (pull === 0 || (testType === 'greater' && pull < 0) || (testType === 'less' && pull > 0)) {
+    nRecommendationVal.textContent = 'No sample size';
+    efficiencyVal.textContent      = pull === 0 ? 'The assumed difference equals the null, so there is nothing to detect.' : 'The assumed difference is on the side this one-sided test does not look at, so more people cannot help.';
+  } else if (targetN === null) {
     nRecommendationVal.textContent = '> 5,000 per group';
-    efficiencyVal.textContent      = 'The effect is very small relative to SD. Reaching .80 power requires an extremely large study under these assumptions.';
+    efficiencyVal.textContent      = 'The assumed difference is very close to the null. Reaching .80 power requires an extremely large study under these assumptions.';
   } else if (currentPower < 0.8) {
     nRecommendationVal.textContent = `${targetN} per group`;
     efficiencyVal.textContent      = `Current n = ${groupSizeSlider.value}. About ${targetN} per group needed to reach .80 power for this assumed effect.`;
@@ -1264,9 +1286,10 @@ function updateSummary() {
   if      (currentPower >= 0.8) badges.push('<span class="pill good">High power (≥.80)</span>');
   else if (currentPower >= 0.5) badges.push('<span class="pill warn">Moderate power (.50–.79)</span>');
   else                          badges.push('<span class="pill bad">Low power (< .50)</span>');
-  if (mde !== null) badges.push(`<span class="pill">MDE = ${mde.toFixed(2)}</span>`);
-  if (!nullInside && !intervalEntirelyOutsidePracticalSmall) badges.push(`<span class="pill warn">${intervalEntirelyPracticalSmall ? 'Detectable but practically small' : 'Detectable but practical size unclear'}</span>`);
-  if (nullInside && observedPracticallyNotable)               badges.push('<span class="pill bad">Notable estimate but inconclusive design</span>');
+  if (mde !== null) badges.push(`<span class="pill">MDE = ${mde.toFixed(2)}${nullValue ? ' from the null' : ''}</span>`);
+  if (nullValue) badges.push(`<span class="pill">${zeroInside ? 'Interval includes 0' : 'Interval leaves out 0'}</span>`);
+  if (!nullValue && !nullInside && !intervalEntirelyOutsidePracticalSmall) badges.push(`<span class="pill warn">${intervalEntirelyPracticalSmall ? 'Detectable but practically small' : 'Detectable but practical size unclear'}</span>`);
+  if (!nullValue && nullInside && observedPracticallyNotable) badges.push('<span class="pill bad">Notable estimate but inconclusive</span>');
   interpretiveBadgeRow.innerHTML = badges.join('');
 }
 
