@@ -430,14 +430,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             <span class="control-title">Inference settings</span>
             <div class="small" style="margin-bottom:8px;">These change the interval procedure itself. Use them to compare nominal coverage, width, and method assumptions without changing the current population.</div>
             <label class="small" for="confidenceLevel"><strong>Confidence level</strong></label>
-            <select id="confidenceLevel">
+            <select autocomplete=off id="confidenceLevel">
               <option value="0.90">90%</option>
               <option value="0.95" selected>95%</option>
               <option value="0.99">99%</option>
             </select>
             <div style="height:8px"></div>
             <label class="small" for="intervalCount"><strong>Number of intervals per draw</strong></label>
-            <select id="intervalCount">
+            <select autocomplete=off id="intervalCount">
               <option value="25" selected>25</option>
               <option value="100">100</option>
               <option value="500">500</option>
@@ -445,9 +445,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             <div style="height:8px"></div>
             <span class="small"><strong>Interval method</strong></span>
             <div class="checkbox-list" style="margin-top:6px;">
-              <label><input type="radio" name="methodMode" value="estimated-t" checked /><span>Sample SD, t critical (recommended)</span></label>
-              <label><input type="radio" name="methodMode" value="estimated-z" /><span>Sample SD, z critical (undercounts uncertainty)</span></label>
-              <label><input type="radio" name="methodMode" value="known-z" /><span>Population SD, z critical (known sigma)</span></label>
+              <label><input autocomplete=off type="radio" name="methodMode" value="estimated-t" checked /><span>Sample SD, t critical (recommended)</span></label>
+              <label><input autocomplete=off type="radio" name="methodMode" value="estimated-z" /><span>Sample SD, z critical (undercounts uncertainty)</span></label>
+              <label><input autocomplete=off type="radio" name="methodMode" value="known-z" /><span>Population SD, z critical (known sigma)</span></label>
             </div>
           </div>
 
@@ -455,16 +455,16 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             <span class="control-title">Population and sample design</span>
             <div class="small" style="margin-bottom:8px;">These control what kind of population you sample from and how much information each sample contains. They drive the main tradeoff between stability, width, and coverage.</div>
             <label class="small" for="sampleSize"><strong>Sample size (n)</strong></label>
-            <input type="range" id="sampleSize" min="2" max="100" value="20" />
+            <input autocomplete=off type="range" id="sampleSize" min="2" max="100" value="20" />
             <div id="nVal" class="small">20</div>
             <div class="small" style="margin-top:4px;">Sliding n is the most instructive action. Intervals narrow as n grows, but the coverage rate should stay near nominal, only precision changes.</div>
             <div style="height:8px"></div>
             <label class="small" for="spread"><strong>Population spread (SD scale)</strong></label>
-            <input type="range" id="spread" min="1" max="20" value="8" />
+            <input autocomplete=off type="range" id="spread" min="1" max="20" value="8" />
             <div id="spreadVal" class="small">8</div>
             <div style="height:8px"></div>
             <label class="small" for="distType"><strong>Population shape</strong></label>
-            <select id="distType">
+            <select autocomplete=off id="distType">
               <option value="normal">Normal</option>
               <option value="skewed">Right skewed</option>
               <option value="uniform">Uniform</option>
@@ -475,8 +475,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             <span class="control-title">Display options</span>
             <div class="small" style="margin-bottom:6px;">These change only how results are shown. They do not alter the interval procedure or the underlying sampling.</div>
             <div class="display-list">
-              <div class="display-row"><input type="checkbox" id="showMissesOnly" /><span>Show misses only</span></div>
-              <div class="display-row"><input type="checkbox" id="sortByMean" /><span>Sort intervals by sample mean</span></div>
+              <div class="display-row"><input autocomplete=off type="checkbox" id="showMissesOnly" /><span>Show misses only</span></div>
+              <div class="display-row"><input autocomplete=off type="checkbox" id="sortByMean" /><span>Sort intervals by sample mean</span></div>
             </div>
           </div>
 
@@ -926,6 +926,11 @@ spreadVal.textContent = spreadSlider.value;
 genPop();
 drawPop();
 redraw();
+</script>
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
 </body>

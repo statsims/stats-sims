@@ -27,7 +27,7 @@ THE SOFTWARE. -->
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Models Lab: OLS vs Fixed Effects vs Random Effects</title>
+  <title>Panel Models Explorer: OLS vs Fixed Effects vs Random Effects</title>
   <script>/* Plotly.js 2.35.2 (cartesian bundle), MIT License, Plotly Inc. */
 /**
 * plotly.js (cartesian - minified) v2.35.2
@@ -269,7 +269,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
   <div class="app-grid">
     <div class="left-column">
       <div class="card">
-        <div class="u-head"><div><h2 class="app-title">Panel Models Lab</h2><p>The same people, schools or countries are measured several times. Should you compare them with each other, or each with itself? <strong>Pooled OLS</strong> mixes both, <strong>fixed effects</strong> uses only change within each group, and <strong>random effects</strong> uses both under an extra assumption.</p></div>
+        <div class="u-head"><div><h2 class="app-title">Panel Models Explorer</h2><p>The same people, schools or countries are measured several times. Should you compare them with each other, or each with itself? <strong>Pooled OLS</strong> mixes both, <strong>fixed effects</strong> uses only change within each group, and <strong>random effects</strong> uses both under an extra assumption.</p></div>
         <div class="u-btns"><button type="button" id="uGuide" aria-expanded="false">▼ Quick-Start Guide</button><button type="button" id="uRef" aria-expanded="false">📚 Full Reference</button></div></div>
         <div class="u-trio"><div><b>Between</b>How groups differ from one another. This can reflect anything about them, measured or not.</div><div><b>Within</b>How each group changes over time. Whatever stays constant about the group drops out.</div><div><b>The Choice</b>If unmeasured group traits are related to x, random effects is biased and fixed effects is safer.</div></div>
         <div class="u-more" id="uGuideSec" hidden><div class="u-cols"><div><h4>Start Here</h4><ol><li>Load <strong>Scenario 1</strong>. All the lines should be close to the true slope.</li><li>Load <strong>Scenario 2</strong>. See which lines move away from it.</li><li>Load <strong>Scenario 3</strong> and compare the standard errors, not the slopes.</li></ol></div><div><h4>Things to Try</h4><ul><li>Press <strong>Run 200 simulations</strong> and see which method centers on the true slope.</li><li>In the decomposition chart, compare the slope of the left panel with the right one.</li><li>Press <strong>Resimulate data</strong> several times. One dataset can mislead you.</li></ul></div></div></div>
@@ -1008,6 +1008,11 @@ regenerate();
 [['uGuide','uGuideSec'],['uRef','uRefSec']].forEach(([b,s])=>{const B=document.getElementById(b),S=document.getElementById(s);B.onclick=()=>{S.hidden=!S.hidden;B.setAttribute('aria-expanded',!S.hidden);if(b==='uGuide')B.textContent=(S.hidden?'▼':'▲')+' Quick-Start Guide'}});
 </script>
 <script>LY.empty('plotSampling','Press Run 200 simulations to fill this chart.');</script>
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
 </body>
 </html>

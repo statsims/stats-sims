@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Interaction Explorer</title>
+<title>Interaction Lab</title>
 <style>
 
 :root {
@@ -218,23 +218,30 @@ div:has(>.metric-grid)+button{margin-top:10px}
 @media(max-width:900px){.two-panel{display:flex;flex-direction:column;align-items:stretch;gap:0}.two-panel>div:not(.card){display:contents}.two-panel>.card:last-child{order:2}.two-panel>.card:first-child{order:1}
 .two-panel>div:not(.card):first-child>*{order:3}.two-panel>div:not(.card):first-child>*:first-child{order:1}.two-panel>div:not(.card):last-child>*{order:4}.two-panel>div:not(.card):last-child>*:first-child{order:2}
 .two-panel.ctl-first>*:last-child,.two-panel.ctl-first>div:last-child>*{order:0!important}.two-panel.plain>div>*{order:0!important}}
+
+.own-h{display:flex;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;align-items:baseline}
+.own-t{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.own-t button.on{background:#eff6ff;border-color:#2563eb;color:#1d4ed8;font-weight:700}
+.own-i{margin:14px 0 0;border-left:4px solid #2563eb;padding:2px 0 2px 12px;font-size:.88rem;line-height:1.5}
+.own-i ul{margin:5px 0 0;padding-left:18px}.own-i li{margin-top:3px}
+#ownHost{margin-top:16px}
 </style>
 </head>
 <body>
 <div class="container">
 <div class="card">
   <div class="intro-header">
-    <div class="intro-title"><h2>Interaction Explorer</h2><p class="intro-subtitle">Does coaching help students score higher? Sometimes the honest answer is "it depends on how much they practice." An interaction is how statistics says <strong>it depends</strong>.</p></div>
+    <div class="intro-title"><h2>Interaction Lab</h2><p class="intro-subtitle">Does coaching help students score higher? Sometimes the honest answer is "it depends on how much they practice." An interaction is how statistics says <strong>it depends</strong>.</p></div>
     <div class="header-btns"><button id="btnGuide" aria-expanded="false">&#9660; Quick-Start Guide</button><button id="btnRef" aria-expanded="false">&#128218; Full Reference</button></div>
   </div>
   <div class="concept-row"><div class="concept-card"><div class="concept-label">The Setup</div><div class="concept-desc">Students practice for 0 to 10 hours. Some also get a coach. We want to know what coaching adds to their test score.</div></div><div class="concept-card"><div class="concept-label">The Idea</div><div class="concept-desc">If the two lines are parallel, coaching adds the same amount to everyone. If they are not, there is an <button class="term" data-term="int">interaction</button>.</div></div></div>
-  <div class="guide-section" id="guideSection"><div class="guide-cols"><div class="guide-col"><h4>Start Here</h4><ul><li>Follow the task list at the top of each tab. Select a step to jump to it.</li><li>You can move between tabs at any time.</li><li>Select any word with a <button class="term" data-term="demo">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</li><li>Nothing is scored or sent anywhere. Your ticks are remembered in this browser only. <button id="wipe" style="padding:3px 9px;font-size:.78rem">Clear them</button></li></ul></div><div class="guide-col"><h4>What You Will Do</h4><ul><li><strong>Tilt</strong> two lines and see what the gap between them means.</li><li><strong>Fit</strong> a model with and without the interaction.</li><li><strong>Avoid</strong> the most common mistake in reading one.</li></ul></div><div class="guide-col"><h4>Keep in Mind</h4><ul><li>When there is an interaction, no single number describes the effect of coaching.</li><li>Interactions need far more people to detect than simple differences.</li></ul></div></div></div>
+  <div class="guide-section" id="guideSection"><div class="guide-cols"><div class="guide-col"><h4>Start Here</h4><ul><li>Follow the task list at the top of each tab. Select a step to jump to it.</li><li>You can move between tabs at any time.</li><li>The last tab, <strong>Explore on Your Own</strong>, has no steps. Use it to test your own ideas.</li><li>Select any word with a <button class="term" data-term="demo">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</li><li>Nothing is scored or sent anywhere. Nothing is saved: refresh or close the page and you start fresh. <button id="wipe" style="padding:3px 9px;font-size:.78rem">Clear my ticks</button></li></ul></div><div class="guide-col"><h4>What You Will Do</h4><ul><li><strong>Tilt</strong> two lines and see what the gap between them means.</li><li><strong>Fit</strong> a model with and without the interaction.</li><li><strong>Avoid</strong> the most common mistake in reading one.</li></ul></div><div class="guide-col"><h4>Keep in Mind</h4><ul><li>When there is an interaction, no single number describes the effect of coaching.</li><li>Interactions need far more people to detect than simple differences.</li></ul></div></div></div>
 </div>
 <div class="tab-bar" id="tabs"></div>
 <div class="tab-content" data-t="0">
 <div class="card task" id="task0"></div>
 <div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Score by Hours of Practice</h3><span class="panel-badge" id="lb"></span></div><p class="wtw"><strong>What to look for:</strong> the green bar is what coaching adds at the hours you choose. Does its length change as you move along?</p><div class="chart-wrap" id="lines"></div><div id="lk"></div><div class="fb" id="lfb" aria-live="polite"></div></div>
-</div><div><div class="card"><div class="panel-header"><h3>Shape the Lines</h3></div><div class="control-box"><label class="control-title" for="s0">Points per hour, no coach</label><input type="range" id="s0" min="0" max="6" step="0.5" value="3"><div class="val-display" id="s0V"></div></div><div class="control-box"><label class="control-title" for="s1">Points per hour, with a coach</label><input type="range" id="s1" min="0" max="6" step="0.5" value="3"><div class="val-display" id="s1V"></div></div><div class="control-box"><label class="control-title" for="g0">Head start from coaching, at 0 hours</label><input type="range" id="g0" min="-15" max="25" step="1" value="10"><div class="val-display" id="g0V"></div></div><div class="control-box"><label class="control-title" for="hr">Look at students who practice</label><input type="range" id="hr" min="0" max="10" step="0.5" value="5"><div class="val-display" id="hrV"></div></div><div id="lm"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Shape the Lines</h3></div><div class="control-box"><label class="control-title" for="s0">Points per hour, no coach</label><input autocomplete=off type="range" id="s0" min="0" max="6" step="0.5" value="3"><div class="val-display" id="s0V"></div></div><div class="control-box"><label class="control-title" for="s1">Points per hour, with a coach</label><input autocomplete=off type="range" id="s1" min="0" max="6" step="0.5" value="3"><div class="val-display" id="s1V"></div></div><div class="control-box"><label class="control-title" for="g0">Head start from coaching, at 0 hours</label><input autocomplete=off type="range" id="g0" min="-15" max="25" step="1" value="10"><div class="val-display" id="g0V"></div></div><div class="control-box"><label class="control-title" for="hr">Look at students who practice</label><input autocomplete=off type="range" id="hr" min="0" max="10" step="0.5" value="5"><div class="val-display" id="hrV"></div></div><div id="lm"></div></div>
 <div class="card"><div id="q1"></div></div></div></div>
 <button class="btn-primary next" data-go="1">Next: Fit the Model</button>
 </div>
@@ -242,15 +249,15 @@ div:has(>.metric-grid)+button{margin-top:10px}
 <div class="card task" id="task1"></div>
 <div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Data and Fitted Lines</h3><span class="panel-badge" id="fb1"></span></div><p class="wtw"><strong>What to look for:</strong> the simple model forces the lines to be parallel. Does it miss the points in a pattern?</p><div class="chart-wrap" id="fit"></div><div id="fk"></div></div>
 <div class="card"><div class="panel-header"><h3>What the Model Says</h3></div><div class="scroll"><table class="tall" id="ft"></table></div><div class="fb" id="ffb"></div></div>
-</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><span class="control-title">What is true</span><div id="sc"></div></div><div class="control-box"><label class="control-title" for="n">Students in each group</label><input type="range" id="n" min="10" max="200" step="10" value="60"><div class="val-display" id="nV"></div></div><button type="button" id="nd" class="btn-primary" style="width:100%;margin-bottom:10px">Draw new data</button><label class="ck"><input type="checkbox" id="ix" ><span>Let each group have its own slope (add the interaction)</span></label><label class="ck"><input type="checkbox" id="ce" ><span>Measure hours from the average instead of from zero</span></label></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><span class="control-title">What is true</span><div id="sc"></div></div><div class="control-box"><label class="control-title" for="n">Students in each group</label><input autocomplete=off type="range" id="n" min="10" max="200" step="10" value="60"><div class="val-display" id="nV"></div></div><button type="button" id="nd" class="btn-primary" style="width:100%;margin-bottom:10px">Draw new data</button><label class="ck"><input autocomplete=off type="checkbox" id="ix" ><span>Let each group have its own slope (add the interaction)</span></label><label class="ck"><input autocomplete=off type="checkbox" id="ce" ><span>Measure hours from the average instead of from zero</span></label></div>
 <div class="card"><div id="q2"></div></div></div></div>
 <button class="btn-primary next" data-go="2">Next: Avoid the Trap</button>
 </div>
 <div class="tab-content" data-t="2" hidden>
 <div class="card task" id="task2"></div>
 <div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Two Groups, One Question</h3></div><p class="wtw"><strong>What to look for:</strong> in this lab the program helps both groups <em>equally</em>. Even so, one result is often significant while the other is not.</p><div class="chart-wrap" id="trap"></div><div class="fb" id="tfb" aria-live="polite"></div></div>
-</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><label class="control-title" for="tn">People per group in each study</label><input type="range" id="tn" min="20" max="300" step="10" value="65"><div class="val-display" id="tnV"></div></div><div class="control-box"><label class="control-title" for="te">True effect in both groups</label><input type="range" id="te" min="0" max="0.8" step="0.05" value="0.5"><div class="val-display" id="teV"></div></div><button type="button" id="t1" class="btn-primary" style="width:100%;margin-bottom:10px">Run one study</button><button type="button" id="t5" class="" style="width:100%;margin-bottom:10px">Run 1,000 studies</button><div id="tm"></div></div>
-<div class="card"><div id="q3"></div><p class="see">Practice the idea: <a data-sim="linearmodel7">Linear Model Explorer</a>, <a data-sim="effect12">Effect Size, Significance &amp; Power Lab</a></p></div></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Settings</h3></div><div class="control-box"><label class="control-title" for="tn">People per group in each study</label><input autocomplete=off type="range" id="tn" min="20" max="300" step="10" value="65"><div class="val-display" id="tnV"></div></div><div class="control-box"><label class="control-title" for="te">True effect in both groups</label><input autocomplete=off type="range" id="te" min="0" max="0.8" step="0.05" value="0.5"><div class="val-display" id="teV"></div></div><button type="button" id="t1" class="btn-primary" style="width:100%;margin-bottom:10px">Run one study</button><button type="button" id="t5" class="" style="width:100%;margin-bottom:10px">Run 1,000 studies</button><div id="tm"></div></div>
+<div class="card"><div id="q3"></div><p class="see">Practice the idea: <a data-sim="linearmodel7">Linear Model Explorer</a>, <a data-sim="effect12">Effect Size, Significance &amp; Power Explorer</a></p></div></div></div>
 
 </div>
 <div class="card help-card" id="refCard"><h3 style="margin-bottom:14px">Full Reference</h3><div class="help-2col"><div><div class="help-section"><h4>Reading the Model</h4><ul><li>Score = start + hours + coach + (hours × coach) + luck.</li><li><strong>Hours:</strong> points per hour for students <em>without</em> a coach.</li><li><strong>Coach:</strong> what coaching adds when hours are zero.</li><li><strong>Hours × coach:</strong> how much the slope changes with a coach. This is the interaction.</li></ul></div><div class="help-section"><h4>Why Move the Zero Point</h4><ul><li>The coach number describes students at zero hours. If nobody practices zero hours, that number is not useful.</li><li>Measuring hours from the average makes it describe a typical student. The lines and the interaction do not change.</li></ul></div></div><div><div class="help-section"><h4>Shapes</h4><ul><li><strong>Parallel:</strong> the effect is the same everywhere.</li><li><strong>Fanning:</strong> the effect grows or shrinks, but keeps its direction.</li><li><strong>Crossing:</strong> the effect changes direction inside the range you studied.</li></ul></div><div class="help-section"><h4>Testing One</h4><ul><li>Test the interaction itself. Do not compare two separate <em>p</em>-values.</li><li>Report the effect at a few useful values, such as 2, 5 and 8 hours.</li></ul></div></div></div></div>
@@ -317,11 +324,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('.term');if(!b){p
 document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.hidden=true});
 
 // ── Task lists ──
-const MEM='statssims-interaction1';let prog={},had=false;try{prog=JSON.parse(localStorage.getItem(MEM)||'{}')||{};had=Object.keys(prog).length>0}catch(e){}
+let prog={};
 const doneT=i=>TASKS[i].s.every(q=>prog[i+q[0]]);
 function task(i){const t=TASKS[i],n=t.s.filter(q=>prog[i+q[0]]).length;$('task'+i).innerHTML=`<div class="panel-header" style="margin-bottom:0"><h3>Your Task: ${t.t}</h3><span class="panel-badge">${n} of ${t.s.length} done</span></div><p class="why">${t.w}</p><ul class="steps">${t.s.map(q=>{const o=prog[i+q[0]];return `<li><button data-to="${q[2]}" class="${o?'ok':''}"><i aria-hidden="true">${o?'✓':''}</i><span>${q[1].replace(/<button[^>]*>|<\/button>/g,'')}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${o?' (done)':''}</span></span></button></li>`}).join('')}</ul>${n===t.s.length&&i===TASKS.length-1?`<div class="take">${box('very-sig','Finished',t.k)}</div>`:''}`;
  const b=document.querySelectorAll('.tab-btn')[i];if(b)b.textContent=names[i]+(n===t.s.length?' ✓':'');foot(i)}
-function tick(i,k){if(prog[i+k]||!TASKS[i].s.some(q=>q[0]===k))return;prog[i+k]=1;try{localStorage.setItem(MEM,JSON.stringify(prog))}catch(e){}task(i)}
+function tick(i,k){if(prog[i+k]||!TASKS[i].s.some(q=>q[0]===k))return;prog[i+k]=1;task(i)}
 function foot(i){if(doneT(i)){const n=document.querySelector(`[data-t="${i}"] .next`);if(n){let d=n.previousElementSibling;if(!d||!d.classList.contains('take2')){d=document.createElement('div');d.className='take2';d.style.marginBottom='12px';n.before(d)}d.innerHTML=box('very-sig','Task complete. What to take with you',TASKS[i].k)}}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const c=$(b.dataset.to).closest('.card')||$(b.dataset.to);c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600)});
 
@@ -335,8 +342,8 @@ let tab=0;const draw=[];
 function go(i){tab=i;document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==i);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-current',j===i?'step':'false')});const tb=document.querySelectorAll('.tab-btn')[i];document.querySelector('.concept-row').hidden=i>0;if(PART&&PART.sub){const e=document.querySelector('.intro-subtitle');e.dataset.a=e.dataset.a||e.innerHTML;e.innerHTML=i>=PART.at?PART.sub:e.dataset.a}$('tabs').scrollLeft=tb.offsetLeft-60;draw[i]()}
 function boot(){
  $('tabs').innerHTML=names.map((n,i)=>(PART&&i===0?'<span class="part-l">Part 1</span>':PART&&i===PART.at?'<span class="part-sep"></span><span class="part-l">Part 2</span>':'')+`<button class="tab-btn${i?'':' active'}" data-go="${i}">${n}</button>`).join('')+'<span class="tab-hint">Select any <span class="dw">dotted word</span> to see what it means.</span>';
- $('wipe').onclick=()=>{prog={};try{localStorage.removeItem(MEM)}catch(e){}TASKS.forEach((_,i)=>task(i));document.querySelectorAll('.take2').forEach(d=>d.remove())};
- TASKS.forEach((_,i)=>task(i));if(had)$('task0').insertAdjacentHTML('beforebegin','<p class="lead">Welcome back. Your ticks were kept, but the activities start fresh.</p>');go(0)}
+ $('wipe').onclick=()=>{prog={};TASKS.forEach((_,i)=>task(i));document.querySelectorAll('.take2').forEach(d=>d.remove())};
+ TASKS.forEach((_,i)=>task(i));go(0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(+b.dataset.go);if(b.classList.contains('next'))$('tabs').scrollIntoView()}});
 [['btnGuide','guideSection'],['btnRef','refCard']].forEach(([b,s])=>$(b).onclick=()=>{const o=$(s).classList.toggle('open');$(b).setAttribute('aria-expanded',o);if(b==='btnGuide')$(b).innerHTML=(o?'▲':'▼')+' Quick-Start Guide';if(o&&b==='btnRef')$(s).scrollIntoView({block:'start'})});
 document.querySelectorAll('[data-sim]').forEach(a=>{const id=a.dataset.sim;a.href=id+'.html';a.onclick=e=>{if(window.parent!==window){e.preventDefault();window.parent.postMessage({type:'statssims-open',id},'*')}}});
@@ -392,6 +399,30 @@ sl('tn',v=>v+' treated and '+v+' untreated',rs);sl('te',v=>v+' standard deviatio
 mcq('q3','A study finds p = 0.02 for women and p = 0.12 for men. The authors say the program works only for women. What should they have done?',[['Nothing else. The p-values show it',0,'Two separate p-values do not test whether the groups differ. The men\'s effect may be nearly as large.'],['Tested the difference between the two effects',1,'That is the interaction test. Only it answers the question they are asking.'],['Collected data on men only',0,'More data would help, but the claim is about a difference, so both groups are needed.']],0,()=>tick(2,'q'));
 
 boot();
+</script>
+<script>
+{const IDEAS={"0": ["Make coaching help beginners and hurt students who practice a lot.", "Make coaching worth exactly 0 points at 5 hours.", "Make coaching useless for beginners and valuable for everyone else."], "1": ["Use 10 students per group. How often does the table find an interaction that is really there?", "Find the smallest group size that finds it nearly every time.", "Move the zero point. Which rows change, and which stay the same?"], "2": ["Find settings where the two groups disagree in about half of the studies.", "Now make them nearly always agree.", "Can you push the interaction test well above 5%?"]},N=names.length,K=Object.keys(IDEAS).map(Number),QS=['q1','q2','q3','q5','pollQ','wtQ','svQ','missQ','sumQ','exQ'],nm=i=>names[i].replace(/^\d+\. /,'');
+ const host=document.createElement('div');host.className='tab-content';host.dataset.t=N;host.hidden=true;
+ host.innerHTML='<div class="card"><div class="own-h"><h3>Explore on Your Own</h3><span class="panel-badge">no steps, no score</span></div><p class="lead">Pick a tool and change anything you like. Nothing here counts toward your tasks.</p><div class="own-t">'+K.map(i=>`<button type="button" data-tool="${i}">${nm(i)}</button>`).join('')+'</div><div class="own-i" id="ownIdeas"></div></div><div id="ownHost"></div>';
+ const last=document.querySelector(`.tab-content[data-t="${N-1}"]`);last.after(host);
+ const nb=document.createElement('button');nb.className='next';nb.dataset.go=N;nb.style.width='100%';nb.textContent='Explore on your own';last.append(nb);
+ const h=document.querySelector('.tab-hint'),sep=document.createElement('span'),tb=document.createElement('button');sep.className='part-sep';tb.className='tab-btn';tb.dataset.go=N;tb.textContent='Explore on Your Own';h.before(sep,tb);
+ let cur=K[0],moved=[],hid=[];
+ const back=()=>{moved.forEach(([e,m])=>m.replaceWith(e));moved=[];hid.forEach(e=>e.hidden=false);hid=[]};
+ const open=i=>{back();cur=i;const src=document.querySelector(`.tab-content[data-t="${i}"]`);
+  [...src.children].filter(e=>e.matches('.two-panel,.part,p.lead')).forEach(e=>{const m=document.createComment('');e.before(m);moved.push([e,m]);$('ownHost').append(e)});
+  QS.forEach(q=>{const e=$(q);if(!e||!$('ownHost').contains(e))return;const c=e.closest('.card'),t=c.querySelector('input,select,.seg,.btn-primary')?e:c;if(!t.hidden){t.hidden=true;hid.push(t)}});
+  document.querySelectorAll('.own-t button').forEach(b=>{b.classList.toggle('on',+b.dataset.tool===i);b.setAttribute('aria-pressed',+b.dataset.tool===i)});
+  $('ownIdeas').innerHTML='<strong>Ideas, if you want them</strong><ul>'+IDEAS[i].map(x=>`<li>${x}</li>`).join('')+'</ul>';draw[i]()};
+ const t0=tick,g0=go;tick=function(i,k){if(tab!==N)t0(i,k)};
+ go=function(i){if(i===N){tab=N;draw[N]=()=>draw[cur]();document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==N);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===N);b.setAttribute('aria-current',j===N?'step':'false')});document.querySelector('.concept-row').hidden=true;const e=document.querySelector('.intro-subtitle');if(e&&e.dataset.a)e.innerHTML=e.dataset.a;$('tabs').scrollLeft=tb.offsetLeft-60;open(cur)}else{back();g0(i)}};
+ host.addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(b)open(+b.dataset.tool)});}
+</script>
+
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
 </body>

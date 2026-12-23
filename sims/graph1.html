@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph Builder</title>
+<style>
+:root {
+  --bg:#f6f7f9; --card:#ffffff; --border:#d9dde3;
+  --text:#1f2937; --muted:#6b7280; --soft:#f3f4f6;
+  --blue:#2563eb; --red:#dc2626; --green:#16a34a;
+  --amber:#d97706; --gray:#9ca3af;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);padding:20px;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+
+/* Tab bar */
+.tab-bar{display:flex;align-items:center;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab-btn{padding:10px 18px;border:none;border-bottom:2px solid transparent;background:none;font-family:Arial,sans-serif;font-size:.85rem;font-weight:700;color:var(--muted);cursor:pointer;margin-bottom:-2px;white-space:nowrap}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-hint{font-size:.76rem;color:var(--gray);font-style:italic;margin-left:auto;padding-right:6px}
+
+/* Header */
+.intro-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.intro-title{flex:1 1 400px}
+.intro-title h2{margin:0 0 5px;font-size:1.2rem}
+.intro-subtitle{font-size:.9rem;color:var(--muted);margin:0;line-height:1.5}
+.header-btns{display:flex;flex-direction:column;gap:8px;flex-shrink:0;margin-top:2px}
+
+/* Concept strip */
+.concept-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.concept-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft)}
+.concept-label{font-weight:700;font-size:.84rem;color:var(--text)}
+.concept-desc{font-size:.76rem;color:var(--muted);margin-top:4px;line-height:1.4}
+
+/* Guide */
+.guide-section{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+.guide-section.open{display:block}
+.guide-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.guide-col h4{margin:0 0 7px;font-size:.9rem;color:var(--text)}
+.guide-col ul{padding-left:18px;margin:0}
+.guide-col li{font-size:.83rem;color:var(--muted);line-height:1.5;margin-bottom:3px}
+.guide-col li strong{color:var(--text)}
+
+/* Buttons */
+button{padding:8px 13px;border:1px solid #bfc6d1;border-radius:10px;background:white;cursor:pointer;font-family:Arial,sans-serif;font-size:.84rem;color:var(--text);transition:background .15s}
+button:hover{background:#f8fafc}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:white}
+.btn-primary:hover{background:#1d4ed8}
+
+/* Layouts */
+.two-panel{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.sc-tab-grid{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+
+/* Scenario cards */
+.sc-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft);cursor:pointer;transition:all .15s}
+.sc-card:hover{border-color:var(--blue);background:#eff6ff}
+.sc-card.active{border-color:var(--blue);background:#eff6ff}
+.sc-name{font-weight:700;font-size:.88rem;margin-bottom:4px}
+.sc-desc{font-size:.78rem;color:var(--muted);line-height:1.4}
+
+/* Controls */
+.control-box{background:var(--soft);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px}
+.control-title{font-size:.82rem;font-weight:700;display:block;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-family:Arial,sans-serif;font-size:.84rem;background:white}
+.val-display{font-size:.8rem;color:var(--muted);margin-top:3px}
+
+/* Panel header */
+.panel-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.panel-header h3{margin:0;font-size:1rem}
+.panel-badge{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--soft);color:var(--muted)}
+
+/* What-to-watch */
+.wtw{margin:0 0 10px;padding:9px 11px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;font-size:.82rem;color:#075985;line-height:1.45}
+.wtw strong{color:#0c4a6e}
+
+/* Metrics */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric{border:1px solid var(--border);background:var(--soft);border-radius:8px;padding:8px 10px}
+.metric-label{font-size:.72rem;color:var(--muted)}
+.metric-value{font-weight:700;font-size:.95rem;font-family:ui-monospace,monospace;margin-top:1px}
+
+/* Interpretation */
+.interp-box{padding:12px 14px;border:1px solid;border-left:5px solid;border-radius:10px;transition:all .35s;margin-bottom:10px}
+.interp-box.pending{background:#eff6ff;border-color:#c7d2fe;border-left-color:var(--blue)}
+.interp-box.not-sig{background:var(--soft);border-color:var(--border);border-left-color:var(--gray)}
+.interp-box.marginal{background:#fff7ed;border-color:#fdba74;border-left-color:var(--amber)}
+.interp-box.sig{background:#ecfdf5;border-color:#86efac;border-left-color:var(--green)}
+.interp-box.very-sig{background:#f0fdf4;border-color:#4ade80;border-left-color:#15803d}
+.interp-verdict{font-weight:700;margin-bottom:4px}
+.interp-ctx{font-size:.84rem;color:var(--muted)}
+
+/* Null value prominent control */
+.null-hero{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.null-hero-label{font-size:.82rem;font-weight:700;color:var(--text);display:block;margin-bottom:4px}
+.null-hero-val{font-size:1.5rem;font-weight:700;font-family:ui-monospace,monospace;margin:6px 0;text-align:center;padding:6px;border-radius:8px;transition:color .3s,background .3s}
+.null-hero-val.excludes{color:#15803d;background:#f0fdf4}
+.null-hero-val.includes{color:#b91c1c;background:#fef2f2}
+.null-hero-sub{font-size:.74rem;color:var(--muted);text-align:center;margin-top:4px}
+.null-preset-row{display:flex;gap:6px;margin-top:8px}
+.null-preset-row button{flex:1;font-size:.78rem;padding:5px 8px}
+
+/* SVG charts */
+.chart-wrap svg{width:100%;display:block}
+
+/* Help / reference */
+.help-card{display:none}
+.help-card.open{display:block}
+.help-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.help-section{margin-bottom:18px}
+.help-section h4{margin:0 0 6px;font-size:.93rem;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:4px}
+.help-section p,.help-section li{font-size:.86rem;color:var(--muted);line-height:1.5;margin:4px 0}
+.help-section ul{padding-left:18px;margin:6px 0}
+.help-section li strong{color:var(--text)}
+.formula-box{background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-family:ui-monospace,monospace;font-size:.82rem;color:var(--text);margin:6px 0;line-height:1.7}
+
+@media(max-width:900px){
+  .two-panel,.sc-tab-grid,.guide-cols,.scenario-grid,.help-2col,.concept-row,.metric-grid{grid-template-columns:1fr}
+}
+@media(max-width:800px){.tab-hint{display:none}.tab-bar{flex-wrap:wrap}}
+/* Lab additions */
+h3{font-size:1rem}
+.lead{font-size:.84rem;color:var(--muted);margin:4px 0 10px}
+.step-row{display:flex;gap:8px;flex-wrap:wrap}
+.step-row button{flex:1 1 120px}
+.q{font-weight:700;font-size:.9rem;margin-bottom:8px}
+.opts{display:grid;gap:7px}
+.opts.row{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.opts button{text-align:left}
+.opts.row button{text-align:center}
+.opts button.right{background:#ecfdf5;border-color:#16a34a;color:#14532d}
+.opts button.wrong{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.fb{margin-top:10px}
+.fb:empty{display:none}
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+table{border-collapse:collapse;font-size:.8rem;width:100%}
+th,td{padding:6px 9px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th{background:var(--soft);text-align:left;font-weight:700}
+tr:last-child td{border-bottom:0}
+.grid-t th{padding:0}
+.grid-t th button{border:0;border-radius:0;background:none;width:100%;font-size:.78rem;font-weight:700;padding:8px 9px;text-align:right;color:var(--blue)}
+.grid-t th button.on{background:#dbeafe}
+.grid-t td.on{background:#eff6ff}
+.grid-t td.na{color:var(--gray);font-style:italic}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:.84rem;padding:5px 0;cursor:pointer}
+.ck input{margin-top:3px;accent-color:var(--blue);flex:none}
+.two-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=number]{width:100%;padding:7px 8px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:.88rem;background:#fff}
+textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.88rem;resize:vertical}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.see{font-size:.8rem;margin-top:10px;color:var(--muted)}
+.see a{color:var(--blue)}
+.log{font-size:.8rem;color:var(--muted);padding-left:18px;margin-top:6px}
+.log li{margin-bottom:2px}
+[hidden]{display:none!important}
+.task{border-color:#bfdbfe}
+.task h3{margin-bottom:3px}
+.task .why{font-size:.88rem;color:var(--text);margin-bottom:10px;max-width:90ch}
+.steps{list-style:none;display:grid;gap:6px}
+.steps button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border-color:var(--border);line-height:1.45}
+.steps i{flex:none;width:20px;height:20px;border:2px solid #9ca3af;border-radius:50%;font-style:normal;font-size:12px;line-height:16px;text-align:center;color:#fff;font-weight:700}
+.steps .ok{background:#f0fdf4;border-color:#bbf7d0}
+.steps .ok i{background:var(--green);border-color:var(--green)}
+.steps small{display:block;color:var(--muted);font-size:.78rem}
+.take{margin-top:10px}
+.part{font-size:1rem;margin:4px 0 10px}
+.term{border:0;border-bottom:1.5px dotted var(--blue);border-radius:0;background:none;padding:0;font:inherit;color:inherit;display:inline;text-align:inherit}
+.term:hover{background:#eff6ff}
+#pop{position:absolute;z-index:30;width:min(320px,calc(100vw - 24px));background:#1f2937;color:#fff;border-radius:10px;padding:12px 14px;font-size:.84rem;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#pop strong{display:block;margin-bottom:2px}
+.flash{outline:3px solid #93c5fd;outline-offset:2px}
+.chips{display:grid;gap:7px}
+.chips button{text-align:left}
+.chips button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.chips button.ok::after{content:' \2713';color:var(--green);font-weight:700}
+.ex td,.ex th{white-space:normal}
+.good{padding-left:18px;font-size:.84rem;color:var(--muted)}
+.good strong{color:var(--text)}
+button:disabled{opacity:.5;cursor:default}
+.opts button.right:disabled,.opts button.on:disabled{opacity:1}
+.tab-btn{margin-bottom:0;border-radius:0}
+.tab-btn:focus-visible{outline-offset:-3px}
+#flagged td{text-align:left}
+.next{margin-top:2px;margin-bottom:16px;width:100%}
+.dim{opacity:.55}
+svg text{font-family:Arial,sans-serif}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tab-bar{overflow-x:auto;overflow-y:hidden}
+.two-panel>*,.guide-cols>*{min-width:0}
+@media(max-width:900px){.metric-grid{grid-template-columns:1fr 1fr}.header-btns{flex-direction:row}.ctl-first>*:last-child{order:-1}}
+@media(max-width:800px){.tab-bar{flex-wrap:nowrap}.tab-btn{padding:10px 12px}body{padding:12px}}
+.concept-row{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+@media(min-width:901px){.steps{grid-template-columns:1fr 1fr}}
+.tab-hint .dw{border-bottom:1.5px dotted var(--blue)}
+.part-l{font-size:.72rem;font-weight:700;color:#1e40af;background:#eff6ff;border:1px solid #bfdbfe;border-radius:99px;padding:3px 9px;white-space:nowrap;margin:0 4px 0 2px}
+.part-sep{flex:none;width:2px;height:24px;background:#bfc6d1;margin:0 12px 0 10px}
+.part-head{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:baseline;border-left:4px solid var(--blue);background:#eff6ff;color:#1e3a8a;border-radius:0 10px 10px 0;padding:11px 14px;margin-bottom:16px;font-size:.88rem;line-height:1.5}
+.part-head strong{font-size:1rem}
+@media(max-width:900px){.two-panel{display:flex;flex-direction:column;align-items:stretch;gap:0}.two-panel>div:not(.card){display:contents}.two-panel>.card:last-child{order:2}.two-panel>.card:first-child{order:1}
+.two-panel>div:not(.card):first-child>*{order:3}.two-panel>div:not(.card):first-child>*:first-child{order:1}.two-panel>div:not(.card):last-child>*{order:4}.two-panel>div:not(.card):last-child>*:first-child{order:2}
+.two-panel.ctl-first>*:last-child,.two-panel.ctl-first>div:last-child>*{order:0!important}.two-panel.plain>div>*{order:0!important}}
+/* Graph Builder */
+#paste{min-height:170px;font-family:ui-monospace,monospace;font-size:.78rem;line-height:1.45}
+#paste.drop{border-color:var(--blue);background:#eff6ff}
+code{font-family:ui-monospace,monospace;font-size:.92em;background:var(--soft);padding:1px 4px;border-radius:4px}
+.cols{max-height:440px;overflow:auto;border:1px solid var(--border);border-radius:8px}
+.col{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:4px 10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--border)}
+.col:last-child{border-bottom:0}
+.col b{font-size:.86rem;overflow-wrap:anywhere}
+.col small{display:block;color:var(--muted);font-size:.76rem;line-height:1.4;overflow-wrap:anywhere}
+.col .chk{color:#9a3412;font-weight:700}
+.pick{display:grid;grid-template-columns:1fr auto 1fr 1fr;gap:10px}
+.pick .control-box{margin:0}
+.pick .swap{display:flex;align-items:flex-end;background:none;border:0;padding:0 0 10px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:12px}
+.gal button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;font-size:.8rem;line-height:1.25;text-align:center}
+.gal button.on{background:#eff6ff;border-color:var(--blue);color:#1d4ed8;font-weight:700}
+.gal svg{width:56px;height:34px}
+.nofit{margin-top:12px;font-size:.84rem;color:var(--muted)}
+.nofit summary,.opt summary{cursor:pointer}
+.nofit .gal{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.nofit .no{border:1px dashed var(--border);border-radius:10px;padding:8px 10px;font-size:.78rem;line-height:1.4}
+.nofit .no b{display:block;color:var(--text)}
+.stick{position:sticky;top:12px}
+.opt{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:10px}
+.opt summary{padding:12px 16px;font-weight:700;font-size:.92rem}
+.opt[open] summary{border-bottom:1px solid var(--border)}
+.opt .in{padding:12px 16px 14px}
+.f{margin-bottom:10px}.f:last-child{margin-bottom:0}
+.f>label,.f>.l{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;font-weight:700;margin-bottom:4px}
+.f>label output{font-weight:400;color:var(--muted)}
+.f input[type=text],.row input[type=text]{width:100%;padding:7px 8px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:.84rem;background:#fff}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:end}
+.g2 .wide{grid-column:1/-1}
+input[type=color]{width:38px;height:32px;padding:2px;border:1px solid var(--border);border-radius:6px;background:#fff;cursor:pointer;flex:none}
+.row{border:1px solid var(--border);border-radius:10px;padding:9px;margin-bottom:8px;background:var(--soft)}
+.ln{display:flex;gap:6px;align-items:center;margin-bottom:6px}.ln:last-child{margin-bottom:0}
+.ln>*{min-width:0}.ln input[type=text],.ln select{flex:1}
+.ln label.s{font-size:.78rem;display:flex;gap:5px;align-items:center;flex:none}
+.x{padding:6px 10px;flex:none}
+.err{color:#b91c1c;font-size:.78rem;margin-top:4px}.err:empty{display:none}
+.hint{font-size:.78rem;color:var(--muted);line-height:1.45;margin:0 0 8px}
+.mini{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.mini button{font-size:.78rem;padding:5px 9px}
+.cat{display:flex;gap:6px;align-items:center;margin-bottom:5px}.cat input[type=text]{flex:1;min-width:0;padding:5px 7px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:.82rem}
+.cat button{padding:4px 8px}
+.warns{margin:0;padding-left:18px}.warns li{margin-top:3px}
+#nums table{margin-top:10px}#nums td:first-child{text-align:left}
+#nums .scroll{margin-top:10px}#nums .scroll table{margin:0}
+#chart svg{max-width:100%;height:auto}
+@media(max-width:900px){.stick{position:static}.pick{grid-template-columns:1fr 1fr}.pick .swap{padding:0;align-items:center}.pick .control-box:nth-child(3){grid-column:1}.work{gap:0}}
+@media(max-width:900px){.pick{grid-template-columns:minmax(0,1fr) auto}.pick .control-box:nth-child(1),.pick .control-box:nth-child(3),.pick .control-box:nth-child(4){grid-column:1}.pick .swap{grid-column:2;grid-row:1/3}}
+@media(max-width:900px){.two-panel.work>div:not(.card){display:block}}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+  <div class="intro-header">
+    <div class="intro-title">
+      <h2>Graph Builder</h2>
+      <p class="intro-subtitle">Paste your own data, choose your columns, and get the graphs that suit them. Then add curves, reference lines and functions, and save the picture.</p>
+    </div>
+    <div class="header-btns">
+      <button id="btnGuide" aria-expanded="false">&#9660; Quick-Start Guide</button>
+      <button id="btnRef" aria-expanded="false">&#128218; Full Reference</button>
+    </div>
+  </div>
+  <div class="guide-section" id="guideSection"><div class="guide-cols">
+    <div class="guide-col"><h4>Four Steps</h4><ul>
+      <li><strong>Paste</strong> data with column names in the first row, or open a CSV file. Cells copied from a spreadsheet work too.</li>
+      <li><strong>Check</strong> the measurement scale of each column. It decides which graphs fit.</li>
+      <li><strong>Choose</strong> one, two or three columns and a graph.</li>
+      <li><strong>Customize</strong> it, then save it as an image.</li></ul></div>
+    <div class="guide-col"><h4>Things to Add</h4><ul>
+      <li>A normal curve, a density curve, or lines at the mean and median.</li>
+      <li>A trend line with its equation and 95% band.</li>
+      <li>Reference lines and bands. Type a number, or something like <code>mean + 2*sd</code>.</li>
+      <li>Any function of x, such as <code>3*sin(2x) + 1</code>.</li></ul></div>
+    <div class="guide-col"><h4>Keep in Mind</h4><ul>
+      <li>Your data stay in this browser tab. Nothing is sent or saved, and a refresh clears everything.</li>
+      <li>The app guesses each scale from the values. A ZIP code or a 1 to 5 rating looks like a number, so check.</li>
+      <li>Bars always start at zero, because their length is what people compare.</li></ul></div>
+  </div></div>
+</div>
+
+<div class="two-panel plain" id="dataRow">
+  <div class="card">
+    <div class="panel-header"><h3>1. Bring In Your Data</h3><span class="panel-badge" id="dBadge"></span></div>
+    <label class="control-title" for="paste">Paste data here, with column names in the first row</label>
+    <textarea autocomplete=off id="paste" spellcheck="false" wrap="off"></textarea>
+    <div class="step-row" style="margin-top:10px">
+      <button class="btn-primary" id="useBtn">Use this data</button><button id="fileBtn">Open a CSV file</button><button id="clearBtn">Clear</button><input autocomplete=off type="file" id="file" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden>
+    </div>
+    <label class="ck" style="margin-top:6px"><input autocomplete=off type="checkbox" id="hdr" checked><span>The first row has column names</span></label>
+    <div class="control-box" style="margin:8px 0 0"><span class="control-title">Or try a practice file</span><div class="step-row" id="samples"><button data-s="students">Students</button><button data-s="reading">Reading over time</button><button data-s="cafe">Messy cafe sales</button></div></div>
+    <div class="fb" id="dMsg" aria-live="polite"></div>
+  </div>
+  <div class="card">
+    <div class="panel-header"><h3>2. Check the Scales</h3><span class="panel-badge" id="cBadge"></span></div>
+    <p class="lead">The scale decides which graphs fit. Change any guess that is wrong.</p>
+    <div class="cols" id="cols"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="panel-header"><h3>3. Choose Columns and a Graph</h3></div>
+  <div class="pick">
+    <div class="control-box"><label class="control-title" for="px">Across (X)</label><select autocomplete=off id="px"></select></div>
+    <div class="control-box swap"><button id="swap" title="Swap X and Y" aria-label="Swap X and Y">&#8644;</button></div>
+    <div class="control-box"><label class="control-title" for="py">Up (Y), optional</label><select autocomplete=off id="py"></select></div>
+    <div class="control-box"><label class="control-title" for="pg">Color by, optional</label><select autocomplete=off id="pg"></select></div>
+  </div>
+  <div class="gal" id="gal"></div>
+  <details class="nofit" id="nofit"><summary></summary><div class="gal" id="galNo"></div></details>
+</div>
+
+<div class="two-panel work">
+  <div class="stick">
+    <div class="card">
+      <div class="panel-header"><h3 id="gName"></h3><span class="panel-badge" id="gBadge"></span></div>
+      <p class="wtw" id="tip"></p>
+      <div class="chart-wrap" id="chart"></div>
+      <div class="fb" id="warn" aria-live="polite"></div>
+      <div class="step-row" style="margin-top:12px"><button class="btn-primary" id="png">Save as PNG</button><button id="svgB">Save as SVG</button><button id="copy">Copy image</button></div>
+      <div class="val-display" id="saveMsg" aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <label class="ck" style="padding:0"><input autocomplete=off type="checkbox" id="numsT" checked><span><strong>Show the numbers behind the graph</strong></span></label>
+      <div id="nums"></div>
+    </div>
+  </div>
+  <div id="panel"></div>
+</div>
+
+<div class="card help-card" id="ref">
+  <div class="panel-header"><h3>Full Reference</h3></div>
+  <div class="help-2col"><div>
+    <div class="help-section"><h4>Measurement Scales</h4><ul>
+      <li><strong>Nominal:</strong> names with no order, such as major or city. You can count them.</li>
+      <li><strong>Ordinal:</strong> categories with an order but no fixed distance between steps, such as low, medium and high, or a 1 to 5 rating.</li>
+      <li><strong>Numeric:</strong> amounts where equal steps mean equal differences, such as hours, income or temperature. This covers the interval and ratio scales.</li>
+      <li><strong>Date:</strong> points in time. Months given as 3/4/2025 are read month first, unless a day above 12 shows otherwise.</li>
+      <li><strong>Identifier:</strong> a label for one row, such as a student number or ZIP code. It is not graphed, but it can draw one line per person.</li></ul></div>
+    <div class="help-section"><h4>Which Graph for Which Columns</h4><ul>
+      <li><strong>One nominal or ordinal:</strong> bar chart, pie chart.</li>
+      <li><strong>One numeric:</strong> histogram, density, dot plot, box plot, violin, points, cumulative curve, normal Q-Q plot.</li>
+      <li><strong>Numeric and category:</strong> box plots, violins, points, averages with error bars, or overlapping histograms.</li>
+      <li><strong>Two numeric:</strong> scatterplot, line graph, heat map, residual plot.</li>
+      <li><strong>Two categories:</strong> side-by-side or stacked bars, heat map of counts.</li>
+      <li><strong>Date and numeric:</strong> line graph.</li></ul></div>
+    <div class="help-section"><h4>Treating a Rating as Numeric</h4><p>Averaging a 1 to 5 rating assumes the step from 1 to 2 is as large as the step from 4 to 5. Many researchers accept that, and others do not. If you do, change the column's scale to Numeric and the other graphs open up.</p></div>
+  </div><div>
+    <div class="help-section"><h4>Writing a Function</h4>
+      <div class="formula-box">+ &minus; * / ^ and brackets<br>sin cos tan asin acos atan sinh cosh tanh<br>sqrt abs exp ln log floor ceil round<br>normal(x, mean, sd)<br>pi, e, and your own a, b, c</div>
+      <p><code>2x</code> means 2 times x. <code>ln</code> is the natural log and <code>log</code> is base 10. Put brackets after a function name: <code>sin(2x)</code>. The words <code>mean</code>, <code>sd</code>, <code>median</code>, <code>min</code>, <code>max</code> and <code>n</code> stand for the column on the X axis.</p></div>
+    <div class="help-section"><h4>How the Numbers Are Worked Out</h4><ul>
+      <li><strong>SD:</strong> divides by n &minus; 1.</li>
+      <li><strong>Quartiles:</strong> linear interpolation, the default in Excel (QUARTILE.INC), R and Python. Other programs can differ slightly.</li>
+      <li><strong>Box plot:</strong> whiskers reach the last value within 1.5 box lengths. Anything beyond is drawn as a point.</li>
+      <li><strong>95% interval for an average:</strong> mean &plusmn; t &times; SD / &radic;n, using n &minus; 1 degrees of freedom. It assumes separate, unrelated rows.</li>
+      <li><strong>Trend line:</strong> least squares. The band is a 95% interval for the average Y at each X.</li>
+      <li><strong>Smooth trend:</strong> local straight-line fits (loess) without a band.</li>
+      <li><strong>Density curve:</strong> a normal kernel with Silverman's bandwidth, times the smoothing you choose.</li>
+      <li><strong>Normal curve:</strong> uses the mean and SD of your data unless you type others. On a count scale it is multiplied by n and the bar width.</li></ul></div>
+    <div class="help-section"><h4>What Gets Left Out</h4><p>Blank cells and entries such as NA, N/A, null or a single dot count as missing. In a numeric column, text that is not a number is missing too. Symbols such as $, % and thousands commas are removed first, so 45% is read as 45. A row is left out of a graph when any column that graph uses is missing.</p></div>
+  </div></div>
+</div>
+</div>
+
+<script type="text/plain" id="smp_students">student_id,seminar,first_generation,parent_education,act_score,weekly_study_hours,weekly_work_hours,weekly_sleep_hours,belonging_rating,gpa,returned
+1,No seminar,Yes,High school,19,15.5,10.5,60.5,5,2.03,No
+2,No seminar,Yes,High school,28,,0,40,3,2.31,Yes
+3,Seminar,Yes,Less than high school,14,7,28,,,2.45,Yes
+4,No seminar,No,Bachelor's,20,12.5,20.5,48,,2.14,No
+5,No seminar,Yes,Some college,27,,,,4,1.36,No
+6,No seminar,No,Graduate degree,31,25,0,48,1,2.89,Yes
+7,No seminar,Yes,High school,24,21,0,,4,3.89,Yes
+8,Seminar,Yes,High school,15,40,0,54,4,2.45,Yes
+9,Seminar,Yes,,17,19.5,15,65.5,3,1.61,No
+10,No seminar,No,Bachelor's,17,9,0,43.5,3,1.86,Yes
+11,No seminar,No,Bachelor's,20,23.5,0,47,4,4,Yes
+12,No seminar,Yes,High school,19,4.5,23,55,4,2.56,Yes
+13,Seminar,Yes,High school,22,10,9,41.5,5,3.47,Yes
+14,Seminar,No,Bachelor's,23,14,24.5,73,3,3.28,Yes
+15,Seminar,Yes,High school,29,10.5,13.5,41,3,3.09,Yes
+16,Seminar,No,Graduate degree,14,2.5,0,64,3,3.82,Yes
+17,No seminar,Yes,Some college,18,18.5,0,49.5,4,3.07,Yes
+18,Seminar,No,Graduate degree,26,9,9,49,3,2.43,Yes
+19,No seminar,Yes,Less than high school,14,24.5,0,,,2.21,Yes
+20,Seminar,No,Graduate degree,17,,16.5,40,5,4,Yes
+21,Seminar,Yes,,12,18.5,,54.5,,2.08,Yes
+22,Seminar,No,Graduate degree,25,27,20,50.5,2,4,Yes
+23,No seminar,Yes,High school,27,,,66.5,,3.64,Yes
+24,Seminar,No,Bachelor's,13,7,0,30.5,4,2.13,No
+25,No seminar,No,Bachelor's,16,20,0,51,2,2.14,Yes
+26,No seminar,No,Bachelor's,14,7,19,,3,1.79,Yes
+27,Seminar,No,Graduate degree,23,17,0,42.5,4,3.54,Yes
+28,Seminar,No,Graduate degree,18,16,0,50.5,4,2.97,Yes
+29,Seminar,No,Bachelor's,23,15,0,34.5,4,3.45,Yes
+30,Seminar,Yes,,20,21.5,31.5,53,4,2.3,Yes
+31,No seminar,Yes,Less than high school,19,5.5,24,39,2,0.73,No
+32,No seminar,No,Graduate degree,27,5,0,42.5,4,3.53,Yes
+33,No seminar,No,Bachelor's,20,3.5,9.5,44.5,,2.86,Yes
+34,No seminar,No,Bachelor's,25,14.5,0,53.5,4,3.08,Yes
+35,Seminar,No,Graduate degree,17,0.5,7.5,53,3,1.98,No
+36,Seminar,No,Bachelor's,19,7,0,31.5,4,3.2,Yes
+37,Seminar,No,Graduate degree,21,15.5,23,45,4,3.41,Yes
+38,Seminar,No,Graduate degree,25,40,0,41.5,5,4,Yes
+39,No seminar,No,Bachelor's,24,,16.5,38.5,4,3.12,No
+40,No seminar,Yes,High school,15,23.5,0,55.5,4,1.82,Yes
+41,Seminar,No,Bachelor's,25,13.5,0,57.5,4,3.81,Yes
+42,No seminar,No,Bachelor's,18,13.5,18.5,63,3,2.8,Yes
+43,No seminar,Yes,High school,15,31,18.5,49.5,4,3.6,Yes
+44,No seminar,Yes,High school,26,21,13,62.5,3,2.28,No
+45,Seminar,Yes,Some college,14,4.5,,27,2,1.64,Yes
+46,No seminar,No,Graduate degree,12,20,23.5,45,,0.92,No
+47,Seminar,No,Bachelor's,20,7.5,19.5,,4,2.82,Yes
+48,Seminar,No,Bachelor's,20,8.5,0,58.5,4,2.45,Yes
+49,No seminar,No,Graduate degree,25,,1.5,48,3,4,Yes
+50,Seminar,Yes,Less than high school,21,12.5,12.5,69,3,3.13,Yes
+51,No seminar,No,Graduate degree,20,10,25,60.5,5,3.4,Yes
+52,No seminar,Yes,Some college,21,6,0,56.5,2,2.53,Yes
+53,No seminar,No,Bachelor's,20,7,0,32.5,,2.14,Yes
+54,Seminar,No,,21,20,16.5,62,3,3.05,Yes
+55,Seminar,No,,19,16,0,43.5,2,4,Yes
+56,Seminar,Yes,Some college,23,7,14,60.5,3,3.74,Yes
+57,Seminar,No,Bachelor's,28,16,0,49,4,4,Yes
+58,Seminar,Yes,,19,16,16,59.5,5,2.83,Yes
+59,No seminar,No,Graduate degree,24,21.5,0,34,4,2.71,Yes
+60,No seminar,No,,14,11,0,,3,1.76,No
+61,No seminar,No,Bachelor's,18,7.5,,61,,4,Yes
+62,Seminar,No,Graduate degree,20,11.5,0,72.5,4,3.3,Yes
+63,Seminar,Yes,High school,34,13,24,45.5,2,4,Yes
+64,Seminar,Yes,High school,26,13,17,53.5,2,3.46,No
+65,No seminar,No,Bachelor's,22,9,18,36.5,4,2.89,Yes
+66,Seminar,No,Graduate degree,26,15,24,38.5,,2.54,Yes
+67,Seminar,No,Bachelor's,30,8.5,0,48,5,3.7,Yes
+68,No seminar,No,Bachelor's,25,39,26,64,4,4,Yes
+69,No seminar,Yes,Less than high school,16,7,0,53.5,3,2.56,Yes
+70,Seminar,No,Bachelor's,18,10,0,42,5,2.05,No
+71,No seminar,Yes,High school,25,6.5,4.5,61.5,3,3.32,Yes
+72,No seminar,No,Graduate degree,16,8.5,0,47,3,2.59,Yes
+73,No seminar,No,Bachelor's,23,40,14,58,2,3.31,Yes
+74,Seminar,Yes,Some college,22,10.5,22,40,4,2.53,Yes
+75,Seminar,Yes,High school,23,25,17,,,2.5,Yes
+76,Seminar,No,Bachelor's,27,21.5,23.5,,5,3.12,Yes
+77,Seminar,Yes,Less than high school,30,12,18.5,41.5,2,2.92,Yes
+78,No seminar,No,Graduate degree,19,11,0,55,3,2.94,Yes
+79,No seminar,No,Graduate degree,27,24.5,0,,3,2.7,No
+80,Seminar,Yes,Some college,18,5,0,59.5,4,2.86,No
+81,Seminar,Yes,High school,24,12.5,20,,5,3.59,Yes
+82,No seminar,Yes,High school,22,21,0,48,5,3.78,Yes
+83,No seminar,No,Bachelor's,19,40,18,75,2,2.77,No
+84,No seminar,Yes,,22,14.5,,51,4,2.99,Yes
+85,Seminar,Yes,Some college,21,8,11.5,60,2,2.94,Yes
+86,No seminar,Yes,Some college,25,16.5,0,55.5,3,2.81,Yes
+87,No seminar,Yes,Some college,23,6.5,0,48,5,2.55,No
+88,No seminar,Yes,High school,23,11.5,,,3,1.62,No
+89,No seminar,Yes,High school,20,,29.5,56,3,2.63,Yes
+90,Seminar,No,Bachelor's,19,17.5,19.5,45,4,3.53,Yes
+91,No seminar,No,Graduate degree,14,,0,58,3,2.34,Yes
+92,No seminar,No,Graduate degree,22,2.5,24,25,3,2.46,Yes
+93,No seminar,Yes,Less than high school,24,3,15.5,,1,2.86,Yes
+94,Seminar,Yes,High school,15,40,12,38,4,3.21,Yes
+95,No seminar,No,Bachelor's,30,19.5,0,39,5,3.7,Yes
+96,No seminar,No,,16,40,,48,5,3.5,Yes
+97,Seminar,No,Bachelor's,21,10,0,41.5,4,3.17,Yes
+98,No seminar,Yes,High school,23,22.5,16.5,56.5,,2.75,Yes
+99,Seminar,No,Graduate degree,27,25,21.5,38.5,4,3.32,Yes
+100,Seminar,No,,17,14.5,24,49,4,3.04,Yes
+101,Seminar,Yes,Less than high school,14,40,18.5,52.5,4,2.54,Yes
+102,No seminar,No,Bachelor's,18,,29,48,,1.93,Yes
+103,Seminar,No,Bachelor's,20,12.5,,67.5,3,3.87,Yes
+104,No seminar,Yes,Some college,13,0.5,0,41.5,3,2.06,Yes
+105,No seminar,No,Bachelor's,23,6,31.5,45,3,2.55,Yes
+106,Seminar,No,Bachelor's,25,19,,54,3,3.14,Yes
+107,Seminar,No,Graduate degree,15,20.5,34.5,65,5,2.87,Yes
+108,Seminar,No,Bachelor's,22,20.5,,51,5,3.13,Yes
+109,No seminar,Yes,High school,18,,13,52.5,1,3.09,Yes
+110,No seminar,Yes,Less than high school,17,15.5,0,,3,2.43,Yes
+111,Seminar,No,Bachelor's,25,6.5,0,34.5,,2.04,Yes
+112,No seminar,No,Bachelor's,12,24.5,18.5,34.5,,2.92,Yes
+113,Seminar,Yes,,21,19.5,34.5,43,5,2.11,Yes
+114,Seminar,No,Graduate degree,20,23,0,64.5,2,2.75,No
+115,No seminar,No,Bachelor's,14,0,37.5,52,1,0.69,No
+116,No seminar,No,Bachelor's,30,20.5,0,45,3,3.23,Yes
+117,No seminar,Yes,High school,17,18,21,38.5,,1.67,Yes
+118,No seminar,No,Bachelor's,28,11.5,0,43.5,4,2.95,No
+119,Seminar,No,Graduate degree,23,13.5,26.5,50.5,3,1.9,Yes
+120,Seminar,No,Graduate degree,22,4.5,27,42.5,2,3.22,Yes
+121,Seminar,Yes,High school,15,15,9.5,55,5,3.85,Yes
+122,No seminar,Yes,High school,13,32,0,46.5,3,1.73,Yes
+123,No seminar,Yes,,21,26,17,60.5,3,2.35,Yes
+124,No seminar,No,Bachelor's,13,,27.5,56.5,3,1.45,No
+125,Seminar,Yes,Some college,23,31.5,0,49,4,2.65,Yes
+126,Seminar,Yes,High school,28,12.5,9.5,52,3,3.49,Yes
+127,Seminar,No,Graduate degree,20,10.5,24.5,58.5,3,2.22,Yes
+128,No seminar,Yes,Some college,15,16.5,10,58.5,4,3.14,Yes
+129,Seminar,No,Graduate degree,17,11.5,12.5,48,5,3.1,Yes
+130,Seminar,Yes,High school,14,2,26,53.5,3,1.64,No
+131,No seminar,No,Bachelor's,27,17,0,49.5,3,2.63,Yes
+132,No seminar,No,Bachelor's,21,23.5,0,55,2,3.35,Yes
+133,Seminar,No,Graduate degree,14,10.5,0,45.5,3,3.15,Yes
+134,Seminar,No,Bachelor's,19,10.5,18,53.5,4,3,Yes
+135,Seminar,Yes,Some college,15,28,28.5,62.5,,2.16,Yes
+136,Seminar,No,Bachelor's,20,4,20.5,55,3,3.04,Yes
+137,No seminar,No,Bachelor's,30,9.5,15.5,43,,2.62,Yes
+138,Seminar,No,Graduate degree,13,13,0,45,5,2.73,No
+139,Seminar,Yes,High school,16,37,0,44.5,4,3.26,Yes
+140,Seminar,No,Bachelor's,22,20.5,16,45,3,3.28,Yes
+141,Seminar,Yes,,23,10.5,0,37,,2.78,Yes
+142,No seminar,No,Bachelor's,18,9.5,,45,,1.72,No
+143,Seminar,No,Bachelor's,22,11.5,25.5,43.5,3,2.82,Yes
+144,Seminar,No,Bachelor's,18,,13,43,3,2.81,No
+145,No seminar,No,Bachelor's,31,26.5,27,34.5,2,2.47,Yes
+146,Seminar,No,,23,15.5,,49.5,2,3.65,Yes
+147,No seminar,Yes,Less than high school,21,22,15.5,58.5,2,1.38,No
+148,Seminar,No,Graduate degree,25,27,0,43.5,4,2.96,Yes
+149,No seminar,Yes,,14,29,5.5,40.5,4,1.55,No
+150,No seminar,Yes,Less than high school,21,0,9.5,47.5,3,1.28,No
+151,Seminar,No,Graduate degree,21,13,15,47,3,3.24,Yes
+152,No seminar,Yes,High school,19,22,12.5,,3,2.38,Yes
+153,Seminar,Yes,,18,9,0,43.5,3,1.32,No
+154,Seminar,No,Graduate degree,24,17.5,0,45.5,3,4,Yes
+155,Seminar,Yes,High school,15,3,,38,,2.21,No
+156,No seminar,Yes,Some college,19,7.5,0,42,3,3.01,Yes
+157,No seminar,No,Graduate degree,23,2.5,15,50,,2.21,No
+158,No seminar,Yes,,22,12.5,16.5,,2,4,Yes
+159,Seminar,No,Graduate degree,15,3.5,27.5,48,,2.32,Yes
+160,Seminar,No,Graduate degree,17,11.5,0,28,4,2.27,Yes
+161,No seminar,No,Bachelor's,19,19.5,0,52.5,2,2.39,No
+162,No seminar,No,Graduate degree,21,8,11.5,61,3,3.27,Yes
+163,No seminar,No,Bachelor's,21,12,30.5,47.5,,3.24,Yes
+164,No seminar,No,Bachelor's,22,3,18.5,47.5,,1.89,No
+165,No seminar,No,Bachelor's,24,14.5,0,,5,2.81,Yes
+166,No seminar,Yes,Less than high school,24,,,64,1,2.45,Yes
+167,No seminar,Yes,High school,15,16.5,,,4,3.1,Yes
+168,No seminar,No,,15,25.5,0,58.5,5,3.33,Yes
+169,Seminar,No,Bachelor's,25,3.5,0,24,3,2.29,Yes
+170,Seminar,No,Graduate degree,23,6.5,10.5,31,5,3.12,Yes
+171,Seminar,No,Graduate degree,17,23.5,19,49.5,3,2,No
+172,Seminar,No,Graduate degree,19,15,7.5,34.5,4,3.82,Yes
+173,Seminar,Yes,High school,19,9.5,,,,2.42,Yes
+174,Seminar,Yes,Some college,21,12,0,45.5,4,3.31,Yes
+175,No seminar,No,Graduate degree,21,18.5,,49,3,2.82,Yes
+176,Seminar,No,Graduate degree,25,3,15.5,57.5,4,2.64,Yes
+177,No seminar,Yes,,23,12,0,,2,3.27,Yes
+178,No seminar,No,Bachelor's,16,6.5,10.5,61.5,3,2.47,Yes
+179,Seminar,Yes,,23,,28,61,4,3.08,Yes
+180,No seminar,No,Bachelor's,14,10,0,45,4,2.63,Yes
+181,No seminar,Yes,,18,21.5,0,59.5,2,3.96,Yes
+182,Seminar,No,Bachelor's,15,8.5,17,46.5,5,2.54,Yes
+183,Seminar,Yes,Less than high school,15,17.5,9.5,44.5,4,2.02,Yes
+184,Seminar,Yes,High school,23,13,0,44.5,3,2.95,Yes
+185,No seminar,Yes,High school,16,18,0,,3,3.79,Yes
+186,Seminar,No,Bachelor's,29,15.5,11,37.5,3,3.8,Yes
+187,Seminar,Yes,High school,24,17,9.5,,4,2.97,Yes
+188,No seminar,No,Graduate degree,18,,18.5,,4,1.79,No
+189,Seminar,Yes,,23,24,,39.5,3,3.29,Yes
+190,No seminar,No,Bachelor's,21,16.5,26,41.5,4,3.41,Yes
+191,Seminar,No,Bachelor's,28,3.5,14.5,47,2,2.2,Yes
+192,No seminar,No,Graduate degree,30,19.5,0,45.5,4,3.46,Yes
+193,No seminar,Yes,High school,24,2,10.5,55.5,4,3.02,No
+194,Seminar,Yes,High school,29,20.5,0,56,4,3.91,Yes
+195,No seminar,Yes,High school,28,11.5,26,44,5,3.51,Yes
+196,Seminar,Yes,Some college,23,17.5,13,44.5,4,3.17,Yes
+197,No seminar,No,Bachelor's,25,20,0,59.5,2,3.89,Yes
+198,Seminar,No,Graduate degree,16,5.5,0,58,3,2.93,Yes
+199,Seminar,No,Graduate degree,24,25.5,10,56,3,3.73,Yes
+200,Seminar,Yes,,12,4,13,42.5,2,1.74,No
+201,Seminar,Yes,Less than high school,22,16,16,47.5,,1.96,Yes
+202,Seminar,No,Graduate degree,21,6,0,48,2,3.17,Yes
+203,No seminar,No,Bachelor's,20,5,0,,3,3.32,Yes
+204,Seminar,Yes,Less than high school,29,6.5,20,,4,2.4,Yes
+205,No seminar,Yes,High school,20,9,,,2,2.82,Yes
+206,No seminar,Yes,Some college,19,,0,37,,2.57,Yes
+207,No seminar,No,Bachelor's,29,27.5,34,51,3,3.96,Yes
+208,No seminar,Yes,High school,23,,0,43.5,2,2.96,Yes
+209,Seminar,No,Bachelor's,27,5,0,48,3,3.36,Yes
+210,Seminar,Yes,,24,14,0,,4,4,Yes
+211,No seminar,No,,24,10.5,18,,3,2.64,Yes
+212,No seminar,No,Bachelor's,19,,16.5,55.5,3,3.18,Yes
+213,Seminar,No,Graduate degree,18,11,10,59.5,3,2.76,Yes
+214,Seminar,Yes,Some college,18,14,0,53,2,1.41,No
+215,Seminar,No,Graduate degree,19,,40,54,4,2.48,Yes
+216,No seminar,Yes,High school,20,12,0,40.5,1,2.99,Yes
+217,No seminar,No,Graduate degree,29,14,0,52,3,2.99,Yes
+218,No seminar,No,Bachelor's,23,30,0,44.5,2,2.7,No
+219,Seminar,No,Bachelor's,14,,28,56.5,,2.18,No
+220,Seminar,No,Graduate degree,15,11.5,28.5,66,3,2.41,Yes
+221,Seminar,No,Bachelor's,25,12,16.5,42,3,3.28,Yes
+222,Seminar,No,Bachelor's,19,18,0,51,3,3.73,No
+223,No seminar,No,Graduate degree,33,10,0,46,4,3.4,Yes
+224,Seminar,Yes,,15,36.5,14.5,44,5,2.93,Yes
+225,Seminar,No,Bachelor's,24,30,9,50.5,4,3.83,Yes
+226,No seminar,No,Bachelor's,21,,0,66.5,5,3.92,Yes
+227,Seminar,No,Bachelor's,21,6.5,11,50.5,5,2.83,Yes
+228,No seminar,No,Graduate degree,22,3.5,0,34,4,3.3,Yes
+229,Seminar,No,Graduate degree,24,27.5,0,55,4,4,No
+230,Seminar,No,Bachelor's,12,7.5,,49.5,5,3.15,Yes
+231,Seminar,Yes,,17,18,,44,3,2.78,No
+232,Seminar,No,Bachelor's,28,6,30.5,48.5,3,2.85,Yes
+233,No seminar,Yes,,19,,,54.5,,2.79,Yes
+234,No seminar,No,Bachelor's,17,2.5,15,46.5,2,2.8,No
+235,Seminar,Yes,Some college,25,11,25,43.5,,1.63,No
+236,No seminar,Yes,High school,22,12.5,0,41.5,3,2.75,No
+237,No seminar,No,Graduate degree,17,11,23,56,,2.21,Yes
+238,No seminar,Yes,High school,20,,33.5,47,3,2.08,Yes
+239,Seminar,Yes,High school,27,21,0,40.5,3,3.25,Yes
+240,No seminar,No,Bachelor's,16,34.5,0,,3,2.59,Yes</script>
+<script type="text/plain" id="smp_reading">reader,program,week,words_per_minute
+Reader 01,Usual class,1,88
+Reader 01,Usual class,2,90
+Reader 01,Usual class,3,97
+Reader 01,Usual class,4,96
+Reader 01,Usual class,5,98
+Reader 01,Usual class,6,100
+Reader 01,Usual class,7,103
+Reader 01,Usual class,8,105
+Reader 01,Usual class,9,102
+Reader 01,Usual class,10,106
+Reader 02,Paired reading,1,100
+Reader 02,Paired reading,2,103
+Reader 02,Paired reading,3,106
+Reader 02,Paired reading,4,111
+Reader 02,Paired reading,5,108
+Reader 02,Paired reading,6,111
+Reader 02,Paired reading,7,113
+Reader 02,Paired reading,8,114
+Reader 02,Paired reading,9,117
+Reader 02,Paired reading,10,123
+Reader 03,Usual class,1,86
+Reader 03,Usual class,2,94
+Reader 03,Usual class,3,100
+Reader 03,Usual class,4,101
+Reader 03,Usual class,5,106
+Reader 03,Usual class,6,110
+Reader 03,Usual class,7,110
+Reader 03,Usual class,8,107
+Reader 03,Usual class,9,113
+Reader 03,Usual class,10,113
+Reader 04,Paired reading,1,104
+Reader 04,Paired reading,2,111
+Reader 04,Paired reading,3,105
+Reader 04,Paired reading,4,104
+Reader 04,Paired reading,5,
+Reader 04,Paired reading,6,120
+Reader 04,Paired reading,7,118
+Reader 04,Paired reading,8,121
+Reader 04,Paired reading,9,122
+Reader 04,Paired reading,10,124
+Reader 05,Usual class,1,98
+Reader 05,Usual class,2,104
+Reader 05,Usual class,3,108
+Reader 05,Usual class,4,114
+Reader 05,Usual class,5,115
+Reader 05,Usual class,6,115
+Reader 05,Usual class,7,118
+Reader 05,Usual class,8,123
+Reader 05,Usual class,9,125
+Reader 05,Usual class,10,124
+Reader 06,Paired reading,1,106
+Reader 06,Paired reading,2,113
+Reader 06,Paired reading,3,121
+Reader 06,Paired reading,4,116
+Reader 06,Paired reading,5,119
+Reader 06,Paired reading,6,127
+Reader 06,Paired reading,7,129
+Reader 06,Paired reading,8,131
+Reader 06,Paired reading,9,
+Reader 06,Paired reading,10,137
+Reader 07,Usual class,1,109
+Reader 07,Usual class,2,105
+Reader 07,Usual class,3,106
+Reader 07,Usual class,4,112
+Reader 07,Usual class,5,117
+Reader 07,Usual class,6,104
+Reader 07,Usual class,7,116
+Reader 07,Usual class,8,118
+Reader 07,Usual class,9,
+Reader 07,Usual class,10,119
+Reader 08,Paired reading,1,84
+Reader 08,Paired reading,2,88
+Reader 08,Paired reading,3,94
+Reader 08,Paired reading,4,90
+Reader 08,Paired reading,5,100
+Reader 08,Paired reading,6,105
+Reader 08,Paired reading,7,102
+Reader 08,Paired reading,8,108
+Reader 08,Paired reading,9,113
+Reader 08,Paired reading,10,107
+Reader 09,Usual class,1,
+Reader 09,Usual class,2,98
+Reader 09,Usual class,3,99
+Reader 09,Usual class,4,108
+Reader 09,Usual class,5,115
+Reader 09,Usual class,6,104
+Reader 09,Usual class,7,111
+Reader 09,Usual class,8,115
+Reader 09,Usual class,9,110
+Reader 09,Usual class,10,113
+Reader 10,Paired reading,1,83
+Reader 10,Paired reading,2,83
+Reader 10,Paired reading,3,83
+Reader 10,Paired reading,4,80
+Reader 10,Paired reading,5,83
+Reader 10,Paired reading,6,94
+Reader 10,Paired reading,7,83
+Reader 10,Paired reading,8,97
+Reader 10,Paired reading,9,95
+Reader 10,Paired reading,10,97
+Reader 11,Usual class,1,112
+Reader 11,Usual class,2,109
+Reader 11,Usual class,3,113
+Reader 11,Usual class,4,116
+Reader 11,Usual class,5,110
+Reader 11,Usual class,6,120
+Reader 11,Usual class,7,125
+Reader 11,Usual class,8,125
+Reader 11,Usual class,9,130
+Reader 11,Usual class,10,137
+Reader 12,Paired reading,1,109
+Reader 12,Paired reading,2,119
+Reader 12,Paired reading,3,113
+Reader 12,Paired reading,4,128
+Reader 12,Paired reading,5,128
+Reader 12,Paired reading,6,133
+Reader 12,Paired reading,7,144
+Reader 12,Paired reading,8,142
+Reader 12,Paired reading,9,146
+Reader 12,Paired reading,10,146
+Reader 13,Usual class,1,74
+Reader 13,Usual class,2,75
+Reader 13,Usual class,3,74
+Reader 13,Usual class,4,70
+Reader 13,Usual class,5,79
+Reader 13,Usual class,6,75
+Reader 13,Usual class,7,73
+Reader 13,Usual class,8,79
+Reader 13,Usual class,9,72
+Reader 13,Usual class,10,83
+Reader 14,Paired reading,1,94
+Reader 14,Paired reading,2,101
+Reader 14,Paired reading,3,110
+Reader 14,Paired reading,4,113
+Reader 14,Paired reading,5,118
+Reader 14,Paired reading,6,118
+Reader 14,Paired reading,7,122
+Reader 14,Paired reading,8,126
+Reader 14,Paired reading,9,131
+Reader 14,Paired reading,10,121
+Reader 15,Usual class,1,87
+Reader 15,Usual class,2,82
+Reader 15,Usual class,3,81
+Reader 15,Usual class,4,86
+Reader 15,Usual class,5,89
+Reader 15,Usual class,6,91
+Reader 15,Usual class,7,97
+Reader 15,Usual class,8,96
+Reader 15,Usual class,9,107
+Reader 15,Usual class,10,104
+Reader 16,Paired reading,1,106
+Reader 16,Paired reading,2,105
+Reader 16,Paired reading,3,100
+Reader 16,Paired reading,4,114
+Reader 16,Paired reading,5,119
+Reader 16,Paired reading,6,124
+Reader 16,Paired reading,7,122
+Reader 16,Paired reading,8,125
+Reader 16,Paired reading,9,135
+Reader 16,Paired reading,10,135
+Reader 17,Usual class,1,121
+Reader 17,Usual class,2,119
+Reader 17,Usual class,3,112
+Reader 17,Usual class,4,119
+Reader 17,Usual class,5,122
+Reader 17,Usual class,6,126
+Reader 17,Usual class,7,131
+Reader 17,Usual class,8,132
+Reader 17,Usual class,9,134
+Reader 17,Usual class,10,134
+Reader 18,Paired reading,1,91
+Reader 18,Paired reading,2,94
+Reader 18,Paired reading,3,99
+Reader 18,Paired reading,4,104
+Reader 18,Paired reading,5,105
+Reader 18,Paired reading,6,103
+Reader 18,Paired reading,7,107
+Reader 18,Paired reading,8,116
+Reader 18,Paired reading,9,113
+Reader 18,Paired reading,10,125
+Reader 19,Usual class,1,84
+Reader 19,Usual class,2,85
+Reader 19,Usual class,3,86
+Reader 19,Usual class,4,91
+Reader 19,Usual class,5,94
+Reader 19,Usual class,6,89
+Reader 19,Usual class,7,94
+Reader 19,Usual class,8,101
+Reader 19,Usual class,9,98
+Reader 19,Usual class,10,110
+Reader 20,Paired reading,1,
+Reader 20,Paired reading,2,101
+Reader 20,Paired reading,3,99
+Reader 20,Paired reading,4,109
+Reader 20,Paired reading,5,117
+Reader 20,Paired reading,6,119
+Reader 20,Paired reading,7,125
+Reader 20,Paired reading,8,130
+Reader 20,Paired reading,9,131
+Reader 20,Paired reading,10,138
+Reader 21,Usual class,1,84
+Reader 21,Usual class,2,88
+Reader 21,Usual class,3,86
+Reader 21,Usual class,4,82
+Reader 21,Usual class,5,91
+Reader 21,Usual class,6,84
+Reader 21,Usual class,7,90
+Reader 21,Usual class,8,90
+Reader 21,Usual class,9,89
+Reader 21,Usual class,10,81
+Reader 22,Paired reading,1,84
+Reader 22,Paired reading,2,87
+Reader 22,Paired reading,3,93
+Reader 22,Paired reading,4,94
+Reader 22,Paired reading,5,88
+Reader 22,Paired reading,6,
+Reader 22,Paired reading,7,97
+Reader 22,Paired reading,8,92
+Reader 22,Paired reading,9,99
+Reader 22,Paired reading,10,101
+Reader 23,Usual class,1,101
+Reader 23,Usual class,2,101
+Reader 23,Usual class,3,102
+Reader 23,Usual class,4,107
+Reader 23,Usual class,5,110
+Reader 23,Usual class,6,106
+Reader 23,Usual class,7,115
+Reader 23,Usual class,8,117
+Reader 23,Usual class,9,116
+Reader 23,Usual class,10,119
+Reader 24,Paired reading,1,81
+Reader 24,Paired reading,2,82
+Reader 24,Paired reading,3,85
+Reader 24,Paired reading,4,89
+Reader 24,Paired reading,5,
+Reader 24,Paired reading,6,92
+Reader 24,Paired reading,7,99
+Reader 24,Paired reading,8,88
+Reader 24,Paired reading,9,101
+Reader 24,Paired reading,10,109</script>
+<script type="text/plain" id="smp_cafe">Date,Weather,Customers,Sales,Tip share,Rating
+3/1/2026,Cloudy,157,"$1,227",13.1%,4
+3/2/2026,Cloudy,169,"$1,550",14.9%,5
+3/3/2026,Sunny,187,"$1,625",16.9%,4
+3/4/2026,Sunny,236,"$1,935",15.2%,4
+3/5/2026,Sunny,212,"$1,798",8.7%,3
+3/6/2026,Sunny,210,"$1,795",12.8%,
+3/7/2026,Rainy,129,"$1,068",13.5%,4
+3/8/2026,Cloudy,184,"$1,987",19.0%,5
+3/9/2026,Cloudy,155,"$1,374",11.2%,2
+3/10/2026,Rainy,92,N/A,12.3%,5
+3/11/2026,Rainy,132,"$1,109",18.0%,4
+3/12/2026,Rainy,114,$976,14.9%,5
+3/13/2026,Sunny,204,"$1,780",18.6%,4
+3/14/2026,Sunny,225,"$1,963",8.7%,5
+3/15/2026,Sunny,207,"$1,681",10.1%,4
+3/16/2026,Sunny,184,"$1,495",12.6%,3
+3/17/2026,Sunny,222,"$1,814",11.3%,5
+3/18/2026,Sunny,162,"$1,498",15.1%,2
+3/19/2026,Rainy,123,"$1,098",16.5%,3
+3/20/2026,Sunny,197,"$1,681",14.4%,3
+3/21/2026,Cloudy,181,"$1,621",18.6%,4
+3/22/2026,Cloudy,203,till broken,9.7%,5
+3/23/2026,Rainy,120,"$1,062",16.1%,
+3/24/2026,Rainy,135,"$1,353",17.7%,4
+3/25/2026,Cloudy,164,"$1,397",18.6%,3
+3/26/2026,Cloudy,159,"$1,543",14.6%,3
+3/27/2026,Sunny,189,"$1,539",10.5%,4
+3/28/2026,Rainy,144,"$1,156",18.1%,3
+3/29/2026,Sunny,223,"$2,042",8.7%,3
+3/30/2026,Sunny,181,"$1,491",12.0%,5
+3/31/2026,Rainy,105,$788,14.4%,2
+4/1/2026,Sunny,229,"$1,963",15.7%,5
+4/2/2026,Sunny,176,"$1,372",16.0%,3
+4/3/2026,Rainy,140,N/A,16.1%,5
+4/4/2026,Cloudy,186,"$1,341",18.1%,3
+4/5/2026,Cloudy,225,"$1,704",12.6%,5
+4/6/2026,Rainy,97,$773,12.2%,4
+4/7/2026,Cloudy,183,"$1,626",18.9%,5
+4/8/2026,Cloudy,138,"$1,261",14.4%,4
+4/9/2026,Rainy,146,"$1,312",8.3%,
+4/10/2026,Cloudy,closed early,"$1,244",15.7%,4
+4/11/2026,Cloudy,207,"$1,685",8.1%,3
+4/12/2026,Cloudy,198,"$1,744",18.0%,4
+4/13/2026,Cloudy,172,"$1,377",15.3%,3
+4/14/2026,Cloudy,174,"$1,208",17.7%,4
+4/15/2026,Cloudy,156,"$1,364",13.5%,5
+4/16/2026,Rainy,109,$734,11.0%,3
+4/17/2026,Cloudy,158,"$1,403",12.6%,4
+4/18/2026,Cloudy,181,"$1,742",18.8%,4
+4/19/2026,Sunny,261,"$2,265",8.5%,4
+4/20/2026,Cloudy,148,"$1,414",8.2%,2
+4/21/2026,Cloudy,193,"$1,661",10.6%,2
+4/22/2026,Sunny,177,"$1,389",14.9%,4
+4/23/2026,Rainy,146,"$1,186",10.2%,4
+4/24/2026,Sunny,210,"$1,775",15.9%,3
+4/25/2026,Sunny,209,"$1,942",13.7%,4
+4/26/2026,Rainy,130,"$1,192",18.0%,
+4/27/2026,Sunny,216,"$1,715",9.4%,4
+4/28/2026,Cloudy,175,"$1,406",14.3%,5
+4/29/2026,Rainy,139,"$1,130",15.2%,3</script>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* ---------- statistics ---------- */
+const sum=a=>{let s=0;for(const v of a)s+=v;return s},mean=a=>sum(a)/a.length,vari=a=>{const m=mean(a);let s=0;for(const v of a)s+=(v-m)**2;return s/(a.length-1)},sd=a=>a.length>1?Math.sqrt(vari(a)):NaN;
+const asc=a=>Float64Array.from(a).sort(),quant=(s,p)=>{const h=(s.length-1)*p,l=Math.floor(h);return s[l]+(h-l)*((s[l+1]??s[l])-s[l])};
+const lo_=a=>{let m=Infinity;for(const v of a)if(v<m)m=v;return m},hi_=a=>{let m=-Infinity;for(const v of a)if(v>m)m=v;return m};
+const lg=z=>{const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-5.395239384953e-6];let y=z,t=z+5.5;t-=(z+.5)*Math.log(t);let s=1.000000000190015;for(const q of c)s+=q/++y;return -t+Math.log(2.5066282746310005*s/z)};
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const f=Math.exp(lg(a+b)-lg(a)-lg(b)+a*Math.log(x)+b*Math.log(1-x));const cf=(x,a,b)=>{let c=1,d=1-(a+b)*x/(a+1);d=1/(Math.abs(d)<1e-300?1e-300:d);let h=d;for(let m=1;m<500;m++){const n=2*m;let k=m*(b-m)*x/((a+n-1)*(a+n));d=1+k*d;d=1/(Math.abs(d)<1e-300?1e-300:d);c=1+k/c;h*=d*c;k=-(a+m)*(a+b+m)*x/((a+n)*(a+n+1));d=1+k*d;d=1/(Math.abs(d)<1e-300?1e-300:d);c=1+k/c;const e=d*c;h*=e;if(Math.abs(e-1)<1e-13)break}return h};return x<(a+1)/(a+b+2)?f*cf(x,a,b)/a:1-f*cf(1-x,b,a)/b}
+const tCache={};function tcrit(df){if(!(df>0))return NaN;if(tCache[df])return tCache[df];let a=0,b=700;for(let i=0;i<80;i++){const t=(a+b)/2;ibeta(df/(df+t*t),df/2,.5)>.05?a=t:b=t}return tCache[df]=(a+b)/2}
+const pdf=(x,m,s)=>Math.exp(-.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI));
+function ncdf(z){const t=1/(1+.3275911*Math.abs(z)/Math.SQRT2),x=Math.abs(z)/Math.SQRT2,e=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return z<0?(1-e)/2:(1+e)/2}
+function nq(p){let a=-9,b=9;for(let i=0;i<60;i++){const m=(a+b)/2;ncdf(m)<p?a=m:b=m}return(a+b)/2}
+function kde(a,adj,L,H,n=200){const s=asc(a),S=sd(a),iq=quant(s,.75)-quant(s,.25);let k=Math.min(S,iq/1.34)||S;if(!(k>0))return null;const h=.9*k*a.length**-.2*adj,lo=L??s[0]-3*h,hi=H??s[s.length-1]+3*h,N=1024,d=(s[s.length-1]-s[0]||1)/(N-1),bin=new Float64Array(N);for(const v of a){const q=(v-s[0])/d,i=Math.min(N-1,Math.floor(q)),f=q-i;bin[i]+=1-f;if(i<N-1)bin[i+1]+=f}
+ const o=[];for(let i=0;i<=n;i++){const x=lo+(hi-lo)*i/n;let y=0;for(let j=0;j<N;j++)if(bin[j])y+=bin[j]*pdf(x,s[0]+j*d,h);o.push([x,y/a.length])}return o}
+function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...r.map((_,j)=>+(i===j))]);for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(M[r][i])>Math.abs(M[p][i]))p=r;if(Math.abs(M[p][i])<1e-12)return null;[M[i],M[p]]=[M[p],M[i]];const d=M[i][i];for(let c=0;c<2*n;c++)M[i][c]/=d;for(let r=0;r<n;r++)if(r!==i){const f=M[r][i];if(f)for(let c=0;c<2*n;c++)M[r][c]-=f*M[i][c]}}return M.map(r=>r.slice(n))}
+function poly(x,y,deg){const n=x.length,k=deg+1,m=mean(x),s=sd(x);if(!(s>0)||n<k+1)return null;const B=v=>{const z=(v-m)/s,r=[1];for(let i=1;i<k;i++)r.push(r[i-1]*z);return r},A=Array.from({length:k},()=>Array(k).fill(0)),c=Array(k).fill(0);for(let i=0;i<n;i++){const b=B(x[i]);for(let p=0;p<k;p++){c[p]+=b[p]*y[i];for(let q=0;q<k;q++)A[p][q]+=b[p]*b[q]}}
+ const V=inv(A);if(!V)return null;const b=V.map(r=>r.reduce((t,v,i)=>t+v*c[i],0)),f=v=>B(v).reduce((t,q,i)=>t+q*b[i],0);let sse=0,sst=0;const my=mean(y);for(let i=0;i<n;i++){sse+=(y[i]-f(x[i]))**2;sst+=(y[i]-my)**2}const df=n-k,s2=sse/df,tc=tcrit(df);
+ const raw=Array(k).fill(0);/* back to the units of x */for(let j=0;j<k;j++)for(let i=0;i<=j;i++){let C=1;for(let q=0;q<i;q++)C=C*(j-q)/(q+1);raw[i]+=b[j]*C*(-m)**(j-i)/s**j}
+ return{f,b:raw,r2:sst>0?1-sse/sst:NaN,n,se:v=>{const q=B(v);let t=0;for(let i=0;i<k;i++)for(let j=0;j<k;j++)t+=q[i]*V[i][j]*q[j];return tc*Math.sqrt(s2*t)}}}
+function loess(x,y,span,lo,hi,n=60){const N=x.length,k=Math.max(4,Math.min(N,Math.round(span*N))),o=[];for(let g=0;g<=n;g++){const v=lo+(hi-lo)*g/n,d=asc(x.map(u=>Math.abs(u-v))),h=d[k-1]*1.0001||1e-9;let sw=0,sx=0,sy=0,xx=0,xy=0;for(let i=0;i<N;i++){const u=Math.abs(x[i]-v)/h;if(u>=1)continue;const w=(1-u**3)**3,z=x[i]-v;sw+=w;sx+=w*z;sy+=w*y[i];xx+=w*z*z;xy+=w*z*y[i]}const D=sw*xx-sx*sx;o.push([v,Math.abs(D)<1e-12*sw*xx||!D?sy/sw:(xx*sy-sx*xy)/D])}return o}
+const corr=(x,y)=>{const a=mean(x),b=mean(y);let p=0,q=0,r=0;for(let i=0;i<x.length;i++){p+=(x[i]-a)*(y[i]-b);q+=(x[i]-a)**2;r+=(y[i]-b)**2}return p/Math.sqrt(q*r)};
+/* ---------- function reader: no eval, only the names listed here ---------- */
+const FN={sin:(v,d)=>Math.sin(v*d),cos:(v,d)=>Math.cos(v*d),tan:(v,d)=>{const c=Math.cos(v*d);return Math.abs(c)<1e-12?NaN:Math.sin(v*d)/c},asin:(v,d)=>Math.asin(v)/d,acos:(v,d)=>Math.acos(v)/d,atan:(v,d)=>Math.atan(v)/d,sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,sqrt:Math.sqrt,abs:Math.abs,exp:Math.exp,ln:Math.log,log:Math.log10,floor:Math.floor,ceil:Math.ceil,round:Math.round};
+const VARS=['x','a','b','c','mean','sd','median','min','max','n'],NAMES=[...Object.keys(FN),'normal','log10','pi','e',...VARS].sort((a,b)=>b.length-a.length);
+function compile(src,allowX=true){
+ let s=src.toLowerCase().replace(/^\s*(y|f\s*\(\s*x\s*\))\s*=/,'').replace(/[−–]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/π/g,'pi').replace(/√/g,'sqrt').replace(/²/g,'^2').replace(/³/g,'^3').replace(/\*\*/g,'^').replace(/\[/g,'(').replace(/\]/g,')');
+ const tk=[];let i=0;while(i<s.length){const c=s[i];if(/\s/.test(c)){i++;continue}
+  const m=/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/.exec(s.slice(i));if(m){tk.push({n:+m[0]});i+=m[0].length;continue}
+  if(/[a-z]/.test(c)){const w=NAMES.find(q=>s.startsWith(q,i));if(!w)throw`I do not know "${/^[a-z]+/.exec(s.slice(i))[0]}". Use x, or a name from the list.`;tk.push({w});i+=w.length;continue}
+  if('+-*/^(),'.includes(c)){tk.push({o:c});i++;continue}
+  throw`"${c}" does not belong in a function.`}
+ if(!tk.length)throw'Type a function of x, such as 2x + 1.';
+ let p=0;const used=new Set(),is=o=>tk[p]&&tk[p].o===o,need=o=>{if(!is(o))throw o===')'?'A closing bracket is missing.':`A "${o}" is missing.`;p++};
+ const E=()=>{let l=M();while(is('+')||is('-')){const o=tk[p++].o,a=l,b=M();l=o==='+'?v=>a(v)+b(v):v=>a(v)-b(v)}return l};
+ const M=()=>{let l=U();for(;;){if(is('*')||is('/')){const o=tk[p++].o,a=l,b=U();l=o==='*'?v=>a(v)*b(v):v=>a(v)/b(v)}else if(tk[p]&&(tk[p].w||tk[p].n!==undefined||tk[p].o==='(')){const a=l,b=P();l=v=>a(v)*b(v)}else return l}};
+ const U=()=>{if(is('-')){p++;const a=U();return v=>-a(v)}if(is('+')){p++;return U()}return P()};
+ const P=()=>{const a=A();if(is('^')){p++;const b=U();return v=>{const q=a(v),r=b(v);return q<0&&Math.abs(r-1/3)<1e-12?NaN:q**r}}return a};
+ const A=()=>{const t=tk[p++];if(!t)throw'Something is missing at the end.';if(t.n!==undefined)return()=>t.n;if(t.o==='('){const a=E();need(')');return a}
+  if(t.w){const w=t.w;if(FN[w]||w==='log10'){if(!is('('))throw`Put brackets after ${w}, like ${w}(x).`;p++;const a=E();need(')');const f=FN[w]||Math.log10;return v=>f(a(v),v.rad)}
+   if(w==='normal'){need('(');const a=E();need(',');const b=E();need(',');const c=E();need(')');return v=>pdf(a(v),b(v),c(v))}
+   if((w==='min'||w==='max')&&is('(')){p++;const q=[E()];while(is(',')){p++;q.push(E())}need(')');return v=>Math[w](...q.map(f=>f(v)))}
+   if(w==='pi')return()=>Math.PI;if(w==='e')return()=>Math.E;if(w==='x'&&!allowX)throw'Use a number here, not x.';used.add(w);return v=>v[w]}
+  throw t.o===')'?'There is an extra or misplaced bracket.':`Something is missing before "${t.o}".`};
+ const f=E();if(p<tk.length)throw tk[p].o===')'?'There is one closing bracket too many.':'I cannot read this part of the function.';return{f,used}}
+/* ---------- reading the data ---------- */
+function split(t,d){const R=[];let r=[],f='',q=false,st=true;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"'&&st){q=true;st=false}else if(c===d){r.push(f);f='';st=true}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);R.push(r);r=[];f='';st=true}else{f+=c;if(c!==' ')st=false}}if(f!==''||r.length){r.push(f);R.push(r)}return R}
+function delim(t){let best=',',bs=-1;const cut=t.slice(0,20000);for(const d of['\t',',',';','|']){let r=split(cut,d);if(t.length>cut.length)r.pop();r=r.filter(a=>a.some(v=>v.trim())).slice(0,15);if(!r.length||r[0].length<2)continue;const n=r[0].length,s=100*r.filter(a=>a.length===n).length/r.length+Math.min(n,20);if(s>bs){bs=s;best=d}}return best}
+const NA=/^(|na|n\/a|n\.a\.|nan|null|nil|\.|-|--|#n\/a|#null!|missing)$/i;
+function num(s,dec){let t=s.replace(/[\s\u00a0]/g,'').replace(/[−–]/g,'-');let neg=false;if(/^\(.*\)$/.test(t)){neg=true;t=t.slice(1,-1)}t=t.replace(/^([+-]?)[$€£¥]/,'$1').replace(/[€£¥%]$/,'');
+ if(dec&&/^[+-]?\d{1,3}(\.\d{3})*(,\d+)?$|^[+-]?\d+,\d+$/.test(t))t=t.replace(/\./g,'').replace(',','.');else if(/^[+-]?\d{1,3}(,\d{3})+(\.\d*)?$/.test(t))t=t.replace(/,/g,'');
+ if(!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(t))return null;const v=+t;return isFinite(v)?(neg?-v:v):null}
+const MO='jan feb mar apr may jun jul aug sep oct nov dec'.split(' '),utc=(y,m,d,h=0,i=0,s=0)=>{const t=Date.UTC(y,m-1,d,h,i,s),q=new Date(t);return y>999&&q.getUTCMonth()===m-1&&q.getUTCDate()===d?t:null};
+function date(s,dmy){let m;const t=s.trim();if(m=/^(\d{4})[-\/.](\d{1,2})(?:[-\/.](\d{1,2})(?:[T ](\d{1,2}):(\d{2})(?::(\d{2}))?.*)?)?$/.exec(t))return utc(+m[1],+m[2],+(m[3]||1),+(m[4]||0),+(m[5]||0),+(m[6]||0));
+ if(m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})(?:[ ,]+(\d{1,2}):(\d{2}).*)?$/.exec(t)){const y=m[3].length===2?(+m[3]<50?2000:1900)+ +m[3]:+m[3];return dmy?utc(y,+m[2],+m[1],+(m[4]||0),+(m[5]||0)):utc(y,+m[1],+m[2],+(m[4]||0),+(m[5]||0))}
+ if(m=/^([a-z]{3})[a-z]*\.?[ -]+(?:(\d{1,2}),?[ -]+)?(\d{4})$/i.exec(t)){const k=MO.indexOf(m[1].toLowerCase());return k<0?null:utc(+m[3],k+1,+(m[2]||1))}
+ if(m=/^(\d{1,2})[ -]+([a-z]{3})[a-z]*\.?,?[ -]+(\d{4})$/i.exec(t)){const k=MO.indexOf(m[2].toLowerCase());return k<0?null:utc(+m[3],k+1,+m[1])}return null}
+const ORD=['none,very low,low,below average,medium,moderate,average,above average,high,very high','extra small,small,medium,large,extra large','xs,s,m,l,xl,xxl','strongly disagree,disagree,somewhat disagree,slightly disagree,neutral,neither agree nor disagree,neither,slightly agree,somewhat agree,agree,strongly agree','never,rarely,seldom,sometimes,occasionally,often,usually,very often,always','very poor,poor,fair,average,good,very good,excellent','very dissatisfied,dissatisfied,neutral,satisfied,very satisfied','freshman,sophomore,junior,senior,graduate','first,second,third,fourth,fifth','beginner,intermediate,advanced,expert','less than high school,high school,some college,college,college degree,bachelor\'s,graduate degree','january,february,march,april,may,june,july,august,september,october,november,december','jan,feb,mar,apr,may,jun,jul,aug,sep,oct,nov,dec','monday,tuesday,wednesday,thursday,friday,saturday,sunday','mon,tue,wed,thu,fri,sat,sun','morning,midday,noon,afternoon,evening,night','before,during,after','pre,post','mild,moderate,severe','cold,cool,mild,warm,hot'].map(s=>s.split(','));
+const KN={nom:'Nominal',ord:'Ordinal',num:'Numeric',date:'Date',id:'Identifier'};
+let D=[],N=0;/* D: columns, N: rows */
+function guess(c){const v=c.raw.filter(q=>q!==null),n=v.length;c.miss=c.raw.length-n;const U=new Map();v.forEach(q=>U.set(q,(U.get(q)||0)+1));c.u=U;const k=U.size,low=c.n.toLowerCase();
+ const good=c.num.filter(q=>q!==null),nn=good.length,dd=c.date.filter(q=>q!==null).length;c.nn=nn;c.dd=dd;
+ const set=(kind,why,ask)=>Object.assign(c,{kind,why,ask:!!ask});
+ if(!n)return set('id','Every cell is blank');
+ if(dd>=.9*n&&nn<.5*n)return set('date','Reads as dates',c.amb);
+ if(nn>=.9*n||(nn>=.7*n&&n>=8)){const int=good.every(Number.isInteger),zero=v.some(q=>/^0\d/.test(q)),mn=lo_(good),mx=hi_(good);
+  if(zero||/(^|[^a-z])(zip|postal|postcode|phone|ssn)/.test(low))return set('id','Digits that work as a label',1);
+  if((/(^|[^a-z])id$|^id([^a-z]|$)|_id$|identifier|record/.test(low)||/[a-z]ID$/.test(c.n))&&int)return set('id','The name suggests it labels rows',1);
+  if(k<=2&&int&&n>=4||k===1&&int)return set('nom',k===1?'Only one value':'Only two values, so it works as two groups');
+  if(int&&k===n&&n>=10&&mx-mn===n-1)return set('id','Counts up one per row, so it may only label rows',1);
+  if(int&&k<=7&&mx-mn<=10&&n>=2*k&&!/(^|[^a-z])(year|week|month|day|time|wave|age)/.test(low))return set('ord','A few whole numbers, like a rating. Choose Numeric if they are amounts',1);
+  return set('num','Mostly numbers')}
+ const l=[...U.keys()].map(q=>q.toLowerCase().trim()),o=ORD.find(w=>k>1&&l.every(q=>w.includes(q)));if(o){c.known=o;return set('ord','These words have a usual order')}
+ if(k>30&&k>.5*n)return set('id','Almost every value is different',1);
+ return set('nom','Words or labels')}
+function order(c){const k=[...c.u.keys()];const nm=k.every(q=>num(q,c.dec)!==null);if(c.known)k.sort((a,b)=>c.known.indexOf(a.toLowerCase().trim())-c.known.indexOf(b.toLowerCase().trim()));else k.sort((a,b)=>nm?num(a,c.dec)-num(b,c.dec):a.localeCompare(b,'en',{numeric:true}));c.cats=k;c.lab={};c.col={};c.off=new Set()}
+function load(text,name){text=text.replace(/^\ufeff/,'');const d=delim(text),R=split(text,d).filter(r=>r.some(v=>v.trim()!==''));const msg=[];if(!R.length)return'There is nothing to read yet. Paste some rows first.';
+ const dec=d===';',firstNum=R.length>1&&R[0].every(v=>NA.test(v.trim())||num(v,dec)!==null)&&R[0].some(v=>num(v,dec)!==null);
+ if(load.auto!==false)$('hdr').checked=!firstNum;load.auto=true;const h=$('hdr').checked;if(h&&R.length<2)return'I found only one row. The data need column names and at least one row below them.';
+ const W=h?R[0].length:hi_(R.map(r=>r.length)),seen=Object.create(null);const names=Array.from({length:W},(_,i)=>{let s=h?String(R[0][i]??'').trim():'';if(!s)s='Column '+(i+1);const b=s;let k=1;while(seen[s.toLowerCase()])s=`${b} (${++k})`;seen[s.toLowerCase()]=1;return s});
+ const B=h?R.slice(1):R,odd=B.filter(r=>r.length!==W).length;if(firstNum&&!h)msg.push('The first row looks like data, so I numbered the columns. Tick the box if it holds names.');if(odd)msg.push(`${odd.toLocaleString()} ${odd===1?'row has':'rows have'} a different number of cells than the first row. Short rows count as missing at the end, and extra cells are ignored.`);
+ if(W===1&&/[;\t|]/.test(text)===false&&B.length<2)return'I found only one value. Check that you pasted the whole table.';
+ N=B.length;D=names.map((n,j)=>{const raw=B.map(r=>{const v=(r[j]??'').trim();return NA.test(v)?null:v}),cm=raw.filter(v=>v&&v.includes(',')),eu=cm.length>0&&cm.every(v=>/^\D{0,2}(\d{1,3}(\.\d{3})+|\d+),\d+\s*\D?$/.test(v)),us=cm.every(v=>/^\D{0,2}\d{1,3}(,\d{3})+(\.\d*)?\D?$/.test(v)),dec=eu&&(d===';'||!us),c={n,raw,dec};c.num=raw.map(v=>v===null?null:num(v,dec));let sl=raw.filter(v=>v&&/^\d{1,2}[-\/.]\d{1,2}[-\/.]\d{2,4}/.test(v)).map(v=>v.split(/[-\/. ]/).map(Number));const dmy=sl.some(q=>q[0]>12)&&!sl.some(q=>q[1]>12);c.amb=sl.length>0&&!sl.some(q=>q[0]>12||q[1]>12);c.date=raw.map(v=>v===null?null:date(v,dmy));guess(c);order(c);return c}).filter(c=>c.u.size||h);
+ load.msg=msg;load.name=name||'';return''}
+/* ---------- look ---------- */
+const PALS={site:['#2563eb','#d97706','#16a34a','#dc2626','#7c3aed','#0891b2','#be185d','#65a30d','#475569','#b45309','#0f766e','#a855f7'],safe:['#0072B2','#E69F00','#009E73','#CC79A7','#D55E00','#56B4E9','#999999','#F0E442','#332288','#882255','#44AA99','#000000'],soft:['#7c9cd6','#e3a86b','#86b88a','#d98a8a','#a893cf','#79b7c4','#cf8fb0','#a9bd74','#94a3b8','#c79a6f','#79aba4','#c3a1dd'],gray:['#1f2937','#9ca3af','#4b5563','#c4c9d1','#6b7280','#000000','#aab0ba','#374151','#d1d5db','#525b68','#80878f','#111827']};
+const S={};/* settings, filled from the control list */
+let FNS=[],REFS=[],K={a:1,b:1,c:0};
+const cx=document.createElement('canvas').getContext('2d'),mw=(s,z,b)=>{cx.font=(b?'bold ':'')+z+'px Arial,sans-serif';return cx.measureText(s).width};
+const f1=v=>v.toFixed(1),G_='#4b5563';
+const tx=(x,y,s,z,o='')=>`<text x="${f1(x)}" y="${f1(y)}" font-size="${z}" fill="${/fill=/.test(o)?'':G_}" ${o}>${esc(s)}</text>`.replace('fill="" ','');
+const DS={solid:'',dash:'stroke-dasharray="7 5"',dot:'stroke-dasharray="1.5 4" stroke-linecap="round"'};
+const li=(a,b,c,d,col='#9ca3af',w=1,st='solid',o='')=>`<line x1="${f1(a)}" y1="${f1(b)}" x2="${f1(c)}" y2="${f1(d)}" stroke="${col}" stroke-width="${w}" ${DS[st]} ${o}/>`;
+const pa=(P,col,w=2,st='solid',o='fill="none"')=>P.length?`<path d="M${P.map(p=>f1(p[0])+' '+f1(p[1])).join('L')}" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" ${DS[st]} ${o}/>`:'';
+const re=(x0,y0,x1,y1,col,op=1,o='')=>`<rect x="${f1(Math.min(x0,x1))}" y="${f1(Math.min(y0,y1))}" width="${f1(Math.abs(x1-x0))}" height="${f1(Math.abs(y1-y0))}" fill="${col}" fill-opacity="${op}" ${o}/>`;
+const SH=[(x,y,r)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"`,(x,y,r)=>`<path d="M${f1(x)} ${f1(y-r*1.25)}L${f1(x+r*1.15)} ${f1(y+r*.8)}L${f1(x-r*1.15)} ${f1(y+r*.8)}Z"`,(x,y,r)=>`<rect x="${f1(x-r*.9)}" y="${f1(y-r*.9)}" width="${f1(r*1.8)}" height="${f1(r*1.8)}"`,(x,y,r)=>`<path d="M${f1(x)} ${f1(y-r*1.3)}L${f1(x+r*1.3)} ${f1(y)}L${f1(x)} ${f1(y+r*1.3)}L${f1(x-r*1.3)} ${f1(y)}Z"`,(x,y,r)=>`<path d="M${f1(x)} ${f1(y+r*1.25)}L${f1(x+r*1.15)} ${f1(y-r*.8)}L${f1(x-r*1.15)} ${f1(y-r*.8)}Z"`];
+const pt=(x,y,r,col,op=.75,sh=0,o='')=>SH[sh%SH.length](x,y,r)+` fill="${col}" fill-opacity="${op}" ${o}/>`;
+const th=()=>({clean:{ax:'#9ca3af',grid:1,frame:0,ink:'#1f2937'},classic:{ax:'#374151',grid:0,frame:1,ink:'#111827'},journal:{ax:'#111827',grid:0,frame:0,ink:'#000000',gray:1}})[S.theme];
+const pal=()=>PALS[S.pal==='auto'?(th().gray?'gray':'site'):S.pal],one=()=>S.col||(th().gray&&S.pal==='auto'?'#4b5563':pal()[0]);
+/* ---------- numbers and dates ---------- */
+const mi=s=>String(s).replace(/^-/,'−');
+const nf=(v,d)=>{if(v===null||v===undefined||!isFinite(v))return'n/a';const a=Math.abs(v);if(d===undefined)d=a>=1000?1:a>=100?1:a>=1?2:a===0?0:Math.min(8,2-Math.floor(Math.log10(a)));return mi(+v.toFixed(d)===0?'0':a>=1e12?v.toExponential(2):(+v.toFixed(d)).toLocaleString('en-US',{maximumFractionDigits:d}))},n0=v=>Math.round(v).toLocaleString('en-US');
+const dstr=t=>new Date(t).toISOString().slice(0,10);
+const nstep=(r,n)=>{const s=r/n,p=10**Math.floor(Math.log10(s)),m=[1,2,2.5,5,10].find(k=>k*p>=s*(1-1e-9));return m*p};
+function nticks(a,b,n,step){let m=step>0&&(b-a)/step<=60?step:nstep(b-a,n);const o=[],dec=Math.max(0,Math.min(10,-Math.floor(Math.log10(m)+1e-9)+(/^2.5|^.{0,3}25/.test(String(m/10**Math.floor(Math.log10(m))))?1:0)));for(let i=Math.ceil(a/m-1e-9);i*m<=b+m*1e-9;i++){const v=i*m;o.push([v,Math.abs(v)>=1e7||(v!==0&&Math.abs(v)<1e-5)?mi((+v.toPrecision(3)).toExponential()):mi(+v.toFixed(dec)===0?(0).toFixed(step>0?0:dec):Math.abs(v)>=10000?v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec}):v.toFixed(dec))])}return o}
+function lticks(a,b){const o=[],span=Math.log10(b/a),ms=span<1.2?[1,2,3,5,7]:span<3?[1,2,5]:[1],sk=Math.max(1,Math.ceil(span/8));for(let e=Math.floor(Math.log10(a));e<=Math.ceil(Math.log10(b));e++)if(e%sk===0||span<3)for(const m of ms){const v=m*10**e;if(v>=a*.9999&&v<=b*1.0001)o.push([v,v>=1e6||v<1e-4?v.toExponential(0).replace('+',''):v.toLocaleString('en-US',{maximumFractionDigits:6})])}return o}
+function dticks(a,b,n){const day=864e5,r=(b-a)/day,mon='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),o=[];const q=t=>new Date(t);
+ if(r/n>300){const s=Math.max(1,nstep(r/365.25,n)),y=Math.ceil(s);for(let k=Math.ceil(q(a).getUTCFullYear()/y)*y;Date.UTC(k,0)<=b;k+=y)if(Date.UTC(k,0)>=a)o.push([Date.UTC(k,0),String(k)]);return o}
+ if(r/n>20){const s=[1,2,3,6].find(k=>k*30.4*n>=r)||12;let d=q(a),y=d.getUTCFullYear(),m=Math.ceil(d.getUTCMonth()/s)*s;for(;;m+=s){const t=Date.UTC(y,m);if(t>b)break;if(t>=a){const z=q(t);o.push([t,mon[z.getUTCMonth()]+' '+z.getUTCFullYear()])}}return o}
+ if(r/n>.6){const s=[1,2,3,7,14].find(k=>k*n>=r)||21;for(let t=Math.ceil(a/day)*day;t<=b;t+=s*day){const z=q(t);o.push([t,mon[z.getUTCMonth()]+' '+z.getUTCDate()])}return o}
+ const s=[1/12,.25,.5,1,2,3,6,12].find(k=>k*n>=r*24)||12,hr=36e5*s;for(let t=Math.ceil(a/hr)*hr;t<=b;t+=hr)o.push([t,q(t).toISOString().slice(r>1?5:11,16).replace('T',' ')]);return o}
+/* ---------- scales ---------- */
+function scale(ax,p0,p1){if(ax.t==='cat'){const n=ax.cats.length,bw=(p1-p0)/n;return Object.assign(i=>p0+bw*(i+.5),{bw:Math.abs(bw),sg:Math.sign(bw)})}
+ const L=ax.log?Math.log10:v=>v,a=L(ax.lo),b=L(ax.hi);return Object.assign(v=>p0+(L(v)-a)/(b-a)*(p1-p0),{inv:p=>{const v=a+(p-p0)/(p1-p0)*(b-a);return ax.log?10**v:v}})}
+function wrap(s,z,b,w){const o=[];let l='';for(const q of String(s).split(/\s+/)){const t=l?l+' '+q:q;if(l&&mw(t,z,b)>w){o.push(l);l=q}else l=t}if(l)o.push(l);return o}
+const cut=(s,z,w)=>{s=String(s);if(mw(s,z)<=w)return s;while(s.length>1&&mw(s+'…',z)>w)s=s.slice(0,-1);return s.trimEnd()+'…'};
+const pnum=(s,ax)=>{s=String(s??'').trim();if(!s)return null;if(ax&&ax.date){const d=date(s,false);if(d!==null)return d;return null}return num(s,false)};
+let CLIP=0,INFO={};
+/* Builds the whole picture. p: x and y axes, draw(X,Y,box), legend items, values behind each axis. */
+function frame(p){
+ const W=Math.max(300,Math.min(1100,$('chart').clientWidth||760)),fs=+S.fs,T=th(),H=Math.max(280,Math.min(900,Math.round(W*(W<520?Math.max(.8,+S.ratio):+S.ratio)))),pad=10,zt=fs*1.35,zs=fs*1.05,info=INFO={out:0,msg:[]};
+ const xl=S.xl.trim()||p.x?.label||'',yl=S.yl.trim()||p.y?.label||'',tl=S.title.trim()?wrap(S.title.trim(),zt,1,W-24):[],sl=S.sub.trim()?wrap(S.sub.trim(),zs,0,W-24):[],cp=S.cap.trim()?wrap(S.cap.trim(),fs*.88,0,W-24):[];
+ let top=pad+tl.length*zt*1.25+(sl.length?sl.length*zs*1.3+2:0)+(tl.length||sl.length?6:4),bot=H-pad-(cp.length?cp.length*fs*1.15+4:0);
+ /* user limits */
+ for(const[k,ax]of[['x',p.x],['y',p.y]])if(ax&&ax.t==='num'){const a=pnum(S[k+'0'],ax),b=pnum(S[k+'1'],ax),o=[ax.lo,ax.hi];ax.user=false;if(a!==null&&!ax.zero)ax.lo=a;if(b!==null&&!(ax.zero&&b<=0))ax.hi=b;if(!(ax.hi>ax.lo)||ax.log&&!(ax.lo>0)){[ax.lo,ax.hi]=o;info.msg.push(`The ${k.toUpperCase()} axis limits do not work together, so I ignored them.`)}else ax.user=ax.lo!==o[0]||ax.hi!==o[1]}
+ const fsS=[...(p.legend||[])];
+ const fnOK=p.fn!==false&&p.x?.t==='num'&&!p.x.date&&p.y?.t==='num'&&!p.y.date,FL=FNS.map(f=>({...f}));
+ if(fnOK)for(const f of FL)if(f.on&&f.go)fsS.push({t:f.label.trim()||'y = '+f.src.trim().replace(/^\s*(y|f\(x\))\s*=\s*/i,''),c:f.col,k:'line',st:f.st});
+ /* legend */
+ const pos=S.leg==='auto'?(W<620?'top':'right'):S.leg,lz=fs*.95,items=pos==='none'?[]:fsS;let lw=0,Lg='';const lt=S.legt.trim()||p.legTitle||'';
+ const key=(i,x,y)=>i.k==='line'?li(x,y,x+20,y,i.c,2.5,i.st||'solid'):i.k==='pt'?pt(x+10,y,Math.min(6,+S.ps+1),i.c,.85,i.sh||0):re(x+3,y-6,x+17,y+6,i.c,i.op||.8);
+ if(items.length&&pos==='right'){lw=Math.min(W*.32,Math.max(lt?mw(lt,lz,1):0,...items.map(i=>mw(i.t,lz)+28)))+16}
+ const rowL=(y0)=>{let x=pad+2,y=y0+lz,s='';if(lt){const w=mw(lt,lz,1);s+=tx(x,y,lt,lz,`font-weight="bold" fill="${T.ink}"`);x+=w+12}for(const i of items){const t=cut(i.t,lz,W-60),w=mw(t,lz)+40;if(x+w>W-pad&&x>pad+2){x=pad+2;y+=lz*1.6}s+=key(i,x,y-lz*.35)+tx(x+25,y,t,lz);x+=w}return[s,y-y0+lz*.6]};
+ if(items.length&&pos==='top'){const[s,h]=rowL(top);Lg=s;top+=h}
+ if(items.length&&pos==='bottom'){const[,h]=rowL(0);bot-=h;Lg=rowL(bot+4)[0]}
+ const right=W-pad-lw-(p.pie?0:4);
+ let svg='',left=pad;
+ if(p.pie){svg=p.draw({l:pad,r:right,t:top,b:bot,W,H})}
+ else{
+  const xh=xl?fs*1.5:0,yw=yl?fs*1.5:0;top+=fs*.5;
+  let tilt=S.tilt,tb=fs*1.5,xt=null,lines=null;
+  const yt=ax=>ax.t==='cat'?null:ax.log?lticks(ax.lo,ax.hi):ax.date?dticks(ax.lo,ax.hi,6):nticks(ax.lo,ax.hi,Math.max(3,Math.round((bot-top)/55)),pnum(S.ystep));
+  const yT=yt(p.y),yL=p.y.t==='cat'?p.y.cats.map(c=>cut(c,fs,W*.3)):yT.map(t=>t[1]);left=pad+yw+Math.max(...(p.y.hide?[0]:yL).map(s=>mw(s,fs)),0)+9;
+  const aw=right-left;
+  if(p.x.t==='cat'){const bw=aw/p.x.cats.length;lines=p.x.cats.map(c=>wrap(c,fs,0,bw-6));const fit=lines.every(l=>l.length<=3&&l.every(q=>mw(q,fs)<=bw-4));if(!tilt&&!fit)tilt=true;if(tilt){lines=p.x.cats.map(c=>[cut(c,fs,130)]);tb=Math.max(...lines.map(l=>mw(l[0],fs)))*.6+fs*1.4}else tb=hi_(lines.map(l=>l.length))*fs*1.2+fs*.4}
+  else{const many=Math.max(2,Math.floor(aw/(p.x.date?80:62)));xt=p.x.log?lticks(p.x.lo,p.x.hi):p.x.date?dticks(p.x.lo,p.x.hi,many):nticks(p.x.lo,p.x.hi,many,pnum(S.xstep));const mxw=Math.max(...xt.map(t=>mw(t[1],fs)),0);if(tilt)tb=mxw*.6+fs*1.4;else{let k=1;while(xt.length/k*(mxw+8)>aw+mxw)k++;if(k>1)xt=xt.filter((_,i)=>i%k===0)}}
+  const b=bot-xh-tb,X=scale(p.x,left,right),Y=p.y.t==='cat'&&!p.up?scale(p.y,top,b):scale(p.y,b,top),B={l:left,r:right,t:top,b};
+  /* grid */
+  const gm=S.grid==='auto'?(T.grid?(p.y.t==='cat'?'x':p.xgrid?'both':'y'):'none'):S.grid;let g='';
+  if((gm==='y'||gm==='both')&&yT&&!p.y.hide)g+=yT.map(t=>li(left,Y(t[0]),right,Y(t[0]),'#e5e7eb')).join('');if((gm==='x'||gm==='both')&&xt)g+=xt.map(t=>li(X(t[0]),top,X(t[0]),b,'#e5e7eb')).join('');
+  const put=[],slot=(x0,x1)=>{let r=0;while(r<8&&put.some(q=>q[2]===r&&q[0]<x1+4&&q[1]>x0-4))r++;put.push([x0,x1,r]);return top+fs*(1+1.25*r)};const id='clip'+(++CLIP);let body=p.draw(X,Y,B),over='',lab='',under='';
+  /* functions */
+  if(fnOK){const vx=p.x.vals||[],s=vx.length?asc(vx):null,env={rad:S.deg?Math.PI/180:1,...K,mean:s?mean(vx):NaN,sd:s?sd(vx):NaN,median:s?quant(s,.5):NaN,min:s?s[0]:NaN,max:s?s[s.length-1]:NaN,n:vx.length};
+   FL.forEach((f,i)=>{if(!f.on||!f.go)return;const lo=pnum(f.lo)??p.x.lo,hi=pnum(f.hi)??p.x.hi,a=Math.max(lo,p.x.lo),z=Math.min(hi,p.x.hi);if(!(z>a)){FNS[i].note='Its x range is outside this graph.';return}const x0=X(a),x1=X(z),n=Math.max(2,Math.ceil((x1-x0)/1.2)),segs=[[]];let inr=0,ok=0;const h=b-top,cl=y=>Math.max(-9999,Math.min(9999,y));let pv=null;
+    for(let j=0;j<=n;j++){const px=x0+(x1-x0)*j/n;env.x=j===0?a:j===n?z:X.inv(px);const v=f.go(env),py=isFinite(v)&&!(p.y.log&&v<=0)?Y(v):NaN;if(!isFinite(py)){pv=null;if(segs[segs.length-1].length)segs.push([]);continue}ok++;if(py>=top-1&&py<=b+1)inr++;if(pv!==null&&Math.abs(py-pv)>h*1.5&&(py-top-h/2)*(pv-top-h/2)<0)segs.push([]);pv=py;segs[segs.length-1].push([px,cl(py)])}
+    FNS[i].note=!ok?'It has no values here. Check the brackets and the x range.':!inr?'It runs outside the top or bottom of this graph. Change the Y axis limits to see it.':'';
+    if(f.fill){const y0=cl(Y(p.y.log?p.y.lo:0));under+=segs.filter(q=>q.length>1).map(q=>pa([[q[0][0],y0],...q,[q[q.length-1][0],y0]],'none',0,'solid',`fill="${f.col}" fill-opacity=".18"`)).join('')}
+    over+=segs.filter(q=>q.length>1).map(q=>pa(q,f.col,+S.lw+.3,f.st)).join('')})}
+  else FNS.forEach(f=>f.note=f.on&&f.go?(p.x?.date?'X holds dates here, so a function of x has nothing to work with.':p.fn===false&&p.x.t==='num'&&p.y.t==='num'?'This graph type does not take functions.':'This graph has categories on an axis. Functions need numbers on both.'):'');
+  /* reference lines */
+  REFS.forEach(r=>{r.note='';if(!r.on)return;const vert=r.k==='x'||r.k==='xb',ax=vert?p.x:p.y,nm=vert?'X':'Y';const ev=(src,ax,nm)=>{if(!String(src).trim())return null;if(ax.t==='cat'){r.note=`${nm} holds categories here, so this needs the other axis.`;return null}if(ax.date){const d=date(String(src),false);if(d===null)r.note=`${nm} holds dates. Type one like 2026-03-01.`;return d}try{const v=ax.vals,s=v?.length?asc(v):null,q=compile(String(src),false);if(!s&&[...q.used].some(u=>!'abc'.includes(u))){r.note=`${nm} has no column behind it here, so type a number.`;return null}const w=q.f({rad:S.deg?Math.PI/180:1,...K,...(s?{mean:mean(v),sd:sd(v),median:quant(s,.5),min:s[0],max:s[s.length-1],n:s.length}:{})});if(!isFinite(w)){r.note='That does not give a number.';return null}return w}catch(e){r.note=typeof e==='string'?e:'I cannot read that value.';return null}};
+   const inA=(v,ax)=>v>=ax.lo&&v<=ax.hi,off=nm=>r.note=r.note||`That is outside the ${nm} axis. Change the axis limits to see it.`;
+   if(r.k==='t'){const u=ev(r.v,p.x,'X'),w=r.note?null:ev(r.v2,p.y,'Y');if(u===null||w===null)return;if(!inA(u,p.x)||!inA(w,p.y))return off('X or Y');const px=X(u),py=Y(w),wd=mw(r.label,fs);lab+=`<g>${tx(Math.max(left+2,Math.min(right-wd-2,px-wd/2)),py,r.label,fs,`font-weight="bold" fill="${r.col}" paint-order="stroke" stroke="#fff" stroke-width="3"`)}</g>`;return}
+   const v=ev(r.v,ax,nm);if(v===null)return;const P=vert?X:Y;
+   if(r.k==='xb'||r.k==='yb'){const u=ev(r.v2,ax,nm);if(u===null)return;const a=Math.max(ax.lo,Math.min(v,u)),z=Math.min(ax.hi,Math.max(v,u));if(!(z>a))return off(nm);under+=vert?re(P(a),top,P(z),b,r.col,.14):re(left,P(a),right,P(z),r.col,.14);if(r.label){const bw=mw(r.label,fs*.95,1),bx=(P(a)+P(z))/2;lab+=vert?tx(bx,slot(bx-bw/2,bx+bw/2),r.label,fs*.95,`text-anchor="middle" font-weight="bold" fill="${r.col}" paint-order="stroke" stroke="#fff" stroke-width="3"`):tx(right-4,P(z)+fs,r.label,fs*.95,`text-anchor="end" font-weight="bold" fill="${r.col}" paint-order="stroke" stroke="#fff" stroke-width="3"`)}return}
+   if(!inA(v,ax)||ax.log&&v<=0)return off(nm);const q=P(v);over+=vert?li(q,top,q,b,r.col,+S.lw,r.st):li(left,q,right,q,r.col,+S.lw,r.st);
+   if(r.label){const o=`font-weight="bold" fill="${r.col}" paint-order="stroke" stroke="#fff" stroke-width="3"`;if(vert){const w=mw(r.label,fs*.95,1),e=q+5+w>right;lab+=tx(e?q-5:q+5,slot(e?q-5-w:q+5,e?q-5:q+5+w),r.label,fs*.95,o+(e?' text-anchor="end"':''))}else lab+=tx(right-4,q-5<top+fs?q+fs+2:q-5,r.label,fs*.95,o+' text-anchor="end"')}});
+  svg+=(S.bgp?'':'')+g+`<clipPath id="${id}"><rect x="${f1(left)}" y="${f1(top)}" width="${f1(aw)}" height="${f1(b-top)}"/></clipPath><g clip-path="url(#${id})">${under}${body}${over}</g>${p.top?p.top(X,Y,B):''}${lab}`;
+  /* axes */
+  svg+=li(left,b,right,b,T.ax,1.2);if(!T.grid||T.frame||p.y.t==='cat')svg+=li(left,top,left,b,T.ax,1.2);if(T.frame)svg+=li(left,top,right,top,T.ax,1.2)+li(right,top,right,b,T.ax,1.2);
+  if(yT){if(!p.y.hide)svg+=yT.map(t=>tx(left-7,Y(t[0])+fs*.35,t[1],fs,'text-anchor="end"')+(T.grid?'':li(left-4,Y(t[0]),left,Y(t[0]),T.ax,1.2))).join('')}else svg+=yL.map((s,i)=>tx(left-7,Y(i)+fs*.35,s,fs,'text-anchor="end"')).join('');
+  const tick=(x,l)=>tilt?`<text transform="translate(${f1(x+fs*.3)} ${f1(b+fs*1.1)}) rotate(-35)" text-anchor="end" font-size="${fs}" fill="${G_}">${esc(l[0])}</text>`:l.map((q,i)=>tx(x,b+fs*(1.25+1.2*i),q,fs,'text-anchor="middle"')).join('');
+  svg+=xt?xt.map(t=>(T.grid?'':li(X(t[0]),b,X(t[0]),b+4,T.ax,1.2))+tick(X(t[0]),[t[1]])).join(''):lines.map((l,i)=>tick(X(i),l)).join('');
+  if(xl)svg+=tx((left+right)/2,b+tb+fs*1.05,cut(xl,fs*1.05,aw+left),fs*1.05,`text-anchor="middle" font-weight="bold" fill="${T.ink}"`);
+  if(yl)svg+=`<text transform="translate(${f1(pad+fs*.85)} ${f1((top+b)/2)}) rotate(-90)" text-anchor="middle" font-size="${fs*1.05}" font-weight="bold" fill="${T.ink}">${esc(cut(yl,fs*1.05,b-top+20))}</text>`;
+ }
+ let y=pad;for(const l of tl){y+=zt;svg+=tx(pad+2,y,l,zt,`font-weight="bold" fill="${T.ink}"`);y+=zt*.25}for(const l of sl){y+=zs;svg+=tx(pad+2,y,l,zs);y+=zs*.3}
+ cp.forEach((l,i)=>svg+=tx(pad+2,H-pad-(cp.length-1-i)*fs*1.15,l,fs*.88));
+ if(pos==='right'&&items.length){let x=right+16,q=top+lz;if(lt){Lg+=tx(x,q,cut(lt,lz,lw-16),lz,`font-weight="bold" fill="${T.ink}"`);q+=lz*1.6}const mxI=Math.floor((bot-q)/(lz*1.6))+1;items.slice(0,mxI).forEach(i=>{Lg+=key(i,x,q-lz*.35)+tx(x+25,q,cut(i.t,lz,lw-42),lz);q+=lz*1.6})}
+ return{W,H,svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Arial,Helvetica,sans-serif" role="img" aria-label="${esc((S.title.trim()||p.aria||'Graph')+(xl?'. X: '+xl:'')+(yl?'. Y: '+yl:''))}">${S.clear?'':`<rect width="${W}" height="${H}" fill="#ffffff"/>`}${svg}${Lg}</svg>`}}
+/* ---------- the graphs ---------- */
+const lbl=(c,k)=>c.lab[k]??k,isC=c=>c&&(c.kind==='nom'||c.kind==='ord');
+const vis=c=>c.cats.filter(k=>!c.off.has(k)),MAXC=40,MAXG=12;
+let SEL={x:'',y:'',g:''};const colOf=n=>D.find(c=>c.n===n)||null;
+function ctx(){let x=colOf(SEL.x),y=colOf(SEL.y),g=colOf(SEL.g);const c={x,y,g,m:'none'};if(!x&&!y)return c;
+ if(x&&x.kind==='id'||y&&y.kind==='id'){c.m='id';c.v=x&&x.kind==='id'?x:y;return c}
+ if(!x||!y||x===y){c.v=x||y;c.on=x?'x':'y';c.m='1'+(isC(c.v)?'c':c.v.kind==='date'?'d':'n');return c}
+ if(isC(x)&&isC(y)){c.m='cc';c.cat=x;c.g2=y;return c}
+ if(isC(x)||isC(y)){c.cat=isC(x)?x:y;c.v=isC(x)?y:x;c.on=isC(x)?'y':'x';c.m=c.v.kind==='date'?'cd':'cn';return c}
+ if(y.kind==='date'){c.m='yd';return c}c.m=x.kind==='date'?'dn':'nn';return c}
+const W_={none:'Choose a column first.',id:'This column is an identifier. Change its scale in step 2 if that is wrong.',yd:'Put the dates on X instead.',cd:'Dates and categories need a numeric column too.'};
+const need1n=c=>W_[c.m]&&c.m!=='cd'?W_[c.m]:c.m==='1n'?'':c.m==='cn'?(c.g?'Uses one numeric column and one grouping. Clear Color by.':''):c.m==='1c'?`${KN[c.v.kind]} values are categories, not amounts. Use bars, or change the scale to Numeric.`:c.m==='cc'?'Both columns are categories.':c.m==='1d'||c.m==='cd'?'Made for amounts, not dates.':'Shows one numeric column at a time.';
+const needBox=c=>c.m==='1n'||c.m==='cn'?'':c.m==='1c'?need1n(c):W_[c.m]||(c.m==='nn'?'One column must hold groups. Swap in a category.':c.m==='cc'?'Both columns are categories. One must be numeric.':'Made for amounts, not dates.');
+const needMean=c=>c.m==='cn'?'':c.m==='1n'?'Needs a category to compare averages across.':needBox(c);
+const need2=c=>c.m==='nn'?'':W_[c.m]||(c.m==='dn'?'Dates work better as a line graph or scatterplot.':c.m[0]==='1'?'Needs a second numeric column.':'Needs numbers on both X and Y. One of yours holds categories.');
+const TY=[
+ {id:'hist',n:'Histogram',fit:c=>c.m==='1d'?'':need1n(c),tip:'where values pile up, how far they spread, and whether one side has a long tail. Try several bar counts, because the shape can change.'},
+ {id:'scat',n:'Scatterplot',fit:c=>c.m==='dn'?'':need2(c),tip:'the direction of the cloud, how tightly points hold together, whether it bends, and any point far from the rest.'},
+ {id:'bar',n:'Bar chart',fit:c=>c.m==='1c'?'':c.m==='cc'?(c.g?'X and Y already use two categories. Clear Color by.':''):W_[c.m]&&c.m!=='cd'?W_[c.m]:c.m==='1n'?'Counts categories. For amounts, use a histogram.':c.m==='cn'?'Counts rows only. To compare averages, use Averages or Bars of averages.':'Counts categories. Yours hold amounts or dates.',tip:'which categories are common and which are rare. Compare lengths, which all start at zero.'},
+ {id:'box',n:'Box plot',fit:needBox,tip:'the line in the box is the median and the box holds the middle half. Points beyond the whiskers are far from the rest, not automatically mistakes.'},
+ {id:'line',n:'Line graph',fit:c=>{if(c.m==='nn'||c.m==='dn')return'';if(c.m==='cn'&&c.on==='y')return c.cat.kind==='ord'?'':'These names have no order, so a line would suggest a trend that is not there.';return W_[c.m]&&c.m!=='cd'?W_[c.m]:'Needs a numeric column on Y and something ordered on X, such as time.'},tip:'rises, falls and turning points along X. When several rows share an X value, the line joins their averages.'},
+ {id:'means',n:'Averages',fit:needMean,tip:'each dot is an average and the bar around it shows its uncertainty or spread. The axis need not start at zero here, so read the numbers before calling a gap large.'},
+ {id:'dens',n:'Density curve',fit:need1n,tip:'the smooth shape of the data. The area under each curve is 1, so groups of different sizes can be compared.'},
+ {id:'dot',n:'Dot plot',fit:c=>{const r=need1n(c);return r||(c.v.nn>1500?'Draws one dot per row, and you have too many. Use a histogram.':'')},tip:'every dot is one row. Gaps, clusters and single far-off values are easy to see.'},
+ {id:'vio',n:'Violin plot',fit:needBox,tip:'the wider the shape, the more rows sit near that value. It can show two peaks that a box plot hides.'},
+ {id:'strip',n:'Points by group',fit:needBox,tip:'every row, spread sideways a little so points do not hide each other. The sideways position means nothing.'},
+ {id:'barm',n:'Bars of averages',fit:needMean,tip:'the height of each bar is an average. Bars hide the spread of the rows behind them, so consider showing the points too.'},
+ {id:'ecdf',n:'Cumulative curve',fit:c=>c.m==='1d'?'':need1n(c),tip:'pick a value on X and read up: the height is the percent of rows at or below it. Steep parts hold many rows.'},
+ {id:'qq',n:'Normal Q-Q plot',fit:need1n,tip:'points near the line fit a normal shape. A bend at the ends means tails that are longer or shorter than normal.'},
+ {id:'heat',n:'Heat map',fit:c=>c.m==='cc'?(c.g?'Color already shows the count. Clear Color by.':''):c.m==='nn'?(c.g?'Color already shows the count. Clear Color by.':''):need2(c),tip:'darker cells hold more rows. It helps when a scatterplot has so many points that they cover each other.'},
+ {id:'resid',n:'Residual plot',fit:need2,tip:'how far each point sits from the trend line. A shapeless band around zero supports the line. A curve or a funnel does not.'},
+ {id:'pie',n:'Pie chart',fit:c=>c.m==='1c'?(c.g?'Shows one column only. Clear Color by.':''):c.m==='cc'?'Shows one column only.':W_[c.m]||'Shows shares of categories. Yours hold amounts.',tip:'shares of a whole. Angles are harder to compare than bar lengths, so keep it to a few slices.'},
+ {id:'blank',n:'Functions only',fit:()=>'',tip:'an empty graph for plotting functions. Add them under Functions, and set the range under Axes.'}];
+const BEST={'1n':['hist','box','dens','dot','vio','strip','ecdf','qq'],'1c':['bar','pie'],'1d':['hist','ecdf'],cn:['box','means','strip','vio','hist','dens','barm','line','dot','ecdf','qq'],cc:['bar','heat'],nn:['scat','line','heat','resid'],dn:['line','scat']};
+/* rows a graph can use, and how they split into colors */
+function rows(cols){const o=[];let miss=0,off=0;const val=(c,i)=>isC(c)?c.raw[i]:c.kind==='date'?c.date[i]:c.kind==='id'?c.raw[i]:c.num[i];for(let i=0;i<N;i++){let m=0,h=0;for(const c of cols){const v=val(c,i);if(v===null)m=1;else if(isC(c)&&c.off.has(v))h=1}if(m)miss++;else if(h)off++;else o.push(i)}return{I:o,miss,off}}
+const gv=(c,i)=>c.kind==='date'?c.date[i]:isC(c)||c.kind==='id'?c.raw[i]:c.num[i];
+function groups(g,I){if(!g)return[{k:null,t:'',c:one(),I,sh:0}];const m=new Map(vis(g).slice(0,MAXG).map((k,j)=>[k,{k,t:lbl(g,k),c:g.col[k]||pal()[g.cats.indexOf(k)%12],I:[],sh:S.shapes?j:0}]));for(const i of I)m.get(g.raw[i])?.I.push(i);return[...m.values()].filter(q=>q.I.length)}
+const axn=(vals,o={})=>{let a=lo_(vals),b=hi_(vals);if(o.log){a=Math.max(a,1e-300);const r=Math.log10(b/a)||1;return{t:'num',log:true,lo:a/10**(r*.04),hi:b*10**(r*.04),vals,...o}}if(a===b){const d=o.date?864e5:Math.abs(a)*.1||1;a-=d;b+=d}const p=(b-a)*(o.pad??.04);return{t:'num',lo:a-p,hi:b+p,vals,...o}};
+const kind=c=>({label:c.n,date:c.kind==='date'});
+const jit=i=>{const v=Math.sin((i+1)*12.9898)*43758.5453;return v-Math.floor(v)-.5};
+const TB=(h,r)=>`<div class="scroll"><table><tr>${h.map((q,i)=>`<th${i?' style="text-align:right"':''}>${esc(q)}</th>`).join('')}</tr>${r.map(a=>`<tr>${a.map(q=>`<td>${esc(q)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const sumT=(list,date)=>TB(['Group','n','Mean','SD','Lowest','25%','Median','75%','Highest'],list.map(([t,a])=>{const s=asc(a),f=date?dstr:v=>nf(v);return[t,n0(a.length),date?dstr(mean(a)):nf(mean(a)),date?'':a.length>1?nf(sd(a)):'n/a',f(s[0]),f(quant(s,.25)),f(quant(s,.5)),f(quant(s,.75)),f(s[s.length-1])]}));
+function binsOf(v,c,date){const s=asc(v),a=s[0],b=s[s.length-1],int=!date&&v.every(Number.isInteger),U=pnum(S.binw),st=pnum(S.bin0);let w,lo;
+ if(U>0&&!date){w=U;lo=st!==null?st:Math.floor(a/w)*w}
+ else if(+S.bins){const n=+S.bins;lo=st!==null&&!date&&st<=a?st:a;w=((b-lo)||1)/n;return{lo,w,n,int}}
+ else{const iq=quant(s,.75)-quant(s,.25),k=Math.max(1,Math.min(60,Math.max(Math.ceil(Math.log2(v.length)+1),iq>0?Math.ceil((b-a)/(2*iq*v.length**(-1/3))):0)));if(date){w=((b-a)||864e5)/k;return{lo:a,w,n:k,int}}w=nstep((b-a)||1,k);if(int)w=Math.max(1,Math.round(w));lo=int&&w===1?a-.5:Math.floor(a/w+1e-9)*w;if(st!==null&&st<=a)lo=st}
+ const n=Math.max(1,Math.min(400,Math.floor((b-lo)/w+1e-9)+(int&&w===1&&lo%1?1:1)));return{lo,w,n:lo+w*(n-1)>=b-w*1e-9&&n>1&&!int?n-1:n,int}}
+const bi=(v,B)=>Math.min(B.n-1,Math.max(0,Math.floor((v-B.lo)/B.w+1e-9)));
+const normPar=(a)=>{const m=pnum(S.nm),s=pnum(S.ns);return[m??mean(a),s>0?s:sd(a)]};
+const hx=(c,t)=>{const q=i=>parseInt(c.slice(i,i+2),16);return'#'+[1,3,5].map(i=>Math.round(255+(q(i)-255)*t).toString(16).padStart(2,'0')).join('')};
+/* Each builder returns {p: picture description, nums: table, n, warn[], left:{miss,off}} */
+const DRAW={
+ blank(){const ax=(k,d)=>{const a=pnum(S[k+'0']),b=pnum(S[k+'1']);return a!==null&&b!==null&&b>a?[a,b]:a!==null&&!(d[1]>a)?[a,a+10]:[a??d[0],b??d[1]]};const[x0,x1]=ax('x',[-10,10]),ys=[];FNS.forEach(f=>{if(!f.on||!f.go)return;const e={rad:S.deg?Math.PI/180:1,...K,mean:NaN,sd:NaN,median:NaN,min:NaN,max:NaN,n:NaN},a=pnum(f.lo)??x0,b=pnum(f.hi)??x1;for(let i=0;i<=300;i++){e.x=a+(b-a)*i/300;const v=f.go(e);if(isFinite(v))ys.push(v)}});
+  let lo=-10,hi=10;if(ys.length){const s=asc(ys);lo=quant(s,.03);hi=quant(s,.97);if(s[s.length-1]-s[0]<4*(hi-lo)){lo=s[0];hi=s[s.length-1]}if(!(hi>lo)){lo-=1;hi+=1}const p=(hi-lo)*.08;lo-=p;hi+=p}
+  return{p:{x:{t:'num',lo:x0,hi:x1,label:'x'},y:{t:'num',lo,hi,label:'y'},xgrid:1,draw:(X,Y,B)=>(x0<0&&x1>0?li(X(0),B.t,X(0),B.b,'#6b7280',1.2):'')+li(B.l,Y(0),B.r,Y(0),'#6b7280',1.2)},nums:FNS.some(f=>f.on&&f.go)?'':'<p class="hint" style="margin:8px 0 0">Add a function to see something here.</p>',n:0,warn:[]}},
+ hist(c){const g=c.g||c.cat||null,date=c.v.kind==='date',R=rows([c.v,g].filter(Boolean)),all=R.I.map(i=>gv(c.v,i));if(!all.length)return null;const Q=groups(g,R.I),B=binsOf(all,c,date),E=B.lo+B.w*B.n,stack=g&&S.hstack==='stack',tot=all.length;
+  const cnt=Q.map(q=>{const a=Array(B.n).fill(0);q.I.forEach(i=>a[bi(gv(c.v,i),B)]++);return a}),k=q=>{const n=stack?tot:q.I.length;return S.hy==='count'?1:S.hy==='pct'?100/n:date?1/n/(B.w/864e5):1/n/B.w},H=cnt.map((a,j)=>a.map(v=>v*k(Q[j]))),mode=S.hy;
+  const curves=[];let mx=stack?hi_(H[0].map((_,b)=>sum(H.map(h=>h[b])))):hi_(H.flat());const src=stack||!g?[{a:all,c:g?'#1f2937':'#dc2626',t:'',f:mode==='count'?tot*B.w:mode==='pct'?100*B.w:1}]:Q.map(q=>({a:q.I.map(i=>gv(c.v,i)),c:q.c,t:q.t,f:mode==='count'?q.I.length*B.w:mode==='pct'?100*B.w:1}));
+  const L=[];if(!date){if(S.norm)src.forEach(s=>{const[m,z]=normPar(s.a);if(!(z>0))return;const P=[];for(let i=0;i<=160;i++){const x=B.lo+(E-B.lo)*i/160;P.push([x,pdf(x,m,z)*s.f])}mx=Math.max(mx,hi_(P.map(q=>q[1])));curves.push({P,c:s.c,st:g&&!stack?'dash':'solid',m,z,f:s.f});});if(S.norm)L.push({t:'Normal curve',c:g&&!stack?'#6b7280':src[0].c,k:'line',st:g&&!stack?'dash':'solid'});
+   if(S.densl)src.forEach(s=>{const P=s.a.length>1&&kde(s.a,+S.smooth,B.lo,E);if(!P)return;const Z=P.map(q=>[q[0],q[1]*s.f]);mx=Math.max(mx,hi_(Z.map(q=>q[1])));curves.push({P:Z,c:g&&!stack?s.c:'#7c3aed',st:'solid'})});if(S.densl)L.push({t:'Density curve',c:g&&!stack?'#6b7280':'#7c3aed',k:'line'})}
+  const pd=(E-B.lo)*.02,gap=+S.hgap/2;const legM=mlines(c,Q,date,L);
+  return{p:{x:{t:'num',lo:B.lo-pd,hi:E+pd,vals:all,...kind(c.v)},y:{t:'num',lo:0,hi:mx*1.08,zero:1,label:mode==='count'?'Count':mode==='pct'?(g&&!stack?'Percent of each group':'Percent'):'Density'},legend:[...(g?Q.map(q=>({t:q.t,c:q.c,k:'box'})):[]),...L],legTitle:g?g.n:'',
+    draw:(X,Y,A)=>{let s='';const base=Array(B.n).fill(0);H.forEach((h,j)=>h.forEach((v,b)=>{if(!v)return;const y0=stack?base[b]:0;base[b]+=v;s+=re(X(B.lo+b*B.w)+gap,Y(y0),X(B.lo+(b+1)*B.w)-gap,Y(y0+v),Q[j].c,g&&!stack?Math.min(.55,+S.op):+S.op,S.outl?'stroke="#1f2937" stroke-width="1"':'')}));
+     if(S.nshade!=='0')curves.filter(q=>q.z&&(!g||stack)).forEach(q=>{const w=+S.nshade,P=[];for(let i=0;i<=80;i++){const x=q.m+q.z*w*(-1+i/40);if(x<B.lo-pd||x>E+pd)continue;P.push([X(x),Y(pdf(x,q.m,q.z)*q.f)])}if(P.length>1)s+=pa([[P[0][0],Y(0)],...P,[P[P.length-1][0],Y(0)]],'none',0,'solid',`fill="${q.c}" fill-opacity=".2"`)});
+     s+=curves.map(q=>pa(q.P.map(z=>[X(z[0]),Y(z[1])]),q.c,+S.lw+.4,q.st)).join('');if(S.rug)s+=R.I.slice(0,3000).map(i=>li(X(gv(c.v,i)),A.b,X(gv(c.v,i)),A.b-7,'#1f2937',.7,'solid','opacity=".5"')).join('');return s+legM(X,A)}},
+   nums:sumT(g?[...Q.map(q=>[q.t,q.I.map(i=>gv(c.v,i))]),['All shown',all]]:[[c.v.n,all]],date)+`<p class="hint" style="margin:8px 0 0">${B.n} ${B.n===1?'bar':'bars'}${date?'':`, each ${nf(B.w)} wide, starting at ${nf(B.lo)}`}. Each bar includes its left edge.</p>`,n:tot,left:R,
+   warn:[...(!date&&B.int&&B.w<.999?['Your values are whole numbers and the bars are narrower than 1, so some bars are empty by design. Use a bar width of 1 or more.']:[]),...(!date&&B.int&&B.w>1&&Math.abs(B.w-Math.round(B.w))>1e-9?['Your values are whole numbers but the bar width is not, so some bars cover more values than others. That can create false peaks.']:[]),...(tot<15?['With so few rows the shape of a histogram is mostly chance. A dot plot shows them honestly.']:[])]}},
+ dens(c){const g=c.g||c.cat||null,R=rows([c.v,g].filter(Boolean)),Q=groups(g,R.I).map(q=>({...q,a:q.I.map(i=>gv(c.v,i))}));Q.forEach(q=>q.P=q.a.length>1?kde(q.a,+S.smooth):null);const ok=Q.filter(q=>q.P),all=R.I.map(i=>gv(c.v,i));if(!ok.length)return null;const L=[],nc=[];
+  if(S.norm)ok.forEach(q=>{const[m,z]=normPar(q.a);if(z>0)nc.push({c:g?q.c:'#dc2626',m,z})});if(S.norm)L.push({t:'Normal curve',c:g?'#6b7280':'#dc2626',k:'line',st:'dash'});const lo=lo_(ok.flatMap(q=>q.P[0][0])),hi=hi_(ok.flatMap(q=>q.P[q.P.length-1][0]));const mx=Math.max(hi_(ok.flatMap(q=>q.P.map(z=>z[1]))),...nc.map(q=>pdf(q.m,q.m,q.z))),ml=mlines(c,Q,false,L);
+  return{p:{x:{t:'num',lo,hi,vals:all,...kind(c.v)},y:{t:'num',lo:0,hi:mx*1.08,zero:1,label:'Density'},legend:[...(g?ok.map(q=>({t:q.t,c:q.c,k:'line'})):[]),...L],legTitle:g?g.n:'',draw:(X,Y,A)=>ok.map(q=>{const P=q.P.map(z=>[X(z[0]),Y(z[1])]);return(S.fillc?pa([[P[0][0],Y(0)],...P,[P[P.length-1][0],Y(0)]],'none',0,'solid',`fill="${q.c}" fill-opacity="${+S.op*.35}"`):'')+pa(P,q.c,+S.lw+.4)}).join('')+nc.map(q=>{const P=[],Z=[];for(let i=0;i<=160;i++){const x=lo+(hi-lo)*i/160;P.push([X(x),Y(pdf(x,q.m,q.z))])}const w=+S.nshade;if(w&&!g)for(let i=0;i<=80;i++){const x=q.m+q.z*w*(-1+i/40);if(x>=lo&&x<=hi)Z.push([X(x),Y(pdf(x,q.m,q.z))])}return(Z.length>1?pa([[Z[0][0],Y(0)],...Z,[Z[Z.length-1][0],Y(0)]],'none',0,'solid',`fill="${q.c}" fill-opacity=".15"`):'')+pa(P,q.c,+S.lw,'dash')}).join('')+(S.rug?R.I.slice(0,3000).map(i=>li(X(gv(c.v,i)),A.b,X(gv(c.v,i)),A.b-7,'#1f2937',.7,'solid','opacity=".5"')).join(''):'')+ml(X,A)},
+   nums:sumT(g?Q.map(q=>[q.t,q.a]):[[c.v.n,all]])+'<p class="hint" style="margin:8px 0 0">The curve runs a little past the lowest and highest values because it is smoothed.</p>',n:all.length,left:R,warn:all.length<30?['A smooth curve can make a small dataset look more certain than it is. Here it rests on '+all.length+' rows.']:[]}},
+ dot(c){const g=c.g||c.cat||null,R=rows([c.v,g].filter(Boolean)),all=R.I.map(i=>gv(c.v,i));if(!all.length)return null;const Q=groups(g,R.I);const int=all.every(Number.isInteger),a=lo_(all),b=hi_(all),nb=+S.bins||Math.min(60,Math.max(20,Math.round(Math.sqrt(all.length)*3))),w=int&&b-a<=nb?1:((b-a)||1)/nb,lo=a-w/2,n=Math.floor((b-lo)/w+1e-9)+1,st=Array.from({length:n},()=>[]);Q.forEach(q=>q.I.forEach(i=>st[Math.min(n-1,Math.floor((gv(c.v,i)-lo)/w+1e-9))].push(q)));const mx=hi_(st.map(s=>s.length)),L=[];let nc=null;if(S.norm){const[m,z]=normPar(all);if(z>0){nc=[m,z];L.push({t:'Normal curve',c:'#dc2626',k:'line'})}}const ml=mlines(c,Q,false,L),hi=Math.max(mx,nc?pdf(0,0,nc[1])*all.length*w:0)*1.08;
+  return{p:{x:{t:'num',lo:lo-w*.5,hi:lo+n*w+w*.5,vals:all,...kind(c.v)},y:{t:'num',lo:0,hi,zero:1,label:'Count'},legend:[...(g?Q.map(q=>({t:q.t,c:q.c,k:'pt',sh:q.sh})):[]),...L],legTitle:g?g.n:'',draw:(X,Y,A)=>{const u=Math.min(X(lo+w)-X(lo),Y(0)-Y(1)),r=Math.max(1.2,u*.46);return st.map((s,i)=>s.map((q,j)=>pt(X(lo+(i+.5)*w),Y(j+.5),r,q.c,+S.op,q.sh)).join('')).join('')+(nc?pa(Array.from({length:161},(_,i)=>{const x=lo+n*w*i/160;return[X(x),Y(pdf(x,nc[0],nc[1])*all.length*w)]}),'#dc2626',+S.lw+.4):'')+ml(X,A)}},
+   nums:sumT(g?Q.map(q=>[q.t,q.I.map(i=>gv(c.v,i))]):[[c.v.n,all]]),n:all.length,left:R,warn:w!==1||!int?[`Nearby values share a stack that is ${nf(w)} wide, so dots sit close to their value, not exactly on it.`]:[]}},
+ ecdf(c){const g=c.g||c.cat||null,date=c.v.kind==='date',R=rows([c.v,g].filter(Boolean)),all=R.I.map(i=>gv(c.v,i));if(!all.length)return null;const Q=groups(g,R.I),L=[];if(S.norm&&!date)L.push({t:'Normal curve',c:g?'#6b7280':'#dc2626',k:'line',st:'dash'});const ml=mlines(c,Q,date,L),ax=axn(all,kind(c.v));
+  return{p:{x:ax,y:{t:'num',lo:0,hi:101,zero:1,label:'Percent at or below'},legend:[...(g?Q.map(q=>({t:q.t,c:q.c,k:'line'})):[]),...L],legTitle:g?g.n:'',xgrid:1,draw:(X,Y,A)=>Q.map(q=>{const s=asc(q.I.map(i=>gv(c.v,i))),n=s.length,P=[[X(ax.lo),Y(0)]];let k=0;for(let i=0;i<n;i++){if(i<n-1&&s[i+1]===s[i])continue;P.push([X(s[i]),Y(100*k/n)],[X(s[i]),Y(100*(i+1)/n)]);k=i+1}P.push([X(ax.hi),Y(100)]);let o=pa(P,q.c,+S.lw+.2);if(S.norm&&!date){const[m,z]=normPar([...s]);if(z>0)o+=pa(Array.from({length:121},(_,i)=>{const x=ax.lo+(ax.hi-ax.lo)*i/120;return[X(x),Y(100*ncdf((x-m)/z))]}),g?q.c:'#dc2626',+S.lw,'dash')}return o}).join('')+ml(X,A)},nums:sumT(g?Q.map(q=>[q.t,q.I.map(i=>gv(c.v,i))]):[[c.v.n,all]],date),n:all.length,left:R,warn:[]}},
+ qq(c){const g=c.g||c.cat||null,R=rows([c.v,g].filter(Boolean)),all=R.I.map(i=>gv(c.v,i));const Q=groups(g,R.I).map(q=>{const s=asc(q.I.map(i=>gv(c.v,i))),n=s.length;return{...q,s,z:Array.from({length:n},(_,i)=>nq((i+.5)/n)),m:mean(s),d:sd(s)}}).filter(q=>q.s.length>2);if(!Q.length)return null;const zs=Q.flatMap(q=>q.z);
+  return{p:{x:{t:'num',lo:lo_(zs)*1.08,hi:hi_(zs)*1.08,label:'Expected if normal (SDs from the mean)'},y:axn(all,kind(c.v)),legend:g?Q.map(q=>({t:q.t,c:q.c,k:'pt',sh:q.sh})):[],legTitle:g?g.n:'',xgrid:1,draw:(X,Y)=>Q.map(q=>{const a=lo_(zs)*1.08,b=-a;return li(X(a),Y(q.m+a*q.d),X(b),Y(q.m+b*q.d),g?q.c:'#dc2626',+S.lw,'dash')+Array.from(q.s).map((v,i)=>pt(X(q.z[i]),Y(v),+S.ps,q.c,+S.op,q.sh)).join('')}).join('')},nums:sumT(g?Q.map(q=>[q.t,[...q.s]]):[[c.v.n,all]])+'<p class="hint" style="margin:8px 0 0">The dashed line is where values would sit if they were normal with the same mean and SD.</p>',n:all.length,left:R,warn:[]}},
+ bar(c){const cat=c.cat||c.v,g=c.g2||(c.g===cat?null:c.g),R=rows([cat,g].filter(Boolean)),cs=vis(cat).slice(0,MAXC),each=!g&&S.each,Q=groups(g,R.I),n=R.I.length;if(!n)return null;const M=Q.map(q=>{const m=new Map();q.I.forEach(i=>m.set(cat.raw[i],(m.get(cat.raw[i])||0)+1));return cs.map(k=>m.get(k)||0)});const ct=cs.map((_,i)=>sum(M.map(m=>m[i])));let idx=cs.map((_,i)=>i);if(S.sort==='hi')idx.sort((a,b)=>ct[b]-ct[a]);if(S.sort==='lo')idx.sort((a,b)=>ct[a]-ct[b]);
+  const mode=g?S.barm:'side',pct=S.bary==='pct'||mode==='fill',V=M.map((m,j)=>m.map((v,i)=>mode==='fill'?100*v/(ct[i]||1):pct?100*v/(g&&mode==='side'?Q[j].I.length:n):v)),tops=mode==='side'?V.flat():cs.map((_,i)=>sum(V.map(v=>v[i]))),mx=mode==='fill'?100:hi_(tops)*1.1,flip=S.horiz,ca={t:'cat',cats:idx.map(i=>lbl(cat,cs[i])),label:cat.n},va={t:'num',lo:0,hi:mx||1,zero:1,label:pct?(mode==='fill'?`Percent within each ${cat.n} group`:g&&mode==='side'?`Percent within each ${g.n} group`:'Percent'):'Count'},w=1-+S.gap,vl=[];
+  return{p:{x:flip?va:ca,y:flip?ca:va,legend:g?Q.map(q=>({t:q.t,c:q.c,k:'box'})):[],legTitle:g?g.n:'',draw:(X,Y)=>{const Z=flip?Y:X,U=flip?X:Y,bw=Z.bw,box=(p,a,b,wd,col,t)=>{const h=Math.abs(U(b)-U(a));if(S.vlab&&t!==''){const m=U(b),fs=+S.fs*.92;vl.push(mode==='side'?(flip?tx(m+4,p+fs*.35,t,fs):tx(p,m-4,t,fs,'text-anchor="middle"')):h>fs*(flip?2.4:1.3)?tx(flip?(U(a)+U(b))/2:p,flip?p+fs*.35:(U(a)+U(b))/2+fs*.35,t,fs,'text-anchor="middle" fill="#ffffff" font-weight="bold" paint-order="stroke" stroke="#1f2937" stroke-width="2" stroke-opacity=".45"'):'')}const o=S.outl?'stroke="#1f2937" stroke-width="1"':'';return flip?re(U(a),p-wd/2,U(b),p+wd/2,col,+S.op,o):re(p-wd/2,U(a),p+wd/2,U(b),col,+S.op,o)};
+    return idx.map((i,r)=>{let b=0;return Q.map((q,j)=>{const v=V[j][i],t=v?pct?nf(v,1)+'%':n0(v):mode==='side'?'0':'';const col=each?cat.col[cs[i]]||pal()[cat.cats.indexOf(cs[i])%12]:q.c;if(mode==='side'){const k=Q.length,W=bw*w/k;return box(Z(r)+(j-(k-1)/2)*W,0,v,W*(k>1?.94:1),col,t)}const s=v?box(Z(r),b,b+v,bw*w,col,t):'';b+=v;return s}).join('')}).join('')},top:()=>vl.join('')},
+   nums:g?TB([cat.n,...Q.map(q=>q.t),'Total'],[...idx.map(i=>[lbl(cat,cs[i]),...Q.map((q,j)=>`${n0(M[j][i])} (${nf(100*M[j][i]/(ct[i]||1),1)}%)`),n0(ct[i])]),['Total',...Q.map(q=>n0(q.I.length)),n0(n)]])+'<p class="hint" style="margin:8px 0 0">Percents in the table run across each row.</p>':TB([cat.n,'Count','Percent'],[...idx.map(i=>[lbl(cat,cs[i]),n0(ct[i]),nf(100*ct[i]/n,1)+'%']),['Total',n0(n),'100%']]),n,left:R,
+   warn:[...(vis(cat).length>MAXC?[`This column has ${vis(cat).length} categories. Only the first ${MAXC} are drawn.`]:[]),...(cat.kind==='ord'&&(S.sort==='hi'||S.sort==='lo')?['These categories have an order. Sorting by size breaks it, so check that this is what you want.']:[])]}},
+ pie(c){const cat=c.v,R=rows([cat]),cs=vis(cat).slice(0,MAXC),m=new Map();R.I.forEach(i=>m.set(cat.raw[i],(m.get(cat.raw[i])||0)+1));const Q=cs.map(k=>({t:lbl(cat,k),v:m.get(k)||0,c:cat.col[k]||pal()[cat.cats.indexOf(k)%12]})).filter(q=>q.v);if(S.sort==='hi')Q.sort((a,b)=>b.v-a.v);if(S.sort==='lo')Q.sort((a,b)=>a.v-b.v);const n=sum(Q.map(q=>q.v));if(!n)return null;
+  return{p:{pie:1,legend:Q.map(q=>({t:q.t,c:q.c,k:'box',op:+S.op})),legTitle:cat.n,draw:A=>{const r=Math.min(A.r-A.l,A.b-A.t)/2-6,x=(A.l+A.r)/2,y=(A.t+A.b)/2,h=S.donut?r*.55:0,P=(a,q)=>`${f1(x+q*Math.sin(a))} ${f1(y-q*Math.cos(a))}`;let a=0,T='',s=Q.map(q=>{const d=2*Math.PI*q.v/n,b=a+Math.min(d,2*Math.PI-1e-4),big=d>Math.PI?1:0,mid=a+d/2,o=`<path d="M${P(a,r)}A${f1(r)} ${f1(r)} 0 ${big} 1 ${P(b,r)}L${P(b,h)}${h?`A${f1(h)} ${f1(h)} 0 ${big} 0 ${P(a,h)}`:''}Z" fill="${q.c}" fill-opacity="${S.op}" stroke="#fff" stroke-width="1.5"/>`;if(d>.28&&S.vlab)T+=tx(x+(r+h)/2*(h?1:1.25)*Math.sin(mid),y-(r+h)/2*(h?1:1.25)*Math.cos(mid)+4,nf(100*q.v/n,1)+'%',+S.fs,'text-anchor="middle" font-weight="bold" fill="#ffffff" paint-order="stroke" stroke="#1f2937" stroke-width="2" stroke-opacity=".5"');a+=d;return o}).join('');return s+T}},nums:TB([cat.n,'Count','Percent'],Q.map(q=>[q.t,n0(q.v),nf(100*q.v/n,1)+'%'])),n,left:R,warn:Q.length>6?[`${Q.length} slices are hard to compare. A bar chart would be easier to read.`]:[]}},
+ cg(c,type){/* box, violin, points, averages and bars of averages share one layout */
+  const cat=c.cat||null,v=c.v,g=c.g===cat?null:c.g,R=rows([v,cat,g].filter(Boolean)),cs=cat?vis(cat).slice(0,MAXC):[null],each=cat&&!g&&S.each,Q=groups(g,R.I);if(!R.I.length)return null;const sideways=c.on==='x',flip=sideways!==S.horiz,cells=[];cs.forEach((k,i)=>Q.forEach((q,j)=>{const I=cat?q.I.filter(r=>cat.raw[r]===k):q.I;if(I.length)cells.push({i,j,q,I,a:I.map(r=>v.num[r]),c:each?cat.col[k]||pal()[cat.cats.indexOf(k)%12]:q.c,t:[cat?lbl(cat,k):'',q.t].filter(Boolean).join(', ')||v.n})}));
+  if(cat&&(S.sort==='hi'||S.sort==='lo')){const m=cs.map((k,i)=>{const a=cells.filter(z=>z.i===i).flatMap(z=>z.a);return type==='box'||type==='vio'?quant(asc(a),.5):mean(a)}),o=cs.map((_,i)=>i).filter(i=>isFinite(m[i])).sort((a,b)=>S.sort==='hi'?m[b]-m[a]:m[a]-m[b]);cells.forEach(z=>z.r=o.indexOf(z.i))}else cells.forEach(z=>z.r=z.i);
+  const names=Array(cs.length).fill('');cs.forEach((k,i)=>{const z=cells.find(z=>z.i===i);if(z)names[z.r]=cat?lbl(cat,k):'';else if(cat&&S.sort==='cat')names[i]=lbl(cat,k)});if(cat&&S.sort!=='cat')while(names.length>1&&!names[names.length-1])names.pop();
+  cells.forEach(z=>{z.m=mean(z.a);z.s=sd(z.a);const n=z.a.length;z.e=n<2||S.eb==='none'?0:S.eb==='sd'?z.s:S.eb==='se'?z.s/Math.sqrt(n):tcrit(n-1)*z.s/Math.sqrt(n);if(type==='box'){const s=asc(z.a),q1=quant(s,.25),q3=quant(s,.75),w=1.5*(q3-q1);z.b=[s.find(u=>u>=q1-w),q1,quant(s,.5),q3,[...s].reverse().find(u=>u<=q3+w)];z.o=z.a.filter(u=>u<q1-w||u>q3+w)}if(type==='vio'&&n>1)z.P=kde(z.a,+S.smooth,lo_(z.a),hi_(z.a),80)});
+  const av=type==='means'||type==='barm',raw=!av||S.pts,vals=R.I.map(r=>v.num[r]),rng=[...(raw?vals:[]),...(av?cells.flatMap(z=>[z.m-z.e,z.m+z.e]):[])];const lg=(flip?S.xlog:S.ylog)&&type!=='barm'&&lo_(rng)>0;let va=axn(rng,{log:lg,label:type==='means'||type==='barm'?'Average '+v.n:v.n});va.vals=vals;if(S.vlab&&av&&!lg)va.hi+=(va.hi-va.lo)*.1;if(type==='barm'){const a=Math.min(0,va.lo),b=Math.max(0,va.hi);va={...va,lo:lo_(rng)>=0?0:a,hi:hi_(rng)<=0?0:b,zero:1,vals}}
+  const ca={t:'cat',cats:names,label:cat?cat.n:''},k=Q.length,w=1-+S.gap,wmx=type==='vio'?hi_(cells.filter(z=>z.P).flatMap(z=>z.P.map(q=>q[1]))):1;
+  return{p:{x:flip?va:ca,y:flip?ca:va,legend:g?Q.map(q=>({t:q.t,c:q.c,k:type==='means'||type==='strip'?'pt':'box',sh:q.sh})):[],legTitle:g?g.n:'',draw:(X,Y)=>{const Z=flip?Y:X,U=flip?X:Y,sl=Z.bw*w/k,hw=Math.min(sl*.46,cat?70:110),lw=+S.lw,PT=(a,b)=>flip?[U(b),a]:[a,U(b)],LN=(a,u,b,z,col,l=lw)=>{const p=PT(a,u),q=PT(b,z);return li(p[0],p[1],q[0],q[1],col,l)},ord=type==='means'&&S.join;let s='';
+    if(ord)Q.forEach((q,j)=>{const P=cells.filter(z=>z.j===j).sort((a,b)=>a.r-b.r).map(z=>PT(Z(z.r)+(j-(k-1)/2)*sl,z.m));s+=pa(P,q.c,lw)});
+    cells.forEach(z=>{const p=Z(z.r)+(z.j-(k-1)/2)*sl,ink=type==='barm'?'#1f2937':z.c;
+     if(type==='barm')s+=flip?re(U(0),p-hw,U(z.m),p+hw,z.c,+S.op,S.outl?'stroke="#1f2937"':''):re(p-hw,U(0),p+hw,U(z.m),z.c,+S.op,S.outl?'stroke="#1f2937"':'');
+     if(type==='vio'&&z.P){const f=hw/wmx;s+=pa([...z.P.map(q=>PT(p-q[1]*f,q[0])),...[...z.P].reverse().map(q=>PT(p+q[1]*f,q[0]))],z.c,lw*.7,'solid',`fill="${z.c}" fill-opacity="${+S.op*.45}"`);const a=asc(z.a);s+=LN(p,quant(a,.25),p,quant(a,.75),'#1f2937',5);const m=PT(p,quant(a,.5));s+=pt(m[0],m[1],3.6,'#ffffff',1,0,'stroke="#1f2937" stroke-width="1.5"')}
+     if(raw&&(type==='strip'||S.pts))z.I.slice(0,4000).forEach(r=>{const q=PT(p+jit(r)*hw*2*(+S.jit)*(type==='box'||type==='vio'?.7:1),v.num[r]);s+=pt(q[0],q[1],+S.ps*(type==='strip'?1:.75),type==='barm'?'#1f2937':z.c,+S.op*(type==='strip'?.85:.45),z.q.sh)});
+     if(type==='box'){const[a,b,m,d,e]=z.b,A=PT(p-hw,b),C=PT(p+hw,d);s+=LN(p,a,p,b,z.c,lw)+LN(p,d,p,e,z.c,lw)+LN(p-hw*.4,a,p+hw*.4,a,z.c,lw)+LN(p-hw*.4,e,p+hw*.4,e,z.c,lw)+re(A[0],A[1],C[0],C[1],z.c,+S.op*.35,`stroke="${z.c}" stroke-width="${lw}"`)+LN(p-hw,m,p+hw,m,z.c,lw+1.4);if(!S.pts)z.o.forEach(u=>{const q=PT(p,u);s+=pt(q[0],q[1],+S.ps*.9,z.c,.8,z.q.sh)})}
+     if(av&&z.e)s+=LN(p,z.m-z.e,p,z.m+z.e,ink,lw)+LN(p-6,z.m-z.e,p+6,z.m-z.e,ink,lw)+LN(p-6,z.m+z.e,p+6,z.m+z.e,ink,lw);
+     if(type==='means'){const q=PT(p,z.m);s+=pt(q[0],q[1],+S.ps+2.2,z.c,1,z.q.sh)}
+     if(S.mdot&&!av){const q=PT(p,z.m);s+=pt(q[0],q[1],5,'#ffffff',1,3,`stroke="#1f2937" stroke-width="1.8"`)}
+     if(S.vlab&&av){const q=PT(p,z.m+(type==='barm'||1)*(z.e||0));s+=flip?tx(q[0]+6,q[1]+4,nf(z.m),+S.fs*.92):tx(q[0],q[1]-6,nf(z.m),+S.fs*.92,'text-anchor="middle" font-weight="bold" paint-order="stroke" stroke="#fff" stroke-width="3"')}});return s}},
+   nums:sumT(cells.sort((a,b)=>a.r-b.r||a.j-b.j).map(z=>[z.t,z.a]))+(S.mdot&&!av?'<p class="hint" style="margin:8px 0 0">The white diamond marks the mean.</p>':'')+(av&&S.eb!=='none'?`<p class="hint" style="margin:8px 0 0">Error bars show ${({ci:'the 95% confidence interval for each average',se:'one standard error each way',sd:'one standard deviation each way'})[S.eb]}.</p>`:''),n:R.I.length,left:R,
+   warn:[...(cat&&vis(cat).length>MAXC?[`Only the first ${MAXC} categories are drawn.`]:[]),...((flip?S.xlog:S.ylog)&&!lg&&type!=='barm'?['A log scale needs values above zero, so it is off.']:[]),...(type!=='strip'&&cells.some(z=>z.a.length<5)?['At least one group has fewer than 5 rows. Show every point so readers can see that.']:[])]}},
+ box(c){return DRAW.cg(c,'box')},vio(c){return DRAW.cg(c,'vio')},strip(c){return DRAW.cg(c,'strip')},means(c){return DRAW.cg(c,'means')},barm(c){return DRAW.cg(c,'barm')},
+ scat(c){const sz=colOf(S.size),z=sz&&sz.kind==='num'?sz:null,R=rows([c.x,c.y,c.g,z].filter(Boolean));let xs=R.I.map(i=>gv(c.x,i)),ys=R.I.map(i=>gv(c.y,i));if(!xs.length)return null;const w=[],lx=S.xlog&&!kind(c.x).date&&lo_(xs)>0,ly=S.ylog&&lo_(ys)>0;if(S.xlog&&!lx||S.ylog&&!ly)w.push('A log scale needs values above zero, so it is off where that fails.');const Q=groups(c.g,R.I),xa=axn(xs,{...kind(c.x),log:lx}),ya=axn(ys,{...kind(c.y),log:ly}),zr=z?[lo_(R.I.map(i=>z.num[i])),hi_(R.I.map(i=>z.num[i]))]:0,F=fits(c,Q,R.I,w,xa,lx,ly);
+  const st=Math.max(1,Math.ceil(R.I.length/6000));if(st>1)w.push(`To keep the page quick, the graph draws 1 of every ${st} points. The trend line and numbers use them all.`);const step=q=>{const u=[...new Set(q)].sort((a,b)=>a-b);let d=Infinity;for(let i=1;i<u.length;i++)d=Math.min(d,u[i]-u[i-1]);return isFinite(d)?d:0},jx=+S.jitx*step(xs),jy=+S.jitx*step(ys);if(+S.jitx)w.push('Points are nudged at random so they do not hide each other. The trend line and numbers use the real values.');
+  return{p:{x:xa,y:ya,xgrid:1,legend:[...(c.g?Q.map(q=>({t:q.t,c:q.c,k:'pt',sh:q.sh})):[]),...F.L],legTitle:c.g?c.g.n:'',draw:(X,Y,A)=>{const rl=S.resl&&F.m.length?F.m.map(f=>f.I.filter((_,i)=>i%st===0).map(i=>li(X(gv(c.x,i)),Y(gv(c.y,i)),X(gv(c.x,i)),Y(f.f(gv(c.x,i))),f.c,1,'solid','opacity=".45"')).join('')).join(''):'';return F.band(X,Y)+rl+Q.map(q=>q.I.filter((_,i)=>i%st===0).map(i=>pt(X(lx?gv(c.x,i):gv(c.x,i)+jit(i)*jx),Y(ly?gv(c.y,i):gv(c.y,i)+jit(i+7919)*jy),z?2+Math.sqrt(Math.max(0,(z.num[i]-zr[0])/((zr[1]-zr[0])||1)))*(+S.ps*2.6):+S.ps,q.c,+S.op,q.sh)).join('')).join('')+F.line(X,Y)+(S.rug?R.I.slice(0,3000).map(i=>li(X(gv(c.x,i)),A.b,X(gv(c.x,i)),A.b-6,'#1f2937',.7,'solid','opacity=".4"')+li(A.l,Y(gv(c.y,i)),A.l+6,Y(gv(c.y,i)),'#1f2937',.7,'solid','opacity=".4"')).join(''):'')+(S.meanl?li(X(mean(xs)),A.t,X(mean(xs)),A.b,'#6b7280',1.4,'dash')+li(A.l,Y(mean(ys)),A.r,Y(mean(ys)),'#6b7280',1.4,'dash'):'')},top:F.eq},nums:F.nums+(c.x.kind==='date'?sumT([[c.x.n,xs]],true)+sumT([[c.y.n,ys]]):sumT([[c.x.n,xs],[c.y.n,ys]]))+(z?`<p class="hint" style="margin:8px 0 0">Point size shows ${esc(z.n)}, from ${nf(zr[0])} to ${nf(zr[1])}.</p>`:''),n:xs.length,left:R,warn:[...w,...(xs.length>600&&+S.op>.5&&st===1?['With this many points, some hide others. Lower the color strength or try a heat map.']:[])]}},
+ resid(c){const R=rows([c.x,c.y,c.g].filter(Boolean)),Q=groups(c.g,R.I),xs=R.I.map(i=>gv(c.x,i)),ys=R.I.map(i=>gv(c.y,i)),dg=+S.rdeg,f=poly(xs,ys,dg);if(!f)return null;const r=ys.map((y,i)=>y-f.f(xs[i])),at=new Map(R.I.map((q,i)=>[q,r[i]])),m=Math.max(hi_(r),-lo_(r))*1.08||1,lo=S.lowr&&xs.length>8?loess(xs,r,.6,lo_(xs),hi_(xs)):null;
+  return{p:{x:axn(xs,kind(c.x)),y:{t:'num',lo:-m,hi:m,vals:r,label:'Residual: actual minus predicted '+c.y.n},xgrid:1,legend:[...(c.g?Q.map(q=>({t:q.t,c:q.c,k:'pt',sh:q.sh})):[]),...(lo?[{t:'Smooth trend',c:'#dc2626',k:'line'}]:[])],legTitle:c.g?c.g.n:'',draw:(X,Y,A)=>li(A.l,Y(0),A.r,Y(0),'#1f2937',1.6,'dash')+Q.map(q=>q.I.slice(0,6000).map(i=>pt(X(gv(c.x,i)),Y(at.get(i)),+S.ps,q.c,+S.op,q.sh)).join('')).join('')+(lo?pa(lo.map(q=>[X(q[0]),Y(q[1])]),'#dc2626',+S.lw+.4):'')},nums:eqT([[c.x.n+' and '+c.y.n,f,xs,ys]])+sumT([['Residuals',r]]),n:xs.length,left:R,warn:[]}},
+ line(c){const cat=c.cat&&c.on==='y'?c.cat:null,xc=cat||c.x,yc=c.y,id=S.lmode==='each'?colOf(S.lid):null,R=rows([xc,yc,c.g,id].filter(Boolean)),cs=cat?vis(cat).slice(0,MAXC):null,xv=i=>cat?cs.indexOf(cat.raw[i]):gv(xc,i);R.I=R.I.filter(i=>!cat||xv(i)>=0);if(!R.I.length)return null;const w=[],Q=groups(c.g,R.I),mode=S.lmode,xs=R.I.map(xv),dup=new Set(R.I.map(i=>xv(i)+'|'+(c.g?c.g.raw[i]:''))).size<R.I.length;
+  const agg=I=>{const m=new Map();I.forEach(i=>{const x=xv(i);m.has(x)?m.get(x).push(yc.num[i]):m.set(x,[yc.num[i]])});return[...m].sort((a,b)=>a[0]-b[0]).map(([x,a])=>{const n=a.length,s=sd(a);return{x,m:mean(a),n,s,e:n<2||S.eb==='none'?0:S.eb==='sd'?s:S.eb==='se'?s/Math.sqrt(n):tcrit(n-1)*s/Math.sqrt(n)}})};
+  const Av=Q.map(q=>({q,P:agg(q.I)}));let ind=[];if(mode==='each'){if(!id)w.push('Choose the column that says who each row belongs to.');else{const m=new Map();Q.forEach(q=>q.I.forEach(i=>{const k=id.raw[i]+'|'+(q.k??'');m.has(k)?m.get(k).I.push(i):m.set(k,{q,I:[i]})}));ind=[...m.values()];if(ind.length>400){w.push(`There are ${n0(ind.length)} lines. Only the first 400 are drawn.`);ind=ind.slice(0,400)}ind.forEach(l=>l.I.sort((a,b)=>xv(a)-xv(b)))}}
+  const all=mode==='all',showA=mode==='avg'||mode==='each'&&(S.avgo||!id),yv=all||ind.length?R.I.map(i=>yc.num[i]):Av.flatMap(a=>a.P.flatMap(p=>[p.m-p.e,p.m+p.e])),ly=S.ylog&&lo_(yv)>0,lx=!cat&&S.xlog&&!kind(xc).date&&lo_(xs)>0;if(S.ylog&&!ly||!cat&&S.xlog&&!lx)w.push('A log scale needs values above zero, so it is off where that fails.');const xa=cat?{t:'cat',cats:cs.map(k=>lbl(cat,k)),label:cat.n}:axn(xs,{...kind(xc),log:lx,pad:.03}),ya=axn(yv,{label:(mode==='avg'&&dup?'Average ':'')+yc.n,log:ly});ya.vals=R.I.map(i=>yc.num[i]);if(all&&dup)w.push('Several rows share the same X, so the line zigzags. Use the average, or draw one line for each person or group.');
+  return{p:{x:xa,y:ya,legend:c.g?Q.map(q=>({t:q.t,c:q.c,k:'line'})):[],legTitle:c.g?c.g.n:'',draw:(X,Y)=>{const lw=+S.lw+.4,mk=(x,y,q,r=+S.ps)=>S.mark?pt(x,y,r,q.c,1,q.sh):'';let s='';if(ind.length)s+=ind.map(l=>pa(l.I.map(i=>[X(xv(i)),Y(yc.num[i])]),l.q.c,showA?1:+S.lw*.8,'solid',`fill="none" opacity="${showA?.35:Math.max(.3,+S.op)}"`)+(S.mark&&!showA?l.I.map(i=>mk(X(xv(i)),Y(yc.num[i]),l.q,+S.ps*.7)).join(''):'')).join('');
+    if(all)s+=Q.map(q=>{const I=[...q.I].sort((a,b)=>xv(a)-xv(b));return pa(I.map(i=>[X(xv(i)),Y(yc.num[i])]),q.c,lw)+I.map(i=>mk(X(xv(i)),Y(yc.num[i]),q)).join('')}).join('');
+    if(showA)s+=Av.map(({q,P})=>{const Z=P.map(p=>[X(p.x),Y(p.m)]);let e='';if(S.eb!=='none'&&S.ebs==='band'){const U=P.filter(p=>p.e||1);e=pa([...U.map(p=>[X(p.x),Y(p.m+p.e)]),...[...U].reverse().map(p=>[X(p.x),Y(p.m-p.e)])],'none',0,'solid',`fill="${q.c}" fill-opacity=".16"`)}else if(S.eb!=='none')e=P.filter(p=>p.e).map(p=>li(X(p.x),Y(p.m-p.e),X(p.x),Y(p.m+p.e),q.c,1.4)+li(X(p.x)-4,Y(p.m-p.e),X(p.x)+4,Y(p.m-p.e),q.c,1.4)+li(X(p.x)-4,Y(p.m+p.e),X(p.x)+4,Y(p.m+p.e),q.c,1.4)).join('');return e+pa(Z,q.c,mode==='each'?lw+1.4:lw)+Z.map(z=>mk(z[0],z[1],q)).join('')}).join('');return s}},
+   nums:(()=>{const L=Av.flatMap(({q,P})=>P.map(p=>[...(c.g?[q.t]:[]),cat?lbl(cat,cs[p.x]):xc.kind==='date'?dstr(p.x):nf(p.x),n0(p.n),nf(p.m),p.n>1?nf(p.s):'n/a']));return TB([...(c.g?[c.g.n]:[]),xc.n,'n','Average','SD'],L.slice(0,60))+(L.length>60?`<p class="hint" style="margin:8px 0 0">The first 60 of ${n0(L.length)} rows.</p>`:'')})(),n:R.I.length,left:R,
+   warn:[...w,...(mode==='avg'&&dup&&S.eb!=='none'?['The error bars treat every row as a separate person. If the same people are measured again and again, they do not describe change within people.']:[])]}},
+ heat(c){const nn=c.m==='nn',R=rows([c.x,c.y]);if(!R.I.length)return null;let xa,ya,nx,ny,fx,fy,tl;if(nn){const xs=R.I.map(i=>c.x.num[i]),ys=R.I.map(i=>c.y.num[i]),k=+S.bins||Math.max(8,Math.min(30,Math.round(Math.sqrt(R.I.length)*.8))),mk=(v,c)=>{let a=lo_(v),b=hi_(v);if(a===b){a-=.5;b+=.5}const int=v.every(Number.isInteger)&&b-a<=k;return int?{lo:a-.5,w:1,n:b-a+1}:{lo:a,w:(b-a)/k,n:k}},A=mk(xs),B=mk(ys);nx=A.n;ny=B.n;fx=i=>bi(c.x.num[i],A);fy=i=>bi(c.y.num[i],B);xa={t:'num',lo:A.lo,hi:A.lo+A.w*nx,vals:xs,label:c.x.n};ya={t:'num',lo:B.lo,hi:B.lo+B.w*ny,vals:ys,label:c.y.n};tl=(X,Y,i,j)=>[X(A.lo+i*A.w),Y(B.lo+j*B.w),X(A.lo+(i+1)*A.w),Y(B.lo+(j+1)*B.w)]}
+  else{const a=vis(c.x).slice(0,MAXC),b=vis(c.y).slice(0,MAXC);nx=a.length;ny=b.length;fx=i=>a.indexOf(c.x.raw[i]);fy=i=>b.indexOf(c.y.raw[i]);xa={t:'cat',cats:a.map(k=>lbl(c.x,k)),label:c.x.n};ya={t:'cat',cats:b.map(k=>lbl(c.y,k)),label:c.y.n};tl=(X,Y,i,j)=>[X(i)-X.bw/2+1,Y(j)-Y.bw/2+1,X(i)+X.bw/2-1,Y(j)+Y.bw/2-1]}
+  const M=Array.from({length:nx},()=>Array(ny).fill(0));R.I.forEach(i=>{const a=fx(i),b=fy(i);if(a>=0&&b>=0)M[a][b]++});const mx=hi_(M.flat()),col=v=>hx(one(),.08+.92*Math.sqrt(v/mx)),F=nn?fits(c,groups(null,R.I),R.I,[],xa):null,stp=[1,Math.round(mx/3),mx].filter((v,i,a)=>v>0&&a.indexOf(v)===i);
+  return{p:{x:xa,y:ya,legend:[...stp.map(v=>({t:n0(v),c:col(v),k:'box',op:1})),...(F?F.L:[])],legTitle:'Rows',up:!nn,draw:(X,Y)=>{let s='';M.forEach((r,i)=>r.forEach((v,j)=>{if(!v&&nn)return;const[a,b,d,e]=tl(X,Y,i,j);s+=re(a,b,d,e,v?col(v):'#f3f4f6',1);if(S.vlab&&!nn&&Math.abs(d-a)>18)s+=tx((a+d)/2,(b+e)/2+4,n0(v),+S.fs,`text-anchor="middle" fill="${v/mx>.3?'#ffffff':'#1f2937'}"`)}));return s+(F?F.band(X,Y)+F.line(X,Y):'')},top:F?F.eq:null},nums:nn?F.nums+sumT([[c.x.n,xa.vals],[c.y.n,ya.vals]]):DRAW.bar({...c,cat:c.x,g2:c.y,g:null}).nums,n:R.I.length,left:R,warn:[]}}
+};
+/* mean and median lines on one-variable graphs */
+function mlines(c,Q,date,L){if(S.meanl)L.push({t:'Mean',c:c.g||c.cat?'#6b7280':'#dc2626',k:'line'});if(S.medl)L.push({t:'Median',c:c.g||c.cat?'#6b7280':'#1f2937',k:'line',st:'dash'});const g=c.g||c.cat;return(X,A)=>Q.map(q=>{const a=q.I.map(i=>gv(c.v,i));return(S.meanl?li(X(mean(a)),A.t,X(mean(a)),A.b,g?q.c:'#dc2626',+S.lw+.4):'')+(S.medl?li(X(quant(asc(a),.5)),A.t,X(quant(asc(a),.5)),A.b,g?q.c:'#1f2937',+S.lw,'dash'):'')}).join('')}
+const eqs=(f,x='x')=>'y = '+f.b.map((v,i)=>[v,i]).filter(q=>isFinite(q[0])).map(([v,i],k)=>(k?(v<0?' − ':' + '):v<0?'−':'')+nf(Math.abs(v))+(i?x+(i===2?'²':i===3?'³':''):'')).join('');
+const eqT=L=>TB(['Pair','n','r','R²','Line'],L.map(([t,f,x,y])=>[t,n0(x.length),nf(corr(x,y),3),f?nf(f.r2,3):'n/a',f?eqs(f):'']));
+/* trend lines for scatterplots and heat maps */
+function fits(c,Q,I,w,xa,lx,ly){const k=S.trend,date=c.x.kind==='date',per=S.pergrp&&c.g,G=per?Q:[{c:c.g||k==='none'?'#1f2937':'#dc2626',t:'',I}],deg={lin:1,quad:2,cub:3}[k],T0=date?lo_(I.map(i=>gv(c.x,i))):0,X_=v=>date?(v-T0)/864e5:v,m=[];
+ if(k!=='none')G.forEach(q=>{const x=q.I.map(i=>X_(gv(c.x,i))),y=q.I.map(i=>c.y.num[i]);if(x.length<3||!(sd(x)>0))return;const a=lo_(x),b=hi_(x);if(deg){const f=poly(x,y,deg);if(f)m.push({...f,f:v=>f.f(X_(v)),se0:f.se,f0:f.f,x0:a,x1:b,c:q.c,t:q.t,I:q.I})}else m.push({P:loess(x,y,+S.span,a,b),c:q.c,t:q.t,I:q.I,f:null})});
+ const xs=date?v=>T0+v*864e5:v=>v,seq=(f,n=100)=>Array.from({length:n+1},(_,i)=>lx?f.x0*(f.x1/f.x0)**(i/n):f.x0+(f.x1-f.x0)*i/n),ok=(Y,v)=>ly?(v>0?Y(v):9999):Y(v);
+ const pr=(per?Q:[{t:c.x.n+' and '+c.y.n,I}]).filter(q=>q.I.length>2).map(q=>{const x=q.I.map(i=>X_(gv(c.x,i))),y=q.I.map(i=>c.y.num[i]);return[q.t,deg?poly(x,y,deg):poly(x,y,1),x,y]}).filter(q=>q[1]);
+ if(k!=='none'&&(lx||ly))w.push('The trend is fitted to the original values, not their logs, so a straight line can look curved here.');
+ const lab={lin:'Linear trend',quad:'Quadratic trend',cub:'Cubic trend',lo:'Smooth trend'}[k];
+ return{m:m.filter(f=>f.f),L:m.length&&!per?[{t:lab,c:m[0].c,k:'line'}]:[],band:(X,Y)=>S.band&&deg?m.map(f=>{const q=seq(f,60),e=q.map(v=>[X(xs(v)),f.f0(v),f.se0(v)]);return e.some(z=>!isFinite(z[2]))?'':pa([...e.map(z=>[z[0],ok(Y,z[1]+z[2])]),...[...e].reverse().map(z=>[z[0],ok(Y,z[1]-z[2])])],'none',0,'solid',`fill="${f.c}" fill-opacity=".15"`)}).join(''):'',line:(X,Y)=>m.map(f=>pa((f.P||seq(f).map(v=>[v,f.f0(v)])).map(z=>[X(xs(z[0])),ok(Y,z[1])]),f.c,+S.lw+.6)).join(''),
+  eq:(X,Y,A)=>S.eqn&&deg?`<rect x="${f1(A.l+4)}" y="${f1(A.t+2)}" width="${f1(Math.max(0,...m.map(f=>mw((f.t?f.t+': ':'')+eqs(f)+', R² = '+nf(f.r2,3),+S.fs,1)))+8)}" height="${f1(+S.fs*(1.35*m.length+.25))}" fill="#fff" fill-opacity=".85"/>`+m.map((f,i)=>tx(A.l+8,A.t+(+S.fs)*(1.2+1.35*i),(f.t?f.t+': ':'')+eqs(f)+', R² = '+nf(f.r2,3),+S.fs,`font-weight="bold" fill="${f.c}" paint-order="stroke" stroke="#fff" stroke-width="4"`)).join(''):'',
+  nums:pr.length?eqT(pr)+(deg||k==='none'?'':'<p class="hint" style="margin:8px 0 0">The equation is for a straight line. The smooth trend has none.</p>')+(date?`<p class="hint" style="margin:8px 0 0">In the equation, x counts days from ${dstr(T0)}.</p>`:'')+(k==='none'||deg===1?'':deg?'<p class="hint" style="margin:8px 0 0">r describes a straight line only. R² is for the curve drawn.</p>':''):''}}
+/* ---------- the controls ---------- */
+const is=(...a)=>(t)=>a.includes(t),grp=c=>!!(c.g||(c.m==='cn'?c.cat:null)||c.g2);
+const num1=['hist','dens','dot','ecdf'],catT=['box','vio','strip','means','barm'],xy=['scat','line','resid','heat'];
+/* [key, label, kind, default, options or [min,max,step,format], when it applies, wide?] */
+const CT={
+ this:['Options for This Graph',[
+  ['hy','Height of the bars','sel','count',{count:'Count',pct:'Percent',dens:'Density'},is('hist')],
+  ['hstack','Groups','sel','over',{over:'Overlap',stack:'Stack'},(t,c)=>t==='hist'&&grp(c)],
+  ['bins',(t)=>t==='heat'?'Cells across':t==='dot'?'Number of stacks':'Number of bars','rng',0,[0,60,1,v=>+v?v:'Automatic'],(t,c)=>is('hist','dot')(t)||t==='heat'&&c.m==='nn',1],
+  ['binw','Exact bar width','txt','','Automatic',(t,c)=>t==='hist'&&c.v.kind!=='date'],
+  ['bin0','First bar starts at','txt','','Automatic',(t,c)=>t==='hist'&&c.v.kind!=='date'],
+  ['hgap','Space between bars','rng',1,[0,10,1,v=>v+' px'],is('hist')],
+  ['bary','Show','sel','count',{count:'Counts',pct:'Percents'},(t)=>t==='bar'],
+  ['barm','Groups','sel','side',{side:'Side by side',stack:'Stacked',fill:'Stacked to 100%'},(t,c)=>t==='bar'&&grp(c)],
+  ['eb','Error bars show','sel','ci',{ci:'95% confidence interval',se:'Standard error',sd:'Standard deviation',none:'Nothing'},(t)=>is('means','barm')(t)||t==='line'&&S.lmode!=='all'],
+  ['ebs','Draw them as','sel','band',{band:'A shaded band',bars:'Bars'},(t)=>t==='line'&&S.lmode!=='all'&&S.eb!=='none'],
+  ['lmode','Join','sel','avg',{avg:'The average at each X',all:'Every row in order of X',each:'One line per person or group'},is('line'),1],
+  ['lid','Who each row belongs to','col','','any',(t)=>t==='line'&&S.lmode==='each',1],
+  ['avgo','Add the average as a thick line','chk',true,0,(t)=>t==='line'&&S.lmode==='each'],
+  ['mark','Mark the points','chk',true,0,is('line')],
+  ['trend','Trend line','sel','none',{none:'None',lin:'Straight line',quad:'Curve (quadratic)',cub:'Curve (cubic)',lo:'Smooth (loess)'},(t,c)=>t==='scat'||t==='heat'&&c.m==='nn',1],
+  ['span','Smoothness','rng',.6,[.2,1,.05,v=>Math.round(v*100)+'% of points'],(t,c)=>S.trend==='lo'&&(t==='scat'||t==='heat'&&c.m==='nn'),1],
+  ['pergrp','One line per color','chk',true,0,(t,c)=>t==='scat'&&!!c.g&&S.trend!=='none'],
+  ['band','95% band','chk',true,0,(t,c)=>['lin','quad','cub'].includes(S.trend)&&(t==='scat'||t==='heat'&&c.m==='nn')],
+  ['eqn','Write the equation','chk',false,0,(t,c)=>['lin','quad','cub'].includes(S.trend)&&(t==='scat'||t==='heat'&&c.m==='nn')],
+  ['resl','Draw the residuals','chk',false,0,(t)=>t==='scat'&&['lin','quad','cub'].includes(S.trend)],
+  ['rdeg','Residuals from','sel','1',{1:'A straight line',2:'A quadratic curve',3:'A cubic curve'},is('resid')],
+  ['lowr','Add a smooth trend','chk',true,0,is('resid')],
+  ['size','Point size shows','col','','num',is('scat')],
+  ['jitx','Spread stacked points','rng',0,[0,.8,.05,v=>+v?Math.round(v*100)+'%':'Off'],is('scat')],
+  ['pts','Show every point','chk',false,0,is('box','vio','means','barm')],
+  ['jit','Sideways spread','rng',.6,[0,1,.05,v=>Math.round(v*100)+'%'],(t)=>t==='strip'||S.pts&&catT.includes(t)],
+  ['mdot','Mark the average','chk',false,0,is('box','vio','strip')],
+  ['join','Join the averages','chk',false,0,(t,c)=>t==='means'&&!!c.cat&&c.cat.kind==='ord'],
+  ['horiz','Turn sideways','chk',false,0,is('bar',...catT)],
+  ['vlab','Write the values','chk',true,0,(t,c)=>is('bar','means','barm','pie')(t)||t==='heat'&&c.m==='cc'],
+  ['each','A color for each category','chk',false,0,(t,c)=>(t==='bar'||catT.includes(t))&&!grpFor(t,c)&&!!(c.cat||t==='bar')],
+  ['gap','Space between groups','rng',.3,[.05,.8,.05,v=>Math.round(v*100)+'%'],is('bar',...catT)],
+  ['donut','Cut out the middle','chk',false,0,is('pie')],
+  ['fillc','Fill under the curve','chk',true,0,is('dens')],
+  ['smooth','Smoothing','rng',1,[.3,3,.1,v=>'× '+(+v).toFixed(1)],(t)=>t==='dens'||t==='vio'||t==='hist'&&S.densl,1]]],
+ add:['Curves and Reference Lines',[
+  ['norm','Normal curve','chk',false,0,is(...num1)],
+  ['densl','Density curve','chk',false,0,(t,c)=>t==='hist'&&c.v.kind!=='date'],
+  ['meanl',(t)=>t==='scat'?'Lines at both averages':'Line at the mean','chk',false,0,is(...num1,'scat')],
+  ['medl','Line at the median','chk',false,0,is(...num1)],
+  ['rug','Tick for every row','chk',false,0,is('hist','dens','scat')],
+  ['nm','Normal curve: mean','txt','','From the data',(t)=>num1.includes(t)&&S.norm],
+  ['ns','Normal curve: SD','txt','','From the data',(t)=>num1.includes(t)&&S.norm],
+  ['nshade','Shade under it','sel','0',{0:'Nothing',1:'Within 1 SD (68%)',2:'Within 2 SD (95%)',3:'Within 3 SD (99.7%)'},(t,c)=>is('hist','dens')(t)&&S.norm&&(!grp(c)||t==='hist'&&S.hstack==='stack'),1]]],
+ fn:['Functions',[]],
+ lab:['Titles and Labels',[
+  ['title','Title','txt','','None',()=>1,1],['sub','Subtitle','txt','','None',()=>1,1],['xl','X axis label','txt','','Column name',t=>t!=='pie'],['yl','Y axis label','txt','','Automatic',t=>t!=='pie'],['legt','Legend title','txt','','Column name',()=>1],['cap','Note at the bottom','txt','','None',()=>1]]],
+ ax:['Axes',[
+  ['x0','X from','txt','','Automatic',()=>PIC?.x?.t==='num'],['x1','X to','txt','','Automatic',()=>PIC?.x?.t==='num'],['y0','Y from','txt','','Automatic',()=>PIC?.y?.t==='num'],['y1','Y to','txt','','Automatic',()=>PIC?.y?.t==='num'],
+  ['xstep','X marks every','txt','','Automatic',()=>PIC?.x?.t==='num'&&!PIC.x.date],['ystep','Y marks every','txt','','Automatic',()=>PIC?.y?.t==='num'&&!PIC.y.date],
+  ['xlog','Log scale on X','chk',false,0,(t,c)=>is('scat','line')(t)&&PIC?.x?.t==='num'&&!PIC.x.date||catT.includes(t)&&t!=='barm'&&PIC?.x?.t==='num'],['ylog','Log scale on Y','chk',false,0,(t)=>(is('scat','line')(t)||catT.includes(t)&&t!=='barm')&&PIC?.y?.t==='num'],
+  ['grid','Grid lines','sel','auto',{auto:'Automatic',both:'Both ways',y:'Across only',x:'Up and down only',none:'None'},t=>t!=='pie'],['tilt','Tilt the X labels','chk',false,0,t=>t!=='pie']]],
+ sty:['Colors and Style',[
+  ['theme','Style','sel','clean',{clean:'Clean',classic:'Classic frame',journal:'Journal, black and white'},()=>1],['pal','Color set','sel','auto',{auto:'From the style',site:'Bright',safe:'Colorblind friendly',soft:'Soft',gray:'Grays'},()=>1],
+  ['col','Main color','colr','',0,(t,c)=>t!=='blank'&&t!=='pie'&&(!grpFor(t,c)&&!S.each||t==='heat')],
+  ['op','Color strength','rng',.75,[.1,1,.05,v=>Math.round(v*100)+'%'],t=>t!=='blank'],['ps','Point size','rng',4,[1,12,.5,v=>v],is('scat','strip','line','means','box','vio','barm','qq','resid')],['lw','Line thickness','rng',2,[.5,6,.5,v=>v],()=>1],
+  ['shapes','A shape for each color','chk',false,0,(t,c)=>grpFor(t,c)&&is('scat','strip','means','line','dot','qq','resid','box')(t)],['outl','Outline the bars','chk',false,0,is('hist','bar','barm')],
+  ['fs','Text size','rng',13,[9,22,1,v=>v],()=>1],['ratio','Shape','sel','.6',{'.42':'Wide','.6':'Standard','.75':'Tall (4:3)','1':'Square'},()=>1],['leg','Legend','sel','auto',{auto:'Automatic',right:'Right',top:'Top',bottom:'Bottom',none:'Hidden'},()=>1],['clear','See-through background','chk',false,0,()=>1]]],
+ cat:['Categories',[['sort','Order','sel','cat',{cat:'As listed below',hi:'Largest first',lo:'Smallest first'},(t,c)=>is('bar','pie')(t)||catT.includes(t)&&!!c.cat,1]]]};
+function grpFor(t,c){return t==='bar'?!!(c.g2||c.g):catT.includes(t)?!!c.g:!!(c.g||c.cat&&num1.concat('qq').includes(t))}
+const ALL=Object.values(CT).flatMap(s=>s[1]);ALL.forEach(q=>S[q[0]]=q[3]);
+let PIC=null,TYPE='hist',C=ctx(),OUT=null;
+const inp=q=>{const[k,,kd,d,o]=q,i='c_'+k;return kd==='sel'?`<select autocomplete=off id="${i}" data-k="${k}">${Object.entries(o).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>`:kd==='col'?`<select autocomplete=off id="${i}" data-k="${k}"></select>`:kd==='rng'?`<input autocomplete=off type="range" id="${i}" data-k="${k}" min="${o[0]}" max="${o[1]}" step="${o[2]}" value="${d}">`:kd==='colr'?`<div class="ln"><input autocomplete=off type="color" id="${i}" data-k="${k}"><button data-unc="1">Use the style's color</button></div>`:`<input type="text" id="${i}" data-k="${k}" placeholder="${o}" autocomplete="off">`};
+$('panel').innerHTML=Object.entries(CT).map(([id,[t,q]])=>`<details class="opt" id="s_${id}"${id==='this'||id==='add'||id==='fn'?' open':''}><summary>${t}</summary><div class="in"><div class="g2">${q.map(z=>`<div class="f${z[6]?' wide':''}" id="f_${z[0]}">${z[2]==='chk'?`<label class="ck" style="font-weight:400;padding:2px 0;justify-content:flex-start"><input autocomplete=off type="checkbox" id="c_${z[0]}" data-k="${z[0]}"${z[3]?' checked':''}><span></span></label>`:`<label for="c_${z[0]}"><span></span>${z[2]==='rng'?'<output></output>':''}</label>`+inp(z)}</div>`).join('')}</div>${id==='add'?`<div style="margin-top:14px"><div class="l" style="font-size:.8rem;font-weight:700;margin-bottom:6px">Reference lines, bands and notes</div><div class="mini" id="refAdd"><button data-r="x">+ Line at an X value</button><button data-r="y">+ Line at a Y value</button><button data-r="xb">+ Band across X</button><button data-r="yb">+ Band across Y</button><button data-r="t">+ Text note</button></div><div id="refs"></div></div>`:id==='fn'?`<p class="hint">Type any function of x with + &minus; * / ^, sin, cos, tan, sqrt, exp, ln and more. Use a, b and c to get sliders.</p><div class="mini" id="fnAdd"><button data-f="">+ Blank</button><button data-f="a*x + b">Line</button><button data-f="a*x^2 + b*x + c">Parabola</button><button data-f="a*sin(b*x) + c">Sine wave</button><button data-f="a*cos(b*x) + c">Cosine wave</button><button data-f="a*exp(b*x) + c">Exponential</button><button data-f="a*ln(x) + b">Log</button><button data-f="a/(1 + exp(-b*(x - c)))">S-curve</button><button data-f="a*normal(x, mean, sd)">Normal</button></div><div id="fns"></div><div id="abc" class="row" hidden></div><label class="ck" id="degL"><input autocomplete=off type="checkbox" id="deg"><span>Angles are in degrees, not radians</span></label>`:id==='cat'?'<div id="cats"></div>':''}</div></details>`).join('')+'<button id="resetL" style="width:100%">Reset all graph settings</button>';
+/* ---------- drawing ---------- */
+const setSel=(e,v)=>{e.value=v;if(e.value!==v)e.selectedIndex=0};
+const tyOf=id=>TY.find(t=>t.id===id);
+let raf=0;const redraw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)};
+function draw(){C=ctx();C.g2=C.m==='cc'?C.y:null;const t=tyOf(TYPE),w=[];let o=null;
+ try{o=C.m==='none'&&TYPE!=='blank'?null:DRAW[TYPE](C)}catch(e){console.error(e);w.push('This combination could not be drawn. Try another graph or reset the settings.')}
+ $('gName').textContent=t.n;$('tip').innerHTML='<strong>What to look for:</strong> '+t.tip;OUT=o;
+ if(!o){PIC=null;$('chart').innerHTML='<div style="padding:48px 16px;text-align:center;color:var(--muted)">'+(D.length?C.m==='none'?'Choose a column to see a graph.':'There are not enough complete rows for this graph.':'Bring in some data, or choose Functions only.')+'</div>';$('gBadge').textContent='';$('nums').innerHTML=''}
+ else{PIC=o.p;o.p.aria=t.n;let F;try{F=frame(o.p)}catch(e){console.error(e);F={W:600,H:200,svg:'<p class="hint" style="padding:40px">This combination could not be drawn. Try another graph or reset the settings.</p>'}}OUT.F=F;$('chart').innerHTML=F.svg;$('gBadge').textContent=TYPE==='blank'?'no data':n0(o.n)+(o.n===1?' row':' rows');$('nums').innerHTML=$('numsT').checked?(typeof o.nums==='string'?o.nums:''):'';
+  if(o.left&&o.left.miss)w.push(`${n0(o.left.miss)} ${o.left.miss===1?'row was':'rows were'} left out because a value is missing.`);if(o.left&&o.left.off)w.push(`${n0(o.left.off)} ${o.left.off===1?'row belongs':'rows belong'} to categories you have hidden.`);w.push(...(o.warn||[]),...INFO.msg);
+  for(const k of['x','y']){const a=o.p[k];if(a?.user&&a.vals&&!(k==='y'&&catT.includes('')))if(a.vals.length){let n=0;for(const v of a.vals)if(v<a.lo||v>a.hi)n++;if(n)w.push(`Your ${k.toUpperCase()} axis limits hide ${n0(n)} ${n===1?'row':'rows'}.`)}}
+  if(C.g&&vis(C.g).length>MAXG)w.push(`Color shows only the first ${MAXG} categories.`)}
+ $('warn').innerHTML=w.length?`<div class="interp-box marginal" style="margin:0"><div class="interp-ctx" style="color:#7c2d12"><ul class="warns">${w.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></div></div>`:'';
+ sync();FNS.forEach((f,i)=>{const e=$('fe'+i);if(e)e.textContent=f.err||f.note||''});REFS.forEach((r,i)=>{const e=$('re'+i);if(e)e.textContent=r.on?r.note||'':''})}
+function sync(){for(const[id,[,q]]of Object.entries(CT)){let any=0;for(const z of q){const f=$('f_'+z[0]);let on=false;try{on=!!z[5](TYPE,C)}catch(e){}f.hidden=!on;any+=on;if(!on)continue;const s=f.querySelector('label span');s.textContent=typeof z[1]==='function'?z[1](TYPE):z[1];if(z[2]==='rng')f.querySelector('output').textContent=z[4][3](S[z[0]]);if(z[2]==='colr'&&!S.col)$('c_col').value=one()}
+  if(id==='this')$('s_this').hidden=!any;if(id==='add')$('refAdd').parentElement.hidden=TYPE==='pie';}
+ $('s_ax').hidden=TYPE==='pie';$('s_fn').hidden=TYPE==='pie';const used=FNS.some(f=>f.used&&['a','b','c'].some(k=>f.used.has(k)))||REFS.some(r=>/\b[abc]\b/.test(r.v+' '+(r.v2||'')));$('abc').hidden=!used;
+ $('degL').hidden=!FNS.length;const cl=catCols();$('s_cat').hidden=!cl.length;const key=cl.map(c=>c.n).join('|')+'|'+(TYPE==='pie'||S.each||0);if($('cats').dataset.key!==key){$('cats').dataset.key=key;cats()}}
+function catCols(){return[...new Set([C.m==='1c'||C.m==='cc'?C.cat||C.v:C.cat,C.g2,C.g].filter(Boolean))]}
+function cats(){$('cats').innerHTML=catCols().map(c=>{const colr=c===C.g||c===C.g2||TYPE==='pie'||S.each||c===C.cat&&!C.g&&num1.concat('qq').includes(TYPE);return`<div style="margin-top:10px"><div class="l" style="font-size:.8rem;font-weight:700;margin-bottom:6px">${esc(c.n)}</div>${c.cats.slice(0,MAXC).map((k,i)=>`<div class="cat" data-c="${D.indexOf(c)}" data-i="${i}"><input autocomplete=off type="checkbox" data-a="off" aria-label="Show ${esc(k)}"${c.off.has(k)?'':' checked'}>${colr?`<input autocomplete=off type="color" data-a="col" aria-label="Color of ${esc(k)}" value="${c.col[k]||pal()[i%12]}">`:''}<input type="text" data-a="lab" aria-label="Label for ${esc(k)}" value="${esc(lbl(c,k))}" autocomplete="off"><button data-a="up" aria-label="Move ${esc(k)} up"${i?'':' disabled'}>&#8593;</button><button data-a="dn" aria-label="Move ${esc(k)} down"${i<c.cats.length-1?'':' disabled'}>&#8595;</button></div>`).join('')}${c.cats.length>MAXC?`<p class="hint">The first ${MAXC} of ${c.cats.length} are listed.</p>`:''}</div>`}).join('')+'<p class="hint" style="margin-top:8px">Untick a category to hide it. Rename it by typing. Your pasted data do not change.</p>'}
+$('cats').addEventListener('input',e=>{const r=e.target.closest('.cat'),a=e.target.dataset.a;if(!r||!a)return;const c=D[+r.dataset.c],k=c.cats[+r.dataset.i];if(a==='off'){e.target.checked?c.off.delete(k):c.off.add(k)}if(a==='lab')c.lab[k]=e.target.value;if(a==='col')c.col[k]=e.target.value;redraw()});
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=b.closest('.cat'),c=D[+r.dataset.c],i=+r.dataset.i,j=i+(b.dataset.a==='up'?-1:1);if(j<0||j>=c.cats.length)return;c.cats.forEach((k,n)=>c.col[k]=c.col[k]||pal()[n%12]);[c.cats[i],c.cats[j]]=[c.cats[j],c.cats[i]];cats();const q=$('cats').querySelector(`[data-c="${r.dataset.c}"][data-i="${j}"] [data-a="${b.dataset.a}"]`);if(q)(q.disabled?q.parentElement.querySelector('button:not(:disabled)'):q)?.focus();redraw()});
+/* ---------- picking ---------- */
+const ic=(()=>{const b='#2563eb',l='#93b4f5',r='#d97706',g='#9ca3af',R=(x,y,w,h,c=b)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`,P=(d,c=b,f='none')=>`<path d="${d}" stroke="${f==='none'?c:'none'}" fill="${f}" stroke-width="2.2"/>`,O=(x,y,q=2.4,c=b)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${c}"/>`,ax=P('M4 2V31H54',g);return{
+ hist:ax+R(8,22,7,8)+R(16,13,7,17)+R(24,6,7,24)+R(32,11,7,19)+R(40,20,7,10),scat:ax+[[11,25],[17,21],[20,25],[26,17],[31,20],[36,12],[42,14],[47,7]].map(q=>O(...q)).join(''),bar:ax+R(9,16,10,14)+R(24,6,10,24,r)+R(39,20,10,10),box:ax+P('M16 5V29M42 9V27')+R(9,11,14,11,l)+P('M9 16H23')+R(35,14,14,8,'#f3c58b')+P('M35 18H49',r),line:ax+P('M8 24L19 15L30 19L41 9L51 6')+P('M8 27L19 25L30 22L41 23L51 17',r),means:ax+P('M13 14V26M29 8V20M45 12V24')+O(13,20,3.6)+O(29,14,3.6)+O(45,18,3.6),dens:ax+P('M6 30C18 30 18 6 28 6S38 30 51 30','',l),dot:ax+[[12,1],[19,3],[26,5],[33,4],[40,2],[47,1]].flatMap(([x,n])=>Array.from({length:n},(_,i)=>O(x,27-i*5.2,2.3))).join(''),vio:ax+P('M17 4C19 12 26 14 26 19S19 26 17 29C15 26 8 24 8 19S15 12 17 4Z','',l)+P('M42 6C43 12 49 12 49 16S44 22 42 28C40 22 35 20 35 16S41 12 42 6Z','','#f3c58b'),strip:ax+[[12,8],[16,14],[11,17],[18,20],[14,25],[17,11]].map(q=>O(...q,2)).join('')+[[39,12],[44,17],[40,20],[45,24],[42,8],[38,16]].map(q=>O(...q,2,r)).join(''),barm:ax+R(11,13,13,17,l)+R(34,18,13,12,'#f3c58b')+P('M17.5 7V19M40.5 13V23','#1f2937'),ecdf:ax+P('M6 30H14V25H20V17H27V10H36V6H52'),qq:ax+P('M7 29L51 4',r)+[[10,24],[17,22],[24,18],[31,15],[38,12],[46,9]].map(q=>O(...q)).join(''),heat:[0,1,2,3].flatMap(i=>[0,1,2].map(j=>`<rect x="${8+i*10.5}" y="${2+j*10}" width="9.5" height="9" fill="${b}" opacity="${[.2,.5,.9,.4,.7,1,.3,.6,.8,.15,.35,.5][i*3+j]}"/>`)).join(''),resid:ax+P('M6 16H52',r)+[[10,10],[16,21],[22,13],[28,24],[34,9],[40,19],[47,13]].map(q=>O(...q)).join(''),pie:`<circle cx="28" cy="17" r="15" fill="${l}"/>`+P('M28 17V2A15 15 0 0 1 41 24.5Z','',b)+P('M28 17L41 24.5A15 15 0 0 1 21 30Z','',r),blank:P('M4 17H54M28 2V32',g)+P('M4 17C10 0 18 0 28 17S46 34 54 17')}})();
+function gallery(){C=ctx();C.g2=C.m==='cc'?C.y:null;const ok=TY.filter(t=>!t.fit(C)),b=BEST[C.m]||[];ok.sort((p,q)=>(b.indexOf(p.id)+99)%99-(b.indexOf(q.id)+99)%99);const rk=t=>{const i=b.indexOf(t.id);return i<0?50:i};ok.sort((p,q)=>rk(p)-rk(q));if(!ok.some(t=>t.id===TYPE)||gallery.pick){TYPE=ok[0].id}gallery.pick=false;
+ $('gal').innerHTML=ok.map(t=>`<button data-t="${t.id}" class="${t.id===TYPE?'on':''}" aria-pressed="${t.id===TYPE}"><svg viewBox="0 0 56 34" aria-hidden="true">${ic[t.id]}</svg>${t.n}</button>`).join('');
+ const no=TY.filter(t=>t.fit(C));$('nofit').hidden=!no.length;$('nofit').querySelector('summary').textContent=`${no.length} ${no.length===1?'graph does':'graphs do'} not suit these columns. See why.`;$('galNo').innerHTML=no.map(t=>`<div class="no"><b>${t.n}</b>${esc(t.fit(C))}</div>`).join('')}
+$('gal').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;TYPE=b.dataset.t;['x0','x1','y0','y1','xstep','ystep','binw','bin0'].forEach(k=>{S[k]='';$('c_'+k).value=''});gallery();draw();$('gal').querySelector('.on')?.focus()};
+function lists(){const o=(c,dis,why)=>`<option value="${esc(c.n)}"${dis?' disabled':''}>${esc(c.n)} (${why||KN[c.kind].toLowerCase()})</option>`;$('px').innerHTML='<option value="">None</option>'+D.map(c=>o(c)).join('');$('py').innerHTML=$('px').innerHTML;$('pg').innerHTML='<option value="">None</option>'+D.map(c=>{const k=isC(c)?c.cats.length:0;return o(c,!isC(c)||k>MAXG,!isC(c)?KN[c.kind].toLowerCase()+', cannot color':k>MAXG?`${k} categories, too many`:'')}).join('');
+ for(const k of['x','y','g']){const c=colOf(SEL[k]);if(!c||k==='g'&&(!isC(c)||c.cats.length>MAXG))SEL[k]='';$('p'+k).value=SEL[k]}
+ $('c_lid').innerHTML='<option value="">Choose a column</option>'+D.filter(c=>c.kind==='id'||c.kind==='nom').map(c=>o(c)).join('');$('c_size').innerHTML='<option value="">Nothing</option>'+D.filter(c=>c.kind==='num').map(c=>o(c)).join('');setSel($('c_lid'),S.lid);S.lid=$('c_lid').value;setSel($('c_size'),S.size);S.size=$('c_size').value}
+const picked=()=>{clearAxes();gallery();draw()};
+function clearAxes(){['x0','x1','y0','y1','xstep','ystep','binw','bin0','xl','yl','legt','nm','ns'].forEach(k=>{S[k]='';$('c_'+k).value=''});['xlog','ylog'].forEach(k=>{S[k]=false;$('c_'+k).checked=false})}
+for(const k of['x','y','g'])$('p'+k).onchange=e=>{const was=C.m;SEL[k]=e.target.value;if(k==='g'&&SEL.g&&(SEL.g===SEL.x||SEL.g===SEL.y))SEL.g=$('pg').value='';gallery.pick=ctx().m!==was;picked()};
+$('swap').onclick=()=>{[SEL.x,SEL.y]=[SEL.y,SEL.x];$('px').value=SEL.x;$('py').value=SEL.y;picked()};
+/* ---------- settings ---------- */
+$('panel').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;S[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(['each','pal','theme'].includes(k))$('cats').dataset.key='';if(k==='lmode'&&S.lmode==='each'&&!S.lid){const c=D.find(c=>c.kind==='id'&&c.u.size<N)||D.find(c=>c.kind==='nom'&&c.u.size>2&&c.n!==SEL.x);if(c){S.lid=c.n;$('c_lid').value=c.n}}redraw()});
+$('panel').addEventListener('click',e=>{if(e.target.dataset.unc){S.col='';redraw()}});
+$('resetL').onclick=()=>{ALL.forEach(([k,,kd,d])=>{S[k]=d;const e=$('c_'+k);kd==='chk'?e.checked=d:kd==='colr'?0:e.value=d});FNS=[];REFS=[];K={a:1,b:1,c:0};S.deg=false;$('deg').checked=false;D.forEach(order);$('cats').dataset.key='';fnUI();refUI();draw()};
+$('numsT').onchange=draw;
+/* functions */
+const FC=['#dc2626','#7c3aed','#0891b2','#16a34a','#d97706','#be185d'],STY={solid:'Solid',dash:'Dashed',dot:'Dotted'},stSel=(v)=>Object.entries(STY).map(([k,t])=>`<option value="${k}"${k===v?' selected':''}>${t}</option>`).join('');
+const cmp=f=>{f.err='';f.go=null;f.used=null;if(!f.src.trim())return;try{const q=compile(f.src);f.go=q.f;f.used=q.used;if(!(PIC?.x?.vals?.length)&&['mean','sd','median','min','max','n'].some(k=>q.used.has(k)))f.err=''}catch(e){f.err=typeof e==='string'?e:'I cannot read this function.'}};
+function fnUI(){$('fns').innerHTML=FNS.map((f,i)=>`<div class="row" data-i="${i}"><div class="ln"><b style="font-size:.86rem">y =</b><input type="text" data-a="src" value="${esc(f.src)}" placeholder="2*x + 1" aria-label="Function ${i+1}" spellcheck="false" autocapitalize="off" autocomplete="off"><button class="x" data-a="del" aria-label="Remove function ${i+1}">&#10005;</button></div><div class="ln"><input autocomplete=off type="color" data-a="col" value="${f.col}" aria-label="Color"><select autocomplete=off data-a="st" aria-label="Line style">${stSel(f.st)}</select><label class="s"><input autocomplete=off type="checkbox" data-a="fill"${f.fill?' checked':''}>Shade to 0</label><label class="s"><input autocomplete=off type="checkbox" data-a="on"${f.on?' checked':''}>Show</label></div><div class="ln"><input type="text" data-a="lo" value="${esc(f.lo)}" placeholder="From x" aria-label="Start at x" autocomplete="off"><input type="text" data-a="hi" value="${esc(f.hi)}" placeholder="To x" aria-label="End at x" autocomplete="off"><input type="text" data-a="label" value="${esc(f.label)}" placeholder="Name in legend" aria-label="Name in legend" autocomplete="off"></div><div class="err" id="fe${i}" aria-live="polite"></div></div>`).join('')}
+$('fnAdd').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(FNS.length>=8)return;const f={src:b.dataset.f,col:FC[FNS.length%6],st:'solid',fill:false,on:true,lo:'',hi:'',label:''};
+ /* start values that land inside the current graph */
+ const shared=FNS.some(q=>q.used&&['a','b','c'].some(k=>q.used.has(k)));if(b.dataset.f&&PIC?.x?.t==='num'&&PIC?.y?.t==='num'&&!PIC.x.date){const{x,y}=PIC,w=x.hi-x.lo,h=y.hi-y.lo,r=v=>+v.toPrecision(2),t=b.textContent,Z=t==='Line'?{a:r(h/w*.8),b:r(y.lo+h*.1-r(h/w*.8)*x.lo),c:0}:t==='Parabola'?(()=>{const a=r(3*h/w/w),m=(x.lo+x.hi)/2;return{a,b:r(-2*a*m),c:r(y.lo+h*.12+a*m*m)}})():/wave/.test(t)?{a:r(h*.3),b:r(4*Math.PI/w)*(S.deg?57:1),c:r(y.lo+h/2)}:t==='S-curve'?{a:r(y.lo+h*.85),b:r(10/w),c:r((x.lo+x.hi)/2)}:t==='Exponential'?{a:r(h*.1),b:r(2/w),c:r(y.lo)}:t==='Log'?{a:r(h*.3),b:r(y.lo+h*.3),c:0}:t==='Normal'?{a:x.vals?.length&&TYPE==='hist'&&S.hy==='count'?r(y.hi*.9*2.5066*(sd(x.vals)||1)):1,b:1,c:0}:K;/* a second preset gets plain numbers, so the sliders keep driving the first */if(shared)f.src=f.src.replace(/\b[abc]\b/g,k=>Z[k]<0?`(${Z[k]})`:Z[k]);else{K=Z;abcUI()}}
+ cmp(f);FNS.push(f);fnUI();draw();$('fns').lastElementChild.querySelector('[data-a=src]').focus()};
+$('fns').addEventListener('input',e=>{const r=e.target.closest('.row'),a=e.target.dataset.a;if(!r||!a)return;const f=FNS[+r.dataset.i];f[a]=e.target.type==='checkbox'?e.target.checked:e.target.value;if(a==='src')cmp(f);redraw()});
+$('fns').addEventListener('click',e=>{if(e.target.dataset.a!=='del')return;FNS.splice(+e.target.closest('.row').dataset.i,1);fnUI();draw()});
+$('deg').onchange=e=>{S.deg=e.target.checked;redraw()};
+function abcUI(){$('abc').innerHTML='<div class="hint" style="margin:0 0 4px">Sliders for a, b and c</div>'+['a','b','c'].map(k=>{const m=Math.max(10,Math.ceil(Math.abs(K[k])*2.5)),sm=Math.abs(K[k])<1&&K[k]!==0?Math.abs(K[k])*4:m;return`<div class="ln"><b style="width:14px">${k}</b><input autocomplete=off type="range" data-k2="${k}" min="${-sm}" max="${sm}" step="any" value="${K[k]}" aria-label="Slider for ${k}"><input type="text" data-k2="${k}" value="${+K[k].toPrecision(4)}" style="flex:0 0 78px" aria-label="Value of ${k}" autocomplete="off"></div>`}).join('')}
+$('abc').addEventListener('input',e=>{const k=e.target.dataset.k2;if(!k)return;const v=num(e.target.value,false);if(v===null)return;K[k]=e.target.type==='range'?+v.toPrecision(3):v;$('abc').querySelectorAll(`[data-k2="${k}"]`).forEach(q=>{if(q!==e.target){if(q.type==='range'&&Math.abs(K[k])>+q.max){q.max=Math.abs(K[k])*2;q.min=-q.max}q.value=K[k]}});redraw()});
+/* reference lines */
+const RN={x:'Line at X =',y:'Line at Y =',xb:'Band, X from',yb:'Band, Y from',t:'Note at X'};
+function refUI(){$('refs').innerHTML=REFS.map((r,i)=>`<div class="row" data-i="${i}"><div class="ln"><b style="font-size:.8rem;flex:none">${RN[r.k]}</b><input type="text" data-a="v" value="${esc(r.v)}" placeholder="${r.k==='t'?'number':'10 or mean'}" aria-label="${RN[r.k]}" autocomplete="off">${r.k==='xb'||r.k==='yb'||r.k==='t'?`<b style="font-size:.8rem;flex:none">${r.k==='t'?'Y':'to'}</b><input type="text" data-a="v2" value="${esc(r.v2)}" placeholder="${r.k==='t'?'number':'mean + sd'}" aria-label="${r.k==='t'?'Note at Y':'Band ends at'}" autocomplete="off">`:''}<button class="x" data-a="del" aria-label="Remove">&#10005;</button></div><div class="ln"><input autocomplete=off type="color" data-a="col" value="${r.col}" aria-label="Color">${r.k==='x'||r.k==='y'?`<select autocomplete=off data-a="st" aria-label="Line style">${stSel(r.st)}</select>`:''}<input type="text" data-a="label" value="${esc(r.label)}" placeholder="${r.k==='t'?'Your note':'Label, optional'}" aria-label="Label" autocomplete="off"><label class="s"><input autocomplete=off type="checkbox" data-a="on"${r.on?' checked':''}>Show</label></div><div class="err" id="re${i}" aria-live="polite"></div></div>`).join('')+(REFS.length?'<p class="hint">Type a number, or use mean, sd, median, min and max: <code>mean + 2*sd</code>. For dates, type 2026-03-01.</p>':'')}
+$('refAdd').onclick=e=>{const k=e.target.dataset.r;if(!k||REFS.length>=12)return;const ax=k[0]==='y'?PIC?.y:PIC?.x,s=ax?.vals?.length&&!ax.date,ok=a=>a&&a.t==='num'&&!a.date,mid=(a,f)=>ok(a)?String(+(a.lo+(a.hi-a.lo)*f).toPrecision(2)):a?.date?dstr(a.lo+(a.hi-a.lo)*f):'';REFS.push({k,v:k==='t'?mid(PIC?.x,.5):k.length>1?(s?'mean - sd':mid(ax,.35)):(s?'mean':mid(ax,.5)),v2:k==='t'?mid(PIC?.y,.85):s?'mean + sd':mid(ax,.65),label:k==='t'?'Your note':s&&k.length===1?'Mean':s?'Mean ± 1 SD':'',col:k.length>1?'#d97706':k==='t'?'#1f2937':'#dc2626',st:'dash',on:true});refUI();draw();$('refs').querySelectorAll('.row')[REFS.length-1].querySelector('input').focus()};
+$('refs').addEventListener('input',e=>{const r=e.target.closest('.row'),a=e.target.dataset.a;if(!r||!a)return;REFS[+r.dataset.i][a]=e.target.type==='checkbox'?e.target.checked:e.target.value;redraw()});
+$('refs').addEventListener('click',e=>{if(e.target.dataset.a!=='del')return;REFS.splice(+e.target.closest('.row').dataset.i,1);refUI();draw()});
+/* ---------- data ---------- */
+let BIG='';
+const say=(k,t,x)=>$('dMsg').innerHTML=t?`<div class="interp-box ${k}" style="margin:0"><div class="interp-verdict">${esc(t)}</div>${x?`<div class="interp-ctx">${x}</div>`:''}</div>`:'';
+function colsUI(){$('cBadge').textContent=D.length?`${D.length} ${D.length===1?'column':'columns'}`:'';$('cols').innerHTML=D.map((c,i)=>{const ex=[...c.u.keys()].slice(0,4).join(', '),bad=c.kind==='num'?c.raw.filter((v,j)=>v!==null&&c.num[j]===null):c.kind==='date'?c.raw.filter((v,j)=>v!==null&&c.date[j]===null):[];return`<div class="col"><div><b>${esc(c.n)}</b><small>${esc(ex.length>60?ex.slice(0,60)+'…':ex)}${c.u.size>4?`, and ${n0(c.u.size-4)} more`:''}</small><small>${c.set?'You set this scale':esc(c.why)}${c.ask&&!c.set?'. <span class="chk">Check this one</span>':''}${c.miss?`. ${n0(c.miss)} missing`:''}${bad.length?`. <span class="chk">${n0(bad.length)} not readable</span>, such as ${esc(bad[0].slice(0,20))}`:''}</small></div><select autocomplete=off data-i="${i}" aria-label="Scale of ${esc(c.n)}">${Object.entries(KN).map(([k,t])=>`<option value="${k}"${k===c.kind?' selected':''}${k==='num'&&!c.nn||k==='date'&&!c.dd?' disabled':''}>${t}</option>`).join('')}</select></div>`}).join('')||'<p class="hint" style="padding:12px;margin:0">Your columns will be listed here.</p>'}
+$('cols').onchange=e=>{const i=+e.target.dataset.i,c=D[i],was=C.m;c.kind=e.target.value;c.set=true;colsUI();$('cols').querySelector(`[data-i="${i}"]`).focus();lists();$('cats').dataset.key='';gallery.pick=ctx().m!==was;gallery();draw()};
+function start(sel){SEL={x:'',y:'',g:'',...sel};if(!sel){const n=D.find(c=>c.kind==='num'),d=D.find(c=>c.kind==='date'),q=D.find(isC);if(d&&n){SEL.x=d.n;SEL.y=n.n}else SEL.x=(n||q||d||D[0])?.n||''}lists();gallery.pick=true;$('cats').dataset.key='';clearAxes();gallery();draw()}
+function use(t,name,sel){const r=load(t,name);if(r){D=[];N=0;say('marginal','That did not work',esc(r));$('dBadge').textContent='';colsUI();SEL={x:'',y:'',g:''};lists();gallery();draw();return false}
+ $('dBadge').textContent=`${n0(N)} ${N===1?'row':'rows'}, ${D.length} ${D.length===1?'column':'columns'}`;const ask=D.filter(c=>c.ask).length;say('sig',`${name?name+': ':''}${n0(N)} ${N===1?'row':'rows'} and ${D.length} ${D.length===1?'column':'columns'} are ready.`,[...load.msg.map(esc),ask?`${ask===1?'One scale is':ask+' scales are'} marked "Check this one".`:''].filter(Boolean).join(' '));colsUI();start(sel);return true}
+const src=()=>BIG||$('paste').value;
+$('useBtn').onclick=()=>{resetOv();use(src())};const resetOv=()=>{FNS=[];REFS=[];S.title=S.sub=S.cap='';['title','sub','cap'].forEach(k=>$('c_'+k).value='');fnUI();refUI()};
+$('paste').addEventListener('paste',()=>setTimeout(()=>{BIG='';resetOv();use($('paste').value)}));$('paste').addEventListener('input',()=>{BIG='';$('paste').placeholder=''});
+$('hdr').onchange=()=>{if(src().trim()){load.auto=false;use(src())}};
+$('clearBtn').onclick=()=>{BIG='';$('paste').value='';$('paste').placeholder='';D=[];N=0;resetOv();say('','');$('dBadge').textContent='';colsUI();SEL={x:'',y:'',g:''};lists();gallery();draw();$('paste').focus()};
+$('fileBtn').onclick=()=>{$('file').value='';$('file').click()};
+async function file(f){if(!f)return;if(/\.(xlsx?|ods|numbers|pdf|docx?)$/i.test(f.name))return say('marginal','This file is not a CSV','Open it in your spreadsheet program and save it as CSV, or copy the cells and paste them here.');if(f.size>3e7)return say('marginal','This file is over 30 MB','Cut it down to the columns you need, then try again.');let t;try{const b=await f.arrayBuffer(),u=new Uint8Array(b);try{t=new TextDecoder(u[0]===255&&u[1]===254?'utf-16le':'utf-8',{fatal:true}).decode(b)}catch(e){t=new TextDecoder('windows-1252').decode(b)}}catch(e){return say('marginal','That file could not be opened','Try copying the cells and pasting them here.')}
+ resetOv();if(t.length>4e5){BIG=t;$('paste').value='';$('paste').placeholder=f.name+' is loaded. It is too long to show here. Paste something else to replace it.'}else{BIG='';$('paste').value=t}use(t,f.name)}
+$('file').onchange=e=>file(e.target.files[0]);
+const PB=$('paste');['dragover','dragenter'].forEach(k=>PB.addEventListener(k,e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();PB.classList.add('drop')}}));['dragleave','drop'].forEach(k=>PB.addEventListener(k,()=>PB.classList.remove('drop')));PB.addEventListener('drop',e=>{if(e.dataTransfer.files.length){e.preventDefault();file(e.dataTransfer.files[0])}});
+const START={students:{x:'weekly_study_hours',y:'gpa',g:'seminar'},reading:{x:'week',y:'words_per_minute',g:'program'},cafe:{x:'weather',y:'sales'}},SN={students:'Students (made up)',reading:'Reading over time (made up)',cafe:'Messy cafe sales (made up)'};
+$('samples').onclick=e=>{const k=e.target.dataset.s;if(!k)return;BIG='';$('paste').value=$('smp_'+k).textContent.trim();resetOv();use($('paste').value,SN[k],START[k])};
+/* ---------- saving ---------- */
+const fname=x=>((S.title.trim()||tyOf(TYPE).n).replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'').slice(0,60)||'graph').toLowerCase()+'.'+x;
+const msg=t=>$('saveMsg').textContent=t;
+function pngBlob(){return new Promise((ok,no)=>{const F=OUT?.F;if(!F)return no();const k=Math.max(2,2000/F.W),im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=Math.round(F.W*k);c.height=Math.round(F.H*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no())};im.onerror=no;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(F.svg)})}
+/* Inside Stats Sims the page around this one saves the file, because a hosted frame may not be allowed to. */
+function host(filename,data){if(parent===window)return Promise.resolve('unavailable');return new Promise(done=>{const id=Math.random().toString(36).slice(2);let tm;const end=r=>{clearTimeout(tm);removeEventListener('message',on);done(r)},on=e=>{if(e.source!==parent||!e.data||e.data.id!==id)return;if(e.data.type==='statssims-saving')clearTimeout(tm);else if(e.data.type==='statssims-saved')end(e.data.result)};tm=setTimeout(()=>end('unavailable'),1500);addEventListener('message',on);parent.postMessage({type:'statssims-save',id,filename,data},'*')})}
+async function save(x){if(!OUT?.F)return msg('There is no graph to save yet.');msg('Saving…');let b;try{b=x==='svg'?new Blob([OUT.F.svg],{type:'image/svg+xml'}):await pngBlob()}catch(e){return msg('The picture could not be made. Try Save as SVG.')}
+ const n=fname(x),r=await host(n,b);if(r==='saved')return msg('Saved '+n+'.');if(r==='declined')return msg('Not saved.');const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4e3);msg('Your browser is downloading '+n+'. If nothing appears, use Copy image.')}
+$('png').onclick=()=>save('png');$('svgB').onclick=()=>save('svg');
+$('copy').onclick=async()=>{if(!OUT?.F)return msg('There is no graph to copy yet.');try{await navigator.clipboard.write([new ClipboardItem({'image/png':pngBlob()})]);msg('Copied. Paste it into your document.')}catch(e){msg('This browser did not allow copying. Use Save as PNG.')}};
+/* ---------- start ---------- */
+const tog=(b,p,c)=>$(b).onclick=()=>{const o=$(p).classList.toggle('open');$(b).setAttribute('aria-expanded',o);if(o&&c)$(p).scrollIntoView({behavior:'smooth'})};tog('btnGuide','guideSection');tog('btnRef','ref',1);
+abcUI();fnUI();refUI();let lastW=0;new ResizeObserver(()=>{const w=$('chart').clientWidth;if(Math.abs(w-lastW)>3){lastW=w;redraw()}}).observe($('chart'));
+if(innerWidth<901)['add','fn'].forEach(k=>$('s_'+k).open=false);
+$('samples').querySelector('[data-s=students]').click();
+</script>
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script>
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
+</body>
+</html>

@@ -295,25 +295,25 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       <h3 style="margin-bottom:10px">Controls</h3>
       <div class="control-box">
         <span class="control-title">Group size (Tab 2 only)</span>
-        <input type="range" id="groupSize" min="4" max="600" value="25">
+        <input autocomplete=off type="range" id="groupSize" min="4" max="600" value="25">
         <div class="val-display" id="groupSizeVal">25 per group</div>
         <div style="font-size:.74rem;color:var(--muted);margin-top:4px">Tab 1 always uses its own 16 per group for animation clarity, so the two tabs analyze different samples.</div>
       </div>
       <div class="control-box">
         <span class="control-title">True separation</span>
-        <input type="range" id="effectSize" min="0" max="12" step="0.1" value="2.5">
+        <input autocomplete=off type="range" id="effectSize" min="0" max="12" step="0.1" value="2.5">
         <div class="val-display" id="effectSizeVal">2.5</div>
       </div>
       <div class="control-box">
         <span class="control-title">Direction</span>
-        <select id="directionSel">
+        <select autocomplete=off id="directionSel">
           <option value="positive">Group B higher than Group A</option>
           <option value="negative">Group A higher than Group B</option>
         </select>
       </div>
       <div class="control-box">
         <span class="control-title">Tail rule</span>
-        <select id="tailRuleSel">
+        <select autocomplete=off id="tailRuleSel">
           <option value="two-sided">Two-sided</option>
           <option value="greater">One-sided (greater)</option>
           <option value="less">One-sided (less)</option>
@@ -1330,6 +1330,11 @@ switchToTab(0);
 <script>{const C=LY.card('groupSize'),home=C.parentElement,B=LY.$('t2ShCount').closest('.card'),base=switchToTab;
 switchToTab=function(i){base(i);if(i===2){B.append(C);C.style.marginTop='14px'}else{home.append(C);C.style.marginTop=''}};
 const nd=newData;C.querySelector('.btn-primary').onclick=()=>{const t=activeTab;nd();if(t===2)switchToTab(2)};C.querySelector('.btn-primary').removeAttribute('onclick')}</script>
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
 </body>
 </html>

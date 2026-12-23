@@ -530,7 +530,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
     <div class="sidebar">
       <div class="ctrl-card" id="geoCtrl" style="display:none">
         <h3>Angle Between the Arrows</h3>
-        <div class="xs"><div><label>Angle <span id="geoV"></span><input type="range" id="geoD" min="0" max="180" step="1" value="37"></label></div></div>
+        <div class="xs"><div><label>Angle <span id="geoV"></span><input autocomplete=off type="range" id="geoD" min="0" max="180" step="1" value="37"></label></div></div>
         <p class="xn">You can also drag the orange arrow.</p>
         <div class="xb" style="margin-top:10px"><button type="button" data-a="0">0°</button><button type="button" data-a="37">37°</button><button type="button" data-a="60">60°</button><button type="button" data-a="90">90°</button><button type="button" data-a="143">143°</button></div>
       </div>
@@ -552,15 +552,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <div class="ctrl-section" id="dirSection" style="display: block;">
           <span class="ctrl-label">Direction</span>
           <div class="radio-row" id="dirRow">
-            <label class="radio-chip checked"><input type="radio" name="dir" value="positive" checked="" onchange="onDirChange()">↗ Positive</label>
-            <label class="radio-chip"><input type="radio" name="dir" value="negative" onchange="onDirChange()">↘ Negative</label>
+            <label class="radio-chip checked"><input autocomplete=off type="radio" name="dir" value="positive" checked="" onchange="onDirChange()">↗ Positive</label>
+            <label class="radio-chip"><input autocomplete=off type="radio" name="dir" value="negative" onchange="onDirChange()">↘ Negative</label>
           </div>
         </div>
         <div class="ctrl-section">
           <span class="ctrl-label">Sample size &nbsp;<span class="mono" id="nLabel" style="color:var(--blue)">n = 24</span></span>
           <span class="ctrl-note">Lesson 4's core insight: slide this while holding everything else constant.</span>
           <div class="slider-row">
-            <input type="range" id="nSlider" min="10" max="60" step="1" value="24" oninput="onNChange()">
+            <input autocomplete=off type="range" id="nSlider" min="10" max="60" step="1" value="24" oninput="onNChange()">
             <span class="slider-val" id="nDisp">24</span>
           </div>
         </div>
@@ -573,7 +573,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <span class="ctrl-label">Noise &nbsp;<span class="mono" id="noiseLabel" style="color:var(--blue)">2.5</span></span>
           <span class="ctrl-note">Increases vertical spread. More noise → weaker r even if trend direction is obvious.</span>
           <div class="slider-row">
-            <input type="range" id="noiseSlider" min="0" max="20" step="0.1" value="2.5" oninput="onNoiseChange()">
+            <input autocomplete=off type="range" id="noiseSlider" min="0" max="20" step="0.1" value="2.5" oninput="onNoiseChange()">
             <span class="slider-val" id="noiseDisp">2.5</span>
           </div>
         </div>
@@ -581,12 +581,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <span class="ctrl-label">Pattern type</span>
           <div class="toggle-row">
             <label class="toggle-chip" id="chipCurve">
-              <input type="checkbox" id="cbCurve" onchange="onCurveChange()">
+              <input autocomplete=off type="checkbox" id="cbCurve" onchange="onCurveChange()">
               <span class="toggle-dot"></span>Curved pattern
           </label>
         </div>
         <label class="ctrl-note" for="curveShape" style="display:block;margin-top:8px">Curve shape</label>
-        <select id="curveShape" onchange="rebuild()" style="width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--text)">
+        <select autocomplete=off id="curveShape" onchange="rebuild()" style="width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:#fff;color:var(--text)">
           <option value="mono" selected>Always rising / falling (monotone)</option>
           <option value="u">U-shaped (not monotone)</option>
         </select>
@@ -601,7 +601,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <span class="ctrl-label">Z → X strength &nbsp;<span class="mono purple" id="zxLabel">1.0</span></span>
           <span class="ctrl-note">How strongly the confound Z drives X. Set to 0 for no influence.</span>
           <div class="slider-row">
-            <input type="range" class="purple-thumb" id="zxSlider" min="0" max="2" step="0.05" value="1.0" oninput="onPartialChange(&#39;zx&#39;)">
+            <input autocomplete=off type="range" class="purple-thumb" id="zxSlider" min="0" max="2" step="0.05" value="1.0" oninput="onPartialChange(&#39;zx&#39;)">
             <span class="slider-val purple" id="zxDisp">1.0</span>
           </div>
         </div>
@@ -609,7 +609,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <span class="ctrl-label">Z → Y strength &nbsp;<span class="mono purple" id="zyLabel">1.0</span></span>
           <span class="ctrl-note">How strongly the confound Z drives Y.</span>
           <div class="slider-row">
-            <input type="range" class="purple-thumb" id="zySlider" min="0" max="2" step="0.05" value="1.0" oninput="onPartialChange(&#39;zy&#39;)">
+            <input autocomplete=off type="range" class="purple-thumb" id="zySlider" min="0" max="2" step="0.05" value="1.0" oninput="onPartialChange(&#39;zy&#39;)">
             <span class="slider-val purple" id="zyDisp">1.0</span>
           </div>
         </div>
@@ -617,14 +617,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <span class="ctrl-label">X → Y direct &nbsp;<span class="mono purple" id="xyLabel">0.0</span></span>
           <span class="ctrl-note">A genuine direct effect from X to Y, independent of Z. When 0, all X–Y correlation is spurious.</span>
           <div class="slider-row">
-            <input type="range" class="purple-thumb" id="xySlider" min="0" max="2" step="0.05" value="0.0" oninput="onPartialChange(&#39;xy&#39;)">
+            <input autocomplete=off type="range" class="purple-thumb" id="xySlider" min="0" max="2" step="0.05" value="0.0" oninput="onPartialChange(&#39;xy&#39;)">
             <span class="slider-val purple" id="xyDisp">0.0</span>
           </div>
         </div>
         <div class="ctrl-section">
           <span class="ctrl-label">Noise &nbsp;<span class="mono purple" id="partialNoiseLabel">3.0</span></span>
           <div class="slider-row">
-            <input type="range" class="purple-thumb" id="partialNoiseSlider" min="0" max="10" step="0.1" value="3.0" oninput="onPartialChange(&#39;noise&#39;)">
+            <input autocomplete=off type="range" class="purple-thumb" id="partialNoiseSlider" min="0" max="10" step="0.1" value="3.0" oninput="onPartialChange(&#39;noise&#39;)">
             <span class="slider-val purple" id="partialNoiseDisp">3.0</span>
           </div>
         </div>
@@ -635,11 +635,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <h3>Overlays</h3>
         <div class="toggle-row">
           <label class="toggle-chip checked" id="chipFit">
-            <input type="checkbox" id="cbFit" checked="" onchange="onFitChange()">
+            <input autocomplete=off type="checkbox" id="cbFit" checked="" onchange="onFitChange()">
             <span class="toggle-dot"></span>Show regression line
           </label>
           <label class="toggle-chip" id="chipOutlier">
-            <input type="checkbox" id="cbOutlier" onchange="onOutlierChange()">
+            <input autocomplete=off type="checkbox" id="cbOutlier" onchange="onOutlierChange()">
             <span class="toggle-dot"></span>Add outlier point
           </label>
         </div>
@@ -1367,5 +1367,10 @@ xq('geoQ','One study finds r = 0.8 and another finds r = 0.4. How do the shares 
 </script>
 <script>{const base=setLesson,LQ={noise:["","Two studies report r = 0.9 and r = 0.5. In which one is the line steeper?",[["The one with r = 0.9", 0, "That one has points closer to the line. The line itself could be almost flat."], ["You cannot tell from r", 1, "r shows how tightly the points follow a line. The slope shows how steep it is."], ["The one with r = 0.5", 0, "It might be. r alone does not say."]]],outlier:["","r is 0.85 with one unusual point and 0.10 without it. What should you report?",[["Only 0.85", 0, "Readers would think that most of the points show a strong pattern."], ["Both results, and that one point drives the correlation", 1, "It is the honest summary. Also check whether the point is an error."], ["Only 0.10, since outliers should always go", 0, "The point may be real. Leaving it out without saying so hides something important."]]],curve:["","A study finds r = 0.02 between stress and performance. Are they unrelated?",[["Yes, r is close to 0", 0, "r only measures straight lines. A strong curve can also give an r near 0."], ["Not necessarily. Look at the plot", 1, "Performance could rise and then fall as stress grows. The two halves would cancel out in r."], ["Yes, as long as the sample is large", 0, "A large sample makes you sure that there is no straight-line trend. It says nothing about a curve."]]],n:["","With 2,000 people, r = 0.06 has p < 0.01. What does that tell you?",[["The relationship is strong", 0, "r squared is 0.0036, so less than half of 1% of the variation is shared."], ["The correlation is probably not zero, but it is very weak", 1, "The large sample makes a tiny correlation detectable. It does not make it larger."], ["The result matters in practice", 0, "The p-value cannot tell you that. Look at the size of the correlation."]]],partial:["","Ice cream sales and drownings are correlated. After controlling for temperature, the partial correlation is near 0. What is likely?",[["Hot days raise both", 1, "Temperature is the third variable. Once it is held constant, nothing is left to explain."], ["Ice cream causes drownings", 0, "If it did, some correlation would remain among days with the same temperature."], ["The first correlation was a mistake", 0, "It was calculated correctly. It just did not mean that one causes the other."]]],angle:[""]};const host=LY.$('observationPanel');host.insertAdjacentHTML('afterend','<div class="xq" id="lQ"></div>');
 setLesson=function(k){base(k);const c=LQ[k];LY.$('lQ').hidden=!(c&&c.length>1);if(c&&c.length>1)xq('lQ',c[1],c[2]);const p=LY.$('lessonBody'),a=p.innerHTML.split(/<br>\s*<br>\s*/);document.querySelectorAll('.lesson-card .xt,.lesson-card .xmore').forEach(e=>e.remove());if(k!=='angle'){p.innerHTML=a[0];let t=null;if(a[1]){t=document.createElement('p');t.className='xt';t.innerHTML=a.slice(1).join('<br>');p.after(t)}LY.clamp([p,t])}else p.classList.remove('xc');LY.$('cellPartial').style.display=k==='partial'?'':'none';LY.$('cellPartial').parentElement.style.gridTemplateColumns=k==='partial'||innerWidth<=980?'':'repeat(3,1fr)';};setLesson('noise')}</script>
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
 </body></html>

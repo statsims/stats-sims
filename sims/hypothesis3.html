@@ -623,24 +623,24 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <div class="ctrl-sec">
           <span class="ctrl-label">Test type</span>
           <div class="radio-row" id="testTypeRow">
-            <label class="radio-chip checked" id="chipZ"><input type="radio" name="testType" value="z" checked onchange="onTestTypeChange()" />z-test (σ known)</label>
-            <label class="radio-chip" id="chipT"><input type="radio" name="testType" value="t" onchange="onTestTypeChange()" />t-test (s estimated)</label>
+            <label class="radio-chip checked" id="chipZ"><input autocomplete=off type="radio" name="testType" value="z" checked onchange="onTestTypeChange()" />z-test (σ known)</label>
+            <label class="radio-chip" id="chipT"><input autocomplete=off type="radio" name="testType" value="t" onchange="onTestTypeChange()" />t-test (s estimated)</label>
           </div>
         </div>
         <div class="ctrl-sec" id="directionSection">
           <span class="ctrl-label">Alternative hypothesis H₁</span>
           <div class="radio-row" id="dirRow">
-            <label class="radio-chip" id="chipLeft"><input type="radio" name="dir" value="left" onchange="onDirChange()" />← Left</label>
-            <label class="radio-chip checked" id="chipTwo"><input type="radio" name="dir" value="two" checked onchange="onDirChange()" />↔ Two-tailed</label>
-            <label class="radio-chip" id="chipRight"><input type="radio" name="dir" value="right" onchange="onDirChange()" />Right →</label>
+            <label class="radio-chip" id="chipLeft"><input autocomplete=off type="radio" name="dir" value="left" onchange="onDirChange()" />← Left</label>
+            <label class="radio-chip checked" id="chipTwo"><input autocomplete=off type="radio" name="dir" value="two" checked onchange="onDirChange()" />↔ Two-tailed</label>
+            <label class="radio-chip" id="chipRight"><input autocomplete=off type="radio" name="dir" value="right" onchange="onDirChange()" />Right →</label>
           </div>
         </div>
         <div class="ctrl-sec">
           <span class="ctrl-label">Significance level α</span>
           <div class="radio-row" id="alphaRow">
-            <label class="radio-chip" id="chipA01"><input type="radio" name="alpha" value="0.01" onchange="onAlphaChange()" />0.01</label>
-            <label class="radio-chip checked" id="chipA05"><input type="radio" name="alpha" value="0.05" checked onchange="onAlphaChange()" />0.05</label>
-            <label class="radio-chip" id="chipA10"><input type="radio" name="alpha" value="0.10" onchange="onAlphaChange()" />0.10</label>
+            <label class="radio-chip" id="chipA01"><input autocomplete=off type="radio" name="alpha" value="0.01" onchange="onAlphaChange()" />0.01</label>
+            <label class="radio-chip checked" id="chipA05"><input autocomplete=off type="radio" name="alpha" value="0.05" checked onchange="onAlphaChange()" />0.05</label>
+            <label class="radio-chip" id="chipA10"><input autocomplete=off type="radio" name="alpha" value="0.10" onchange="onAlphaChange()" />0.10</label>
           </div>
         </div>
       </div>
@@ -659,7 +659,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             <span class="ctrl-label">Null mean μ₀ &nbsp;<span class="mono" style="color:var(--blue)" id="mu0Disp">50.0</span></span>
             <span class="ctrl-note">The value H₀ claims is the true population mean.</span>
             <div class="slider-row">
-              <input type="range" id="mu0Slider" min="40" max="60" step="0.5" value="50" oninput="onComputeChange()" />
+              <input autocomplete=off type="range" id="mu0Slider" min="40" max="60" step="0.5" value="50" oninput="onComputeChange()" />
               <span class="slider-val" id="mu0Val">50.0</span>
             </div>
           </div>
@@ -667,7 +667,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             <span class="ctrl-label">Observed mean x̄ &nbsp;<span class="mono" style="color:var(--blue)" id="xbarDisp">52.0</span></span>
             <span class="ctrl-note">The sample mean from your data.</span>
             <div class="slider-row">
-              <input type="range" id="xbarSlider" min="40" max="60" step="0.1" value="52" oninput="onComputeChange()" />
+              <input autocomplete=off type="range" id="xbarSlider" min="40" max="60" step="0.1" value="52" oninput="onComputeChange()" />
               <span class="slider-val" id="xbarVal">52.0</span>
             </div>
           </div>
@@ -675,14 +675,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             <span class="ctrl-label" id="sdLabel">Population SD σ &nbsp;<span class="mono" style="color:var(--blue)" id="sdDisp">10.0</span></span>
             <span class="ctrl-note" id="sdNote">Known σ for z-test; replace with sample s for t-test.</span>
             <div class="slider-row">
-              <input type="range" id="sdSlider" min="2" max="25" step="0.5" value="10" oninput="onComputeChange()" />
+              <input autocomplete=off type="range" id="sdSlider" min="2" max="25" step="0.5" value="10" oninput="onComputeChange()" />
               <span class="slider-val" id="sdVal">10.0</span>
             </div>
           </div>
           <div class="ctrl-sec">
             <span class="ctrl-label">Sample size n &nbsp;<span class="mono" style="color:var(--blue)" id="nDisp">25</span></span>
             <div class="slider-row">
-              <input type="range" id="nSlider" min="5" max="100" step="1" value="25" oninput="onComputeChange()" />
+              <input autocomplete=off type="range" id="nSlider" min="5" max="100" step="1" value="25" oninput="onComputeChange()" />
               <span class="slider-val" id="nVal">25</span>
             </div>
           </div>
@@ -699,14 +699,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             <span class="ctrl-label">Test statistic &nbsp;<span class="mono" style="color:var(--purple)" id="tsDisp">2.00</span></span>
             <span class="ctrl-note">Drag to explore what happens at different values of z (or t).</span>
             <div class="slider-row">
-              <input type="range" id="tsSlider" min="-4" max="4" step="0.05" value="2.0" oninput="onDirectChange()" />
+              <input autocomplete=off type="range" id="tsSlider" min="-4" max="4" step="0.05" value="2.0" oninput="onDirectChange()" />
               <span class="slider-val" style="color:var(--purple)" id="tsVal">2.00</span>
             </div>
           </div>
           <div class="ctrl-sec" id="dfSection" style="display:none">
             <span class="ctrl-label">Degrees of freedom &nbsp;<span class="mono" style="color:var(--blue)" id="dfDisp">24</span></span>
             <div class="slider-row">
-              <input type="range" id="dfSlider" min="2" max="100" step="1" value="24" oninput="onDirectChange()" />
+              <input autocomplete=off type="range" id="dfSlider" min="2" max="100" step="1" value="24" oninput="onDirectChange()" />
               <span class="slider-val" id="dfVal">24</span>
             </div>
           </div>
@@ -720,14 +720,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <span class="ctrl-label">True mean μ₁ &nbsp;<span class="mono green" id="mu1Disp">53.0</span></span>
           <span class="ctrl-note">The actual population mean if H₁ is true. Its distance from μ₀, divided by σ, is the effect size d.</span>
           <div class="slider-row">
-            <input type="range" class="green-thumb" id="mu1Slider" min="50" max="60" step="0.5" value="53" oninput="onPowerChange()" />
+            <input autocomplete=off type="range" class="green-thumb" id="mu1Slider" min="50" max="60" step="0.5" value="53" oninput="onPowerChange()" />
             <span class="slider-val green" id="mu1Val">53.0</span>
           </div>
         </div>
         <div class="ctrl-sec">
           <span class="ctrl-label">Population SD σ &nbsp;<span class="mono" style="color:var(--blue)" id="pwSdDisp">10.0</span></span>
           <div class="slider-row">
-            <input type="range" id="pwSdSlider" min="2" max="20" step="0.5" value="10" oninput="onPowerChange()" />
+            <input autocomplete=off type="range" id="pwSdSlider" min="2" max="20" step="0.5" value="10" oninput="onPowerChange()" />
             <span class="slider-val" id="pwSdVal">10.0</span>
           </div>
         </div>
@@ -735,16 +735,16 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <span class="ctrl-label">Sample size n &nbsp;<span class="mono" style="color:var(--blue)" id="pwNDisp">25</span></span>
           <span class="ctrl-note">The fastest way to increase power is to increase n.</span>
           <div class="slider-row">
-            <input type="range" id="pwNSlider" min="5" max="150" step="1" value="25" oninput="onPowerChange()" />
+            <input autocomplete=off type="range" id="pwNSlider" min="5" max="150" step="1" value="25" oninput="onPowerChange()" />
             <span class="slider-val" id="pwNVal">25</span>
           </div>
         </div>
         <div class="ctrl-sec">
           <span class="ctrl-label">Significance level α</span>
           <div class="radio-row">
-            <label class="radio-chip" id="pwA01"><input type="radio" name="pwAlpha" value="0.01" onchange="onPowerChange()" />0.01</label>
-            <label class="radio-chip checked" id="pwA05"><input type="radio" name="pwAlpha" value="0.05" checked onchange="onPowerChange()" />0.05</label>
-            <label class="radio-chip" id="pwA10"><input type="radio" name="pwAlpha" value="0.10" onchange="onPowerChange()" />0.10</label>
+            <label class="radio-chip" id="pwA01"><input autocomplete=off type="radio" name="pwAlpha" value="0.01" onchange="onPowerChange()" />0.01</label>
+            <label class="radio-chip checked" id="pwA05"><input autocomplete=off type="radio" name="pwAlpha" value="0.05" checked onchange="onPowerChange()" />0.05</label>
+            <label class="radio-chip" id="pwA10"><input autocomplete=off type="radio" name="pwAlpha" value="0.10" onchange="onPowerChange()" />0.10</label>
           </div>
         </div>
         <div class="ctrl-sec">
@@ -1801,6 +1801,11 @@ setLesson('logic');
 </script>
 <script>{const base=setLesson,LQ={logic:["","What does the curve under H₀ show?",[["The results that chance alone would produce if H₀ were true", 1, "You compare your result with this picture. If it lands far out in the tail, chance is a poor explanation."], ["The results you actually got", 0, "Your result is the single line on the chart. The curve is what you compare it with."], ["How likely H₀ is to be true", 0, "The curve starts by assuming that H₀ is true, so it cannot tell you how likely that is."]]],critical:["","You change α from 0.05 to 0.01. What happens to the critical values?",[["They move outward, so it is harder to reject", 1, "A stricter standard asks for a more extreme result."], ["They move inward, so it is easier to reject", 0, "That is what happens when α gets larger."], ["Nothing, because the data are the same", 0, "The test statistic stays the same. The cutoff depends on α."]]],pvalue:["","A test gives p = 0.03. Which statement is right?",[["There is a 3% chance that H₀ is true", 0, "The p-value is calculated as if H₀ were true, so it cannot give the chance of that."], ["If H₀ were true, results at least this extreme would occur about 3% of the time", 1, "It describes how surprising the data are, not how likely H₀ is."], ["There is a 97% chance that the effect is real", 0, "This is the first mistake turned around."]]],tails:["","A researcher expected an increase, saw a decrease, and then ran a one-tailed test for a decrease. What is wrong?",[["The direction was chosen after seeing the data", 1, "Picking the tail that fits the result gives chance two tries. At α = 0.05, the real false alarm rate is close to 10%."], ["Nothing. The test matches the data", 0, "That is the problem. The hypothesis has to come first."], ["One-tailed tests are never allowed", 0, "They are fine when the direction is set in advance for a good reason."]]],power:["","A study with 20% power finds p = 0.30. Does that show there is no effect?",[["Yes, the result is not significant", 0, "A weak study usually finds nothing, whether or not there is something to find."], ["No. It would miss a real effect of that size 80% of the time", 1, "With power this low, \"not significant\" says very little."], ["Yes, but only at α = 0.05", 0, "Changing α does not solve the problem. The study was too small to tell."]]],parable:["","The villagers decide to come only when they are extremely sure there is a wolf. What happens?",[["Fewer false alarms, but more missed wolves", 1, "Lowering α reduces Type I errors and raises Type II errors, unless you also collect better evidence."], ["Fewer mistakes of both kinds", 0, "With the same evidence, reducing one kind of error raises the other."], ["More false alarms", 0, "Being harder to convince means that they respond to fewer alarms, false ones included."]]]};const host=LY.$('obsPanel');host.insertAdjacentHTML('afterend','<div class="xq" id="lQ"></div>');
 setLesson=function(k){base(k);const c=LQ[k];LY.$('lQ').hidden=!(c&&c.length>1);if(c&&c.length>1)xq('lQ',c[1],c[2]);const p=LY.$('lessonBody'),a=p.innerHTML.split(/<br>\s*<br>\s*/);document.querySelectorAll('.lesson-card .xt,.lesson-card .xmore').forEach(e=>e.remove());if(k!=='angle'){p.innerHTML=a[0];let t=null;if(a[1]){t=document.createElement('p');t.className='xt';t.innerHTML=a.slice(1).join('<br>');p.after(t)}LY.clamp([p,t])}else p.classList.remove('xc');};setLesson('logic')}</script>
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
 </body>
 </html>

@@ -391,31 +391,31 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <h3 style="margin-bottom:12px;font-size:.95rem;font-weight:700">Parameters</h3>
         <div class="control-box">
           <span class="control-title">Number of draws</span>
-          <input type="range" id="nDraws" min="5" max="5000" step="5" value="200">
+          <input autocomplete=off type="range" id="nDraws" min="5" max="5000" step="5" value="200">
           <div class="val-display" id="nDrawsVal">200</div>
         </div>
         <div class="control-box" id="spreadBox">
           <span class="control-title" id="spreadLabel">Standard deviation (σ)</span>
-          <input type="range" id="spread" min="1" max="20" step="1" value="8">
+          <input autocomplete=off type="range" id="spread" min="1" max="20" step="1" value="8">
           <div class="val-display" id="spreadVal">8</div>
           <div class="param-note" id="paramNote"></div>
         </div>
         <div class="control-box" id="modeGapBox" style="display:none">
           <span class="control-title">Mode separation</span>
-          <input type="range" id="modeGap" min="5" max="60" step="1" value="24">
+          <input autocomplete=off type="range" id="modeGap" min="5" max="60" step="1" value="24">
           <div class="val-display" id="modeGapVal">24</div>
         </div>
         <div class="control-box" id="binCountBox">
           <span class="control-title">Histogram bins</span>
-          <input type="range" id="binCount" min="5" max="60" step="1" value="25">
+          <input autocomplete=off type="range" id="binCount" min="5" max="60" step="1" value="25">
           <div class="val-display" id="binCountVal">25</div>
         </div>
         <div class="control-box">
           <span class="control-title">Display options</span>
           <div class="display-list">
-            <div class="display-row"><input type="checkbox" id="showTheoretical" checked><span>Show theoretical curve</span></div>
-            <div class="display-row"><input type="checkbox" id="showMeanMedian" checked><span>Show mean and median markers</span></div>
-            <div class="display-row"><input type="checkbox" id="relativeScale"><span>Relative frequency scale</span></div>
+            <div class="display-row"><input autocomplete=off type="checkbox" id="showTheoretical" checked><span>Show theoretical curve</span></div>
+            <div class="display-row"><input autocomplete=off type="checkbox" id="showMeanMedian" checked><span>Show mean and median markers</span></div>
+            <div class="display-row"><input autocomplete=off type="checkbox" id="relativeScale"><span>Relative frequency scale</span></div>
           </div>
         </div>
         <div class="action-row">
@@ -494,7 +494,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <div class="wtw">Move the probe to read cumulative and upper-tail proportions at any value from the ECDF.</div>
         <div class="control-box">
           <span class="control-title">Probe value</span>
-          <input type="range" id="probe" min="0" max="100" step="0.1" value="50">
+          <input autocomplete=off type="range" id="probe" min="0" max="100" step="0.1" value="50">
           <div class="val-display" id="probeValDisplay">50.0</div>
         </div>
         <div class="metric-grid" style="margin-bottom:10px">
@@ -1371,6 +1371,11 @@ put(0);generateMany(+LY.$('nDraws').value,true);requestAnimationFrame(draw);
 const t1=document.querySelector('.tab-content[data-tab="1"]'),t2=document.querySelector('.tab-content[data-tab="2"]');
 LY.tryit('Press <strong>+1</strong> a few times, then <strong>+100</strong>. Which chart changes most with a single new value?',t1.firstElementChild);LY.quiz('q1',"You draw 20 values from a normal distribution, and the histogram looks lumpy. What should you conclude?",[["Small samples often look lumpy, even from a normal distribution", 1, "With 20 values, each bar holds only a few of them. Draw 2,000 and the bell appears."], ["The data cannot come from a normal distribution", 0, "They do. A small sample is a poor guide to shape."], ["The random numbers are faulty", 0, "Lumps are what real randomness looks like in small amounts."]],t1);
 LY.tryit('Look at the left end of the line, then the right end. Where does the mean stop swinging, and why?',t2.firstElementChild);LY.quiz('q2',"After 1,000 draws, the running mean is slightly below the true mean. What should you expect?",[["Higher values must now come, to balance the low ones", 0, "New draws do not know about the old ones. This is the gambler's fallacy."], ["It will tend to move closer, because early values count for less and less", 1, "The past is not corrected. It is outnumbered."], ["It will stay below for good", 0, "It can cross the line many times. The swings get smaller."]],t2);}</script>
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
 </body>
 </html>

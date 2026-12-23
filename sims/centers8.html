@@ -3,7 +3,7 @@
 <html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Descriptive Statistics Lab</title>
+<title>Descriptive Statistics Explorer</title>
 <style>
   :root {
     --bg:#f6f7f9;
@@ -311,7 +311,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       <div class="card">
         <div class="intro-header">
           <div class="intro-title-block">
-            <h2 class="app-title">Descriptive Statistics Lab</h2>
+            <h2 class="app-title">Descriptive Statistics Explorer</h2>
             <p class="intro-subtitle">
               An interactive exploration of center, spread, and distribution shape.
               Choose a preset or paste your own data. Use the concept tabs to connect live numbers to the underlying ideas.
@@ -449,7 +449,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <div class="custom-data-box">
           <label for="custom-input">Your Own Data</label>
           <span class="label-sub">Paste comma-separated numbers, then click Load.</span>
-          <textarea id="custom-input" placeholder="e.g. 12, 45, 67, 23, 89, 34, 56 ..."></textarea>
+          <textarea autocomplete=off id="custom-input" placeholder="e.g. 12, 45, 67, 23, 89, 34, 56 ..."></textarea>
           <div id="load-error" class="load-error">Could not parse that input. Use comma-separated numbers.</div>
           <button class="load-btn" onclick="loadCustomData()">Load Custom Data</button>
         </div>
@@ -1000,7 +1000,7 @@ function tabMedian(){
     ${sortedArraySVG(srt(d),med,pVal)}
     <div class="pctl-bar">
       <label>Percentile:</label>
-      <input type="range" id="pct-slider" min="1" max="99" value="${percentileP}">
+      <input autocomplete=off type="range" id="pct-slider" min="1" max="99" value="${percentileP}">
       <div class="pctl-val" id="pct-display">P${percentileP} = ${fmt(pVal)}</div>
     </div>
   </div>
@@ -1408,12 +1408,12 @@ function tabDF(){return `
     <p>Degrees of freedom count how many values are still free to vary once you know something about all of them. This tab uses its own numbers, not the dataset above.</p></div>
   <div class="sub-viz"><div class="sub-viz-title">Five friends: set the average and four of the ages</div>
     <div style="padding:12px 14px">
-      <div class="xs"><div><label>Average age of all five <span id="dfAvgV"></span><input type="range" id="dfAvg" min="20" max="40" value="${dfAvg}"></label></div>${dfAge.map((v,i)=>`<div><label>Person ${i+1} <span id="dfV${i}"></span><input type="range" id="dfA${i}" min="0" max="60" value="${v}"></label></div>`).join('')}</div>
+      <div class="xs"><div><label>Average age of all five <span id="dfAvgV"></span><input autocomplete=off type="range" id="dfAvg" min="20" max="40" value="${dfAvg}"></label></div>${dfAge.map((v,i)=>`<div><label>Person ${i+1} <span id="dfV${i}"></span><input autocomplete=off type="range" id="dfA${i}" min="0" max="60" value="${v}"></label></div>`).join('')}</div>
       <div id="dfViz" style="margin-top:12px"></div><p class="xn" id="dfTxt" aria-live="polite"></p></div></div>
   <div class="sub-viz"><div class="sub-viz-title">Why divide by n − 1? Try both ways on 5,000 samples</div>
     <div style="padding:12px 14px">
       <p class="xn" style="margin:0 0 10px">Each sample comes from a population whose true variance is 100. For every sample, we compute the variance twice: once dividing by n and once by n − 1.</p>
-      <div class="xs"><div><label>People in each sample <span id="dfNV"></span><input type="range" id="dfN" min="2" max="30" value="${dfN}"></label></div><div class="xb" style="align-items:end"><button type="button" class="pri" id="dfGo">Draw 5,000 new samples</button></div></div>
+      <div class="xs"><div><label>People in each sample <span id="dfNV"></span><input autocomplete=off type="range" id="dfN" min="2" max="30" value="${dfN}"></label></div><div class="xb" style="align-items:end"><button type="button" class="pri" id="dfGo">Draw 5,000 new samples</button></div></div>
       <div id="dfBars" style="margin-top:12px"></div><p class="xn" id="dfTxt2" aria-live="polite"></p></div></div>
   <div class="cgrid"><div class="ccard"><h4>The Link Between the Two</h4><p>Distances from the sample mean always add up to zero. Once you know all but one, the last is fixed, just like the fifth age. So n distances carry only n − 1 free pieces of information.</p></div>
     <div class="ccard"><h4>Why n Comes Out Too Small</h4><p>The sample mean sits in the middle of its own sample, so the values look closer to it than they are to the true mean. Dividing by n − 1 makes up for that exactly, on average.</p></div></div>
@@ -1434,5 +1434,10 @@ function startDF(){const $=i=>document.getElementById(i);
   xq('dfQ','You know the average of 12 test scores and 11 of the scores. How many scores are still free to vary?',[['One, because one score is missing',0,'You have not seen it, but it is not free. The average and the other 11 scores already fix it.'],['None',1,'The average fixes the total, so the last score is whatever is left over. Knowing only the average, 11 scores are free, which is n − 1.'],['Eleven',0,'Eleven were free before you learned them. Now that you know them and the average, nothing is left to choose.']])}
 </script>
 <script>const CQ={mean:["Select the chart far to the right to add one extreme value. How far does the mean move?","Nine people earn $40,000 and one earns $1,000,000. What is the mean income?",[["$40,000", 0, "That is the median, and what most of them earn."], ["$136,000", 1, "The total is $1,360,000, shared among ten. One income pulled the mean far above what the other nine earn."], ["$520,000", 0, "That is halfway between the two incomes. The mean counts all ten people."]]],median:["Add a very large value to the chart, then check the median. How much does it move?","In a city, the median home price is $300,000 and the mean is $450,000. What does this suggest?",[["A few very expensive homes pull the mean up", 1, "Half of the homes cost $300,000 or less. The mean is higher because it counts how expensive the top homes are."], ["Most homes cost about $450,000", 0, "Half of them cost $300,000 or less."], ["One of the numbers must be wrong", 0, "They measure different things, and they often differ in skewed data."]]],spread:["Add one extreme value. Compare how much the range, the standard deviation and the IQR change.","Every score in a class goes up by 5 points. What happens to the standard deviation?",[["It stays the same", 1, "Every score and the mean move together, so the distances between them do not change."], ["It goes up by 5", 0, "The mean goes up by 5. Spread is about distances, and those have not changed."], ["It goes up a little", 0, "Nothing about the distances between scores has changed."]]],outliers:["Add a high outlier. Compare the mean, the trimmed mean and the median.","You find a score of 980 on a test marked out of 100. What should you do first?",[["Check the original record", 1, "It may be 98.0 with a missing point. Fix it if you can, and say what you did."], ["Delete it", 0, "You may be able to recover the real score. Check before you delete."], ["Keep it and report the mean", 0, "The value is impossible, and it would distort the mean."]]],guide:["Switch between <strong>Incomes</strong> and <strong>Normal Distribution</strong>. Does the advice below change?","Which pair best summarizes strongly skewed data, such as house prices?",[["Mean and standard deviation", 0, "Both are pulled by the long tail."], ["Median and IQR", 1, "Neither depends on how extreme the largest values are."], ["Mode and range", 0, "The range depends on only two values, and the mode may describe very few homes."]]]};const cq=k=>{const c=CQ[k];['cT','cQ'].forEach(i=>LY.$(i).hidden=!c);if(c){LY.$('cT').innerHTML='<strong>Try this:</strong> '+c[0];xq('cQ',c[1],c[2])}};document.querySelectorAll('.ctab').forEach(b=>b.addEventListener('click',()=>cq(b.dataset.tab)));cq('mean');</script>
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
 </body></html>

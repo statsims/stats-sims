@@ -27,7 +27,7 @@ THE SOFTWARE. -->
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Effect Size, Significance, and Power Lab</title>
+  <title>Effect Size, Significance, and Power Explorer</title>
   <script>/* Plotly.js 2.35.2 (cartesian bundle), MIT License, Plotly Inc. */
 /**
 * plotly.js (cartesian - minified) v2.35.2
@@ -228,7 +228,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       <div class="card">
         <div class="intro-header">
           <div class="intro-title-block">
-            <h2 class="app-title">Effect Size, Significance &amp; Power Lab</h2>
+            <h2 class="app-title">Effect Size, Significance &amp; Power Explorer</h2>
             <p class="intro-subtitle">
               An interactive simulator for understanding how the <em>size</em> of a difference,
               the <em>statistical decision rule</em>, and the <em>study design</em> each
@@ -260,10 +260,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             <div class="guide-col">
               <h4>Purpose</h4>
               <ul>
-                <li>This lab exists to break the common habit of treating <strong>statistical significance as the only outcome that matters</strong>.</li>
+                <li>This explorer exists to break the common habit of treating <strong>statistical significance as the only outcome that matters</strong>.</li>
                 <li>A p-value below .05 does not tell you the effect is large, important, or that your design was well-powered.</li>
                 <li>A p-value above .05 does not mean the effect is absent but it may just mean your study was too small to detect it.</li>
-                <li>By letting you see all three concepts simultaneously on the same simulated data, the lab makes these distinctions concrete and testable rather than abstract.</li>
+                <li>By letting you see all three concepts simultaneously on the same simulated data, the explorer makes these distinctions concrete and testable rather than abstract.</li>
               </ul>
             </div>
             <div class="guide-col">
@@ -425,7 +425,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <div class="help-section">
           <h4>Key Controls Explained</h4>
           <ul>
-            <li><strong>Slide n while holding everything else fixed.</strong> This is the lab's core demonstration. The means barely move; the CI shrinks and power climbs. A result that was inconclusive at n = 16 may be clearly significant at n = 80 or the same effect, different design.</li>
+            <li><strong>Slide n while holding everything else fixed.</strong> This is the explorer's core demonstration. The means barely move; the CI shrinks and power climbs. A result that was inconclusive at n = 16 may be clearly significant at n = 80 or the same effect, different design.</li>
             <li><strong>Move the null value away from zero</strong> to test against a non-zero benchmark. All z, t, and p statistics update to reflect the new null. The CI is always centered on the observed difference; whether it contains the null depends on where you placed it.</li>
             <li><strong>Adjust the practical threshold</strong> to see how the same interval can shift between "notable" and "trivially small" depending on your domain's standard for what matters.</li>
             <li><strong>Switch to a one-sided test</strong> and watch the power curve. Power increases in the hypothesized direction but falls below alpha, toward zero, on the other side. One-sided tests are not free power.</li>
@@ -502,14 +502,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <div class="control-box">
             <span class="control-title">Confidence level and test direction</span>
             <label class="small" for="confidenceLevel">Confidence level / alpha</label>
-            <select id="confidenceLevel">
+            <select autocomplete=off id="confidenceLevel">
               <option value="0.90">90% interval / α = .10</option>
               <option value="0.95" selected>95% interval / α = .05</option>
               <option value="0.99">99% interval / α = .01</option>
             </select>
             <div style="height:8px"></div>
             <label class="small" for="testType">Test direction</label>
-            <select id="testType">
+            <select autocomplete=off id="testType">
               <option value="two-sided" selected>Two-sided: detect differences in either direction</option>
               <option value="greater">One-sided: detect differences above the null</option>
               <option value="less">One-sided: detect differences below the null</option>
@@ -522,10 +522,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 
           <div class="control-box">
             <span class="control-title">Group size (n per group)</span>
-            <input type="range" id="groupSize" min="8" max="600" value="30" />
+            <input autocomplete=off type="range" id="groupSize" min="8" max="600" value="30" />
             <div id="groupSizeVal" class="small">30 per group</div>
             <div class="small" style="margin-top:4px;">
-              Sliding this is the single most instructive action in the lab. The observed
+              Sliding this is the single most instructive action in the explorer. The observed
               difference barely moves; the CI and power change dramatically.
               The same sample foundation is extended or trimmed.
             </div>
@@ -539,7 +539,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
               "Is the improvement greater than 2 points?". All test statistics and p-values
               update to reflect the chosen null.
             </div>
-            <input type="range" id="nullValue" min="-8" max="8" step="0.1" value="0" />
+            <input autocomplete=off type="range" id="nullValue" min="-8" max="8" step="0.1" value="0" />
             <div id="nullValueVal" class="small">0.0</div>
           </div>
 
@@ -551,7 +551,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
               statistical null; a difference can be statistically detectable and still
               be practically negligible or practically important but statistically inconclusive.
             </div>
-            <input type="range" id="practicalThreshold" min="0" max="6" step="0.1" value="1.0" />
+            <input autocomplete=off type="range" id="practicalThreshold" min="0" max="6" step="0.1" value="1.0" />
             <div id="practicalThresholdVal" class="small">Differences between −1.0 and +1.0 are treated as practically small</div>
           </div>
 
@@ -563,23 +563,23 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
               planning the study. It does not change the observed data already on screen.
             </div>
             <label class="small" for="direction">Direction</label>
-            <select id="direction">
+            <select autocomplete=off id="direction">
               <option value="positive" selected>Group B higher than Group A</option>
               <option value="negative">Group A higher than Group B</option>
             </select>
             <div style="height:8px"></div>
             <label class="small" for="effectSize">True mean difference magnitude</label>
-            <input type="range" id="effectSize" min="0" max="12" step="0.1" value="2.5" />
+            <input autocomplete=off type="range" id="effectSize" min="0" max="12" step="0.1" value="2.5" />
             <div id="effectSizeVal" class="small">2.5</div>
           </div>
 
           <div class="control-box">
             <span class="control-title">Display options</span>
             <div class="display-list">
-              <div class="display-row"><input type="checkbox" id="showHistogram" checked /><span>Histogram bars (raw sample)</span></div>
-              <div class="display-row"><input type="checkbox" id="showDistributionBackdrop" checked /><span>Smooth fitted curves</span></div>
-                                          <div class="display-row"><input type="checkbox" id="showMDE" checked /><span>MDE line on power curve</span></div>
-                            <div class="display-row"><input type="checkbox" id="showNumericalSummary" /><span>Numerical summary card</span></div>
+              <div class="display-row"><input autocomplete=off type="checkbox" id="showHistogram" checked /><span>Histogram bars (raw sample)</span></div>
+              <div class="display-row"><input autocomplete=off type="checkbox" id="showDistributionBackdrop" checked /><span>Smooth fitted curves</span></div>
+                                          <div class="display-row"><input autocomplete=off type="checkbox" id="showMDE" checked /><span>MDE line on power curve</span></div>
+                            <div class="display-row"><input autocomplete=off type="checkbox" id="showNumericalSummary" /><span>Numerical summary card</span></div>
             </div>
           </div>
 
@@ -1344,6 +1344,11 @@ updateLabels();
 syncDisplayCards();
 generateBaseSamples();
 redrawAll();
+</script>
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
 </body>

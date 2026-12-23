@@ -419,7 +419,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             <span class="ctrl-val" id="nFlipsLabel">30</span>
           </div>
           <div class="slider-row">
-            <input type="range" id="nFlips" min="5" max="400" value="30" oninput="onFlipsChange()"/>
+            <input autocomplete=off type="range" id="nFlips" min="5" max="400" value="30" oninput="onFlipsChange()"/>
           </div>
           <div class="ctrl-note">Total observations collected</div>
         </div>
@@ -429,7 +429,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             <span class="ctrl-val" id="nHeadsLabel">18</span>
           </div>
           <div class="slider-row">
-            <input type="range" id="nHeads" min="0" max="30" value="18" oninput="onHeadsChange()"/>
+            <input autocomplete=off type="range" id="nHeads" min="0" max="30" value="18" oninput="onHeadsChange()"/>
           </div>
           <div class="ctrl-note" id="pHatNote">p̂ = 0.60: sample proportion</div>
         </div>
@@ -439,7 +439,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             <span class="ctrl-val" id="truePLabel">0.65</span>
           </div>
           <div class="slider-row">
-            <input type="range" id="trueP" min="10" max="90" value="65" oninput="onTruePChange()"/>
+            <input autocomplete=off type="range" id="trueP" min="10" max="90" value="65" oninput="onTruePChange()"/>
           </div>
           <div class="ctrl-note">The actual coin bias: drives the simulated CIs in Lesson 3 and the observed heads in Lesson 4</div>
         </div>
@@ -449,7 +449,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             <span class="ctrl-val" id="nSimsLabel">40</span>
           </div>
           <div class="slider-row">
-            <input type="range" id="nSims" min="10" max="80" value="40" step="5" oninput="onNSimsChange()"/>
+            <input autocomplete=off type="range" id="nSims" min="10" max="80" value="40" step="5" oninput="onNSimsChange()"/>
           </div>
           <div class="ctrl-note">Number of CI experiments to display</div>
           <button class="btn" style="margin-top:8px" onclick="newCISims()">New simulated samples</button>
@@ -460,7 +460,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <h3><i class="u-dot" style="background:#7c3aed"></i>Bayesian Prior</h3>
         <div class="ctrl-sec">
           <div class="ctrl-label"><span>Prior belief about coin fairness</span></div>
-          <select id="priorSel" onchange="onPriorChange()">
+          <select autocomplete=off id="priorSel" onchange="onPriorChange()">
             <option value="flat">Uniform: Beta(1, 1), no prior knowledge</option>
             <option value="weak" selected>Weakly fair: Beta(5, 5), slight pull to 0.5</option>
             <option value="moderate">Moderately fair: Beta(10, 10)</option>
@@ -1154,6 +1154,11 @@ xq('ccQ','A study reports a 95% confidence interval of 4 to 9 points. What does 
 </script>
 <script>{const base=setLesson,LQ={philosophy:["Keep 60% heads, but raise the flips from 10 to 100. How does each answer change?","Which question does the Bayesian picture answer?",[["If the coin were fair, how unusual are these flips?", 0, "That is the frequentist question, on the right."], ["Given these flips, which values of p are plausible?", 1, "The curve shows how plausible each value is, once the prior and the data are combined."], ["How many more flips do I need?", 0, "Both sides can help you plan, but neither picture shows that."]]],coin:["Choose a prior that strongly favors a fair coin, then push the heads up. When do the two sides disagree?","The p-value is below 0.05, but the posterior still centers near a fair coin. How can that be?",[["One of the methods must be wrong", 0, "Both can be right. They answer different questions with different information."], ["A strong prior needs more data to move", 1, "The prior counts like earlier flips. Thirty new flips may not outweigh it."], ["The p-value already includes the prior", 0, "The p-value uses no prior at all, which is why the two can differ."]]],intervals:["Press <strong>New simulated samples</strong> several times and count the red lines each time."],prior:["Increase n slowly. When do the three curves become hard to tell apart?","Two scientists start with different priors. What will bring their conclusions together?",[["More data", 1, "As data add up, the prior matters less, unless someone started out certain."], ["A smaller p-value", 0, "A p-value does not change a prior. The data themselves do."], ["Nothing. The prior decides the answer", 0, "It matters most when data are few. Watch what happens as n grows."]]]};const host=LY.$('obsPanel');host.insertAdjacentHTML('afterend','<div class="xq" id="lQ"></div>');
 setLesson=function(k){base(k);const c=LQ[k];LY.$('lQ').hidden=!(c&&c.length>1);if(c&&c.length>1)xq('lQ',c[1],c[2]);const L=LY.$('lessonCard'),p=L.querySelector('p');LY.clamp([p]);const t=document.createElement('p');t.className='xt';t.innerHTML='<strong>Try this:</strong> '+c[0];L.append(t);};setLesson('philosophy')}{const c=LY.$('coinCard'),h=c.querySelector('h3'),b=document.createElement('button');b.type='button';b.className='xmore';b.style.cssText='float:right;margin:0!important';const set=o=>{[...c.children].forEach(e=>{if(e!==h)e.hidden=!o});b.textContent=o?'Fold away':'Show it again';b.setAttribute('aria-expanded',o)};let open=true,done=false;b.onclick=()=>set(open=!open);h.prepend(b);set(true);LY.$('ccQ').addEventListener('click',e=>{if(e.target.closest('.right'))done=true});const base=setLesson;setLesson=function(k){base(k);if(k!=='intervals'&&done)set(open=false)}}</script>
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
 </body>
 </html>

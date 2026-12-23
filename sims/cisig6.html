@@ -280,29 +280,29 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       <h3 style="margin-bottom:10px">Controls</h3>
       <div class="control-box">
         <span class="control-title">Group size</span>
-        <input type="range" id="groupSize" min="5" max="100" value="25">
+        <input autocomplete=off type="range" id="groupSize" min="5" max="100" value="25">
         <div class="val-display" id="groupSizeVal">25 per group</div>
       </div>
       <div class="control-box">
         <span class="control-title">Noise / spread</span>
-        <input type="range" id="noise" min="0.5" max="15" step="0.1" value="4">
+        <input autocomplete=off type="range" id="noise" min="0.5" max="15" step="0.1" value="4">
         <div class="val-display" id="noiseVal">4.0</div>
       </div>
       <div class="control-box">
         <span class="control-title">True separation</span>
-        <input type="range" id="effectSize" min="0" max="15" step="0.1" value="3">
+        <input autocomplete=off type="range" id="effectSize" min="0" max="15" step="0.1" value="3">
         <div class="val-display" id="effectSizeVal">3.0</div>
       </div>
       <div class="control-box">
         <span class="control-title">Direction</span>
-        <select id="direction">
+        <select autocomplete=off id="direction">
           <option value="positive">Group B higher than Group A</option>
           <option value="negative">Group A higher than Group B</option>
         </select>
       </div>
       <div class="control-box">
         <span class="control-title">Confidence level</span>
-        <select id="confLevel">
+        <select autocomplete=off id="confLevel">
           <option value="0.90">90%</option>
           <option value="0.95" selected>95%</option>
           <option value="0.99">99%</option>
@@ -310,7 +310,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       </div>
       <div class="control-box">
         <span class="control-title">Method</span>
-        <select id="method">
+        <select autocomplete=off id="method">
           <option value="welch" selected>Welch (unequal variances)</option>
           <option value="pooled">Pooled variance</option>
         </select>
@@ -347,7 +347,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       <!-- Null value hero control -->
       <div class="null-hero">
         <span class="null-hero-label">Null value (hypothesized difference)</span>
-        <input type="range" id="nullSlider" min="-20" max="20" step="0.1" value="0" style="width:100%;accent-color:var(--blue);margin:6px 0">
+        <input autocomplete=off type="range" id="nullSlider" min="-20" max="20" step="0.1" value="0" style="width:100%;accent-color:var(--blue);margin:6px 0">
         <div class="null-hero-val includes" id="nullHeroVal">0.0</div>
         <div class="null-hero-sub" id="nullHeroSub">Drag to change the null: the interval stays fixed</div>
         <div class="null-preset-row">
@@ -358,7 +358,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       <!-- Confidence level (quick access) -->
       <div class="control-box">
         <span class="control-title">Confidence level</span>
-        <select id="confLevelExplore">
+        <select autocomplete=off id="confLevelExplore">
           <option value="0.90">90%</option>
           <option value="0.95" selected>95%</option>
           <option value="0.99">99%</option>
@@ -923,6 +923,11 @@ switchToTab(0); // start on Scenarios tab
 </script>
 <script>{const g=LY.$('mA').closest('.metric-grid');g.style.marginTop='12px';LY.card('ciSvg').append(g);const C=LY.card('groupSize'),home=C.parentElement,dup=[LY.$('confLevelExplore').closest('.control-box'),LY.$('btnNewDataExplore')],base=switchToTab;
 switchToTab=function(i){base(i);if(i===1)LY.$('interpBox').after(C);else home.append(C);C.style.marginTop=i===1?'14px':'';dup.forEach(e=>e.hidden=i===1)}}</script>
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
 </body>
 </html>

@@ -510,7 +510,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 
           <div class="control-box">
             <span class="control-title">Displayed model</span>
-            <select id="displayModel">
+            <select autocomplete=off id="displayModel">
               <option value="0">Model 1: Seminar only</option>
               <option value="1">Model 2: + Course engagement</option>
               <option value="2">Model 3: + Belonging</option>
@@ -520,7 +520,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 
           <div class="control-box">
             <span class="control-title">Sample size</span>
-            <input type="range" id="sampleSize" min="120" max="900" step="20" value="320" />
+            <input autocomplete=off type="range" id="sampleSize" min="120" max="900" step="20" value="320" />
             <div id="sampleSizeVal" class="small">320 students</div>
             <div class="small" style="margin-top:4px;">Sliding this widens or narrows confidence intervals while the coefficient path shape stays roughly the same.</div>
           </div>
@@ -528,8 +528,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <div class="control-box">
             <span class="control-title">Residual display</span>
             <div class="display-list">
-              <div class="display-row"><input type="radio" name="residMode" value="predicted" checked /><span>Residuals vs predicted GPA</span></div>
-              <div class="display-row"><input type="radio" name="residMode" value="subgroup" /><span>Residuals by background subgroup</span></div>
+              <div class="display-row"><input autocomplete=off type="radio" name="residMode" value="predicted" checked /><span>Residuals vs predicted GPA</span></div>
+              <div class="display-row"><input autocomplete=off type="radio" name="residMode" value="subgroup" /><span>Residuals by background subgroup</span></div>
             </div>
           </div>
 
@@ -1281,6 +1281,11 @@ document.getElementById('toggleHelp').addEventListener('click',()=>{
 
 // ── Init ────────────────────────────────────────────────────────────────
 regenerate();
+</script>
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
 </body>

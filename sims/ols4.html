@@ -274,9 +274,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <div class="control-box">
             <span class="control-title">Display</span>
             <div class="display-list">
-              <div class="display-row"><input type="checkbox" id="showMeanLine" /><span>Show mean-of-y model</span></div>
-              <div class="display-row"><input type="checkbox" id="showBestFit" /><span>Show OLS model</span></div>
-              <div class="display-row"><input type="checkbox" id="showOrthogonalFit" /><span>Show orthogonal-fit model</span></div>
+              <div class="display-row"><input autocomplete=off type="checkbox" id="showMeanLine" /><span>Show mean-of-y model</span></div>
+              <div class="display-row"><input autocomplete=off type="checkbox" id="showBestFit" /><span>Show OLS model</span></div>
+              <div class="display-row"><input autocomplete=off type="checkbox" id="showOrthogonalFit" /><span>Show orthogonal-fit model</span></div>
             </div>
           </div>
         </div>
@@ -719,6 +719,11 @@ regenerateData();
 </script>
 <script>
 [['uGuide','uGuideSec'],['uRef','uRefSec']].forEach(([b,s])=>{const B=document.getElementById(b),S=document.getElementById(s);B.onclick=()=>{S.hidden=!S.hidden;B.setAttribute('aria-expanded',!S.hidden);if(b==='uGuide')B.textContent=(S.hidden?'▼':'▲')+' Quick-Start Guide'}});
+</script>
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
 </body>

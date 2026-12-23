@@ -254,12 +254,12 @@ h2{font-size:clamp(27px,3vw,36px)}
 .sim h3{font-size:20px;line-height:1.15;margin-top:14px}
 .sim:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .sim p{color:var(--soft);margin-top:5px;font-size:15px;max-width:44ch}
-.kind{display:inline-block;margin-top:12px;font-size:12px;line-height:1;font-weight:600;padding:5px 9px;border-radius:99px;border:1px solid var(--mid);color:var(--deep);background:#fff}.kind.lab{background:var(--blue);border-color:var(--blue);color:#fff}.sim .kind+h3{margin-top:8px}.kinds{display:flex;flex-wrap:wrap;gap:8px 28px;margin:26px 0 0;color:var(--soft);font-size:15px}.kinds .kind{margin:0 6px 0 0}
+.kind{display:inline-block;margin-top:12px;font-size:12px;line-height:1;font-weight:600;padding:5px 9px;border-radius:99px;border:1px solid var(--mid);color:var(--deep);background:#fff}.kind.lab{background:var(--blue);border-color:var(--blue);color:#fff}.kind.dev{background:#fff1ec;border-color:var(--coral);color:#8a2a12;margin-left:6px}.kinds .kind.dev{margin-left:0}.sim .kind+h3{margin-top:8px}.kinds{display:flex;flex-wrap:wrap;gap:8px 28px;margin:26px 0 0;color:var(--soft);font-size:15px}.kinds .kind{margin:0 6px 0 0}
 #none{padding:64px 0;font-size:18px}
 #none button{border:0;background:none;color:var(--blue);font-weight:600;text-decoration:underline;padding:10px 4px}
 .solo .sim,.write{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:24px;align-items:center;color:inherit;text-decoration:none}
 .write .pic{background:#1b1204}.write:hover .pic{background:#2a1c07}
-.solo h3,.write h3{margin-top:0}.solo .grid{display:block}
+.write.tool .pic{background:var(--tint)}.write.tool:hover .pic{background:#cfd8ff}.write.tool{margin-bottom:28px}.solo h3,.write h3{margin-top:0}.solo .grid{display:block}
 footer{margin-top:72px;background:var(--deep);color:#dfe5ff;padding-block:28px;font-size:15px}
 [hidden]{display:none!important}
 
@@ -291,18 +291,19 @@ footer{margin-top:72px;background:var(--deep);color:#dfe5ff;padding-block:28px;f
 <header class="hero pad"><div class="in">
   <div class="brand">Stats Sims</div>
   <div class="say">
-    <h1>Move a slider and watch the statistic change</h1>
-    <p>Twenty-four simulations for quantitative methods, in learning order. Start with this one: every dot is the average of one random sample.</p>
+    <h1>Change one thing and watch the statistic move</h1>
+    <p>Twenty-four simulations for quantitative methods, in learning order. Start with this one.</p>
+    <p>Imagine people waiting in line. The average wait is 10 minutes. Each dot is the average wait of one random group.</p>
     <a class="go" href="#library" data-jump>Browse all simulations</a>
   </div>
-  <div class="pile"><canvas id="pile" role="img" aria-label="Dot pile of sample means"></canvas></div>
+  <div class="pile"><canvas id="pile" role="img" aria-label="Dot pile of 200 group averages around the true average wait of 10 minutes"></canvas></div>
   <div class="ctl">
-    <fieldset id="ns"><legend>People in each sample</legend><div class="seg">
-      <label><input type="radio" name="n" value="1"><span>1</span></label>
-      <label><input type="radio" name="n" value="4" checked><span>4</span></label>
-      <label><input type="radio" name="n" value="16"><span>16</span></label>
+    <fieldset id="ns"><legend>People in each group</legend><div class="seg">
+      <label><input autocomplete=off type="radio" name="n" value="1"><span>1</span></label>
+      <label><input autocomplete=off type="radio" name="n" value="4" checked><span>4</span></label>
+      <label><input autocomplete=off type="radio" name="n" value="16"><span>16</span></label>
     </div></fieldset>
-    <button id="again" type="button">Draw 200 new samples</button>
+    <button id="again" type="button">Draw 200 new groups</button>
     <p id="note" aria-live="polite"></p>
   </div>
 </div></header>
@@ -313,10 +314,10 @@ footer{margin-top:72px;background:var(--deep);color:#dfe5ff;padding-block:28px;f
 </div></nav>
 
 <main class="pad"><div class="in">
-  <p class="kinds"><span><span class="kind lab">Lab</span>Work through steps and questions.</span><span><span class="kind exp">Exploration</span>Try things freely, in any order.</span></p>
+  <p class="kinds"><span><span class="kind lab">Lab</span>Work through steps and questions.</span><span><span class="kind exp">Exploration</span>Try things freely, in any order.</span><span><span class="kind dev">In Development</span>Usable now, with more to come.</span></p>
   <div id="list"></div>
   <p id="none" hidden>No simulation matches that search. <button type="button" id="clear">Show all simulations</button></p>
-  <section id="writeup"><a class="write sim" href="#textedit15"><span class="pic" id="tpic"></span><span><h3>AmberDOS Text Editor</h3><p>Write up what you found. A retro plain-text editor with a built-in calculator for checking your numbers.</p></span></a></section>
+  <section id="writeup"><a class="write sim tool" href="#graph1"><span class="pic" id="gpic"></span><span><h3>Graph Builder</h3><p>Paste your own data and make the graphs used on this site. Add curves, reference lines and functions, then save the picture.</p></span></a><a class="write sim" href="#textedit15"><span class="pic" id="tpic"></span><span><h3>AmberDOS Text Editor</h3><p>Write up what you found. A retro plain-text editor with a built-in calculator for checking your numbers.</p></span></a></section>
 </div></main>
 <footer class="pad"><div class="in">Stats Sims. All data in these simulations is made up for practice.<br>&copy; 2026 Chris Stefancik. All rights reserved. You are welcome to use the simulations on this site. Please do not copy, change or republish the pages, text or code.</div></footer>
 </div>
@@ -371,9 +372,9 @@ const svg=k=>`<svg viewBox="0 0 240 140" aria-hidden="true">${k()}</svg>`;
 const topics=[
  ['Describe data','What the numbers look like before you test anything.',[
   ['dists3','Random Numbers and Distribution Explorer','Draw random values and watch them fill in the shape they came from.','normal binomial uniform cdf percentile q-q law of large numbers histogram'],
-  ['centers8','Descriptive Statistics Lab','Find out which averages an outlier drags and which hold still.','mean median mode sd iqr mad skew box plot outlier spread range degrees of freedom n-1 variance'],
+  ['centers8','Descriptive Statistics Explorer','Find out which averages an outlier drags and which hold still.','mean median mode sd iqr mad skew box plot outlier spread range degrees of freedom n-1 variance'],
   ['corr3','Correlation Explorer','See what r measures, and the patterns it misses.','pearson spearman scatter nonlinear outlier partial correlation p-value r-squared cosine angle geometry'],
-  ['regmean1','Regression to the Mean Explorer','See why the best results slip and the worst improve, with no help from anyone.','galton luck reliability before after comparison group placebo sophomore slump gambler fallacy coin streak']]],
+  ['regmean1','Regression to the Mean Lab','See why the best results slip and the worst improve, with no help from anyone.','galton luck reliability before after comparison group placebo sophomore slump gambler fallacy coin streak']]],
  ['Draw conclusions','From one sample to a claim about everyone.',[
   ['sampling1','Sampling & Bias Lab','Poll a town, inspect returning bombers, and learn why who you see beats how many.','survey random stratified convenience volunteer nonresponse weighting margin of error poll survivorship survivor bomber airplane bullet holes wald selection'],
   ['sampdist6','Sampling Distribution Explorer','Take sample after sample and see where the averages land.','central limit theorem clt standard error mean'],
@@ -382,27 +383,28 @@ const topics=[
   ['cisig6','Confidence Intervals & Significance','Slide the null value in and out of the interval and watch p respond.','p-value null'],
   ['UnlikelyOutcome18','Permutation Test Explorer','Shuffle the group labels to see what chance alone can do.','randomization p-value null distribution'],
   ['bayes1','Bayesian vs. Frequentist','Give the same coin flips to two schools of thought.','p-value prior posterior credible interval confidence interval covered coin binomial probability'],
-  ['effect12','Effect Size, Significance & Power Lab','Tell a detectable difference from one that matters.',"p-value cohen's d practical significance sample size"],
-  ['anova1','ANOVA Explorer','Compare three groups at once by weighing the gaps against the spread.','f test between within eta squared post hoc bonferroni pairwise t test p-value groups'],
+  ['effect12','Effect Size, Significance & Power Explorer','Tell a detectable difference from one that matters.',"p-value cohen's d practical significance sample size"],
+  ['anova1','ANOVA Lab','Compare three groups at once by weighing the gaps against the spread.','f test between within eta squared post hoc bonferroni pairwise t test p-value groups'],
   ['multitest1','Multiple Testing Lab','Test a bracelet that does nothing until it seems to work. Then correct for it.','false alarm false positive p-hacking bonferroni holm benjamini hochberg fdr p-value peeking type i error']]],
  ['Model relationships','Regression, and what it can say about cause.',[
   ['ols4','OLS Regression Explorer','Draw your own line, then see how far least squares beats it.','ordinary least squares residual sse line orthogonal'],
   ['diagnostics1','Regression Diagnostics Lab','Drag one point, read the residuals and see when a line cannot be trusted.','leverage influence outlier cook residual plot q-q heteroskedasticity robust clustered standard errors assumptions'],
   ['linearmodel7','Linear Model Explorer','Add predictors in blocks and track what happens to one slope.','multiple regression mediation covariates r-squared f-change cronbach nested coefficient'],
-  ['interaction1','Interaction Explorer','Tilt two lines and learn to say when the answer is "it depends."','moderation moderator product term slope centering subgroup parallel lines'],
-  ['logistic1','Logistic Regression Explorer','Bend a curve for yes/no outcomes, and turn odds ratios into people.','odds ratio risk ratio probability log odds binary logit maximum likelihood'],
+  ['interaction1','Interaction Lab','Tilt two lines and learn to say when the answer is "it depends."','moderation moderator product term slope centering subgroup parallel lines'],
+  ['logistic1','Logistic Regression Lab','Bend a curve for yes/no outcomes, and turn odds ratios into people.','odds ratio risk ratio probability log odds binary logit maximum likelihood'],
   ['dag9','DAG Explorer','Choose what to control for, and find out when controlling hurts.','causal confounder mediator collider adjustment bias simpson paradox m-bias proxy unmeasured'],
   ['missing1','Missing Data Lab','Blank answers can tilt a result. Try four ways to deal with them.','imputation multiple imputation complete case listwise deletion mcar mar mnar nonresponse bias'],
-  ['advreg2','Panel Models Lab','Compare fixed, random and pooled estimates on the same groups.','fixed effects random effects clustered standard errors within between longitudinal']]],
+  ['advreg2','Panel Models Explorer','Compare fixed, random and pooled estimates on the same groups.','fixed effects random effects clustered standard errors within between longitudinal']]],
  ['Find groups','Looking for structure nobody has labeled.',[
-  ['clustering1','Clustering & Pattern Discovery Lab','Run four methods on one set of points and see where they disagree.','k-means hierarchical dbscan gaussian mixture gmm silhouette unsupervised']]],
+  ['clustering1','Clustering & Pattern Discovery Explorer','Run four methods on one set of points and see where they disagree.','k-means hierarchical dbscan gaussian mixture gmm silhouette unsupervised']]],
  ['Put it together','One dataset, from first look to conclusion.',[
   ['explore1','Data Exploration Lab','Did a seminar help 1,000 students? Check the data, test your predictions and build a conclusion.','missing data cleaning errors outlier variable types scale cronbach alpha t test anova chi-squared correlation regression logistic odds ratio mediator confounder p-value']]]
 ];
 const sims=topics.flatMap(t=>t[2]);
 const esc=s=>s.replace(/&/g,'&amp;');
-const LABS=['regmean1', 'sampling1', 'anova1', 'multitest1', 'diagnostics1', 'interaction1', 'logistic1', 'missing1', 'explore1'],kind=id=>LABS.includes(id)?'Lab':'Exploration',tag=k=>`<span class="kind ${k==='Lab'?'lab':'exp'}">${k}</span>`;
-$('list').innerHTML=topics.map(([t,d,s],i)=>`<section data-t="${i}"${s.length<2?' class="solo"':''}><div class="head"><h2>${t}</h2><p>${d}</p></div><div class="grid">${s.map(([id,n,p])=>`<a class="sim" id="card-${id}" href="#${id}"><span class="pic">${svg(art[id])}</span><span>${tag(kind(id))}<h3>${esc(n)}</h3><p>${p}</p></span></a>`).join('')}</div></section>`).join('');
+const LABS=['regmean1', 'sampling1', 'anova1', 'multitest1', 'diagnostics1', 'interaction1', 'logistic1', 'missing1', 'explore1'],kind=id=>LABS.includes(id)?'Lab':'Exploration',DEV=['advreg2','interaction1','diagnostics1','clustering1'],tag=id=>`<span class="kind ${kind(id)==='Lab'?'lab':'exp'}">${kind(id)}</span>`+(DEV.includes(id)?'<span class="kind dev">In Development</span>':'');
+$('list').innerHTML=topics.map(([t,d,s],i)=>`<section data-t="${i}"${s.length<2?' class="solo"':''}><div class="head"><h2>${t}</h2><p>${d}</p></div><div class="grid">${s.map(([id,n,p])=>`<a class="sim" id="card-${id}" href="#${id}"><span class="pic">${svg(art[id])}</span><span>${tag(id)}<h3>${esc(n)}</h3><p>${p}</p></span></a>`).join('')}</div></section>`).join('');
+$('gpic').innerHTML=svg(()=>[[28,30],[58,54],[88,78],[118,62],[148,40],[178,22]].map(([x,h])=>`<rect class="m" x="${x}" y="${118-h}" width="26" height="${h}"/>`).join('')+ln(20,118,216,118,'sk')+'<path class="sc" d="M24 106C60 100 74 34 104 34S150 96 212 110"/>'+ln(104,24,104,118,'sb','stroke-dasharray="1 8"'));
 $('tpic').innerHTML='<svg viewBox="0 0 240 140" aria-hidden="true"><g fill="#ffb000"><rect x="24" y="26" width="120" height="8"/><rect x="24" y="48" width="176" height="8" opacity=".7"/><rect x="24" y="66" width="150" height="8" opacity=".7"/><rect x="24" y="84" width="92" height="8" opacity=".7"/><rect x="24" y="106" width="12" height="16"/></g></svg>';
 
 
@@ -411,7 +413,7 @@ $('tabs').innerHTML=['All',...topics.map(t=>t[0])].map((t,i)=>`<button type="but
 function filter(){
  const words=$('q').value.toLowerCase().trim().split(/\s+/).filter(Boolean);let hits=0;
  document.querySelectorAll('#list section').forEach((sec,i)=>{let k=0;
-  topics[i][2].forEach(s=>{const hay=(topics[i][0]+' '+s.slice(1).join(' ')+' '+kind(s[0])).toLowerCase();const ok=(topic<0||topic===i)&&words.every(w=>hay.includes(w));$('card-'+s[0]).hidden=!ok;k+=ok});
+  topics[i][2].forEach(s=>{const hay=(topics[i][0]+' '+s.slice(1).join(' ')+' '+kind(s[0])+(DEV.includes(s[0])?' in development':'')).toLowerCase();const ok=(topic<0||topic===i)&&words.every(w=>hay.includes(w));$('card-'+s[0]).hidden=!ok;k+=ok});
   sec.hidden=!k;hits+=k});
  $('none').hidden=hits>0;$('writeup').hidden=topic>=0||words.length>0;
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===topic));
@@ -423,7 +425,7 @@ $('clear').addEventListener('click',()=>{topic=-1;$('q').value='';filter();$('q'
 document.querySelector('[data-jump]').addEventListener('click',e=>{e.preventDefault();$('library').scrollIntoView()});
 
 // Viewer: each tile links to #name and sims/name.html opens in the frame. Order follows the page.
-const order=[...sims.map(s=>[s[0],s[1]]),['textedit15','AmberDOS Text Editor']];
+const order=[...sims.map(s=>[s[0],s[1]]),['graph1','Graph Builder'],['textedit15','AmberDOS Text Editor']];
 let frame=$('simFrame'),y0=0,last='';
 function route(){
  const id=location.hash.slice(1),i=order.findIndex(o=>o[0]===id),fresh=frame.cloneNode(false);  // a new frame, so Back returns to the list
@@ -451,7 +453,7 @@ addEventListener('message',async e=>{
  const reply=(type,result)=>e.source.postMessage({type,id:m.id,result},'*');
  if(!downloads)return reply('statssims-saved','unavailable');
  reply('statssims-saving');
- try{await downloads.save({filename:String(m.filename),data:String(m.data)});reply('statssims-saved','saved')}
+ try{await downloads.save({filename:String(m.filename),data:m.data instanceof Blob?m.data:String(m.data)});reply('statssims-saved','saved')}
  catch(err){reply('statssims-saved',err&&/declin|cancel|denied/i.test(err.code+' '+err.message)?'declined':'unavailable')}
 });
 
@@ -461,7 +463,7 @@ let means=[],n=4,t0=0,raf=0;
 const drawOne=()=>-5*Math.log((1-Math.random())*(1-Math.random()));
 function sample(){means=Array.from({length:K},()=>{let s=0;for(let i=0;i<n;i++)s+=drawOne();return s/n});
  const m=means.reduce((a,b)=>a+b)/K,sd=Math.sqrt(means.reduce((a,b)=>a+(b-m)**2,0)/(K-1));
- $('note').innerHTML=`Waiting times average 10 minutes. These 200 sample averages have a typical spread of <b>${sd.toFixed(1)} minutes</b>. ${n===1?'With one person per sample, you just see the lopsided population.':n===4?'Try 16 to see them pull in.':'Bigger samples land closer to the truth and look more bell-shaped.'}`}
+ $('note').innerHTML=`These 200 group averages have a typical spread of <b>${sd.toFixed(1)} minutes</b>. ${n===1?'With one person per group, each dot is one person, so you see the lopsided population.':n===4?'Try 16 to see them pull in.':'Bigger groups land closer to the truth and look more bell-shaped.'}`}
 function paint(now){
  const W=cv.clientWidth,H=cv.clientHeight,dp=Math.min(devicePixelRatio||1,2);if(!W)return;
  if(cv.width!==Math.round(W*dp)||cv.height!==Math.round(H*dp)){cv.width=Math.round(W*dp);cv.height=Math.round(H*dp)}
@@ -487,6 +489,11 @@ const ro=new ResizeObserver(()=>paint(performance.now()));ro.observe(cv);
 if(document.fonts)document.fonts.ready.then(()=>paint(performance.now()));
 route();
 }
+</script>
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>
 </body>
 </html>

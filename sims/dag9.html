@@ -294,7 +294,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <div class="controls">
           <div class="control-box">
             <span class="control-title">Preset DAG</span>
-            <select id="scenarioSelect">
+            <select autocomplete=off id="scenarioSelect">
               <option value="confounding">Confounding</option>
               <option value="mediation">Mediation</option>
               <option value="collider">Collider</option>
@@ -307,7 +307,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 
           <div class="control-box">
             <span class="control-title">Target effect</span>
-            <select id="estimandSelect">
+            <select autocomplete=off id="estimandSelect">
               <option value="total" selected>Total effect</option>
               <option value="direct">Direct effect</option>
               <option value="badcontrol">Bias-inducing control demo</option>
@@ -317,14 +317,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <div class="control-box">
             <span class="control-title">Simulation settings</span>
             <label class="small">Sample size</label>
-            <select id="sampleSizeSelect">
+            <select autocomplete=off id="sampleSizeSelect">
               <option value="200">200</option>
               <option value="500" selected>500</option>
               <option value="1000">1000</option>
             </select>
             <div style="height:8px"></div>
             <label class="small">Outcome noise</label>
-            <select id="noiseSelect">
+            <select autocomplete=off id="noiseSelect">
               <option value="0.5">Low</option>
               <option value="1" selected>Medium</option>
               <option value="2">High</option>
@@ -342,10 +342,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <div class="control-box">
             <span class="control-title">Display</span>
             <div class="display-list">
-              <div class="display-row"><input type="checkbox" id="showRoleHints" checked /><span>Show variable role hints</span></div>
-              <div class="display-row"><input type="checkbox" id="highlightBackdoors" checked /><span>Highlight open bias paths</span></div>
-              <div class="display-row"><input type="checkbox" id="showAdjustmentReasoning" checked /><span>Show adjustment reasoning text</span></div>
-              <div class="display-row"><input type="checkbox" id="showRegressionLines" checked /><span>Show unadjusted and adjusted lines</span></div>
+              <div class="display-row"><input autocomplete=off type="checkbox" id="showRoleHints" checked /><span>Show variable role hints</span></div>
+              <div class="display-row"><input autocomplete=off type="checkbox" id="highlightBackdoors" checked /><span>Highlight open bias paths</span></div>
+              <div class="display-row"><input autocomplete=off type="checkbox" id="showAdjustmentReasoning" checked /><span>Show adjustment reasoning text</span></div>
+              <div class="display-row"><input autocomplete=off type="checkbox" id="showRegressionLines" checked /><span>Show unadjusted and adjusted lines</span></div>
             </div>
           </div>
         </div>
@@ -904,6 +904,11 @@ function eqInfo(sc,cond){const X=sc.treatment,Y=sc.outcome,all=allSimplePaths(X,
 function eqDraw(){const sc=getScenario(),X=sc.treatment,Y=sc.outcome,q=eqInfo(sc,state.conditioned),b=i=>`b<sub>${i}</sub>`,eq=a=>`${Y} = ${b(0)} <span class="x">+ ${b(1)}${X}</span>${a.map((t,i)=>` <span class="${t.k}">+ ${b(i+2)}${t.v}</span>`).join('')} <span>+ e</span>`;
  LY.$('eqOut').innerHTML=`<div class="eqm">${eq(q.terms)}</div>`+(q.terms.length?`<p class="eq0">With no controls it was ${Y} = ${b(0)} + ${b(1)}${X} + e</p><ul class="eqn">${q.terms.map((t,i)=>`<li><strong class="${t.k}">+ ${b(i+2)}${t.v}</strong> ${t.t}.</li>`).join('')}</ul>`:'<p class="eq0">Select a variable in the diagram to add its term.</p>')+`<p class="eqw"><strong>What ${b(1)} means now:</strong> ${q.m}</p>`}
 {const base=redraw;redraw=function(){base();eqDraw()};eqDraw()}</script>
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
 </body>
 </html>

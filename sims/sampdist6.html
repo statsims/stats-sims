@@ -263,19 +263,19 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <div class="controls">
           <div class="control-box">
             <span class="control-title">Sample size (n)</span>
-            <input type="range" id="sampleSize" min="2" max="100" value="10" />
+            <input autocomplete=off type="range" id="sampleSize" min="2" max="100" value="10" />
             <div id="nVal" class="small">10</div>
           </div>
 
           <div class="control-box">
             <span class="control-title">Population spread</span>
-            <input type="range" id="spread" min="1" max="20" value="8" />
+            <input autocomplete=off type="range" id="spread" min="1" max="20" value="8" />
             <div id="spreadVal" class="small">8</div>
           </div>
 
           <div class="control-box">
             <span class="control-title">Population shape</span>
-            <select id="distType">
+            <select autocomplete=off id="distType">
               <option value="normal">Normal</option>
               <option value="skewed">Right skewed</option>
               <option value="uniform">Uniform</option>
@@ -298,8 +298,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 
           <div class="control-box">
             <span class="control-title">Display</span>
-            <label><input type="checkbox" id="showNormalOverlay" checked /> Normal overlay</label>
-            <label><input type="checkbox" id="showMeanLines" checked /> Mean lines</label>
+            <label><input autocomplete=off type="checkbox" id="showNormalOverlay" checked /> Normal overlay</label>
+            <label><input autocomplete=off type="checkbox" id="showMeanLines" checked /> Mean lines</label>
           </div>
         </div>
       </div>
@@ -662,6 +662,11 @@ newPopulationOnly();
 [['uGuide','uGuideSec'],['uRef','uRefSec']].forEach(([b,s])=>{const B=document.getElementById(b),S=document.getElementById(s);B.onclick=()=>{S.hidden=!S.hidden;B.setAttribute('aria-expanded',!S.hidden);if(b==='uGuide')B.textContent=(S.hidden?'▼':'▲')+' Quick-Start Guide'}});
 </script>
 <script>LY.empty('plotDist','Press Draw 1 sample to see the first average land here.');</script>
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
 </body>
 </html>

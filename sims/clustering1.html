@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Clustering &amp; Pattern Discovery Lab</title>
+<title>Clustering &amp; Pattern Discovery Explorer</title>
 <style>
 :root {
   --bg:#f6f7f9; --card:#ffffff; --border:#d9dde3;
@@ -223,7 +223,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 <div class="card">
   <div class="intro-header">
     <div class="intro-title">
-      <h2 class="app-title">Clustering &amp; Pattern Discovery Lab</h2>
+      <h2 class="app-title">Clustering &amp; Pattern Discovery Explorer</h2>
       <p class="intro-subtitle">One shared dataset, six ways of looking at it. Generate a scenario once in the Overview tab, then switch between k-Means, Hierarchical, DBSCAN, and GMM to see how differently each algorithm carves up the same points, plus the distance metric and validation tools that sit underneath all of them.</p>
     </div>
     <div class="header-btns">
@@ -295,12 +295,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       <div class="svg-wrap"><svg id="ovSvg" viewBox="0 0 460 380"></svg></div>
       <div class="control-box" style="margin-top:10px">
         <span class="control-title">Point count</span>
-        <input type="range" id="nPoints" min="40" max="220" step="10" value="140">
+        <input autocomplete=off type="range" id="nPoints" min="40" max="220" step="10" value="140">
         <div class="val-display" id="nPointsVal">140 points</div>
       </div>
       <div class="control-box" style="margin-bottom:0">
         <span class="control-title">Noise level</span>
-        <input type="range" id="noiseLevel" min="0" max="10" step="0.5" value="3">
+        <input autocomplete=off type="range" id="noiseLevel" min="0" max="10" step="0.5" value="3">
         <div class="val-display" id="noiseLevelVal">3.0</div>
       </div>
     </div>
@@ -321,7 +321,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
     </div>
     <div class="control-box" style="max-width:360px">
       <span class="control-title">Number of clusters (k)</span>
-      <input type="range" id="kmK" min="2" max="6" step="1" value="4">
+      <input autocomplete=off type="range" id="kmK" min="2" max="6" step="1" value="4">
       <div class="val-display" id="kmKVal">k = 4</div>
     </div>
 
@@ -400,7 +400,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
     </div>
     <div class="control-box" style="max-width:360px">
       <span class="control-title">Linkage criterion</span>
-      <select id="hcLinkageSel">
+      <select autocomplete=off id="hcLinkageSel">
         <option value="single">Single (nearest point)</option>
         <option value="complete">Complete (farthest point)</option>
         <option value="average" selected>Average</option>
@@ -442,7 +442,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <div class="svg-wrap"><svg id="hcFullDendroSvg" viewBox="0 0 460 340"></svg></div>
           <div class="control-box" style="margin-top:10px">
             <span class="control-title">Cut height</span>
-            <input type="range" id="hcCutSlider" min="0" max="100" step="0.5" value="50">
+            <input autocomplete=off type="range" id="hcCutSlider" min="0" max="100" step="0.5" value="50">
             <div class="val-display" id="hcCutVal">--</div>
           </div>
           <div class="action-row"><button onclick="hcRebuildFull()">New Subset</button></div>
@@ -477,12 +477,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
     <div class="controls-row">
       <div class="control-box">
         <span class="control-title">eps (neighborhood radius)</span>
-        <input type="range" id="dbEpsSlider" min="1" max="20" step="0.5" value="7">
+        <input autocomplete=off type="range" id="dbEpsSlider" min="1" max="20" step="0.5" value="7">
         <div class="val-display" id="dbEpsVal">7.0</div>
       </div>
       <div class="control-box">
         <span class="control-title">minPts (density threshold)</span>
-        <input type="range" id="dbMinPtsSlider" min="2" max="12" step="1" value="4">
+        <input autocomplete=off type="range" id="dbMinPtsSlider" min="2" max="12" step="1" value="4">
         <div class="val-display" id="dbMinPtsVal">4</div>
       </div>
     </div>
@@ -551,7 +551,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
     </div>
     <div class="control-box" style="max-width:360px">
       <span class="control-title">Number of components (k)</span>
-      <input type="range" id="gmK" min="2" max="6" step="1" value="3">
+      <input autocomplete=off type="range" id="gmK" min="2" max="6" step="1" value="3">
       <div class="val-display" id="gmKVal">k = 3</div>
     </div>
 
@@ -662,7 +662,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <div>
           <div class="control-box">
             <span class="control-title">Metric</span>
-            <select id="dmMetricSel">
+            <select autocomplete=off id="dmMetricSel">
               <option value="euclid" selected>Euclidean</option>
               <option value="manhattan">Manhattan</option>
               <option value="cosine">Cosine</option>
@@ -692,7 +692,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
     <div id="cvSub0">
       <div class="control-box" style="max-width:360px">
         <span class="control-title">k for this demonstration</span>
-        <input type="range" id="cvStepK" min="2" max="6" step="1" value="4">
+        <input autocomplete=off type="range" id="cvStepK" min="2" max="6" step="1" value="4">
         <div class="val-display" id="cvStepKVal">k = 4</div>
       </div>
       <div class="two-panel">
@@ -731,7 +731,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <div class="panel-header"><h4 style="margin:0;font-size:.95rem">Silhouette Diagram</h4></div>
           <div class="control-box" style="max-width:220px">
             <span class="control-title">Show k</span>
-            <select id="cvDiagKSel"></select>
+            <select autocomplete=off id="cvDiagKSel"></select>
           </div>
           <div class="svg-wrap"><svg id="cvSilDiagramSvg" viewBox="0 0 460 340"></svg></div>
           <div id="cvSweepInterpBox" class="interp-box pending" style="margin-top:10px">
@@ -2595,6 +2595,11 @@ regenerateShared();
 onDatasetChanged();
 dmSetupDrag();
 switchTopTab(0);
+</script>
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>
 <p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
 </body>
