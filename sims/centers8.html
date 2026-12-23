@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- (c) 2026. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission. -->
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik. -->
 <html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -226,6 +226,52 @@
   .load-error{font-size:.76rem;color:var(--red);margin-top:4px;display:none}
 @media(max-width:980px){.app-grid,.left-col,.right-col{grid-template-columns:minmax(0,1fr)}.card{min-width:0}}@media(max-width:640px){.viz-header{flex-wrap:wrap;gap:6px}.sub-viz{overflow-x:auto}}
 
+
+/* Try-it panels and check questions */
+.xq{border:1px solid var(--border);border-radius:12px;background:#fff;padding:14px;margin-top:12px}
+.xq .q{font-weight:700;font-size:.88rem;line-height:1.45;margin-bottom:9px}
+.xq .opts{display:grid;gap:7px}
+.xq .opts button,.xb button{text-align:left;font:400 .84rem/1.4 Arial,sans-serif;padding:8px 12px;border:1px solid #bfc6d1;border-radius:10px;background:#fff;color:#1f2937;cursor:pointer}
+.xq .opts button:hover,.xb button:hover{background:#f8fafc}
+.xq .opts button.right{background:#ecfdf5;border-color:#16a34a;color:#14532d}
+.xq .opts button.wrong{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+.xq .fb:not(:empty){margin-top:9px;padding:9px 12px;border-radius:8px;border-left:4px solid #6b7280;background:#f3f4f6;font-size:.83rem;line-height:1.5}
+.xq .fb.y{border-left-color:#16a34a;background:#ecfdf5}.xq .fb.n{border-left-color:#d97706;background:#fff7ed}
+.xb{display:flex;gap:8px;flex-wrap:wrap}.xb button{text-align:center}.xb button.pri{background:#2563eb;border-color:#2563eb;color:#fff}.xb button.pri:hover{background:#1d4ed8}.xb button:disabled{opacity:.45;cursor:default}
+.xs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px 16px}
+.xs label{display:block;font-size:.82rem;font-weight:700}.xs label span{float:right;color:#1d4ed8}.xs input{width:100%;margin:5px 0 0}
+.xn{font-size:.84rem;line-height:1.55;margin:10px 0 0}
+.xg{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;align-items:start}
+
+/* Layout helpers */
+.xt{border:0;border-left:4px solid #2563eb;padding:3px 0 3px 11px;font-size:.86rem;line-height:1.5;color:#1f2937;margin:2px 0 12px}
+.xi{display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:20px!important;height:20px!important;min-width:0!important;padding:0!important;margin:0 0 0 7px!important;border:1px solid #93c5fd!important;border-radius:50%!important;background:#eff6ff!important;color:#1d4ed8!important;font:700 .74rem/1 Arial,sans-serif!important;cursor:pointer;vertical-align:middle}
+.xi[aria-expanded=true]{background:#2563eb!important;color:#fff!important}
+.xm{margin-top:10px}.xm>summary{cursor:pointer;font-size:.84rem;font-weight:700;color:#1d4ed8;padding:5px 0}.xm>.metric-grid{margin-top:8px}
+.xe{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;background:#f9fafb;border:1px dashed #bfc6d1;border-radius:10px;color:#6b7280;font-size:.9rem;padding:16px;z-index:2}
+.eqb{border:1px solid var(--border,#d7dce4);border-radius:10px;background:#f9fafb;padding:12px 14px;margin:12px 0}
+.eqb h4{margin:0 0 6px;font-size:.88rem}
+.eqm{font:700 1.2rem/1.6 Georgia,'Times New Roman',serif;color:#1f2937}.eqm sub{font-size:.68em;line-height:0}.eqm span{white-space:nowrap}
+.eqm .g,.eqn .g{color:#166534}.eqm .a,.eqn .a{color:#92400e}.eqm .r,.eqn .r{color:#b91c1c}.eqm .n,.eqn .n{color:#6b7280}.eqm .x{color:#1d4ed8}
+.eq0{font-size:.8rem;color:#6b7280;margin:1px 0 0}.eqn{list-style:none;margin:8px 0 0;padding:0;font-size:.84rem;line-height:1.5}.eqn li{margin-top:4px}
+.eqw{font-size:.86rem;line-height:1.5;border-top:1px solid #d7dce4;margin:9px 0 0;padding-top:8px}
+.xgl{font-size:.8rem;font-weight:700;color:#1e40af;border-bottom:2px solid #bfdbfe;padding:4px 0 5px}
+.xc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.xmore{background:none!important;border:0!important;padding:3px 0!important;color:#1d4ed8!important;font:700 .82rem Arial,sans-serif!important;cursor:pointer;text-decoration:underline;margin:4px 0 0!important}
+.lesson-card .xt{margin:9px 0 0;color:inherit}
+#pathList{align-content:start}
+.concept-row .concept-card{background:var(--soft)}
+.concept-row{margin-bottom:0!important}
+@media(max-width:980px){
+.lesson-rail{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.stat-bar{grid-template-columns:1fr 1fr!important}
+.app-grid .metric-grid{grid-template-columns:1fr 1fr}
+.app-grid{display:flex!important;flex-direction:column;align-items:stretch;gap:16px}
+.left-column,.right-column,.left-col,.right-col,.app-grid .left-stack,.app-grid .six-grid{display:contents!important}
+.app-grid .card,.app-grid .xq.end{order:var(--m,50);margin-top:0!important;margin-bottom:0!important;min-width:0}
+.main-grid{display:flex!important;flex-direction:column;align-items:stretch;gap:14px}
+.main-grid>*{display:contents!important}.main-grid>*>*{order:var(--m,50);margin-top:0!important;margin-bottom:0!important;min-width:0}
+}
 /* Shared look, the same in every simulation */
 .app-title{font-size:1.2rem!important;font-weight:700!important;line-height:1.3!important;margin:0 0 5px!important}
 .u-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
@@ -286,7 +332,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
                 <li><strong>Click the chart</strong> to add your own values. Click any dot to remove a value.</li>
                 <li>Use the <strong>concept tabs</strong> below the chart to explore each idea in depth with live formulas.</li>
                 <li><strong>Paste your own data</strong> in the custom data box to analyze any comma-separated numbers.</li>
-                <li>Try the <strong>Outliers tab</strong> to add extreme values and watch the mean get pulled while the median holds steady.</li>
+                <li>Open the <strong>Degrees of Freedom tab</strong> to find out why the standard deviation divides by n − 1.</li>
+                <li>Try the <strong>Outliers &amp; Robust Measures tab</strong> to add extreme values and watch the mean get pulled while the median holds steady.</li>
               </ol>
             </div>
             <div class="guide-col">
@@ -336,8 +383,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <button class="ctab active" data-tab="mean">The Mean</button>
           <button class="ctab" data-tab="median">Median &amp; Percentiles</button>
           <button class="ctab" data-tab="spread">Spread</button>
-          <button class="ctab" data-tab="outliers">Outliers</button>
-          <button class="ctab" data-tab="robust">Robust Measures</button>
+          <button class="ctab" data-tab="df">Degrees of Freedom</button>
+          <button class="ctab" data-tab="outliers">Outliers &amp; Robust Measures</button>
           <button class="ctab" data-tab="guide">When to Use</button>
         </div>
         <div class="concept-panel" id="concept-panel">
@@ -542,6 +589,24 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 
 </div><!-- /container -->
 
+<script>
+function xq(id,q,o){const h=document.getElementById(id);h.innerHTML='<div class="q">'+q+'</div><div class="opts">'+o.map((a,i)=>`<button type="button" data-i="${i}">${a[0]}</button>`).join('')+'</div><div class="fb" aria-live="polite"></div>';h.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=o[+b.dataset.i],f=h.querySelector('.fb');h.querySelectorAll('button').forEach(x=>x.classList.remove('wrong'));b.classList.add(a[1]?'right':'wrong');f.className='fb '+(a[1]?'y':'n');f.innerHTML='<strong>'+(a[1]?'Yes.':'Not quite.')+'</strong> '+a[2]}}
+
+var LY={$:i=>document.getElementById(i),card:i=>LY.$(i).closest('.card'),
+ h:t=>[...document.querySelectorAll('.card h3,.ctrl-card h3')].find(e=>e.textContent.trim().startsWith(t)).closest('.card,.ctrl-card'),
+ m(...a){a.forEach(([e,n])=>(typeof e==='string'?LY.card(e):e).style.setProperty('--m',n))},
+ info(title,bodies,name){const b=document.createElement('button');b.type='button';b.className='xi';b.textContent='i';b.setAttribute('aria-label','More about '+(name||title.textContent.trim()));b.setAttribute('aria-expanded','false');bodies.forEach(x=>x.hidden=true);b.onclick=e=>{e.preventDefault();const o=bodies[0].hidden;bodies.forEach(x=>x.hidden=!o);b.setAttribute('aria-expanded',o)};title.append(b)},
+ tuck(){document.querySelectorAll('.control-box').forEach(c=>{const t=c.querySelector('.control-title'),n=[...c.querySelectorAll('div.small')].filter(e=>!e.id&&e.textContent.trim().length>45);if(t&&n.length)LY.info(t,n)});
+  document.querySelectorAll('.preset-item').forEach(p=>{const b=p.querySelector('button'),d=p.querySelector('.preset-desc'),r=document.createElement('div');r.style.cssText='display:flex;align-items:center';b.before(r);r.append(b);b.style.flex='1';LY.info(r,[d],b.textContent)});
+  document.querySelectorAll('.left-column .card>.small,.right-column .card>.small').forEach(e=>{const n=e.nextElementSibling,h=e.parentElement.querySelector('h3');if(e.textContent.trim().length>60&&h&&n&&(e.closest('.right-column')||/^plot/.test(n.id||'')))LY.info(h,[e])})},
+ more(grid,keep,label){const d=document.createElement('details');d.className='xm';d.innerHTML='<summary>'+(label||'More numbers')+'</summary><div class="metric-grid"></div>';[...grid.children].forEach(c=>{if(!keep.some(k=>c.querySelector('#'+k)))d.lastChild.append(c)});grid.after(d);if(!grid.children.length)grid.hidden=true;return d},
+ tryit(t,ref,pos){const d=document.createElement('p');d.className='xt';d.innerHTML='<strong>Try this:</strong> '+t;ref.insertAdjacentElement(pos||'beforebegin',d);return d},
+ quiz(id,q,o,ref,pos){const d=document.createElement('div');d.className='xq end';d.id=id;ref.insertAdjacentElement(pos||'beforeend',d);xq(id,q,o);return d},
+ empty(id,t){const g=LY.$(id),w=document.createElement('div'),o=document.createElement('div');w.style.position='relative';g.before(w);w.append(g,o);o.className='xe';o.textContent=t;const f=()=>{o.hidden=!!(g.data&&g.data.length)};f();if(g.on)g.on('plotly_afterplot',f);return f},
+ clamp(p){const b=document.createElement('button');b.type='button';b.className='xmore';const s=p.filter(Boolean);s.forEach(e=>e.classList.add('xc'));b.textContent='Read more';b.setAttribute('aria-expanded','false');b.onclick=()=>{const o=s[0].classList.contains('xc');s.forEach(e=>e.classList.toggle('xc',!o));b.textContent=o?'Show less':'Read more';b.setAttribute('aria-expanded',o)};s[s.length-1].after(b)}
+};
+LY.$('concept-panel').insertAdjacentHTML('beforebegin','<p class="xt" id="cT" style="margin-top:14px"></p>');LY.$('concept-panel').insertAdjacentHTML('afterend','<div class="xq" id="cQ"></div>');
+LY.m([document.querySelector('.app-grid .card'),1],['main-viz' in window&&LY.$('main-viz')?'main-viz':document.querySelector('.viz-header').closest('.card,.viz-card')||document.querySelector('.app-grid .card'),2],['scenario-btns',3],[LY.h('Live Statistics'),4]);</script>
 <script>
 // ============================================================
 // SCENARIOS
@@ -830,7 +895,8 @@ function renderConceptPanel(){
     case 'mean':    panel.innerHTML=tabMean();break;
     case 'median':  panel.innerHTML=tabMedian();attachMedianControls();break;
     case 'spread':  panel.innerHTML=tabSpread();break;
-    case 'outliers':panel.innerHTML=tabOutliers();break;
+    case 'df':      panel.innerHTML=tabDF();startDF();break;
+    case 'outliers':panel.innerHTML=tabOutliers()+'<div style="height:18px"></div>'+tabRobust();break;
     case 'robust':  panel.innerHTML=tabRobust();break;
     case 'guide':   panel.innerHTML=tabGuide();break;
   }
@@ -1026,7 +1092,7 @@ function tabSpread(){
     </div>
     <div class="ccard">
       <h4>Std Dev = ${fmt(sd)}</h4>
-      <p>Average squared distance from the mean, square-rooted. Squaring penalizes outliers disproportionately. Required by most formal statistical tests.</p>
+      <p>Add up the squared distances from the mean, divide by n − 1, and take the square root. The Degrees of Freedom tab shows why it is n − 1. Squaring penalizes outliers disproportionately. Required by most formal statistical tests.</p>
       <div class="formula">s = sqrt(sum((xi - x-bar)^2) / (n - 1)) = ${fmt(sd)}</div>
       <p style="font-size:.78rem;color:var(--gray)">Best for: symmetric data and formal inference.</p>
     </div>
@@ -1333,5 +1399,40 @@ update();
 </script>
 
 
-<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026. All rights reserved.</p>
+<script>
+function xq(id,q,o){const h=document.getElementById(id);h.innerHTML='<div class="q">'+q+'</div><div class="opts">'+o.map((a,i)=>`<button type="button" data-i="${i}">${a[0]}</button>`).join('')+'</div><div class="fb" aria-live="polite"></div>';h.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=o[+b.dataset.i],f=h.querySelector('.fb');h.querySelectorAll('button').forEach(x=>x.classList.remove('wrong'));b.classList.add(a[1]?'right':'wrong');f.className='fb '+(a[1]?'y':'n');f.innerHTML='<strong>'+(a[1]?'Yes.':'Not quite.')+'</strong> '+a[2]}}
+
+let dfAge=[20,25,30,35],dfAvg=30,dfN=5,dfRes=null;
+function tabDF(){return `
+  <div class="concept-intro"><h3>What Are Degrees of Freedom?</h3>
+    <p>Degrees of freedom count how many values are still free to vary once you know something about all of them. This tab uses its own numbers, not the dataset above.</p></div>
+  <div class="sub-viz"><div class="sub-viz-title">Five friends: set the average and four of the ages</div>
+    <div style="padding:12px 14px">
+      <div class="xs"><div><label>Average age of all five <span id="dfAvgV"></span><input type="range" id="dfAvg" min="20" max="40" value="${dfAvg}"></label></div>${dfAge.map((v,i)=>`<div><label>Person ${i+1} <span id="dfV${i}"></span><input type="range" id="dfA${i}" min="0" max="60" value="${v}"></label></div>`).join('')}</div>
+      <div id="dfViz" style="margin-top:12px"></div><p class="xn" id="dfTxt" aria-live="polite"></p></div></div>
+  <div class="sub-viz"><div class="sub-viz-title">Why divide by n − 1? Try both ways on 5,000 samples</div>
+    <div style="padding:12px 14px">
+      <p class="xn" style="margin:0 0 10px">Each sample comes from a population whose true variance is 100. For every sample, we compute the variance twice: once dividing by n and once by n − 1.</p>
+      <div class="xs"><div><label>People in each sample <span id="dfNV"></span><input type="range" id="dfN" min="2" max="30" value="${dfN}"></label></div><div class="xb" style="align-items:end"><button type="button" class="pri" id="dfGo">Draw 5,000 new samples</button></div></div>
+      <div id="dfBars" style="margin-top:12px"></div><p class="xn" id="dfTxt2" aria-live="polite"></p></div></div>
+  <div class="cgrid"><div class="ccard"><h4>The Link Between the Two</h4><p>Distances from the sample mean always add up to zero. Once you know all but one, the last is fixed, just like the fifth age. So n distances carry only n − 1 free pieces of information.</p></div>
+    <div class="ccard"><h4>Why n Comes Out Too Small</h4><p>The sample mean sits in the middle of its own sample, so the values look closer to it than they are to the true mean. Dividing by n − 1 makes up for that exactly, on average.</p></div></div>
+  <div class="xq" id="dfQ"></div>`}
+function startDF(){const $=i=>document.getElementById(i);
+  const draw=()=>{const sum=dfAge.reduce((a,b)=>a+b,0),x=5*dfAvg-sum,ok=x>=0&&x<=110,all=[...dfAge,x],W=620,H=190,top=Math.max(70,...all),y=v=>152-Math.max(0,v)/top*122;
+    let s=`<svg viewBox="0 0 ${W} ${H}" style="display:block;width:100%;height:auto" role="img" aria-label="Five ages. The fifth is ${x}.">`;
+    all.forEach((v,i)=>{const X=40+i*116,last=i===4,c=last?(ok?'#d97706':'#dc2626'):'#2563eb',yy=Math.min(y(v),150);s+=`<rect x="${X}" y="${yy}" width="76" height="${152-yy}" rx="5" fill="${c}" fill-opacity="${last?.9:.7}"/><text x="${X+38}" y="${yy-7}" text-anchor="middle" font-size="14" font-weight="700" stroke="#fff" stroke-width="5" paint-order="stroke" fill="${last?(ok?'#92400e':'#991b1b'):'#1e40af'}">${String(v).replace('-','−')}</text><text x="${X+38}" y="170" text-anchor="middle" font-size="12" fill="#1f2937">Person ${i+1}</text><text x="${X+38}" y="185" text-anchor="middle" font-size="11" fill="#6b7280">${last?'already decided':'free to vary'}</text>`});
+    s=s.replace('<rect',`<line x1="24" x2="${W-24}" y1="${y(dfAvg)}" y2="${y(dfAvg)}" stroke="#1f2937" stroke-width="2" stroke-dasharray="6 4"/><rect`)+'</svg>';$('dfViz').innerHTML=s;$('dfAvgV').textContent=dfAvg;dfAge.forEach((v,i)=>$('dfV'+i).textContent=v);
+    $('dfTxt').innerHTML=ok?`Five ages that average ${dfAvg} must add up to ${5*dfAvg}. The first four add up to ${sum}, so Person 5 has to be <strong>${x}</strong>. You chose four ages freely and had no say in the fifth: <strong>4 degrees of freedom</strong>.`:`Person 5 would have to be <strong>${String(x).replace('-','−')}</strong>, which is impossible. These four ages and an average of ${dfAvg} cannot all be true. The fifth age has no room to adjust.`};
+  $('dfAvg').oninput=e=>{dfAvg=+e.target.value;draw()};dfAge.forEach((_,i)=>$('dfA'+i).oninput=e=>{dfAge[i]=+e.target.value;draw()});draw();
+  const g=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+  const run=()=>{let a=0;for(let r=0;r<5000;r++){let m=0,q=0;for(let i=1;i<=dfN;i++){const v=10*g(),d=v-m;m+=d/i;q+=d*(v-m)}a+=q/5000}dfRes=[a/dfN,a/(dfN-1)];bars()};
+  const bars=()=>{const W=620,sx=v=>150+v/130*(W-215);let s=`<svg viewBox="0 0 ${W} 112" style="display:block;width:100%;height:auto" role="img" aria-label="Average variance by method">`;[['Divide by n',dfRes[0],'#d97706'],['Divide by n − 1',dfRes[1],'#2563eb']].forEach(([n,v,c],i)=>{const y=6+i*38;s+=`<text x="8" y="${y+19}" font-size="13" font-weight="700" fill="#1f2937">${n}</text><rect x="150" y="${y}" width="${Math.max(1,sx(v)-150)}" height="28" rx="4" fill="${c}"/><text x="${sx(v)+7}" y="${y+19}" font-size="13" font-weight="700" fill="#1f2937">${v.toFixed(1)}</text>`});
+    s+=`<line x1="${sx(100)}" x2="${sx(100)}" y1="0" y2="80" stroke="#16a34a" stroke-width="3"/><text x="${sx(100)}" y="100" text-anchor="middle" font-size="12" fill="#166534">True variance, 100</text></svg>`;$('dfBars').innerHTML=s;$('dfNV').textContent=dfN;
+    $('dfTxt2').innerHTML=`Dividing by n gives ${dfRes[0].toFixed(1)} on average, about ${Math.round(100/dfN)}% too low. Dividing by n − 1 lands close to 100. ${dfN>=20?'With samples this large, the choice hardly matters.':'The smaller the sample, the more it matters.'}`};
+  $('dfN').oninput=e=>{dfN=+e.target.value;run()};$('dfGo').onclick=run;dfRes?bars():run();
+  xq('dfQ','You know the average of 12 test scores and 11 of the scores. How many scores are still free to vary?',[['One, because one score is missing',0,'You have not seen it, but it is not free. The average and the other 11 scores already fix it.'],['None',1,'The average fixes the total, so the last score is whatever is left over. Knowing only the average, 11 scores are free, which is n − 1.'],['Eleven',0,'Eleven were free before you learned them. Now that you know them and the average, nothing is left to choose.']])}
+</script>
+<script>const CQ={mean:["Select the chart far to the right to add one extreme value. How far does the mean move?","Nine people earn $40,000 and one earns $1,000,000. What is the mean income?",[["$40,000", 0, "That is the median, and what most of them earn."], ["$136,000", 1, "The total is $1,360,000, shared among ten. One income pulled the mean far above what the other nine earn."], ["$520,000", 0, "That is halfway between the two incomes. The mean counts all ten people."]]],median:["Add a very large value to the chart, then check the median. How much does it move?","In a city, the median home price is $300,000 and the mean is $450,000. What does this suggest?",[["A few very expensive homes pull the mean up", 1, "Half of the homes cost $300,000 or less. The mean is higher because it counts how expensive the top homes are."], ["Most homes cost about $450,000", 0, "Half of them cost $300,000 or less."], ["One of the numbers must be wrong", 0, "They measure different things, and they often differ in skewed data."]]],spread:["Add one extreme value. Compare how much the range, the standard deviation and the IQR change.","Every score in a class goes up by 5 points. What happens to the standard deviation?",[["It stays the same", 1, "Every score and the mean move together, so the distances between them do not change."], ["It goes up by 5", 0, "The mean goes up by 5. Spread is about distances, and those have not changed."], ["It goes up a little", 0, "Nothing about the distances between scores has changed."]]],outliers:["Add a high outlier. Compare the mean, the trimmed mean and the median.","You find a score of 980 on a test marked out of 100. What should you do first?",[["Check the original record", 1, "It may be 98.0 with a missing point. Fix it if you can, and say what you did."], ["Delete it", 0, "You may be able to recover the real score. Check before you delete."], ["Keep it and report the mean", 0, "The value is impossible, and it would distort the mean."]]],guide:["Switch between <strong>Incomes</strong> and <strong>Normal Distribution</strong>. Does the advice below change?","Which pair best summarizes strongly skewed data, such as house prices?",[["Mean and standard deviation", 0, "Both are pulled by the long tail."], ["Median and IQR", 1, "Neither depends on how extreme the largest values are."], ["Mode and range", 0, "The range depends on only two values, and the mode may describe very few homes."]]]};const cq=k=>{const c=CQ[k];['cT','cQ'].forEach(i=>LY.$(i).hidden=!c);if(c){LY.$('cT').innerHTML='<strong>Try this:</strong> '+c[0];xq('cQ',c[1],c[2])}};document.querySelectorAll('.ctab').forEach(b=>b.addEventListener('click',()=>cq(b.dataset.tab)));cq('mean');</script>
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
 </body></html>

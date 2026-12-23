@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- (c) 2026. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission.
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik.
 This page includes Plotly.js, which keeps its own license:
 
 The MIT License (MIT)
@@ -174,6 +174,52 @@ THE SOFTWARE. -->
       .concept-row{grid-template-columns:1fr 1fr}
     }
   
+
+/* Try-it panels and check questions */
+.xq{border:1px solid var(--border);border-radius:12px;background:#fff;padding:14px;margin-top:12px}
+.xq .q{font-weight:700;font-size:.88rem;line-height:1.45;margin-bottom:9px}
+.xq .opts{display:grid;gap:7px}
+.xq .opts button,.xb button{text-align:left;font:400 .84rem/1.4 Arial,sans-serif;padding:8px 12px;border:1px solid #bfc6d1;border-radius:10px;background:#fff;color:#1f2937;cursor:pointer}
+.xq .opts button:hover,.xb button:hover{background:#f8fafc}
+.xq .opts button.right{background:#ecfdf5;border-color:#16a34a;color:#14532d}
+.xq .opts button.wrong{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+.xq .fb:not(:empty){margin-top:9px;padding:9px 12px;border-radius:8px;border-left:4px solid #6b7280;background:#f3f4f6;font-size:.83rem;line-height:1.5}
+.xq .fb.y{border-left-color:#16a34a;background:#ecfdf5}.xq .fb.n{border-left-color:#d97706;background:#fff7ed}
+.xb{display:flex;gap:8px;flex-wrap:wrap}.xb button{text-align:center}.xb button.pri{background:#2563eb;border-color:#2563eb;color:#fff}.xb button.pri:hover{background:#1d4ed8}.xb button:disabled{opacity:.45;cursor:default}
+.xs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px 16px}
+.xs label{display:block;font-size:.82rem;font-weight:700}.xs label span{float:right;color:#1d4ed8}.xs input{width:100%;margin:5px 0 0}
+.xn{font-size:.84rem;line-height:1.55;margin:10px 0 0}
+.xg{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;align-items:start}
+
+/* Layout helpers */
+.xt{border:0;border-left:4px solid #2563eb;padding:3px 0 3px 11px;font-size:.86rem;line-height:1.5;color:#1f2937;margin:2px 0 12px}
+.xi{display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:20px!important;height:20px!important;min-width:0!important;padding:0!important;margin:0 0 0 7px!important;border:1px solid #93c5fd!important;border-radius:50%!important;background:#eff6ff!important;color:#1d4ed8!important;font:700 .74rem/1 Arial,sans-serif!important;cursor:pointer;vertical-align:middle}
+.xi[aria-expanded=true]{background:#2563eb!important;color:#fff!important}
+.xm{margin-top:10px}.xm>summary{cursor:pointer;font-size:.84rem;font-weight:700;color:#1d4ed8;padding:5px 0}.xm>.metric-grid{margin-top:8px}
+.xe{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;background:#f9fafb;border:1px dashed #bfc6d1;border-radius:10px;color:#6b7280;font-size:.9rem;padding:16px;z-index:2}
+.eqb{border:1px solid var(--border,#d7dce4);border-radius:10px;background:#f9fafb;padding:12px 14px;margin:12px 0}
+.eqb h4{margin:0 0 6px;font-size:.88rem}
+.eqm{font:700 1.2rem/1.6 Georgia,'Times New Roman',serif;color:#1f2937}.eqm sub{font-size:.68em;line-height:0}.eqm span{white-space:nowrap}
+.eqm .g,.eqn .g{color:#166534}.eqm .a,.eqn .a{color:#92400e}.eqm .r,.eqn .r{color:#b91c1c}.eqm .n,.eqn .n{color:#6b7280}.eqm .x{color:#1d4ed8}
+.eq0{font-size:.8rem;color:#6b7280;margin:1px 0 0}.eqn{list-style:none;margin:8px 0 0;padding:0;font-size:.84rem;line-height:1.5}.eqn li{margin-top:4px}
+.eqw{font-size:.86rem;line-height:1.5;border-top:1px solid #d7dce4;margin:9px 0 0;padding-top:8px}
+.xgl{font-size:.8rem;font-weight:700;color:#1e40af;border-bottom:2px solid #bfdbfe;padding:4px 0 5px}
+.xc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.xmore{background:none!important;border:0!important;padding:3px 0!important;color:#1d4ed8!important;font:700 .82rem Arial,sans-serif!important;cursor:pointer;text-decoration:underline;margin:4px 0 0!important}
+.lesson-card .xt{margin:9px 0 0;color:inherit}
+#pathList{align-content:start}
+.concept-row .concept-card{background:var(--soft)}
+.concept-row{margin-bottom:0!important}
+@media(max-width:980px){
+.lesson-rail{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.stat-bar{grid-template-columns:1fr 1fr!important}
+.app-grid .metric-grid{grid-template-columns:1fr 1fr}
+.app-grid{display:flex!important;flex-direction:column;align-items:stretch;gap:16px}
+.left-column,.right-column,.left-col,.right-col,.app-grid .left-stack,.app-grid .six-grid{display:contents!important}
+.app-grid .card,.app-grid .xq.end{order:var(--m,50);margin-top:0!important;margin-bottom:0!important;min-width:0}
+.main-grid{display:flex!important;flex-direction:column;align-items:stretch;gap:14px}
+.main-grid>*{display:contents!important}.main-grid>*>*{order:var(--m,50);margin-top:0!important;margin-bottom:0!important;min-width:0}
+}
 /* Shared look, the same in every simulation */
 .app-title{font-size:1.2rem!important;font-weight:700!important;line-height:1.3!important;margin:0 0 5px!important}
 .u-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
@@ -248,7 +294,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <ol>
             <li><strong>Lesson 1: Two Philosophies:</strong> See the exact same coin-flip data interpreted through both lenses simultaneously. Understand what question each approach is actually asking.</li>
             <li><strong>Lesson 2: The Coin:</strong> Drag sliders and watch the posterior and p-value react. Look for cases where they agree and disagree.</li>
-            <li><strong>Lesson 3: CI vs CrI:</strong> Run the interval simulation to see why CIs and credible intervals mean very different things.</li>
+            <li><strong>Lesson 3: CI vs CrI:</strong> Start with the covered coin, then run the interval simulation to see why CIs and credible intervals mean very different things.</li>
             <li><strong>Lesson 4: Prior Power:</strong> Watch three researchers with different priors converge as data grows.</li>
           </ol>
         </div>
@@ -342,6 +388,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
     <!-- Left: main content -->
     <div>
       <div class="lesson-card" id="lessonCard"></div>
+      <div class="card" id="coinCard" style="display:none">
+        <h3 style="margin:0 0 6px;font-size:1rem">Start Here: The Covered Coin</h3>
+        <p class="xn" style="margin:0 0 12px">Flip a fair coin and cover it before you look. It has already landed. Is there still a 50% chance that it is heads?</p>
+        <div class="xg"><div><div id="ccViz"></div><div class="xb" style="justify-content:center;margin-top:8px"><button type="button" class="pri" id="ccFlip">Flip and cover</button><button type="button" id="ccLift">Lift the cover</button><button type="button" id="ccMany">Flip 1,000 times</button></div><p class="xn" id="ccTally" style="text-align:center" aria-live="polite"></p></div>
+        <div><p class="xn" style="margin:0"><i class="u-dot" style="background:#2563eb"></i><strong>Frequentist:</strong> <span id="ccF"></span></p><p class="xn"><i class="u-dot" style="background:#7c3aed"></i><strong>Bayesian:</strong> <span id="ccB"></span></p>
+        <p class="xn"><strong>Now swap the coin for an interval.</strong> Drawing a sample is the flip. The finished interval is the coin on the table: it already contains the true value or it does not. You never get to lift the cover. The 95% describes how often the method succeeds, as in the simulation below.</p></div></div>
+        <div class="xq" id="ccQ"></div>
+      </div>
 
       <div class="plot-card card" style="padding:0">
         <div id="plot"></div>
@@ -472,6 +526,23 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 </div><!-- /container -->
 
 <script>
+function xq(id,q,o){const h=document.getElementById(id);h.innerHTML='<div class="q">'+q+'</div><div class="opts">'+o.map((a,i)=>`<button type="button" data-i="${i}">${a[0]}</button>`).join('')+'</div><div class="fb" aria-live="polite"></div>';h.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=o[+b.dataset.i],f=h.querySelector('.fb');h.querySelectorAll('button').forEach(x=>x.classList.remove('wrong'));b.classList.add(a[1]?'right':'wrong');f.className='fb '+(a[1]?'y':'n');f.innerHTML='<strong>'+(a[1]?'Yes.':'Not quite.')+'</strong> '+a[2]}}
+
+var LY={$:i=>document.getElementById(i),card:i=>LY.$(i).closest('.card'),
+ h:t=>[...document.querySelectorAll('.card h3,.ctrl-card h3')].find(e=>e.textContent.trim().startsWith(t)).closest('.card,.ctrl-card'),
+ m(...a){a.forEach(([e,n])=>(typeof e==='string'?LY.card(e):e).style.setProperty('--m',n))},
+ info(title,bodies,name){const b=document.createElement('button');b.type='button';b.className='xi';b.textContent='i';b.setAttribute('aria-label','More about '+(name||title.textContent.trim()));b.setAttribute('aria-expanded','false');bodies.forEach(x=>x.hidden=true);b.onclick=e=>{e.preventDefault();const o=bodies[0].hidden;bodies.forEach(x=>x.hidden=!o);b.setAttribute('aria-expanded',o)};title.append(b)},
+ tuck(){document.querySelectorAll('.control-box').forEach(c=>{const t=c.querySelector('.control-title'),n=[...c.querySelectorAll('div.small')].filter(e=>!e.id&&e.textContent.trim().length>45);if(t&&n.length)LY.info(t,n)});
+  document.querySelectorAll('.preset-item').forEach(p=>{const b=p.querySelector('button'),d=p.querySelector('.preset-desc'),r=document.createElement('div');r.style.cssText='display:flex;align-items:center';b.before(r);r.append(b);b.style.flex='1';LY.info(r,[d],b.textContent)});
+  document.querySelectorAll('.left-column .card>.small,.right-column .card>.small').forEach(e=>{const n=e.nextElementSibling,h=e.parentElement.querySelector('h3');if(e.textContent.trim().length>60&&h&&n&&(e.closest('.right-column')||/^plot/.test(n.id||'')))LY.info(h,[e])})},
+ more(grid,keep,label){const d=document.createElement('details');d.className='xm';d.innerHTML='<summary>'+(label||'More numbers')+'</summary><div class="metric-grid"></div>';[...grid.children].forEach(c=>{if(!keep.some(k=>c.querySelector('#'+k)))d.lastChild.append(c)});grid.after(d);if(!grid.children.length)grid.hidden=true;return d},
+ tryit(t,ref,pos){const d=document.createElement('p');d.className='xt';d.innerHTML='<strong>Try this:</strong> '+t;ref.insertAdjacentElement(pos||'beforebegin',d);return d},
+ quiz(id,q,o,ref,pos){const d=document.createElement('div');d.className='xq end';d.id=id;ref.insertAdjacentElement(pos||'beforeend',d);xq(id,q,o);return d},
+ empty(id,t){const g=LY.$(id),w=document.createElement('div'),o=document.createElement('div');w.style.position='relative';g.before(w);w.append(g,o);o.className='xe';o.textContent=t;const f=()=>{o.hidden=!!(g.data&&g.data.length)};f();if(g.on)g.on('plotly_afterplot',f);return f},
+ clamp(p){const b=document.createElement('button');b.type='button';b.className='xmore';const s=p.filter(Boolean);s.forEach(e=>e.classList.add('xc'));b.textContent='Read more';b.setAttribute('aria-expanded','false');b.onclick=()=>{const o=s[0].classList.contains('xc');s.forEach(e=>e.classList.toggle('xc',!o));b.textContent=o?'Show less':'Read more';b.setAttribute('aria-expanded',o)};s[s.length-1].after(b)}
+};
+LY.m([document.querySelector('.lesson-card'),1],[document.querySelector('.plot-card'),2]);document.querySelectorAll('.sidebar>*').forEach(e=>LY.m([e,3]));LY.m([LY.$('coinCard'),1]);</script>
+<script>
 /* ════════════════════════════════════════════
    STATE
 ════════════════════════════════════════════ */
@@ -556,7 +627,7 @@ function sampleBinom(n,p){let k=0;for(let i=0;i<n;i++)if(rng()<p)k++;return k;}
 ════════════════════════════════════════════ */
 const LESSON_CARDS = {
   philosophy:`<h3>Same data, two different questions</h3>
-    <p>Below you see your coin-flip data through <strong>two lenses at once</strong>. Left: the frequentist picture. How extreme is this data assuming the coin is fair? Right: the Bayesian picture. How should we update our belief about the coin's bias? Drag the sliders and watch <strong>both pictures react to the same data</strong>. Notice they're answering completely different questions.</p>`,
+    <p>Below you see your coin-flip data through <strong>two lenses at once</strong>. Left: the Bayesian picture. How should we update our belief about the coin's bias? Right: the frequentist picture. How extreme is this data assuming the coin is fair? Drag the sliders and watch <strong>both pictures react to the same data</strong>. Notice they're answering completely different questions.</p>`,
   coin:`<h3>Divergence: when do they agree, and when do they split?</h3>
     <p>Try pushing <strong>nHeads to extremes</strong>: lots of heads or near-equal. The p-value and posterior will often agree, but sometimes diverge. This happens most when the prior is strong relative to the sample size. The purple band is the 95% credible interval. The shaded bars on the right show the p-value tail region. Look for cases where one approach says "significant" and the other doesn't.</p>`,
   intervals:`<h3>The interval trap: the most common misinterpretation in statistics</h3>
@@ -588,7 +659,7 @@ function setLesson(lesson){
 /* ════════════════════════════════════════════
    CI SIMULATION
 ════════════════════════════════════════════ */
-let simSeed=42;
+let simSeed=31676;
 function newCISims(){simSeed=Math.floor(Math.random()*1e9);generateCISims();render();}
 function generateCISims(){
   seed=simSeed;
@@ -679,8 +750,8 @@ function renderPhilosophy(){
     showlegend:true,
     legend:{x:0.5,y:-0.2,yanchor:'top',xanchor:'center',orientation:'h',font:{size:11}},
     annotations:[
-      {text:'<span style="color:#7c3aed">●</span> Bayesian: P(p | data)',xref:'paper',yref:'paper',x:0.23,y:1.05,showarrow:false,font:{size:12.5,color:'#5b21b6'},xanchor:'center'},
-      {text:'<span style="color:#2563eb">●</span> Frequentist: P(data this extreme | H₀)',xref:'paper',yref:'paper',x:0.77,y:1.05,showarrow:false,font:{size:12.5,color:'#1e40af'},xanchor:'center'},
+      {text:'<span style="color:#7c3aed">●</span> Bayesian'+(innerWidth<640?'':': P(p | data)'),xref:'paper',yref:'paper',x:0.23,y:1.05,showarrow:false,font:{size:12.5,color:'#5b21b6'},xanchor:'center'},
+      {text:'<span style="color:#2563eb">●</span> Frequentist'+(innerWidth<640?'':': P(data this extreme | H₀)'),xref:'paper',yref:'paper',x:0.77,y:1.05,showarrow:false,font:{size:12.5,color:'#1e40af'},xanchor:'center'},
       {text:`Posterior mean: ${postMean.toFixed(3)}`,x:postMean,y:maxPo*0.7,xref:'x',yref:'y',showarrow:true,arrowhead:2,arrowcolor:'#7c3aed',font:{size:10.5,color:'#5b21b6'},ax:-40,ay:-20},
       {text:`Observed: ${nHeads}`,x:nHeads,y:Math.max(...pmf)*0.8,xref:'x2',yref:'y2',showarrow:true,arrowhead:2,arrowcolor:'#111827',font:{size:10.5,color:'#111827'},ax:35,ay:-30},
     ],
@@ -718,7 +789,7 @@ function renderPhilosophy(){
   el('obsPanel').className='obs-card blue';
   el('obsPanel').innerHTML=`<strong>Reading the two pictures simultaneously:</strong><br><br>
     <strong>Left (Bayesian):</strong> The dashed purple curve is the prior belief about p (here Beta(${priorA}, ${priorB})). The solid purple curve is the posterior: your belief <em>after</em> seeing ${nHeads} heads in ${nFlips} flips. The shaded band is the 95% credible interval [${crLo.toFixed(2)}, ${crHi.toFixed(2)}]. You can directly say: P(p is in this band | data) = 95%. The posterior mean is ${postMean.toFixed(3)}, and there's a ${(probBiased*100).toFixed(1)}% posterior probability that p > 0.5.<br><br>
-    <strong>Right (Frequentist):</strong> These bars show every possible outcome under H₀: p = 0.5. The <strong>dark blue bars</strong> are outcomes "at least as extreme" as what you observed (${nHeads} heads). The p-value, ${pv<0.001?'<0.001':pv.toFixed(3)} , is the sum of those bars. It answers: <em>"If the coin were fair, how often would we see results this extreme?"</em> It does <strong>not</strong> tell you the probability that the coin is fair.`;
+    <strong>Right (Frequentist):</strong> These bars show every possible outcome under H₀: p = 0.5. The <strong>dark blue bars</strong> are outcomes "at least as extreme" as what you observed (${nHeads} heads). The p-value, ${pv<0.001?'<0.001':pv.toFixed(3)}, is the sum of those bars. It answers: <em>"If the coin were fair, how often would we see results this extreme?"</em> It does <strong>not</strong> tell you the probability that the coin is fair.`;
 }
 
 /* ════════════════════════════════════════════
@@ -848,11 +919,11 @@ function renderIntervals(){
   const layout={
     ...PLY_BASE,
     height:Math.max(360,nSims*7+100),
-    margin:{t:48,r:18,l:72,b:60},
+    margin:{t:48,r:18,l:72,b:84},
     xaxis:{title:'p (coin bias)',range:[Math.max(0,trueP-0.4),Math.min(1,trueP+0.4)],zeroline:false},
-    yaxis:{title:'Simulation #',zeroline:false,tickvals:[-1,...Array.from({length:nSims},(_,i)=>i)],ticktext:['CrI',...Array.from({length:nSims},(_,i)=>`${i+1}`)]},
+    yaxis:{title:'Simulation #',zeroline:false,tickvals:[-1,...Array.from({length:Math.floor(nSims/10)},(_,i)=>10*i+9)],ticktext:['CrI',...Array.from({length:Math.floor(nSims/10)},(_,i)=>`${10*i+10}`)]},
     showlegend:true,
-    legend:{x:0.5,y:-0.12,xanchor:'center',orientation:'h',font:{size:11}},
+    legend:{x:0.5,y:-0.2,xanchor:'center',orientation:'h',font:{size:11}},
     annotations:[{
       text:`Empirical coverage: ${(coverFrac*100).toFixed(0)}% of ${nSims} CIs contain true p = ${trueP.toFixed(2)}`,
       xref:'paper',yref:'paper',x:0.5,y:1.04,showarrow:false,
@@ -1065,6 +1136,24 @@ el('btnRef').addEventListener('click',()=>{
 ════════════════════════════════════════════ */
 setLesson('philosophy');
 </script>
-<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026. All rights reserved.</p>
+<script>
+function xq(id,q,o){const h=document.getElementById(id);h.innerHTML='<div class="q">'+q+'</div><div class="opts">'+o.map((a,i)=>`<button type="button" data-i="${i}">${a[0]}</button>`).join('')+'</div><div class="fb" aria-live="polite"></div>';h.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=o[+b.dataset.i],f=h.querySelector('.fb');h.querySelectorAll('button').forEach(x=>x.classList.remove('wrong'));b.classList.add(a[1]?'right':'wrong');f.className='fb '+(a[1]?'y':'n');f.innerHTML='<strong>'+(a[1]?'Yes.':'Not quite.')+'</strong> '+a[2]}}
+
+let ccUp=null,ccOpen=false,ccN=0,ccH=0;
+function ccDraw(){const $=i=>document.getElementById(i),f=ccUp===null;let s=`<svg viewBox="0 0 300 150" style="display:block;width:100%;max-width:340px;margin:auto;height:auto" role="img" aria-label="${f?'No coin yet':ccOpen?(ccUp?'Coin showing heads':'Coin showing tails'):'Covered coin'}"><ellipse cx="150" cy="128" rx="112" ry="9" fill="#e5e7eb"/>`;
+  if(!f){if(ccOpen)s+=`<circle cx="150" cy="78" r="45" fill="#fbbf24" stroke="#b45309" stroke-width="4"/><circle cx="150" cy="78" r="35" fill="none" stroke="#b45309" stroke-width="1.5"/><text x="150" y="84" text-anchor="middle" font-size="17" font-weight="700" fill="#78350f">${ccUp?'Heads':'Tails'}</text>`;else s+='<path d="M82 126L98 36Q100 26 112 26H188Q200 26 202 36L218 126Z" fill="#2563eb"/><path d="M80 118H220V126Q220 130 215 130H85Q80 130 80 126Z" fill="#1e40af"/><text x="150" y="88" text-anchor="middle" font-size="34" font-weight="700" fill="#fff">?</text>'}else s+='<text x="150" y="82" text-anchor="middle" font-size="14" fill="#6b7280">Press Flip and cover</text>';
+  $('ccViz').innerHTML=s+'</svg>';$('ccLift').disabled=f||ccOpen;
+  $('ccF').textContent=f?'50% is how often heads comes up over many flips.':ccOpen?`It was ${ccUp?'heads':'tails'} all along. Lifting the cover changed nothing about the coin.`:'This coin is already heads or tails. The 50% belongs to the flipping, not to this one coin.';
+  $('ccB').textContent=f?'50% is how sure I am, given what I know.':ccOpen?`Now I can see it, so my probability of heads is ${ccUp?'100%':'0%'}. My knowledge changed, not the coin.`:'I do not know which side is up, so for me heads is still 50%. Probability can describe what I do not know.';
+  $('ccTally').textContent=ccN?`${ccH.toLocaleString('en-US')} heads in ${ccN.toLocaleString('en-US')} flips (${(100*ccH/ccN).toFixed(1)}%)`:''}
+document.getElementById('ccFlip').onclick=()=>{ccUp=Math.random()<.5;ccOpen=false;ccDraw()};
+document.getElementById('ccLift').onclick=()=>{ccOpen=true;ccN++;ccH+=ccUp;ccDraw()};
+document.getElementById('ccMany').onclick=()=>{for(let i=0;i<1000;i++){ccUp=Math.random()<.5;ccH+=ccUp}ccN+=1000;ccOpen=true;ccDraw()};
+xq('ccQ','A study reports a 95% confidence interval of 4 to 9 points. What does the 95% mean?',[['There is a 95% chance that the true value is between 4 and 9',0,'That is a statement about this one interval. It takes a Bayesian credible interval, with a prior, to say it.'],['Intervals made this way contain the true value in 95% of studies',1,'The 95% belongs to the method, like 50% belongs to the flipping. This interval already contains the true value or it does not.'],['95% of people score between 4 and 9',0,'The interval is about the unknown true value. It does not describe the range of individual people.']]);
+{const base=setLesson;setLesson=function(l){document.getElementById('coinCard').style.display=l==='intervals'?'':'none';base(l)}}ccDraw();
+</script>
+<script>{const base=setLesson,LQ={philosophy:["Keep 60% heads, but raise the flips from 10 to 100. How does each answer change?","Which question does the Bayesian picture answer?",[["If the coin were fair, how unusual are these flips?", 0, "That is the frequentist question, on the right."], ["Given these flips, which values of p are plausible?", 1, "The curve shows how plausible each value is, once the prior and the data are combined."], ["How many more flips do I need?", 0, "Both sides can help you plan, but neither picture shows that."]]],coin:["Choose a prior that strongly favors a fair coin, then push the heads up. When do the two sides disagree?","The p-value is below 0.05, but the posterior still centers near a fair coin. How can that be?",[["One of the methods must be wrong", 0, "Both can be right. They answer different questions with different information."], ["A strong prior needs more data to move", 1, "The prior counts like earlier flips. Thirty new flips may not outweigh it."], ["The p-value already includes the prior", 0, "The p-value uses no prior at all, which is why the two can differ."]]],intervals:["Press <strong>New simulated samples</strong> several times and count the red lines each time."],prior:["Increase n slowly. When do the three curves become hard to tell apart?","Two scientists start with different priors. What will bring their conclusions together?",[["More data", 1, "As data add up, the prior matters less, unless someone started out certain."], ["A smaller p-value", 0, "A p-value does not change a prior. The data themselves do."], ["Nothing. The prior decides the answer", 0, "It matters most when data are few. Watch what happens as n grows."]]]};const host=LY.$('obsPanel');host.insertAdjacentHTML('afterend','<div class="xq" id="lQ"></div>');
+setLesson=function(k){base(k);const c=LQ[k];LY.$('lQ').hidden=!(c&&c.length>1);if(c&&c.length>1)xq('lQ',c[1],c[2]);const L=LY.$('lessonCard'),p=L.querySelector('p');LY.clamp([p]);const t=document.createElement('p');t.className='xt';t.innerHTML='<strong>Try this:</strong> '+c[0];L.append(t);};setLesson('philosophy')}{const c=LY.$('coinCard'),h=c.querySelector('h3'),b=document.createElement('button');b.type='button';b.className='xmore';b.style.cssText='float:right;margin:0!important';const set=o=>{[...c.children].forEach(e=>{if(e!==h)e.hidden=!o});b.textContent=o?'Fold away':'Show it again';b.setAttribute('aria-expanded',o)};let open=true,done=false;b.onclick=()=>set(open=!open);h.prepend(b);set(true);LY.$('ccQ').addEventListener('click',e=>{if(e.target.closest('.right'))done=true});const base=setLesson;setLesson=function(k){base(k);if(k!=='intervals'&&done)set(open=false)}}</script>
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
 </body>
 </html>

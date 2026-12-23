@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- (c) 2026. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission.
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik.
 This page includes Plotly.js, which keeps its own license:
 
 The MIT License (MIT)
@@ -120,6 +120,52 @@ THE SOFTWARE. -->
 .node:focus{outline:none}
 .node:focus-visible circle{stroke-width:6}
 
+
+/* Try-it panels and check questions */
+.xq{border:1px solid var(--border);border-radius:12px;background:#fff;padding:14px;margin-top:12px}
+.xq .q{font-weight:700;font-size:.88rem;line-height:1.45;margin-bottom:9px}
+.xq .opts{display:grid;gap:7px}
+.xq .opts button,.xb button{text-align:left;font:400 .84rem/1.4 Arial,sans-serif;padding:8px 12px;border:1px solid #bfc6d1;border-radius:10px;background:#fff;color:#1f2937;cursor:pointer}
+.xq .opts button:hover,.xb button:hover{background:#f8fafc}
+.xq .opts button.right{background:#ecfdf5;border-color:#16a34a;color:#14532d}
+.xq .opts button.wrong{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+.xq .fb:not(:empty){margin-top:9px;padding:9px 12px;border-radius:8px;border-left:4px solid #6b7280;background:#f3f4f6;font-size:.83rem;line-height:1.5}
+.xq .fb.y{border-left-color:#16a34a;background:#ecfdf5}.xq .fb.n{border-left-color:#d97706;background:#fff7ed}
+.xb{display:flex;gap:8px;flex-wrap:wrap}.xb button{text-align:center}.xb button.pri{background:#2563eb;border-color:#2563eb;color:#fff}.xb button.pri:hover{background:#1d4ed8}.xb button:disabled{opacity:.45;cursor:default}
+.xs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px 16px}
+.xs label{display:block;font-size:.82rem;font-weight:700}.xs label span{float:right;color:#1d4ed8}.xs input{width:100%;margin:5px 0 0}
+.xn{font-size:.84rem;line-height:1.55;margin:10px 0 0}
+.xg{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;align-items:start}
+
+/* Layout helpers */
+.xt{border:0;border-left:4px solid #2563eb;padding:3px 0 3px 11px;font-size:.86rem;line-height:1.5;color:#1f2937;margin:2px 0 12px}
+.xi{display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:20px!important;height:20px!important;min-width:0!important;padding:0!important;margin:0 0 0 7px!important;border:1px solid #93c5fd!important;border-radius:50%!important;background:#eff6ff!important;color:#1d4ed8!important;font:700 .74rem/1 Arial,sans-serif!important;cursor:pointer;vertical-align:middle}
+.xi[aria-expanded=true]{background:#2563eb!important;color:#fff!important}
+.xm{margin-top:10px}.xm>summary{cursor:pointer;font-size:.84rem;font-weight:700;color:#1d4ed8;padding:5px 0}.xm>.metric-grid{margin-top:8px}
+.xe{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;background:#f9fafb;border:1px dashed #bfc6d1;border-radius:10px;color:#6b7280;font-size:.9rem;padding:16px;z-index:2}
+.eqb{border:1px solid var(--border,#d7dce4);border-radius:10px;background:#f9fafb;padding:12px 14px;margin:12px 0}
+.eqb h4{margin:0 0 6px;font-size:.88rem}
+.eqm{font:700 1.2rem/1.6 Georgia,'Times New Roman',serif;color:#1f2937}.eqm sub{font-size:.68em;line-height:0}.eqm span{white-space:nowrap}
+.eqm .g,.eqn .g{color:#166534}.eqm .a,.eqn .a{color:#92400e}.eqm .r,.eqn .r{color:#b91c1c}.eqm .n,.eqn .n{color:#6b7280}.eqm .x{color:#1d4ed8}
+.eq0{font-size:.8rem;color:#6b7280;margin:1px 0 0}.eqn{list-style:none;margin:8px 0 0;padding:0;font-size:.84rem;line-height:1.5}.eqn li{margin-top:4px}
+.eqw{font-size:.86rem;line-height:1.5;border-top:1px solid #d7dce4;margin:9px 0 0;padding-top:8px}
+.xgl{font-size:.8rem;font-weight:700;color:#1e40af;border-bottom:2px solid #bfdbfe;padding:4px 0 5px}
+.xc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.xmore{background:none!important;border:0!important;padding:3px 0!important;color:#1d4ed8!important;font:700 .82rem Arial,sans-serif!important;cursor:pointer;text-decoration:underline;margin:4px 0 0!important}
+.lesson-card .xt{margin:9px 0 0;color:inherit}
+#pathList{align-content:start}
+.concept-row .concept-card{background:var(--soft)}
+.concept-row{margin-bottom:0!important}
+@media(max-width:980px){
+.lesson-rail{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.stat-bar{grid-template-columns:1fr 1fr!important}
+.app-grid .metric-grid{grid-template-columns:1fr 1fr}
+.app-grid{display:flex!important;flex-direction:column;align-items:stretch;gap:16px}
+.left-column,.right-column,.left-col,.right-col,.app-grid .left-stack,.app-grid .six-grid{display:contents!important}
+.app-grid .card,.app-grid .xq.end{order:var(--m,50);margin-top:0!important;margin-bottom:0!important;min-width:0}
+.main-grid{display:flex!important;flex-direction:column;align-items:stretch;gap:14px}
+.main-grid>*{display:contents!important}.main-grid>*>*{order:var(--m,50);margin-top:0!important;margin-bottom:0!important;min-width:0}
+}
 /* Shared look, the same in every simulation */
 .app-title{font-size:1.2rem!important;font-weight:700!important;line-height:1.3!important;margin:0 0 5px!important}
 .u-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
@@ -157,7 +203,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <div class="u-btns"><button type="button" id="uGuide" aria-expanded="false">▼ Quick-Start Guide</button><button type="button" id="uRef" aria-expanded="false">📚 Full Reference</button></div></div>
         <div class="u-trio"><div><b>Confounder</b>Causes both X and Y. Leave it out and the estimate is biased.</div><div><b>Mediator</b>Sits on the path from X to Y. Control for it and you remove part of the effect.</div><div><b>Collider</b>Caused by two things at once. Control for it and you create bias that was not there.</div></div>
         <div class="u-more" id="uGuideSec" hidden><div class="u-cols"><div><h4>Start Here</h4><ol><li>Choose <strong>Confounding</strong> under Preset DAG.</li><li>Compare the unadjusted slope with the true effect.</li><li>Select <strong>Z</strong> in the diagram and compare again.</li></ol></div><div><h4>Things to Try</h4><ul><li><strong>Simpson's paradox:</strong> watch the slope change sign when you condition on Z.</li><li><strong>M-bias:</strong> find out why a variable measured before treatment can still be a bad control.</li><li><strong>Unmeasured confounder:</strong> see how much a stand-in can repair.</li><li>Press <strong>Run 200 simulations</strong> to separate bias from luck.</li></ul></div></div></div>
-        <div class="u-more" id="uRefSec" hidden><div class="u-cols"><div><h4>Reading Paths</h4><ul><li>A causal path follows the arrows from X to Y. Keep it open.</li><li>A backdoor path starts with an arrow into X. Block it.</li><li>Conditioning on a variable blocks a path, unless that variable is a collider. Then it opens the path.</li></ul></div><div><h4>Total or Direct Effect</h4><ul><li>The total effect includes everything X does, through any route.</li><li>The direct effect leaves out what passes through the mediator.</li><li>Decide which one you want before you choose controls.</li></ul></div><div><h4>Simpson's Paradox</h4><ul><li>A trend in the whole can reverse inside every part.</li><li>The numbers alone cannot tell you which version answers your question. The diagram can.</li></ul></div><div><h4>Limits</h4><ul><li>A DAG is a set of claims about the world. The data cannot prove that you drew it correctly.</li><li>In real research there is no "true effect" to check against.</li></ul></div></div></div>
+        <div class="u-more" id="uRefSec" hidden><div class="u-cols"><div><h4>Reading Paths</h4><ul><li>A causal path follows the arrows from X to Y. Keep it open.</li><li>A backdoor path starts with an arrow into X. Block it.</li><li>Conditioning on a variable blocks a path, unless that variable is a collider. Then it opens the path.</li></ul></div><div><h4>Reading the Equation</h4><ul><li>Y is the outcome, b<sub>0</sub> is the starting point, and e is everything the model leaves out.</li><li>b<sub>1</sub>X is always there, because the effect of X is what you want to know.</li><li>Each variable you condition on adds one term. That can close a path or open one.</li><li>b<sub>1</sub> keeps its name, but its meaning changes with the other terms.</li></ul></div><div><h4>Total or Direct Effect</h4><ul><li>The total effect includes everything X does, through any route.</li><li>The direct effect leaves out what passes through the mediator.</li><li>Decide which one you want before you choose controls.</li></ul></div><div><h4>Simpson's Paradox</h4><ul><li>A trend in the whole can reverse inside every part.</li><li>The numbers alone cannot tell you which version answers your question. The diagram can.</li></ul></div><div><h4>Limits</h4><ul><li>A DAG is a set of claims about the world. The data cannot prove that you drew it correctly.</li><li>In real research there is no "true effect" to check against.</li></ul></div></div></div>
 
       </div>
 
@@ -327,6 +373,29 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 
   </div>
 
+<script>
+function xq(id,q,o){const h=document.getElementById(id);h.innerHTML='<div class="q">'+q+'</div><div class="opts">'+o.map((a,i)=>`<button type="button" data-i="${i}">${a[0]}</button>`).join('')+'</div><div class="fb" aria-live="polite"></div>';h.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=o[+b.dataset.i],f=h.querySelector('.fb');h.querySelectorAll('button').forEach(x=>x.classList.remove('wrong'));b.classList.add(a[1]?'right':'wrong');f.className='fb '+(a[1]?'y':'n');f.innerHTML='<strong>'+(a[1]?'Yes.':'Not quite.')+'</strong> '+a[2]}}
+
+var LY={$:i=>document.getElementById(i),card:i=>LY.$(i).closest('.card'),
+ h:t=>[...document.querySelectorAll('.card h3,.ctrl-card h3')].find(e=>e.textContent.trim().startsWith(t)).closest('.card,.ctrl-card'),
+ m(...a){a.forEach(([e,n])=>(typeof e==='string'?LY.card(e):e).style.setProperty('--m',n))},
+ info(title,bodies,name){const b=document.createElement('button');b.type='button';b.className='xi';b.textContent='i';b.setAttribute('aria-label','More about '+(name||title.textContent.trim()));b.setAttribute('aria-expanded','false');bodies.forEach(x=>x.hidden=true);b.onclick=e=>{e.preventDefault();const o=bodies[0].hidden;bodies.forEach(x=>x.hidden=!o);b.setAttribute('aria-expanded',o)};title.append(b)},
+ tuck(){document.querySelectorAll('.control-box').forEach(c=>{const t=c.querySelector('.control-title'),n=[...c.querySelectorAll('div.small')].filter(e=>!e.id&&e.textContent.trim().length>45);if(t&&n.length)LY.info(t,n)});
+  document.querySelectorAll('.preset-item').forEach(p=>{const b=p.querySelector('button'),d=p.querySelector('.preset-desc'),r=document.createElement('div');r.style.cssText='display:flex;align-items:center';b.before(r);r.append(b);b.style.flex='1';LY.info(r,[d],b.textContent)});
+  document.querySelectorAll('.left-column .card>.small,.right-column .card>.small').forEach(e=>{const n=e.nextElementSibling,h=e.parentElement.querySelector('h3');if(e.textContent.trim().length>60&&h&&n&&(e.closest('.right-column')||/^plot/.test(n.id||'')))LY.info(h,[e])})},
+ more(grid,keep,label){const d=document.createElement('details');d.className='xm';d.innerHTML='<summary>'+(label||'More numbers')+'</summary><div class="metric-grid"></div>';[...grid.children].forEach(c=>{if(!keep.some(k=>c.querySelector('#'+k)))d.lastChild.append(c)});grid.after(d);if(!grid.children.length)grid.hidden=true;return d},
+ tryit(t,ref,pos){const d=document.createElement('p');d.className='xt';d.innerHTML='<strong>Try this:</strong> '+t;ref.insertAdjacentElement(pos||'beforebegin',d);return d},
+ quiz(id,q,o,ref,pos){const d=document.createElement('div');d.className='xq end';d.id=id;ref.insertAdjacentElement(pos||'beforeend',d);xq(id,q,o);return d},
+ empty(id,t){const g=LY.$(id),w=document.createElement('div'),o=document.createElement('div');w.style.position='relative';g.before(w);w.append(g,o);o.className='xe';o.textContent=t;const f=()=>{o.hidden=!!(g.data&&g.data.length)};f();if(g.on)g.on('plotly_afterplot',f);return f},
+ clamp(p){const b=document.createElement('button');b.type='button';b.className='xmore';const s=p.filter(Boolean);s.forEach(e=>e.classList.add('xc'));b.textContent='Read more';b.setAttribute('aria-expanded','false');b.onclick=()=>{const o=s[0].classList.contains('xc');s.forEach(e=>e.classList.toggle('xc',!o));b.textContent=o?'Show less':'Read more';b.setAttribute('aria-expanded',o)};s[s.length-1].after(b)}
+};
+{const reg=LY.card('regressionTableBody'),sim=LY.$('regressionPlot'),tbl=reg.querySelector('.table-wrap');sim.after(tbl);tbl.style.marginTop='10px';reg.remove();
+const p=LY.card('pathList'),e=LY.card('targetEffectVal'),s=LY.card('samplingPlot');p.style.gridRow='span 2';p.after(s);s.after(e)}
+{const g=LY.$('treatmentVal').closest('.metric-grid');['statusVal','cueVal'].forEach(i=>LY.$(i).closest('.metric').style.gridColumn='1/-1');LY.more(g,['conditionedVal','recommendedVal','statusVal','cueVal','trueEffectVal','adjSlopeVal'])}
+LY.card('dagSvg').insertAdjacentHTML('beforeend','<div class="eqb"><h4>The Model You Are Fitting</h4><div id="eqOut" aria-live="polite"></div></div>');
+LY.tryit("Select <strong>Z</strong>, then <strong>M</strong>, then <strong>C</strong> in the diagram. Watch which term each one adds to the equation, and how the meaning of b<sub>1</sub> changes.",LY.$('scenarioDescription'),'afterend').style.marginTop='10px';
+LY.m([document.querySelector('.left-column>.card'),1],['dagSvg',2],['regressionPlot',3],['scenarioSelect',4],['treatmentVal',5]);
+LY.quiz('q1',"A variable C is caused by both X and Y. Should you control for it?",[["No. It is a collider, and controlling for it creates bias", 1, "Comparing cases with the same C links X and Y in a way that has nothing to do with the effect of X."], ["Yes. More controls are always safer", 0, "Some controls remove bias and others add it. The diagram tells you which."], ["Yes, because it is related to both", 0, "That describes confounders and colliders alike. What matters is the direction of the arrows."]],document.querySelector('.left-column'));</script>
 <script>
 const svg = document.getElementById('dagSvg');
 const scenarioSelect = document.getElementById('scenarioSelect');
@@ -824,6 +893,17 @@ redraw();
 <script>
 [['uGuide','uGuideSec'],['uRef','uRefSec']].forEach(([b,s])=>{const B=document.getElementById(b),S=document.getElementById(s);B.onclick=()=>{S.hidden=!S.hidden;B.setAttribute('aria-expanded',!S.hidden);if(b==='uGuide')B.textContent=(S.hidden?'▼':'▲')+' Quick-Start Guide'}});
 </script>
-<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026. All rights reserved.</p>
+<script>LY.empty('samplingPlot','Press Run 200 simulations to fill this chart.');
+function eqInfo(sc,cond){const X=sc.treatment,Y=sc.outcome,all=allSimplePaths(X,Y,sc),str=p=>p.map((v,i)=>i?(edgeDirection(p[i-1],v,sc)==='forward'?' → ':' ← ')+v:v).join(''),causal=p=>p.every((v,i)=>!i||edgeDirection(p[i-1],v,sc)==='forward'),op=(p,c)=>pathOpen(p,sc,c),L=a=>a.map(str).join(' and ');
+ const terms=[...cond].map(v=>{const w=new Set(cond);w.delete(v);const cl=all.filter(p=>op(p,w)&&!op(p,cond)),cc=cl.filter(causal),cn=cl.filter(p=>!causal(p)),on=all.filter(p=>!op(p,w)&&op(p,cond)),t=[];
+  if(cn.length)t.push('closes the bias path '+L(cn));if(cc.length)t.push('closes the causal path '+L(cc)+', so b<sub>1</sub> no longer counts it');if(on.length)t.push('opens '+L(on)+', which adds bias');
+  const px=sc.nodes[v].role==='proxy';if(!t.length)t.push(px?'weakens X ← Z → Y but cannot close it':'changes no path, given the other terms');return{v,k:on.length?'r':cc.length?'a':cn.length||px?'g':'n',t:t.join(', and ')}});
+ const bias=all.filter(p=>!causal(p)&&op(p,cond)),cs=all.filter(causal),bl=cs.filter(p=>!op(p,cond));
+ const m=bias.length?`${bl.length?'only part of the effect of X, mixed with bias':'the total effect of X, mixed with bias'} from ${L(bias)}. It is not a causal effect.`:bl.length?`the direct effect of X: the part that does not pass through ${[...new Set(bl.flatMap(p=>p.slice(1,-1)))].filter(v=>cond.has(v)).join(' or ')}.`:'the total effect of X on Y, through every causal path.';
+ return{terms,m,bias,bl}}
+function eqDraw(){const sc=getScenario(),X=sc.treatment,Y=sc.outcome,q=eqInfo(sc,state.conditioned),b=i=>`b<sub>${i}</sub>`,eq=a=>`${Y} = ${b(0)} <span class="x">+ ${b(1)}${X}</span>${a.map((t,i)=>` <span class="${t.k}">+ ${b(i+2)}${t.v}</span>`).join('')} <span>+ e</span>`;
+ LY.$('eqOut').innerHTML=`<div class="eqm">${eq(q.terms)}</div>`+(q.terms.length?`<p class="eq0">With no controls it was ${Y} = ${b(0)} + ${b(1)}${X} + e</p><ul class="eqn">${q.terms.map((t,i)=>`<li><strong class="${t.k}">+ ${b(i+2)}${t.v}</strong> ${t.t}.</li>`).join('')}</ul>`:'<p class="eq0">Select a variable in the diagram to add its term.</p>')+`<p class="eqw"><strong>What ${b(1)} means now:</strong> ${q.m}</p>`}
+{const base=redraw;redraw=function(){base();eqDraw()};eqDraw()}</script>
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
 </body>
 </html>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- (c) 2026. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission. -->
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -207,6 +207,17 @@ canvas{display:block;width:100%}
 .metric-grid+button,.metric-grid+.ck{margin-top:10px}
 div:has(>.metric-grid)+button{margin-top:10px}
 .stack>*+*{margin-top:10px}
+.concept-row{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+@media(min-width:901px){.steps{grid-template-columns:1fr 1fr}}
+.tab-hint .dw{border-bottom:1.5px dotted var(--blue)}
+.part-l{font-size:.72rem;font-weight:700;color:#1e40af;background:#eff6ff;border:1px solid #bfdbfe;border-radius:99px;padding:3px 9px;white-space:nowrap;margin:0 4px 0 2px}
+.two-panel.even{grid-template-columns:1fr 1fr}
+.part-sep{flex:none;width:2px;height:24px;background:#bfc6d1;margin:0 12px 0 10px}
+.part-head{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:baseline;border-left:4px solid var(--blue);background:#eff6ff;color:#1e3a8a;border-radius:0 10px 10px 0;padding:11px 14px;margin-bottom:16px;font-size:.88rem;line-height:1.5}
+.part-head strong{font-size:1rem}
+@media(max-width:900px){.two-panel{display:flex;flex-direction:column;align-items:stretch;gap:0}.two-panel>div:not(.card){display:contents}.two-panel>.card:last-child{order:2}.two-panel>.card:first-child{order:1}
+.two-panel>div:not(.card):first-child>*{order:3}.two-panel>div:not(.card):first-child>*:first-child{order:1}.two-panel>div:not(.card):last-child>*{order:4}.two-panel>div:not(.card):last-child>*:first-child{order:2}
+.two-panel.ctl-first>*:last-child,.two-panel.ctl-first>div:last-child>*{order:0!important}.two-panel.plain>div>*{order:0!important}}
 </style>
 </head>
 <body>
@@ -216,8 +227,8 @@ div:has(>.metric-grid)+button{margin-top:10px}
     <div class="intro-title"><h2>Missing Data Lab</h2><p class="intro-subtitle">You ask 200 workers what they earn, and some will not say. What you do about the blanks can matter more than which test you run. Find out <strong>why</strong> answers go missing and what you can fix.</p></div>
     <div class="header-btns"><button id="btnGuide" aria-expanded="false">&#9660; Quick-Start Guide</button><button id="btnRef" aria-expanded="false">&#128218; Full Reference</button></div>
   </div>
-  <div class="concept-row"><div class="concept-card"><div class="concept-label">The Question</div><div class="concept-desc">What is the average income, and how much does it rise with each year of experience? You know everyone's experience, but some incomes are blank.</div></div><div class="concept-card"><div class="concept-label">The Key Point</div><div class="concept-desc">The fix depends on the reason for the blanks. The data alone cannot tell you the reason, so you have to <button class="term" data-term="mech">think about how it happened</button>.</div></div><div class="concept-card"><div class="concept-label">If a Word Is New</div><div class="concept-desc">Select any word with a <button class="term" data-term="demo">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</div></div></div>
-  <div class="guide-section" id="guideSection"><div class="guide-cols"><div class="guide-col"><h4>Start Here</h4><ul><li>Follow the task list at the top of each tab. Select a step to jump to it.</li><li>You can move between tabs at any time.</li><li>Nothing is scored or sent anywhere. Your ticks are remembered in this browser only. <button id="wipe" style="padding:3px 9px;font-size:.78rem">Clear them</button></li></ul></div><div class="guide-col"><h4>What You Will Do</h4><ul><li><strong>Look</strong> at who is missing under three different reasons.</li><li><strong>Fill</strong> the gaps in four ways and compare.</li><li><strong>Test</strong> each fix over 300 repeated studies.</li></ul></div><div class="guide-col"><h4>Keep in Mind</h4><ul><li>In real life you never see the missing values. This lab shows them so that you can learn from them.</li><li>No method can fix everything. Some gaps can only be admitted.</li></ul></div></div></div>
+  <div class="concept-row"><div class="concept-card"><div class="concept-label">The Question</div><div class="concept-desc">What is the average income, and how much does it rise with each year of experience? You know everyone's experience, but some incomes are blank.</div></div><div class="concept-card"><div class="concept-label">The Key Point</div><div class="concept-desc">The fix depends on the reason for the blanks. The data alone cannot tell you the reason, so you have to <button class="term" data-term="mech">think about how it happened</button>.</div></div></div>
+  <div class="guide-section" id="guideSection"><div class="guide-cols"><div class="guide-col"><h4>Start Here</h4><ul><li>Follow the task list at the top of each tab. Select a step to jump to it.</li><li>You can move between tabs at any time.</li><li>Select any word with a <button class="term" data-term="demo">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</li><li>Nothing is scored or sent anywhere. Your ticks are remembered in this browser only. <button id="wipe" style="padding:3px 9px;font-size:.78rem">Clear them</button></li></ul></div><div class="guide-col"><h4>What You Will Do</h4><ul><li><strong>Look</strong> at who is missing under three different reasons.</li><li><strong>Fill</strong> the gaps in four ways and compare.</li><li><strong>Test</strong> each fix over 300 repeated studies.</li></ul></div><div class="guide-col"><h4>Keep in Mind</h4><ul><li>In real life you never see the missing values. This lab shows them so that you can learn from them.</li><li>No method can fix everything. Some gaps can only be admitted.</li></ul></div></div></div>
 </div>
 <div class="tab-bar" id="tabs"></div>
 <div class="tab-content" data-t="0">
@@ -309,7 +320,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.hidden=true});
 const MEM='statssims-missing1';let prog={},had=false;try{prog=JSON.parse(localStorage.getItem(MEM)||'{}')||{};had=Object.keys(prog).length>0}catch(e){}
 const doneT=i=>TASKS[i].s.every(q=>prog[i+q[0]]);
 function task(i){const t=TASKS[i],n=t.s.filter(q=>prog[i+q[0]]).length;$('task'+i).innerHTML=`<div class="panel-header" style="margin-bottom:0"><h3>Your Task: ${t.t}</h3><span class="panel-badge">${n} of ${t.s.length} done</span></div><p class="why">${t.w}</p><ul class="steps">${t.s.map(q=>{const o=prog[i+q[0]];return `<li><button data-to="${q[2]}" class="${o?'ok':''}"><i aria-hidden="true">${o?'✓':''}</i><span>${q[1].replace(/<button[^>]*>|<\/button>/g,'')}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${o?' (done)':''}</span></span></button></li>`}).join('')}</ul>${n===t.s.length&&i===TASKS.length-1?`<div class="take">${box('very-sig','Finished',t.k)}</div>`:''}`;
- const b=$('tabs').children[i];if(b)b.textContent=names[i]+(n===t.s.length?' ✓':'');foot(i)}
+ const b=document.querySelectorAll('.tab-btn')[i];if(b)b.textContent=names[i]+(n===t.s.length?' ✓':'');foot(i)}
 function tick(i,k){if(prog[i+k]||!TASKS[i].s.some(q=>q[0]===k))return;prog[i+k]=1;try{localStorage.setItem(MEM,JSON.stringify(prog))}catch(e){}task(i)}
 function foot(i){if(doneT(i)){const n=document.querySelector(`[data-t="${i}"] .next`);if(n){let d=n.previousElementSibling;if(!d||!d.classList.contains('take2')){d=document.createElement('div');d.className='take2';d.style.marginBottom='12px';n.before(d)}d.innerHTML=box('very-sig','Task complete. What to take with you',TASKS[i].k)}}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const c=$(b.dataset.to).closest('.card')||$(b.dataset.to);c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600)});
@@ -321,9 +332,9 @@ function mcq(el,q,opts,row,win){const h=$(el);h.innerHTML=`<div class="q">${q}</
 
 // ── Tabs ──
 let tab=0;const draw=[];
-function go(i){tab=i;document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==i);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-current',j===i?'step':'false')});const tb=$('tabs').children[i];$('tabs').scrollLeft=tb.offsetLeft-60;draw[i]()}
+function go(i){tab=i;document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==i);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-current',j===i?'step':'false')});const tb=document.querySelectorAll('.tab-btn')[i];document.querySelector('.concept-row').hidden=i>0;if(PART&&PART.sub){const e=document.querySelector('.intro-subtitle');e.dataset.a=e.dataset.a||e.innerHTML;e.innerHTML=i>=PART.at?PART.sub:e.dataset.a}$('tabs').scrollLeft=tb.offsetLeft-60;draw[i]()}
 function boot(){
- $('tabs').innerHTML=names.map((n,i)=>`<button class="tab-btn${i?'':' active'}" data-go="${i}">${n}</button>`).join('')+'<span class="tab-hint">Work from left to right.</span>';
+ $('tabs').innerHTML=names.map((n,i)=>(PART&&i===0?'<span class="part-l">Part 1</span>':PART&&i===PART.at?'<span class="part-sep"></span><span class="part-l">Part 2</span>':'')+`<button class="tab-btn${i?'':' active'}" data-go="${i}">${n}</button>`).join('')+'<span class="tab-hint">Select any <span class="dw">dotted word</span> to see what it means.</span>';
  $('wipe').onclick=()=>{prog={};try{localStorage.removeItem(MEM)}catch(e){}TASKS.forEach((_,i)=>task(i));document.querySelectorAll('.take2').forEach(d=>d.remove())};
  TASKS.forEach((_,i)=>task(i));if(had)$('task0').insertAdjacentHTML('beforebegin','<p class="lead">Welcome back. Your ticks were kept, but the activities start fresh.</p>');go(0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(+b.dataset.go);if(b.classList.contains('next'))$('tabs').scrollIntoView()}});
@@ -343,7 +354,7 @@ const tQa=(df,a)=>{let l=0,h=200;for(let i=0;i<80;i++){const m=(l+h)/2;tP(m,df)>
 const poly=(p,o)=>`<path d="${p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')}" fill="none" ${o}/>`;
 const bold='font-weight="700" style="fill:#1f2937"';
 
-const names=['1. Who Is Missing?', '2. Fill the Gaps', '3. Put Them to the Test'];
+const names=['1. Who Is Missing?', '2. Fill the Gaps', '3. Put Them to the Test'],PART=null;
 
 Object.assign(TERMS,{mech:['Why data are missing','By chance, for a reason you measured, or because of the missing answer itself. Each calls for a different response.'],imp:['Imputation','Filling in a missing value with a reasonable substitute.'],mi:['Multiple imputation','Fill the gaps many times with plausible values, analyze each version, and combine the results.'],cov:['Interval success rate','How often a 95% interval includes the true value. It should be about 95%.']});
 const TASKS=[
@@ -387,6 +398,6 @@ mcq('q3','You suspect that high earners refused to answer. You use multiple impu
 
 boot();
 </script>
-<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026. All rights reserved.</p>
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
 </body>
 </html>

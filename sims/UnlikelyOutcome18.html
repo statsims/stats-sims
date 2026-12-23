@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- (c) 2026. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission. -->
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -152,6 +152,52 @@ select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6
 }
 @media(max-width:800px){.tab-hint{display:none}.tab-bar{flex-wrap:wrap}}
 
+
+/* Try-it panels and check questions */
+.xq{border:1px solid var(--border);border-radius:12px;background:#fff;padding:14px;margin-top:12px}
+.xq .q{font-weight:700;font-size:.88rem;line-height:1.45;margin-bottom:9px}
+.xq .opts{display:grid;gap:7px}
+.xq .opts button,.xb button{text-align:left;font:400 .84rem/1.4 Arial,sans-serif;padding:8px 12px;border:1px solid #bfc6d1;border-radius:10px;background:#fff;color:#1f2937;cursor:pointer}
+.xq .opts button:hover,.xb button:hover{background:#f8fafc}
+.xq .opts button.right{background:#ecfdf5;border-color:#16a34a;color:#14532d}
+.xq .opts button.wrong{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+.xq .fb:not(:empty){margin-top:9px;padding:9px 12px;border-radius:8px;border-left:4px solid #6b7280;background:#f3f4f6;font-size:.83rem;line-height:1.5}
+.xq .fb.y{border-left-color:#16a34a;background:#ecfdf5}.xq .fb.n{border-left-color:#d97706;background:#fff7ed}
+.xb{display:flex;gap:8px;flex-wrap:wrap}.xb button{text-align:center}.xb button.pri{background:#2563eb;border-color:#2563eb;color:#fff}.xb button.pri:hover{background:#1d4ed8}.xb button:disabled{opacity:.45;cursor:default}
+.xs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px 16px}
+.xs label{display:block;font-size:.82rem;font-weight:700}.xs label span{float:right;color:#1d4ed8}.xs input{width:100%;margin:5px 0 0}
+.xn{font-size:.84rem;line-height:1.55;margin:10px 0 0}
+.xg{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;align-items:start}
+
+/* Layout helpers */
+.xt{border:0;border-left:4px solid #2563eb;padding:3px 0 3px 11px;font-size:.86rem;line-height:1.5;color:#1f2937;margin:2px 0 12px}
+.xi{display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:20px!important;height:20px!important;min-width:0!important;padding:0!important;margin:0 0 0 7px!important;border:1px solid #93c5fd!important;border-radius:50%!important;background:#eff6ff!important;color:#1d4ed8!important;font:700 .74rem/1 Arial,sans-serif!important;cursor:pointer;vertical-align:middle}
+.xi[aria-expanded=true]{background:#2563eb!important;color:#fff!important}
+.xm{margin-top:10px}.xm>summary{cursor:pointer;font-size:.84rem;font-weight:700;color:#1d4ed8;padding:5px 0}.xm>.metric-grid{margin-top:8px}
+.xe{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;background:#f9fafb;border:1px dashed #bfc6d1;border-radius:10px;color:#6b7280;font-size:.9rem;padding:16px;z-index:2}
+.eqb{border:1px solid var(--border,#d7dce4);border-radius:10px;background:#f9fafb;padding:12px 14px;margin:12px 0}
+.eqb h4{margin:0 0 6px;font-size:.88rem}
+.eqm{font:700 1.2rem/1.6 Georgia,'Times New Roman',serif;color:#1f2937}.eqm sub{font-size:.68em;line-height:0}.eqm span{white-space:nowrap}
+.eqm .g,.eqn .g{color:#166534}.eqm .a,.eqn .a{color:#92400e}.eqm .r,.eqn .r{color:#b91c1c}.eqm .n,.eqn .n{color:#6b7280}.eqm .x{color:#1d4ed8}
+.eq0{font-size:.8rem;color:#6b7280;margin:1px 0 0}.eqn{list-style:none;margin:8px 0 0;padding:0;font-size:.84rem;line-height:1.5}.eqn li{margin-top:4px}
+.eqw{font-size:.86rem;line-height:1.5;border-top:1px solid #d7dce4;margin:9px 0 0;padding-top:8px}
+.xgl{font-size:.8rem;font-weight:700;color:#1e40af;border-bottom:2px solid #bfdbfe;padding:4px 0 5px}
+.xc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.xmore{background:none!important;border:0!important;padding:3px 0!important;color:#1d4ed8!important;font:700 .82rem Arial,sans-serif!important;cursor:pointer;text-decoration:underline;margin:4px 0 0!important}
+.lesson-card .xt{margin:9px 0 0;color:inherit}
+#pathList{align-content:start}
+.concept-row .concept-card{background:var(--soft)}
+.concept-row{margin-bottom:0!important}
+@media(max-width:980px){
+.lesson-rail{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.stat-bar{grid-template-columns:1fr 1fr!important}
+.app-grid .metric-grid{grid-template-columns:1fr 1fr}
+.app-grid{display:flex!important;flex-direction:column;align-items:stretch;gap:16px}
+.left-column,.right-column,.left-col,.right-col,.app-grid .left-stack,.app-grid .six-grid{display:contents!important}
+.app-grid .card,.app-grid .xq.end{order:var(--m,50);margin-top:0!important;margin-bottom:0!important;min-width:0}
+.main-grid{display:flex!important;flex-direction:column;align-items:stretch;gap:14px}
+.main-grid>*{display:contents!important}.main-grid>*>*{order:var(--m,50);margin-top:0!important;margin-bottom:0!important;min-width:0}
+}
 /* Shared look, the same in every simulation */
 .app-title{font-size:1.2rem!important;font-weight:700!important;line-height:1.3!important;margin:0 0 5px!important}
 .u-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
@@ -455,6 +501,24 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 </div>
 
 </div><!-- /container -->
+<script>
+function xq(id,q,o){const h=document.getElementById(id);h.innerHTML='<div class="q">'+q+'</div><div class="opts">'+o.map((a,i)=>`<button type="button" data-i="${i}">${a[0]}</button>`).join('')+'</div><div class="fb" aria-live="polite"></div>';h.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=o[+b.dataset.i],f=h.querySelector('.fb');h.querySelectorAll('button').forEach(x=>x.classList.remove('wrong'));b.classList.add(a[1]?'right':'wrong');f.className='fb '+(a[1]?'y':'n');f.innerHTML='<strong>'+(a[1]?'Yes.':'Not quite.')+'</strong> '+a[2]}}
+
+var LY={$:i=>document.getElementById(i),card:i=>LY.$(i).closest('.card'),
+ h:t=>[...document.querySelectorAll('.card h3,.ctrl-card h3')].find(e=>e.textContent.trim().startsWith(t)).closest('.card,.ctrl-card'),
+ m(...a){a.forEach(([e,n])=>(typeof e==='string'?LY.card(e):e).style.setProperty('--m',n))},
+ info(title,bodies,name){const b=document.createElement('button');b.type='button';b.className='xi';b.textContent='i';b.setAttribute('aria-label','More about '+(name||title.textContent.trim()));b.setAttribute('aria-expanded','false');bodies.forEach(x=>x.hidden=true);b.onclick=e=>{e.preventDefault();const o=bodies[0].hidden;bodies.forEach(x=>x.hidden=!o);b.setAttribute('aria-expanded',o)};title.append(b)},
+ tuck(){document.querySelectorAll('.control-box').forEach(c=>{const t=c.querySelector('.control-title'),n=[...c.querySelectorAll('div.small')].filter(e=>!e.id&&e.textContent.trim().length>45);if(t&&n.length)LY.info(t,n)});
+  document.querySelectorAll('.preset-item').forEach(p=>{const b=p.querySelector('button'),d=p.querySelector('.preset-desc'),r=document.createElement('div');r.style.cssText='display:flex;align-items:center';b.before(r);r.append(b);b.style.flex='1';LY.info(r,[d],b.textContent)});
+  document.querySelectorAll('.left-column .card>.small,.right-column .card>.small').forEach(e=>{const n=e.nextElementSibling,h=e.parentElement.querySelector('h3');if(e.textContent.trim().length>60&&h&&n&&(e.closest('.right-column')||/^plot/.test(n.id||'')))LY.info(h,[e])})},
+ more(grid,keep,label){const d=document.createElement('details');d.className='xm';d.innerHTML='<summary>'+(label||'More numbers')+'</summary><div class="metric-grid"></div>';[...grid.children].forEach(c=>{if(!keep.some(k=>c.querySelector('#'+k)))d.lastChild.append(c)});grid.after(d);if(!grid.children.length)grid.hidden=true;return d},
+ tryit(t,ref,pos){const d=document.createElement('p');d.className='xt';d.innerHTML='<strong>Try this:</strong> '+t;ref.insertAdjacentElement(pos||'beforebegin',d);return d},
+ quiz(id,q,o,ref,pos){const d=document.createElement('div');d.className='xq end';d.id=id;ref.insertAdjacentElement(pos||'beforeend',d);xq(id,q,o);return d},
+ empty(id,t){const g=LY.$(id),w=document.createElement('div'),o=document.createElement('div');w.style.position='relative';g.before(w);w.append(g,o);o.className='xe';o.textContent=t;const f=()=>{o.hidden=!!(g.data&&g.data.length)};f();if(g.on)g.on('plotly_afterplot',f);return f},
+ clamp(p){const b=document.createElement('button');b.type='button';b.className='xmore';const s=p.filter(Boolean);s.forEach(e=>e.classList.add('xc'));b.textContent='Read more';b.setAttribute('aria-expanded','false');b.onclick=()=>{const o=s[0].classList.contains('xc');s.forEach(e=>e.classList.toggle('xc',!o));b.textContent=o?'Show less':'Read more';b.setAttribute('aria-expanded',o)};s[s.length-1].after(b)}
+};
+LY.tryit('Step through one shuffle, then press <strong>Run 10 More</strong>. How often does chance alone match the observed difference?',LY.$('tab1').firstElementChild);LY.quiz('q1',"Why do we shuffle the group labels?",[["To see what differences appear when the labels mean nothing", 1, "If the groups do not really differ, any labeling is as good as another. Shuffling shows how large a difference luck alone can make."], ["To make the two groups more equal", 0, "The goal is not to fix the groups. It is to build a picture of chance."], ["To collect more data", 0, "No new data are collected. The same numbers are dealt again."]],LY.$('tab1'));
+LY.tryit('Press <strong>Shuffle 100</strong> several times and watch the p-value settle.',LY.$('tab2').firstElementChild);LY.quiz('q2',"Out of 1,000 shuffles, 30 gave a difference at least as large as yours. What is the p-value?",[["About 0.03", 1, "It is the share of shuffles at least as extreme as your result: 30 out of 1,000."], ["About 0.97", 0, "That is the share of shuffles that were less extreme."], ["30", 0, "That is a count. Divide it by the number of shuffles."]],LY.$('tab2'));</script>
 <script>
 // ══════════════════════════════════════════════════════
 // CONSTANTS
@@ -1263,6 +1327,9 @@ applyScenario('small');
 // Start on Scenarios tab so the user sees choices first
 switchToTab(0);
 </script>
-<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026. All rights reserved.</p>
+<script>{const C=LY.card('groupSize'),home=C.parentElement,B=LY.$('t2ShCount').closest('.card'),base=switchToTab;
+switchToTab=function(i){base(i);if(i===2){B.append(C);C.style.marginTop='14px'}else{home.append(C);C.style.marginTop=''}};
+const nd=newData;C.querySelector('.btn-primary').onclick=()=>{const t=activeTab;nd();if(t===2)switchToTab(2)};C.querySelector('.btn-primary').removeAttribute('onclick')}</script>
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
 </body>
 </html>

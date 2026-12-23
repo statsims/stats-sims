@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- (c) 2026. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission.
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text and its code may not be copied, changed or republished without permission from Chris Stefancik.
 This page includes two fonts, which keep their own licenses:
 
 Copyright 2021 The Familjen Grotesk Project Authors (https://github.com/Familjen-Sthlm/Familjen-Grotesk) FamiljenGrotesk-Italic[wght].ttf: Copyright 2021 The Familjen Grotesk Project Authors (https://github.com/Familjen-Sthlm/Familjen-Grotesk)
@@ -317,7 +317,7 @@ footer{margin-top:72px;background:var(--deep);color:#dfe5ff;padding-block:28px;f
   <p id="none" hidden>No simulation matches that search. <button type="button" id="clear">Show all simulations</button></p>
   <section id="writeup"><a class="write sim" href="#textedit15"><span class="pic" id="tpic"></span><span><h3>AmberDOS Text Editor</h3><p>Write up what you found. A retro plain-text editor with a built-in calculator for checking your numbers.</p></span></a></section>
 </div></main>
-<footer class="pad"><div class="in">Stats Sims. All data in these simulations is made up for practice.<br>&copy; 2026. All rights reserved. You are welcome to use the simulations on this site. Please do not copy, change or republish the pages, text or code.</div></footer>
+<footer class="pad"><div class="in">Stats Sims. All data in these simulations is made up for practice.<br>&copy; 2026 Chris Stefancik. All rights reserved. You are welcome to use the simulations on this site. Please do not copy, change or republish the pages, text or code.</div></footer>
 </div>
 
 <div class="viewer" id="viewer" hidden>
@@ -370,9 +370,9 @@ const svg=k=>`<svg viewBox="0 0 240 140" aria-hidden="true">${k()}</svg>`;
 const topics=[
  ['Describe data','What the numbers look like before you test anything.',[
   ['dists3','Random Numbers and Distribution Explorer','Draw random values and watch them fill in the shape they came from.','normal binomial uniform cdf percentile q-q law of large numbers histogram'],
-  ['centers8','Descriptive Statistics Lab','Find out which averages an outlier drags and which hold still.','mean median mode sd iqr mad skew box plot outlier spread range'],
-  ['corr3','Correlation Explorer','See what r measures, and the patterns it misses.','pearson spearman scatter nonlinear outlier partial correlation p-value'],
-  ['regmean1','Regression to the Mean Explorer','See why the best results slip and the worst improve, with no help from anyone.','galton luck reliability before after comparison group placebo sophomore slump']]],
+  ['centers8','Descriptive Statistics Lab','Find out which averages an outlier drags and which hold still.','mean median mode sd iqr mad skew box plot outlier spread range degrees of freedom n-1 variance'],
+  ['corr3','Correlation Explorer','See what r measures, and the patterns it misses.','pearson spearman scatter nonlinear outlier partial correlation p-value r-squared cosine angle geometry'],
+  ['regmean1','Regression to the Mean Explorer','See why the best results slip and the worst improve, with no help from anyone.','galton luck reliability before after comparison group placebo sophomore slump gambler fallacy coin streak']]],
  ['Draw conclusions','From one sample to a claim about everyone.',[
   ['sampling1','Sampling & Bias Lab','Poll a town, inspect returning bombers, and learn why who you see beats how many.','survey random stratified convenience volunteer nonresponse weighting margin of error poll survivorship survivor bomber airplane bullet holes wald selection'],
   ['sampdist6','Sampling Distribution Explorer','Take sample after sample and see where the averages land.','central limit theorem clt standard error mean'],
@@ -380,7 +380,7 @@ const topics=[
   ['hypothesis3','Hypothesis Testing Explorer','Follow a test from null hypothesis to decision, errors included.','p-value critical value type i ii error alpha power z t one two tailed'],
   ['cisig6','Confidence Intervals & Significance','Slide the null value in and out of the interval and watch p respond.','p-value null'],
   ['UnlikelyOutcome18','Permutation Test Explorer','Shuffle the group labels to see what chance alone can do.','randomization p-value null distribution'],
-  ['bayes1','Bayesian vs. Frequentist','Give the same coin flips to two schools of thought.','p-value prior posterior credible interval binomial probability'],
+  ['bayes1','Bayesian vs. Frequentist','Give the same coin flips to two schools of thought.','p-value prior posterior credible interval confidence interval covered coin binomial probability'],
   ['effect12','Effect Size, Significance & Power Lab','Tell a detectable difference from one that matters.',"p-value cohen's d practical significance sample size"],
   ['anova1','ANOVA Explorer','Compare three groups at once by weighing the gaps against the spread.','f test between within eta squared post hoc bonferroni pairwise t test p-value groups'],
   ['multitest1','Multiple Testing Lab','Test a bracelet that does nothing until it seems to work. Then correct for it.','false alarm false positive p-hacking bonferroni holm benjamini hochberg fdr p-value peeking type i error']]],
