@@ -254,7 +254,7 @@ h2{font-size:clamp(27px,3vw,36px)}
 .sim h3{font-size:20px;line-height:1.15;margin-top:14px}
 .sim:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .sim p{color:var(--soft);margin-top:5px;font-size:15px;max-width:44ch}
-.sim small{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;color:var(--blue)}
+.kind{display:inline-block;margin-top:12px;font-size:12px;line-height:1;font-weight:600;padding:5px 9px;border-radius:99px;border:1px solid var(--mid);color:var(--deep);background:#fff}.kind.lab{background:var(--blue);border-color:var(--blue);color:#fff}.sim .kind+h3{margin-top:8px}.kinds{display:flex;flex-wrap:wrap;gap:8px 28px;margin:26px 0 0;color:var(--soft);font-size:15px}.kinds .kind{margin:0 6px 0 0}
 #none{padding:64px 0;font-size:18px}
 #none button{border:0;background:none;color:var(--blue);font-weight:600;text-decoration:underline;padding:10px 4px}
 .solo .sim,.write{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:24px;align-items:center;color:inherit;text-decoration:none}
@@ -313,6 +313,7 @@ footer{margin-top:72px;background:var(--deep);color:#dfe5ff;padding-block:28px;f
 </div></nav>
 
 <main class="pad"><div class="in">
+  <p class="kinds"><span><span class="kind lab">Lab</span>Work through steps and questions.</span><span><span class="kind exp">Exploration</span>Try things freely, in any order.</span></p>
   <div id="list"></div>
   <p id="none" hidden>No simulation matches that search. <button type="button" id="clear">Show all simulations</button></p>
   <section id="writeup"><a class="write sim" href="#textedit15"><span class="pic" id="tpic"></span><span><h3>AmberDOS Text Editor</h3><p>Write up what you found. A retro plain-text editor with a built-in calculator for checking your numbers.</p></span></a></section>
@@ -400,18 +401,17 @@ const topics=[
 ];
 const sims=topics.flatMap(t=>t[2]);
 const esc=s=>s.replace(/&/g,'&amp;');
-let seen=[];try{seen=JSON.parse(localStorage.getItem('statssims-opened')||'[]')}catch(e){}
-$('list').innerHTML=topics.map(([t,d,s],i)=>`<section data-t="${i}"${s.length<2?' class="solo"':''}><div class="head"><h2>${t}</h2><p>${d}</p></div><div class="grid">${s.map(([id,n,p])=>`<a class="sim" id="card-${id}" href="#${id}"><span class="pic">${svg(art[id])}</span><span><h3>${esc(n)}</h3><p>${p}</p><small hidden>Opened</small></span></a>`).join('')}</div></section>`).join('');
+const LABS=['regmean1', 'sampling1', 'anova1', 'multitest1', 'diagnostics1', 'interaction1', 'logistic1', 'missing1', 'explore1'],kind=id=>LABS.includes(id)?'Lab':'Exploration',tag=k=>`<span class="kind ${k==='Lab'?'lab':'exp'}">${k}</span>`;
+$('list').innerHTML=topics.map(([t,d,s],i)=>`<section data-t="${i}"${s.length<2?' class="solo"':''}><div class="head"><h2>${t}</h2><p>${d}</p></div><div class="grid">${s.map(([id,n,p])=>`<a class="sim" id="card-${id}" href="#${id}"><span class="pic">${svg(art[id])}</span><span>${tag(kind(id))}<h3>${esc(n)}</h3><p>${p}</p></span></a>`).join('')}</div></section>`).join('');
 $('tpic').innerHTML='<svg viewBox="0 0 240 140" aria-hidden="true"><g fill="#ffb000"><rect x="24" y="26" width="120" height="8"/><rect x="24" y="48" width="176" height="8" opacity=".7"/><rect x="24" y="66" width="150" height="8" opacity=".7"/><rect x="24" y="84" width="92" height="8" opacity=".7"/><rect x="24" y="106" width="12" height="16"/></g></svg>';
-const marks=()=>sims.forEach(s=>$('card-'+s[0]).querySelector('small').hidden=!seen.includes(s[0]));
-marks();
+
 
 let topic=-1;
 $('tabs').innerHTML=['All',...topics.map(t=>t[0])].map((t,i)=>`<button type="button" data-i="${i-1}" aria-pressed="${!i}">${t}</button>`).join('');
 function filter(){
  const words=$('q').value.toLowerCase().trim().split(/\s+/).filter(Boolean);let hits=0;
  document.querySelectorAll('#list section').forEach((sec,i)=>{let k=0;
-  topics[i][2].forEach(s=>{const hay=(topics[i][0]+' '+s.slice(1).join(' ')).toLowerCase();const ok=(topic<0||topic===i)&&words.every(w=>hay.includes(w));$('card-'+s[0]).hidden=!ok;k+=ok});
+  topics[i][2].forEach(s=>{const hay=(topics[i][0]+' '+s.slice(1).join(' ')+' '+kind(s[0])).toLowerCase();const ok=(topic<0||topic===i)&&words.every(w=>hay.includes(w));$('card-'+s[0]).hidden=!ok;k+=ok});
   sec.hidden=!k;hits+=k});
  $('none').hidden=hits>0;$('writeup').hidden=topic>=0||words.length>0;
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===topic));
@@ -432,7 +432,7 @@ function route(){
   fresh.src='sims/'+id+'.html';fresh.title=order[i][1];$('vt').textContent=order[i][1];last=id;
   [['prev',-1],['next',1]].forEach(([k,d])=>{const o=order[i+d],a=$(k);a.style.visibility=o?'':'hidden';if(o){a.href='#'+o[0];a.title=o[1]}});
   $('viewer').hidden=false;$('home').inert=true;document.body.style.overflow='hidden';
-  if(!seen.includes(id)){seen.push(id);try{localStorage.setItem('statssims-opened',JSON.stringify(seen))}catch(e){}marks()}
+
  }else{
   fresh.removeAttribute('src');const was=!$('viewer').hidden;$('viewer').hidden=true;$('home').inert=false;document.body.style.overflow='';
   if(was){window.scrollTo({top:y0,behavior:'instant'});const c=document.querySelector(`a[href="#${last}"].sim`);if(c)c.focus({preventScroll:true})}
