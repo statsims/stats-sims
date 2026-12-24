@@ -14,7 +14,7 @@
   --bg:#14161b; --row:#1d2027; --panel:#23262f; --line:#383d49; --control:#30343f;
   --text:#f3f1ec; --muted:#b0b4bf; --accent:#ffd166;
   --p1:#a8342c; --p2:#855600; --p3:#2b6e3f; --p4:#0d6872; --p5:#3457a8; --p6:#7a3f99; --p0:#565c69;
-  --tw:98px; --th:78px;
+  --tw:98px; --th:83px;
   --cond:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
@@ -61,25 +61,27 @@ header{display:flex;gap:8px;align-items:center;padding:8px 10px;position:relativ
 .tile .pre{font-size:11px;line-height:1.1;flex:none}
 .tile .ttl{font-size:13.5px;font-weight:700;line-height:1.08;overflow:hidden;overflow-wrap:break-word;
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
-.tile .pre + .ttl{-webkit-line-clamp:2}
+.tile .pre + .ttl{-webkit-line-clamp:3}
 .tile .meta{margin-top:auto;font-size:11px;line-height:1.1}
 .tile.sel{outline:3px solid var(--accent);outline-offset:0}
 .tile.src{opacity:.25}
 .ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;box-shadow:0 12px 28px #000b;will-change:transform}
 .mark{width:var(--tw);height:var(--th);flex:none;border:2px dashed var(--accent);border-radius:4px}
-/* Tiles become poster-shaped once at least one picture is found */
 .pics{--tw:88px;--th:132px}
 .tier .zone:empty{min-height:62px}
 .tile.pic{position:relative;padding:0;justify-content:flex-end}
 .tile.pic img{position:absolute;inset:0;width:100%;height:calc(100% - 5px);object-fit:cover;pointer-events:none}
 .tile.pic .cap{position:relative;margin-bottom:5px;padding:26px 6px 5px;background:linear-gradient(#0000,#000c 45%,#000e);display:flex;flex-direction:column}
 .tile.pic .pre{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile.pic .ttl{font-size:13px;-webkit-line-clamp:2}
+.tile.pic .ttl,.tile.pic .pre + .ttl{font-size:13px;-webkit-line-clamp:3}
 .tile.pic .meta{margin-top:2px}
 #picList{list-style:none;margin:0 0 14px;padding:0;max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:6px}
 #picList li{padding:8px 10px;border-bottom:1px solid var(--line);font-size:14px}
 #picList code{display:block;font-size:13px;color:var(--muted);overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
 #picList .ok code{color:#8fd6a0}
+#shotDlg{width:min(720px,calc(100vw - 24px));max-height:94vh;max-height:94dvh}
+#shotImg{display:block;max-width:100%;max-height:60vh;margin:0 auto 12px;border:1px solid var(--line);-webkit-touch-callout:default}
+#shotTip{font-size:14px;margin:0 0 12px}
 #picDlg p{font-size:14px;margin:0 0 12px}
 .dragging,.dragging *{cursor:grabbing!important}
 .p0{background:var(--p0)}.p1{background:var(--p1)}.p2{background:var(--p2)}.p3{background:var(--p3)}
@@ -148,9 +150,11 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
     <button class="btn" id="present" aria-pressed="false">Hide tray</button>
     <button class="btn" id="more" aria-expanded="false" aria-controls="menu">More</button>
     <div id="menu" hidden>
+      <button id="picTog" aria-pressed="false">Show pictures</button>
+      <button id="shot">Save or send as an image</button>
       <button id="copy">Copy ranking as text</button>
       <button id="add">Add a title</button>
-      <button id="picBtn">Picture file names</button>
+      <button id="picBtn">Use your own pictures</button>
       <button id="reset">Clear all rankings</button>
     </div>
   </header>
@@ -159,7 +163,7 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
     <div class="tools">
       <h2>Unranked <span id="count"></span></h2>
       <input id="search" type="search" placeholder="Search" aria-label="Search unranked titles" autocomplete="off">
-      <select id="kind" aria-label="Type"><option value="">All</option><option>Film</option><option>Series</option><option>Special</option><option>Game</option></select>
+      <select id="kind" aria-label="Type"><option value="">All</option><option>Film</option><option>Series</option></select>
       <div id="phases" role="group" aria-label="Filter by phase"><span>Phase</span></div>
     </div>
     <div id="pool" class="zone" data-zone=""></div>
@@ -178,9 +182,15 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
 </div>
 <div id="toast" role="status"></div>
 
+<dialog id="shotDlg">
+  <h2>Your tier list image</h2>
+  <img id="shotImg" alt="Image of your ranked tiers">
+  <p id="shotTip"></p>
+  <div class="acts"><button class="btn" id="shotClose">Close</button><button class="btn" id="shotSave">Download</button><button class="btn primary" id="shotSend">Send</button></div>
+</dialog>
 <dialog id="picDlg">
-  <h2>Pictures: <span id="picSum"></span></h2>
-  <p>On the computer hosting this page, make a folder named <b>posters</b> next to it. Save each picture there with the name below, then refresh. JPG, PNG and WebP all work.</p>
+  <h2>Your pictures: <span id="picSum"></span></h2>
+  <p>Optional: replace any built-in picture with your own. On the computer hosting this page, make a folder named <b>posters</b> next to it. Save each picture there with the name below, then refresh and choose <b>More &gt; Show pictures</b>. JPG, PNG and WebP all work.</p>
   <ul id="picList" tabindex="0" aria-label="Picture file names"></ul>
   <div class="acts"><button class="btn primary" id="picClose">Close</button></div>
 </dialog>
@@ -189,7 +199,7 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
     <h2>Add a title</h2>
     <label>Title<input id="fT" required maxlength="80" autocomplete="off"></label>
     <label>Year<input id="fY" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Optional"></label>
-    <label>Type<select id="fK"><option>Film</option><option>Series</option><option>Special</option><option>Game</option></select></label>
+    <label>Type<select id="fK"><option>Film</option><option>Series</option></select></label>
     <div class="acts"><button type="button" class="btn" id="fCancel">Cancel</button><button class="btn primary">Add title</button></div>
   </form>
 </dialog>
@@ -201,90 +211,120 @@ dialog .acts{display:flex;gap:8px;justify-content:flex-end}
    IDs must be unique, and must not change once people have saved rankings.
    Use phase 0 for anything outside the Marvel Studios phases. */
 var TITLES=[
+["bl1","Blade",1998,"Film",0],
+["xm1","X-Men",2000,"Film",0],
+["bl2","Blade II",2002,"Film",0],
+["ssm1","Spider-Man",2002,"Film",0],
+["xm2","X2: X-Men United",2003,"Film",0],
+["ssm2","Spider-Man 2",2004,"Film",0],
+["bl3","Blade: Trinity",2004,"Film",0],
+["ff05","Fantastic Four",2005,"Film",0],
+["xm3","X-Men: The Last Stand",2006,"Film",0],
+["ssm3","Spider-Man 3",2007,"Film",0],
+["ff07","Fantastic Four: Rise of the Silver Surfer",2007,"Film",0],
 ["im1","Iron Man",2008,"Film",1],
 ["hulk","The Incredible Hulk",2008,"Film",1],
+["xow","X-Men Origins: Wolverine",2009,"Film",0],
 ["im2","Iron Man 2",2010,"Film",1],
 ["thor1","Thor",2011,"Film",1],
+["xfc","X-Men: First Class",2011,"Film",0],
 ["cap1","Captain America: The First Avenger",2011,"Film",1],
 ["av1","The Avengers",2012,"Film",1],
+["asm1","The Amazing Spider-Man",2012,"Film",0],
 ["im3","Iron Man 3",2013,"Film",2],
+["wol2","The Wolverine",2013,"Film",0],
 ["aos","Agents of S.H.I.E.L.D.",2013,"Series",0],
 ["thor2","Thor: The Dark World",2013,"Film",2],
 ["cap2","Captain America: The Winter Soldier",2014,"Film",2],
+["asm2","The Amazing Spider-Man 2",2014,"Film",0],
+["xdp","X-Men: Days of Future Past",2014,"Film",0],
 ["gotg1","Guardians of the Galaxy",2014,"Film",2],
 ["ac","Agent Carter",2015,"Series",0],
 ["dd","Daredevil",2015,"Series",0],
 ["av2","Avengers: Age of Ultron",2015,"Film",2],
 ["ant1","Ant-Man",2015,"Film",2],
+["ff15","Fantastic Four",2015,"Film",0],
 ["jj","Jessica Jones",2015,"Series",0],
+["dp1","Deadpool",2016,"Film",0],
 ["cap3","Captain America: Civil War",2016,"Film",3],
+["xap","X-Men: Apocalypse",2016,"Film",0],
 ["lc","Luke Cage",2016,"Series",0],
 ["ds1","Doctor Strange",2016,"Film",3],
 ["ifi","Iron Fist",2017,"Series",0],
+["logan","Logan",2017,"Film",0],
+["leg","Legion",2017,"Series",0],
 ["gotg2","Guardians of the Galaxy Vol. 2",2017,"Film",3],
 ["sm1","Spider-Man: Homecoming",2017,"Film",3],
 ["def","The Defenders",2017,"Series",0],
+["gif","The Gifted",2017,"Series",0],
 ["inh","Inhumans",2017,"Series",0],
 ["thor3","Thor: Ragnarok",2017,"Film",3],
 ["puns","The Punisher",2017,"Series",0],
 ["run","Runaways",2017,"Series",0],
 ["bp1","Black Panther",2018,"Film",3],
 ["av3","Avengers: Infinity War",2018,"Film",3],
+["dp2","Deadpool 2",2018,"Film",0],
 ["cd","Cloak & Dagger",2018,"Series",0],
 ["ant2","Ant-Man and the Wasp",2018,"Film",3],
+["ven1","Venom",2018,"Film",0],
 ["sv1","Spider-Man: Into the Spider-Verse",2018,"Film",0],
 ["cm1","Captain Marvel",2019,"Film",3],
 ["av4","Avengers: Endgame",2019,"Film",3],
+["dph","Dark Phoenix",2019,"Film",0],
 ["sm2","Spider-Man: Far From Home",2019,"Film",3],
+["nm","The New Mutants",2020,"Film",0],
 ["hel","Helstrom",2020,"Series",0],
-["mmg","Marvel's Spider-Man: Miles Morales",2020,"Game",0],
 ["wv","WandaVision",2021,"Series",4],
 ["fws","The Falcon and the Winter Soldier",2021,"Series",4],
 ["loki","Loki",2021,"Series",4],
 ["bw","Black Widow",2021,"Film",4],
 ["sc","Shang-Chi and the Legend of the Ten Rings",2021,"Film",4],
+["ven2","Venom: Let There Be Carnage",2021,"Film",0],
 ["et","Eternals",2021,"Film",4],
 ["hawk","Hawkeye",2021,"Series",4],
 ["sm3","Spider-Man: No Way Home",2021,"Film",4],
 ["mk","Moon Knight",2022,"Series",4],
+["mor","Morbius",2022,"Film",0],
 ["ds2","Doctor Strange in the Multiverse of Madness",2022,"Film",4],
 ["msm","Ms. Marvel",2022,"Series",4],
 ["thor4","Thor: Love and Thunder",2022,"Film",4],
 ["shh","She-Hulk: Attorney at Law",2022,"Series",4],
-["wbn","Werewolf by Night",2022,"Special",4],
 ["bp2","Black Panther: Wakanda Forever",2022,"Film",4],
-["ghs","The Guardians of the Galaxy Holiday Special",2022,"Special",4],
 ["ant3","Ant-Man and the Wasp: Quantumania",2023,"Film",5],
 ["gotg3","Guardians of the Galaxy Vol. 3",2023,"Film",5],
 ["sv2","Spider-Man: Across the Spider-Verse",2023,"Film",0],
 ["si","Secret Invasion",2023,"Series",5],
 ["tm","The Marvels",2023,"Film",5],
 ["echo","Echo",2024,"Series",5],
+["mw","Madame Web",2024,"Film",0],
 ["dw","Deadpool & Wolverine",2024,"Film",5],
 ["aaa","Agatha All Along",2024,"Series",5],
+["ven3","Venom: The Last Dance",2024,"Film",0],
+["kra","Kraven the Hunter",2024,"Film",0],
 ["cap4","Captain America: Brave New World",2025,"Film",5],
 ["ddba","Daredevil: Born Again",2025,"Series",5],
 ["tb","Thunderbolts*",2025,"Film",5],
 ["ih","Ironheart",2025,"Series",5],
 ["ff","The Fantastic Four: First Steps",2025,"Film",6],
 ["wm","Wonder Man",2026,"Series",6],
-["pun","The Punisher: One Last Kill",2026,"Special",6],
+["noir","Spider-Noir",2026,"Series",0],
 ["sm4","Spider-Man: Brand New Day",2026,"Film",6],
 ["vq","VisionQuest",2026,"Series",6],
 ["av5","Avengers: Doomsday",2026,"Film",6]
 ].map(function(a){return{id:a[0],t:a[1],y:a[2],k:a[3],p:a[4]}});
 
+var TAGS={leg:"x-men",gif:"x-men",ven1:"spider-man",ven2:"spider-man",ven3:"spider-man",mor:"spider-man",mw:"spider-man",kra:"spider-man",noir:"spider-man",wol2:"x-men",logan:"x-men wolverine",dp1:"x-men",dp2:"x-men",dph:"x-men",nm:"x-men",dw:"x-men"};
 var TIERS=["S","A","B","C","D","F"], KEY="mcu-tier-list-v1";
 var $=function(id){return document.getElementById(id)};
 var app=$("app"),board=$("board"),pool=$("pool"),pick=$("pick");
 var blank=function(){var r={};TIERS.forEach(function(t){r[t]=[]});return r};
-var state={name:"",tiers:blank(),custom:[]},past=[],sel=null,phase=null,saveWarned=false;
+var state={name:"",tiers:blank(),custom:[],pics:false},past=[],sel=null,phase=null,saveWarned=false;
 
 /* ---------- saving ---------- */
 function load(){
   try{
     var d=JSON.parse(localStorage.getItem(KEY)); if(!d)return;
-    state.name=String(d.name||"");
+    state.name=String(d.name||"");state.pics=d.pics===true;
     state.custom=(d.custom||[]).filter(function(c){return c&&c.id&&c.t});
     var ok={},seen={}; all().forEach(function(x){ok[x.id]=1});
     TIERS.forEach(function(t){state.tiers[t]=((d.tiers||{})[t]||[]).filter(function(i){return ok[i]&&!seen[i]&&(seen[i]=1)})});
@@ -311,21 +351,164 @@ function move(id,tier,index){
   commit(b);
 }
 
-/* ---------- pictures: put files in a folder named "posters" beside this page ---------- */
-var pics={},EXT=["jpg","png","webp","jpeg"],picTimer;
+/* ---------- built-in artwork: original scenes, drawn in code. [sky top, sky bottom, drawing] ---------- */
+var ART=(function(){
+  function rnd(s){return function(){s=(s*16807)%2147483647;return s/2147483647}}
+  function f(n){return Math.round(n*10)/10}
+  function C(x,y,r,c,o){return'<circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(r)+'" fill="'+c+'"'+(o?' opacity="'+o+'"':'')+'/>'}
+  function O(x,y,r,c,w,o){return'<circle cx="'+x+'" cy="'+y+'" r="'+f(r)+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"'+(o?' opacity="'+o+'"':'')+'/>'}
+  function E(x,y,a,b,c,t){return'<ellipse cx="'+x+'" cy="'+y+'" rx="'+a+'" ry="'+b+'" fill="'+c+'"'+(t?' transform="rotate('+t+' '+x+' '+y+')"':'')+'/>'}
+  function B(x,y,w,h,c,r){return'<rect x="'+f(x)+'" y="'+f(y)+'" width="'+f(w)+'" height="'+f(h)+'" fill="'+c+'"'+(r?' rx="'+r+'"':'')+'/>'}
+  function P(d,c,o){return'<path d="'+d+'" fill="'+c+'"'+(o?' opacity="'+o+'"':'')+'/>'}
+  function L(d,c,w,o){return'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"'+(o?' opacity="'+o+'"':'')+'/>'}
+  function G(t,s){return'<g transform="'+t+'">'+s+'</g>'}
+  function N(n,g){for(var s="",i=0;i<n;i++)s+=g(i);return s}
+  function sun(x,y,r,c){return C(x,y,r*1.9,c,.13)+C(x,y,r*1.4,c,.22)+C(x,y,r,c)}
+  function stars(n,s,c,h){var q=rnd(s);return N(n,function(){return C(q()*100,q()*(h||95),.35+q()*.7,c||"#fff",.45+q()*.5)})}
+  function hills(y,c,s,a){var q=rnd(s),d="M0 150V"+y,x;for(x=0;x<100;x+=25)d+="Q"+(x+12.5)+" "+f(y-(a||9)*(q()*2-.4))+" "+(x+25)+" "+f(y+q()*4-2);return P(d+"V150Z",c)}
+  function peaks(y,c,s,a){var q=rnd(s),d="M0 150V"+y,x=0;while(x<100){var w=12+q()*12;d+="L"+f(x+w/2)+" "+f(y-a*(.5+q()*.6))+"L"+f(x+w)+" "+f(y-q()*4);x+=w}return P(d+"V150Z",c)}
+  function city(y,c,s,w,a){var q=rnd(s),o="",x=-2;while(x<100){var b=8+q()*8,h=(a||30)*(.35+q()*.8),i,j;o+=B(x,y-h,b+.3,160,c);
+    if(q()>.65)o+=B(x+b/2-.4,y-h-6,.8,7,c);
+    if(w)for(i=x+1.8;i<x+b-1.6;i+=2.8)for(j=y-h+3;j<y+28;j+=4.4)if(q()>.6)o+=B(i,j,1.3,2,w);x+=b}return o}
+  function pine(x,y,h,c){return P("M"+x+" "+(y-h)+"l"+f(h*.16)+" "+f(h*.35)+"h-"+f(h*.07)+"l"+f(h*.14)+" "+f(h*.3)+"h-"+f(h*.08)+"l"+f(h*.15)+" "+f(h*.35)+"H"+f(x-h*.3)+"l"+f(h*.15)+" -"+f(h*.35)+"h-"+f(h*.08)+"l"+f(h*.14)+" -"+f(h*.3)+"h-"+f(h*.07)+"Z",c)}
+  function pines(y,c,s,h){var q=rnd(s);return N(11,function(i){return pine(f(i*10),f(y+q()*5),h*(.7+q()*.6),c)})+B(0,y,100,160-y,c)}
+  function snow(n,s){return stars(n,s,"#fff",120)}
+  function cloud(x,y,k,c,o){return G("translate("+x+" "+y+") scale("+k+")",'<g opacity="'+(o||1)+'">'+C(0,0,9,c)+C(11,-5,12,c)+C(24,-1,9,c)+B(-9,0,42,9,c,4.5)+'</g>')}
+  function bolt(x,y,k,c){return G("translate("+x+" "+y+") scale("+k+")",P("M6 0L-6 24H2L-3 46L14 17H5L13 0Z",c))}
+  function gear(x,y,r,c,n){return N(n,function(i){return G("rotate("+f(i*360/n)+" "+x+" "+y+")",B(x-r*.14,y-r*1.24,r*.28,r*.4,c,.8))})+C(x,y,r,c)}
+  function rays(x,y,n,c,o){return N(n,function(i){var a=i*2*Math.PI/n,b=a+Math.PI/n;return P("M"+x+" "+y+"L"+f(x+160*Math.cos(a))+" "+f(y+160*Math.sin(a))+"L"+f(x+160*Math.cos(b))+" "+f(y+160*Math.sin(b))+"Z",c,o)})}
+  function palm(x,y,h,c){return L("M"+x+" "+y+"q3 -"+h/2+" 0 -"+h,c,1.8)+G("translate("+x+" "+(y-h)+")",L("M0 0q-7 -7 -13 1M0 0q7 -7 13 1M0 0q-9 -1 -11 9M0 0q9 -1 11 9M0 0q-2 -8 -8 -9M0 0q2 -8 8 -9",c,2))}
+  function rain(n,s){var q=rnd(s);return N(n,function(){var x=q()*110,y=q()*120;return L("M"+f(x)+" "+f(y)+"l-2 7","#cfe0ff",.5,.5)})}
+  return{
+  bl1:["#12060f","#8f1526",N(7,function(i){return P("M50 34L"+(i*26-34)+" 110H"+(i*26-22)+"Z",["#ff4a5a","#5fd0ff","#ffd23f"][i%3],.2)})+L("M50 0V18","#c9ccd6",1.2)+C(50,34,17,"#8a90a0")+'<clipPath id="a"><circle cx="50" cy="34" r="17"/></clipPath><g clip-path="url(#a)">'+N(49,function(i){return B(33+(i%7)*5,17+Math.floor(i/7)*5,4.3,4.3,["#e6eaf2","#aab2c4","#ff8a94","#6f7890","#cfe6ff"][(i*3+Math.floor(i/7))%5])})+'</g>'+C(43,26,3,"#fff",.8)+N(9,function(i){var x=2+i*12,y=90+(i*5)%8;return C(x,y,4.6,"#16060f")+B(x-6,y+4,12,60,"#16060f",5)+(i%2?L("M"+(x+4)+" "+(y+8)+"L"+(x+8)+" "+(y-9),"#16060f",3):"")})],
+  bl2:["#1f0a14","#a3283a",C(56,40,30,"#ff8a7a",.16)+C(56,40,24,"#f2c4a8")+C(48,34,4,"#dba68c")+C(64,48,3,"#dba68c")+N(6,function(i){var a=[[34,30,1],[66,24,.75],[50,48,1.15],[80,44,.7],[20,52,.6],[76,64,.55]][i];return G("translate("+a[0]+" "+a[1]+") scale("+a[2]+")",P("M0 -2L1.500 -5L2.500 -2Q7 -7 15 -5Q11 -1 11 4Q7 1 4 5Q2 3 0 7Q-2 3 -4 5Q-7 1 -11 4Q-11 -1 -15 -5Q-7 -7 -2.500 -2L-1.500 -5Z","#1a0810"))})+B(12,72,12,60,"#1a0810")+P("M10 73L18 48L26 73Z","#1a0810")+B(32,80,10,60,"#1a0810")+P("M30 81L37 62L44 81Z","#1a0810")+city(94,"#1a0810",51,"#ffb36b",18)],
+  bl3:["#1a1230","#3f2a5a",C(50,46,38,"#ffd98a",.12)+C(50,46,33,"#2a2036")+N(12,function(i){return G("rotate("+i*30+" 50 46)",P("M50 40Q42 28 45 18Q50 13 55 18Q58 28 50 40Z",["#c9303f","#3f6fc4","#e8a83a"][i%3])+C(50,16.500,0,"#000"))})+N(12,function(i){return G("rotate("+(i*30+15)+" 50 46)",C(50,18,3,["#5fb8a0","#e8d08a"][i%2]))})+O(50,46,32,"#8a7f94",2.400)+C(50,46,7.500,"#8a7f94")+C(50,46,5.500,"#fff0c0")+P("M30 84L18 150H82L70 84Z","#ffd98a",.16)+B(0,0,6,150,"#120c20")+B(94,0,6,150,"#120c20")],
+  leg:["#f28a2c","#ffd98a",N(6,function(i){var k=40-i*6.200;return P(N(6,function(j){var a=j*Math.PI/3;return(j?"L":"M")+f(50+k*Math.cos(a))+" "+f(47+k*Math.sin(a))})+"Z",["#8a2f5a","#ffd98a","#d8503a","#2f7f8a","#ffc24d","#3a1f4a"][i])})+C(50,47,5,"#ffe6b0")+C(50,47,2.200,"#3a1f4a")+N(4,function(i){return C([10,90,12,88][i],[16,14,82,80][i],[5,7,6,4][i],["#d8503a","#8a2f5a","#2f7f8a","#d8503a"][i])})+B(0,92,100,58,"#6b2448")],
+  gif:["#141a44","#7a4f9a",stars(30,61)+L("M-4 34Q24 10 48 30T104 18","#7fe8d0",9,.22)+L("M-4 44Q28 22 54 40T104 30","#c08aff",7,.3)+L("M-4 34Q24 10 48 30T104 18","#d8fff4",1.200,.8)+hills(80,"#3a2f5f",6,5)+B(28,58,44,28,"#d8c4b0")+P("M22 60L50 38L78 60Z","#5a3548")+B(45,68,10,18,"#5a3548",1)+B(33,65,8,9,"#ffd98a")+B(59,65,8,9,"#ffd98a")+L("M37 65v9M33 69.500h8M63 65v9M59 69.500h8","#5a3548",.8)+B(62,40,5,12,"#5a3548")+B(0,86,100,64,"#241f42")+N(12,function(i){var x=2+i*9;return x>42&&x<56?"":P("M"+x+" 98V86l2.500 -3l2.500 3V98Z","#efe6da")})+C(14,72,8,"#2a4a4a")+B(13,74,2,14,"#1a2a30")+C(88,70,10,"#2a4a4a")+B(87,74,2,14,"#1a2a30")],
+  ven1:["#5f7fb0","#ffc49a",sun(20,22,8,"#fff0d0")+city(66,"#8a7a9a",53,"",34)+P("M0 104L100 66V150H0Z","#4a4458")+L("M0 108L100 70M0 114L100 76","#b9b6c4",.9)+G("translate(50 72) rotate(-20.800)",B(-25,-24,50,25,"#a8322c",2)+B(-28,-28,56,5,"#f0dcae",2)+B(-18,-32,36,4,"#a8322c",1)+N(5,function(i){return B(-22+i*9.200,-20,7,10,"#ffe6a8",.8)})+B(-25,-7,50,2.400,"#f0dcae")+C(-15,3,3.600,"#1c1a24")+C(15,3,3.600,"#1c1a24")+C(26,-9,2,"#fff4c8"))+L("M0 10Q50 4 100 -8","#4a4458",.7)],
+  ven2:["#0f4a6a","#2f9aa8",N(3,function(i){return P("M"+(10+i*32)+" 0H"+(24+i*32)+"L"+(14+i*32)+" 110H"+(-6+i*32)+"Z","#d8fbff",.1)})+N(10,function(i){return C(12+(i*31)%80,10+(i*17)%60,1+(i%3)*.8,"#d8fbff",.55)})+G("translate(50 48)",L("M-7 -12Q-16 -30 -26 -34M7 -12Q16 -30 26 -34","#d8402f",1.200)+L("M-8 -4Q-24 -2 -24 -14M8 -4Q24 -2 24 -14","#c9362a",4)+P("M-24 -12Q-36 -18 -30 -32L-25 -23L-20 -32Q-14 -18 -24 -12ZM24 -12Q14 -18 20 -32L25 -23L30 -32Q36 -18 24 -12Z","#e8503a")+N(3,function(i){return L("M-7 "+(4+i*5)+"l-11 "+(3+i)+"M7 "+(4+i*5)+"l11 "+(3+i),"#c9362a",1.700)})+E(0,-2,9,14,"#e8503a")+N(4,function(i){return E(0,13+i*5,8-i*1.100,4,i%2?"#c9362a":"#e8503a")})+P("M0 30L-12 40Q-4 45 0 39Q4 45 12 40Z","#e8503a")+C(-4,-13,1.700,"#17131c")+C(4,-13,1.700,"#17131c"))+hills(96,"#d8c08a",8,4)+L("M10 100Q4 90 10 80T10 64M90 102Q96 90 90 82T92 68","#2f8a5a",3)],
+  mor:["#2a0a14","#a82f3f",(function(){var o="",i,y,a,x1,x2;for(i=0;i<15;i++){y=6+i*6.200;a=i*.52;x1=50+20*Math.sin(a);x2=50-20*Math.sin(a);o+=L("M"+f(x1)+" "+f(y)+"H"+f(x2),i%2?"#ffd0b8":"#ff8a7a",1.600,.8)}for(i=0;i<15;i++){y=6+i*6.200;a=i*.52;o+=C(50-20*Math.sin(a),y,3.200+Math.cos(a),"#e84a5a")+C(50+20*Math.sin(a),y,3.200-Math.cos(a),"#ffe0d0")}return o})()+N(9,function(i){return O(8+(i*37)%88,10+(i*23)%84,3+(i%3)*1.500,"#ffb0a8",.8,.35)})],
+  mw:["#1a2a5a","#d86a7a",city(76,"#26305a",59,"#ffd98a",50)+B(0,82,100,68,"#22253a")+C(34,40,16,"#ff4a4a",.25)+C(48,40,16,"#4a8aff",.25)+P("M10 48H64V84H10Z","#f4f1ea")+P("M64 56H78L88 68V84H64Z","#f4f1ea")+P("M67 59H76.500L84 69H67Z","#8fc4e0")+B(10,66,78,5,"#e2503f")+B(33,43,9,5,"#ff4a4a",1.500)+B(43,43,9,5,"#4a8aff",1.500)+G("translate(30 57)",N(3,function(i){return G("rotate("+i*60+")",B(-1.300,-6,2.600,12,"#3f7fd0"))}))+B(44,53,14,9,"#8fc4e0",1)+C(25,84,7.500,"#121420")+C(25,84,3,"#b9bcc6")+C(75,84,7.500,"#121420")+C(75,84,3,"#b9bcc6")+C(87,75,1.800,"#fff4c8")+N(4,function(i){return B(4+i*27,97,14,2,"#d8d4c8")})],
+  ven3:["#3a1050","#f0508a",N(26,function(i){return C(4+(i%13)*7.700,i<13?8:88,1.700,i%2?"#ffe25a":"#fff4d0")})+B(18,20,60,62,"#d8362f",6)+P("M22 26Q48 10 74 26V34H22Z","#ffd23f")+N(5,function(i){return C(30+i*9,27,1.700,"#d8362f")})+B(23,38,50,24,"#2a1024",2)+N(3,function(i){return B(25.500+i*15.500,40,14,20,"#fff8e8",1.500)})+C(30.500,52,3,"#e2362f")+C(35,53.500,3,"#e2362f")+L("M30.500 49Q32 44 36 43.500Q36 47 35 50","#3f8a3a",1)+P("M48 42L54 48.500L48 58L42 48.500Z","#3f8fe0")+P("M63.500 43Q69 45 68.500 53L70 56H57L58.500 53Q58 45 63.500 43Z","#ffc23a")+C(63.500,57.500,1.500,"#c98a1a")+B(28,68,40,8,"#8a1f24",2)+B(30,70,36,3,"#ffd23f",1)+L("M78 56H86V32","#d9dce4",2.600)+C(86,29,4.500,"#ffd23f")+B(0,94,100,56,"#2a0c3a")],
+  kra:["#5f7f8a","#e8eef0",N(9,function(i){var x=-2+i*13;return B(x,0,4+(i%3)*1.500,72,i%2?"#4a6068":"#6f8890")})+hills(66,"#f4f8fa",12,7)+N(5,function(i){var x=[34,50,40,60,49][i],y=[72,82,94,64,58][i],k=[.75,1,1.250,.5,.35][i];return G("translate("+x+" "+y+") scale("+k+" "+k*.7+")",E(0,3,6,5,"#5a7480")+C(-7,-3,2.300,"#5a7480")+C(-2.600,-6,2.500,"#5a7480")+C(2.600,-6,2.500,"#5a7480")+C(7,-3,2.300,"#5a7480"))})+pine(12,80,60,"#24404a")+pine(90,84,70,"#24404a")+snow(45,63)],
+  noir:["#0c0c0e","#6a6a70",city(80,"#1c1c20",65,"#d8d8d0",56)+P("M62 28L30 96H98Z","#f4f4ec",.22)+B(0,90,100,60,"#141416")+E(64,95,30,5,"#a8a8a4")+B(62.800,30,2.400,66,"#050506")+B(59,92,10,4,"#050506",1)+P("M57 30L60 17H68L71 30Z","#f8f8f0")+P("M56 18H72L64 10Z","#050506")+B(56,29,16,2.400,"#050506")+B(30,82,3,16,"#0a0a0c")+B(6,86,18,12,"#0a0a0c",1)+rain(55,16)],
+  ff05:["#1a1040","#d8703a",stars(45,53)+P("M-6 70Q20 40 46 52T106 22V60Q70 66 50 80T-6 104Z","#ff9a3c",.35)+P("M-6 82Q24 54 50 64T106 38V52Q70 60 50 74T-6 96Z","#ffd23f",.45)+G("translate(50 38) rotate(-18)",B(-30,-1.500,60,3,"#c9d0da",1)+N(4,function(i){var x=[-32,-21,12,23][i];return B(x,-15,9,12,"#3f6fb0",1)+B(x,3,9,12,"#3f6fb0",1)+L("M"+(x+4.500)+" -15v30M"+x+" -9h9M"+x+" 9h9","#9fc4ea",.6)})+B(-6,-9,12,18,"#eef1f5",4)+O(0,0,15,"#dfe4ea",2.600)+C(0,-3,2.400,"#3f6fb0"))+hills(98,"#2a1c50",4,4)],
+  ff07:["#14284a","#8fb4c9",stars(30,57,"#fff",60)+L("M-8 6L62 34M4 -4L62 34M-10 20L62 34","#eaf4ff",5,.25)+L("M-6 10L62 34","#fff",2.4,.8)+C(63,34.500,9,"#dff0ff",.4)+C(63,34.500,5,"#fff")+peaks(80,"#5f7f9c",10,34)+peaks(90,"#33506e",4,22)+B(0,90,100,60,"#4f7f99")+L("M54 96h18M48 102h28M58 108h10","#eaf6ff",1.4,.8)],
+  ff15:["#123a3f","#5fb09a",N(6,function(i){return L("M0 "+(12+i*14)+"H100M"+(8+i*17)+" 0V90","#ffffff",.4,.18)})+P("M43 18H57V42L74 76Q76 84 67 84H33Q24 84 26 76L43 42Z","#dff2ee",.4)+P("M37 56H63L73 77Q74 82.500 67 82.500H33Q26 82.500 27 77Z","#ff9a3c")+C(44,70,3,"#ffd98a")+C(55,64,2.200,"#ffd98a")+C(60,75,2.600,"#ffd98a")+C(50,48,1.800,"#ffb86a")+B(40,14,20,5,"#eef7f4",2)+C(54,8,2.400,"#ffd98a",.7)+C(47,3,1.600,"#ffd98a",.5)+B(12,50,9,34,"#dff2ee",3)+B(13.500,64,6,18.500,"#5fd0ff",2)+B(80,42,9,42,"#dff2ee",3)+B(81.500,60,6,22.500,"#e85a8a",2)+B(0,84,100,66,"#17302f")],
+  xm1:["#2a3a63","#e8a06a",sun(78,30,9,"#ffe6b8")+hills(80,"#4a5a52",5,8)+B(24,48,52,34,"#8a5a48")+B(40,40,20,42,"#9c6852")+P("M37 41L50 26L63 41Z","#3a2a36")+P("M21 49L28 38H40V49ZM60 49V38H72L79 49Z","#3a2a36")+B(28,30,4,12,"#6e4438")+B(68,30,4,12,"#6e4438")+N(8,function(i){var x=[27,34,62,69][i%4];return B(x,53+Math.floor(i/4)*13,4,8,"#ffd98a")})+B(46,66,8,16,"#3a2a36",3)+C(50,52,4,"#ffd98a")+B(0,82,100,68,"#2f3f38")+P("M46 82H54L68 150H32Z","#c9a884")+B(8,72,5,26,"#241d28")+B(87,72,5,26,"#241d28")+L("M13 80Q22 74 30 84V98M87 80Q78 74 70 84V98M18 78V98M24 79V98M82 78V98M76 79V98","#241d28",1.3)],
+  xm2:["#6f8fae","#e6eef4",peaks(56,"#a4b8c9",9,34)+snow(35,6)+P("M0 48H100V104Q50 122 0 104Z","#8c939b")+B(0,44,100,6,"#6c737c")+N(9,function(i){return L("M"+(6+i*11)+" 52V"+(102+Math.round(9*Math.sin(i*.39))),"#7a818a",.8)})+N(3,function(i){return B(23+i*22,54,9,7,"#3a424c")+P("M"+(23+i*22)+" 61h9l3 52h-15Z","#dff3ff",.9)})+B(12,34,8,11,"#5a626c")+B(80,34,8,11,"#5a626c")+B(0,112,100,38,"#3f6f8f")],
+  xm3:["#c9502f","#ffd29a",sun(24,34,10,"#fff0c8")+hills(76,"#a85a48",9,14)+L("M-6 40Q8 62 28 18Q50 88 72 18Q92 62 106 40","#7a1f1a",1.6)+N(17,function(i){var x=4+i*5.8,t=(x-28)/44,y=x<28?18+(28-x)*1.1:x>72?18+(x-72)*1.1:18+140*t*(1-t);return L("M"+x.toFixed(1)+" "+Math.min(72,y).toFixed(1)+"V74","#7a1f1a",.5)})+B(25,14,6,90,"#8f2a20")+B(69,14,6,90,"#8f2a20")+B(0,72,100,4,"#7a1f1a")+cloud(-6,86,1.3,"#ffe6cf",.9)+cloud(34,92,1.4,"#ffdcc0",.95)+cloud(72,85,1.2,"#ffe6cf",.9)+B(0,94,100,56,"#d9a088")],
+  xow:["#0f2030","#3f5f5a",stars(35,41)+sun(76,20,8,"#f0f4e4")+pines(78,"#1a3a36",4,46)+B(0,82,100,68,"#0f1f1f")+C(42,80,26,"#ff9a3c",.16)+C(42,80,15,"#ff9a3c",.25)+P("M42 56Q55 72 50 84Q42 92 34 84Q29 72 42 56Z","#ff8a2c")+P("M42 68Q49 78 46 84Q42 88 38 84Q35 78 42 68Z","#fff0b0")+L("M28 90L56 84M28 84L56 91","#5a3524",4)+B(70,82,18,12,"#6b4430",2)+E(79,82,9,3,"#c9986a")+E(79,82,5,1.6,"#a87a50")+G("rotate(28 80 66)",B(79,54,2.6,28,"#8a5a38",1)+P("M81 54H92Q88 60 92 66H81Z","#c9d2d8"))],
+  xfc:["#2f7f9f","#ffe0a8",sun(74,24,9,"#fff4d0")+cloud(12,22,.8,"#fff",.8)+B(0,58,100,92,"#2a8a9a")+P("M10 58Q14 50 26 50H78Q90 52 94 60Q88 72 70 73H24Q12 70 10 58Z","#2f3a48")+P("M42 50L45 36H62L64 50Z","#3d4a5a")+L("M52 36V26H57M49 36V30","#3d4a5a",1.8)+P("M12 56L4 48V70L14 64Z","#26303c")+N(4,function(i){return C(34+i*10,58,1.7,"#ffe08a")})+N(8,function(i){return L("M"+(i*14-6)+" "+(66+(i%2)*4)+"q5 -4 10 0","#8fdcd8",1.3,.9)})+P("M0 92Q30 82 60 92T100 88V150H0Z","#e8c98f")+palm(14,104,42,"#3a4a34")],
+  wol2:["#b8302f","#ffcf9a",C(50,36,22,"#fff0d8")+P("M8 82L42 34Q50 30 58 34L92 82Z","#4a4a7a")+P("M31 50L42 34Q50 30 58 34L69 50L62 46L56 53L50 46L43 53L38 46Z","#f7f2ea")+B(0,80,100,70,"#7a3a4a")+N(4,function(i){return L("M"+(6+i*26)+" "+(88+(i%2)*6)+"h14","#ffb89a",1,.6)})+P("M16 54Q50 60 84 54V60H16Z","#d8402f")+B(22,66,56,4,"#d8402f")+B(27,58,5,46,"#d8402f")+B(68,58,5,46,"#d8402f")+B(48,58,4,9,"#d8402f")],
+  xdp:["#3a1f5a","#e8893a",N(4,function(i){return O(50,48,24+i*11,["#f2a83a","#d8503a","#8a3f8a","#5a2f6e"][i],7,.55)})+P("M42 14H58L66 66H34Z","#ff7ab0")+P("M42 14H46L42 66H34Z","#fff",.2)+C(50,30,4,"#ffe25a")+E(46,43,4,6,"#ffe25a")+E(54,54,5.500,4.500,"#ffe25a")+E(46,63,7,4,"#ffe25a")+P("M43 8H57L58.500 15H41.500Z","#c9ccd6")+P("M33 66H67L60 78L68 94H32L40 78Z","#c9ccd6")+P("M33 66H42L46 78L40 94H32L40 78Z","#eef0f5")+B(0,94,100,56,"#4a2418")],
+  xap:["#2a1a5a","#f0785a",sun(50,56,22,"#ffd24a")+N(4,function(i){return B(26,56+i*6,48,1.500+i*.5,"#ef7a5c")})+N(4,function(i){var x=[12,30,70,88][i],h=[58,40,40,58][i];return P("M"+(x-4)+" 90L"+(x-2.500)+" "+(92-h)+"L"+x+" "+(87-h)+"L"+(x+2.500)+" "+(92-h)+"L"+(x+4)+" 90Z","#3a1f4a")+N(4,function(j){return B(x-1.2,98-h+j*6,2.400,2,"#e8a04a")})})+hills(90,"#c97a4a",6,5)+N(9,function(i){return L("M"+((i*23)%80)+" "+(70+i*5)+"q12 -5 26 0t20 0","#ffd9a0",1.2,.5)})+hills(104,"#7a3f3a",4,5)],
+  logan:["#7a4a3a","#f5c27a",sun(30,54,13,"#fff0c0")+cloud(56,20,.9,"#c98a62",.7)+hills(78,"#a8703f",4,5)+L("M66 84L72 32L78 84M68 66H76M69 54H75M67 76H77","#2a1a16",1.6)+N(8,function(i){return G("rotate("+i*45+" 72 32)",P("M71 30L69.500 18H74.500L73 30Z","#3a241e"))})+P("M73 31H88L91 26V38L88 33H73Z","#2a1a16")+B(0,84,100,66,"#6b4228")+L("M-2 90H102M-2 97H102","#2a1a16",1)+N(6,function(i){return B(4+i*18,84,2.6,20,"#2a1a16")})+N(20,function(i){return L("M"+(i*5.2)+" 112q1 -6 3 -9","#c9924f",1)})],
+  dp1:["#3a3f5a","#c9788a",city(70,"#2a2c44",35,"#ffd98a",50)+B(0,80,100,70,"#24242e")+P("M8 80Q8 66 20 65L30 52Q32 49 37 49H62Q67 49 70 53L78 65Q92 66 92 74V82H8Z","#f5b82a")+P("M27 65L34 54H48V65ZM52 65V54H62L71 65Z","#bfe0ee")+B(43,43,14,6,"#fff4d0",1.500)+N(12,function(i){return B(20+i*5,70+(i%2)*2.4,5,2.4,"#1a1a20")})+C(26,83,8,"#121218")+C(26,83,3.500,"#b9bcc6")+C(75,83,8,"#121218")+C(75,83,3.500,"#b9bcc6")+C(90,73,2,"#fff4d0")+N(4,function(i){return B(4+i*27,96,14,2.4,"#d8d4c8")})],
+  dp2:["#3f8fd0","#ffe3c4",cloud(56,74,1.1,"#fff",.9)+cloud(-6,64,1,"#fff",.8)+N(4,function(i){var x=[50,20,82,24][i],y=[32,24,18,60][i],k=[1.250,.7,.55,.5][i],c=["#e0403a","#ffc23a","#3fb88a","#7a4fd0"][i];return G("translate("+x+" "+y+") scale("+k+")",P("M-20 0A20 20 0 0 1 20 0Q15 -4 10 0Q5 -4 0 0Q-5 -4 -10 0Q-15 -4 -20 0Z",c)+P("M-7 -.8Q-7 -14 0 -20Q7 -14 7 -.8Q3 -3.500 0 0Q-3 -3.500 -7 -.8Z","#fff",.75)+L("M-20 0L0 24M-10 0L0 24M10 0L0 24M20 0L0 24","#3a4458",.6)+B(-3,24,6,7,"#6b4a30",1))})+city(104,"#5a7fa0",39,"",18)],
+  dph:["#12081f","#7a1f2a",stars(50,43)+C(66,40,32,"#ff7a2c",.18)+C(66,40,23,"#ffb03a",.4)+C(66,40,17,"#fff0c0")+L("M52 30Q34 14 20 30Q14 42 28 42M54 52Q36 74 18 62M72 58Q82 82 64 86M82 34Q98 20 88 8","#ff9a3c",2.6)+L("M50 40Q34 38 26 52","#ffd98a",1.6)+C(20,82,8,"#3a6f9a")+P("M20 74A8 8 0 0 1 20 90Q26 82 20 74Z","#1a3a5a")],
+  nm:["#26303a","#8f9a94",cloud(4,24,1.2,"#3a4650")+cloud(56,18,1.3,"#3a4650")+B(18,40,64,40,"#3f474d",0)+P("M14 41L24 30H76L86 41Z","#2a3136")+N(15,function(i){return B(23+(i%5)*12,45+Math.floor(i/5)*11,6,7,i==7?"#ffd98a":"#262d32")})+B(0,80,100,70,"#4a564c")+L("M20 108L28 62L36 108M66 108L74 62L82 108M28 62H74","#14191c",2.2)+L("M42 62L40 94M50 62L49 94M58 62L66 90M64 62L73 88","#14191c",.8)+B(39,94,11,2,"#8a4a34")+G("rotate(-14 69 89)",B(64,88,11,2,"#8a4a34"))+B(0,104,100,8,"#c9d0ca").replace("/>",' opacity=".25"/>')],
+  ssm1:["#2f5f9f","#ffcf8a",city(84,"#3a5a86",42,"#ffe6a8",56)+B(0,86,100,64,"#6b4a3a")+N(5,function(i){return B(21+(i%2)*2,84-i*3.4,58,3,i%2?"#d8d2c0":"#efe9d8",.6)})+G("rotate(-7 50 48)",B(22,24,56,44,"#f7f2e4",1)+B(26,28,48,6,"#26262e")+L("M26 37.500H74","#26262e",.8)+B(26,41,22,18,"#8fa6b8")+P("M26 59L34 48L39 54L43 50L48 59Z","#4a6274")+N(7,function(i){return B(52,41+i*3,i%3==2?15:22,1.300,"#8a8678")})+B(26,62,48,1.300,"#8a8678"))],
+  ssm2:["#d8452f","#ffc86a",N(24,function(i){return B((i%6)*17,Math.floor(i/6)*17,17,17,(i+Math.floor(i/6))%2?"#e2563b":"#f2ead8")})+C(50,50,37,"#fff",.25)+P("M50 90L22 26Q50 12 78 26Z","#ffcf5a")+P("M20 27Q50 10 80 27L77 33Q50 18 23 33Z","#c9803f")+C(40,36,5,"#c8362c")+C(59,38,5,"#c8362c")+C(50,54,5,"#c8362c")+C(51,72,3.4,"#c8362c")+E(50,31,3,1.5,"#4a8a3a",20)+E(43,48,3,1.5,"#4a8a3a",-40)+E(56,64,3,1.5,"#4a8a3a",50)+P("M40 67q1 8 3 0ZM60 67q1 10 -3 7Z","#ffcf5a")],
+  ssm3:["#3f6fa8","#ffe0b0",sun(78,22,8,"#fff4d4")+B(0,62,100,30,"#3f8fa0")+L("M4 70h16M34 67h20M68 72h18","#a8dcd8",1.2)+P("M0 80Q50 72 100 80V150H0Z","#e0b878")+B(22,56,56,34,"#c9985a")+N(7,function(i){return B(22+i*8.700,51,4.500,6,"#c9985a")})+B(15,42,15,48,"#d8a868")+B(70,42,15,48,"#d8a868")+B(41,34,18,56,"#d8a868")+P("M13 43L22.500 26L32 43ZM68 43L77.500 26L87 43ZM39 35L50 14L61 35Z","#b8834a")+L("M50 14V5","#6b4a30",1)+P("M50 5L60 8L50 11Z","#d8402f")+P("M44 90V76A6 6 0 0 1 56 76V90Z","#7a5230")+B(20,52,4,7,"#7a5230",2)+B(75.500,52,4,7,"#7a5230",2)+B(48,46,4,8,"#7a5230",2)],
+  asm1:["#1f3a5a","#7fc0a8",city(84,"#1a2f4a",45,"#bff0d0",50)+B(0,84,100,66,"#3a4450")+P("M0 84H26Q50 86 60 104L66 150H0Z","#59636e")+L("M0 84H26Q50 86 60 104L66 150","#d8dce0",1.500)+G("rotate(-20 54 54)",P("M22 44Q26 52 32 52H76Q82 52 86 44L88 46Q84 57 76 57H32Q24 57 20 46Z","#e2563b")+B(34,57,10,2.600,"#c9ccd6")+B(64,57,10,2.600,"#c9ccd6")+C(39,62,4.200,"#ffe08a")+C(69,62,4.200,"#ffe08a")+C(39,62,1.400,"#3a4450")+C(69,62,1.400,"#3a4450"))+L("M12 60l10 -4M10 68l14 -5M18 74l8 -3","#fff",1.200,.6)],
+  asm2:["#0f1440","#3a5fb0",stars(25,47)+N(3,function(i){var x=[24,78,52][i],y=[92,96,82][i],k=[1,1.1,.55][i];return G("translate("+x+" "+y+") scale("+k+")",L("M-11 0L-2 -66H2L11 0M-9 -14L6 -36M9 -14L-6 -36M-6 -36L3 -56M6 -36L-3 -56M-9 -14H9M-6 -36H6M-18 -46H18M-14 -57H14M-18 -46L0 -52L18 -46",i==2?"#24306a":"#0a0d28",1.8)+C(-18,-43,1.7,"#8fe0ff")+C(18,-43,1.7,"#8fe0ff"))})+L("M42 49L48 44L46 54L54 46L52 58L58 50","#dff8ff",2)+L("M42 49L48 44L46 54L54 46L52 58L58 50","#5fd0ff",6,.35)+L("M6 49L0 44M96 46L102 40","#5fd0ff",1.6)+city(104,"#0a0d28",48,"#8fe0ff",16)],
+  im1:["#2a1410","#8c3413",sun(50,64,20,"#ff9a3c")+P("M0 0H100V150H84Q92 60 62 26Q44 12 26 34Q10 60 16 150H0Z","#1a0d0b")+P("M26 58H74Q70 70 58 71V80L66 88H34L42 80V71Q30 70 26 58Z","#33211d")+L("M50 56L38 40M50 56L46 34M50 56L57 35M50 56L66 42M50 56L73 50M50 56L28 50","#ffd98a",1.1)+C(37,38,1.2,"#fff1c4")+C(58,32,1.2,"#fff1c4")+C(68,40,1,"#fff1c4")+B(0,88,100,62,"#1a0d0b")],
+  hulk:["#16331f","#7fae3b",cloud(12,24,1,"#234a2b")+cloud(62,34,1.1,"#234a2b")+city(80,"#122318",31,"#d6ee7a",40)+P("M0 84H100V150H0Z","#0d1710")+L("M50 84L44 94L54 102L42 114L52 130M44 94L24 100L12 96M54 102L74 98L90 106M42 114L22 122","#c6f04f",1.8)],
+  im2:["#1a3a6b","#f0a25a",sun(76,30,9,"#ffe2a0")+hills(74,"#35507a",7,12)+P("M38 78Q92 88 34 104Q-6 122 40 150H100V120Q74 116 92 100Q104 84 60 77Z","#2b2b33")+L("M50 80Q90 90 52 106Q22 122 58 146","#fff",1.2,.8)+L("M20 26V78","#eee",1.6)+N(24,function(i){return B(21+(i%6)*5,26+Math.floor(i/6)*5,5,5,(i+Math.floor(i/6))%2?"#16161c":"#f7f3e8")})],
+  thor1:["#141a3a","#c9793f",cloud(6,18,1.3,"#2b315a")+cloud(48,14,1.6,"#222850")+cloud(76,26,1,"#30376a")+bolt(48,28,1.15,"#fff3b8")+hills(86,"#7d4527",3,7)+P("M8 84V66H26V84Z","#8f4f2c")+P("M74 86L78 58H94L98 86Z","#8f4f2c")+hills(98,"#4a2618",9,5)],
+  cap1:["#26364a","#c9a066",P("M18 90L-4 0H18Z","#fff2c0",.25)+P("M80 90L62 0H88Z","#fff2c0",.25)+G("translate(50 40) rotate(-10)",E(0,0,25,4.6,"#4c5a48")+P("M-4 -1L-14 17H-6L10 1Z","#5f7059")+P("M-3 -2L-6 -13H0L8 -3Z","#3d4a3b")+P("M-24 0L-30 -10H-25L-16 -2Z","#4c5a48")+E(4,-4,6,2.6,"#cfe3ea")+E(26,0,1,11,"#e8dfc8"))+city(92,"#1d2430",17,"",24)],
+  av1:["#1c3f6e","#8db7d6",O(50,28,22,"#d9f0ff",1,.5)+O(50,28,17,"#d9f0ff",2,.6)+C(50,28,13,"#0b1430")+stars(0,1)+C(45,25,.8,"#fff")+C(54,31,.9,"#fff")+C(51,22,.6,"#fff")+P("M48 38H52L55 90H45Z","#bfe9ff",.55)+city(88,"#234a70",41,"",42)+city(98,"#10243c",12,"#ffe39a",34)],
+  im3:["#0e1d3c","#4d6c9c",snow(50,11)+sun(74,24,7,"#eaf2ff")+peaks(74,"#7f9ac2",5,26)+hills(84,"#dfe9f6",8,5)+pine(14,92,32,"#14304a")+pine(88,94,38,"#14304a")+B(38,68,26,18,"#5b2f26")+P("M34 70L51 56L68 70Z","#eef4fb")+B(43,74,6,6,"#ffd873")+B(54,74,6,12,"#ffb84d")],
+  aos:["#1d3f66","#f2b27a",sun(24,62,10,"#ffe6b0")+cloud(58,24,.9,"#f7d7b5",.8)+G("translate(52 46) rotate(-8)",P("M-32 0Q-28 -7 -14 -7H22Q34 -5 36 1Q30 6 20 6H-20Q-30 6 -32 0Z","#2a3342")+P("M-30 -3L-36 -18H-28L-17 -6Z","#1e2634")+P("M-4 1L-20 20H-8L16 2Z","#3b4659")+P("M26 -4L33 -1H25Z","#aee3ff"))+cloud(4,78,1.4,"#fbe3c8")+cloud(48,86,1.7,"#f3cba6")+B(0,90,100,60,"#e3ac84")],
+  thor2:["#0a0a14","#3b1c2b",stars(40,5)+C(50,44,30,"#c4452d",.25)+C(50,44,25,"#f08a4b",.4)+C(50,44,21.5,"#ffe0b0")+C(50,44,20,"#0a0a12")+peaks(92,"#1c1220",9,26)+peaks(102,"#0d0a12",4,16)],
+  cap2:["#6f8ba3","#dfe8ee",peaks(62,"#a9bccb",6,40)+peaks(78,"#7c93a6",14,30)+B(0,70,100,4,"#33414e")+N(5,function(i){return B(6+i*21,74,3.4,60,"#33414e")+L("M"+(9+i*21)+" 74q9 14 18 0","#33414e",2)})+B(14,59,24,10,"#9c2f2f",2)+B(40,59,24,10,"#8a2828",2)+P("M66 59H80Q88 62 88 69H66Z","#9c2f2f")+B(17,61.5,18,3,"#ffe9b0")+B(43,61.5,18,3,"#ffe9b0")+snow(40,4)],
+  gotg1:["#2a1550","#e0567a",stars(35,3)+C(82,16,8,"#f6b04a")+E(82,16,15,2.4,"#ffe0a0",-18)+B(16,32,68,44,"#f2e7cf",4)+B(21,36,58,24,"#e2683c",2)+B(21,40,58,3,"#f4b942")+B(21,45,58,3,"#3fa7a0")+B(31,48,38,10,"#2b2333",5)+C(38,53,3.6,"#f2e7cf")+C(62,53,3.6,"#f2e7cf")+C(38,53,1.4,"#2b2333")+C(62,53,1.4,"#2b2333")+P("M30 76L34 65H66L70 76Z","#cdbf9f")],
+  ac:["#5b1f28","#c9834f",N(9,function(i){return B(i*12,0,5,95,"#6d2932")})+B(0,82,100,68,"#3a1a17")+P("M24 82Q28 56 40 52H60Q72 56 76 82Z","#17171c")+C(50,66,11,"#d9c79c")+N(9,function(i){var a=i*.62-.6;return C(50+7.6*Math.cos(a),66+7.6*Math.sin(a),1.5,"#17171c")})+C(50,66,3.4,"#8c2a33")+P("M18 48Q18 36 34 36H66Q82 36 82 48L80 53H68L66 46H34L32 53H20Z","#24242b")],
+  dd:["#1a0d18","#7a1f2a",sun(70,28,11,"#e8b9a0")+city(84,"#3a1420",21,"#ffb36b",44)+B(18,46,22,17,"#9a5a3c",1)+B(18,51,22,1.2,"#5a2f22")+B(18,57,22,1.2,"#5a2f22")+P("M16 47L29 36L42 47Z","#6e3a2a")+L("M20 62V84M38 62V84M20 68L38 82M38 68L20 82","#160a10",1.6)+B(0,84,100,66,"#0f070b")+rain(60,8)],
+  av2:["#51617a","#d8c3a0",cloud(4,24,1,"#8794a6")+cloud(66,18,1.1,"#8794a6")+P("M14 56H86L74 72L62 78L54 98L44 80L28 74Z","#4b3b33")+P("M14 56H86L78 62H20Z","#6b7a4a")+B(24,42,8,14,"#a8553c")+P("M22 43L28 34L34 43Z","#6e2f26")+B(36,34,9,22,"#c9a67c")+B(48,28,8,28,"#8b6b57")+P("M46 29L52 16L58 29Z","#6e2f26")+B(60,40,14,16,"#b87a55")+P("M58 41L67 32L76 41Z","#6e2f26")+C(30,86,2.4,"#4b3b33")+C(70,84,3,"#4b3b33")+C(62,97,1.8,"#4b3b33")],
+  ant1:["#1f5b45","#e9d36a",sun(50,28,16,"#fff3b0")+N(12,function(i){var x=i*9.4-2,t=(i*37)%30;return P("M"+x+" 150Q"+(x+1)+" "+(70+t/2)+" "+(x+(i%2?14:-6))+" "+(14+t)+"Q"+(x+7)+" 80 "+(x+8)+" 150Z",i%3?"#2f7d43":"#1d5a35")})+G("translate(50 78)",E(-10,0,7.5,5,"#2b120d")+C(0,-1,3.8,"#2b120d")+C(8,-3,4.6,"#2b120d")+L("M-3 1L-9 10M0 2V11M3 1L10 9M10 -7L15 -14M11 -6L19 -10","#2b120d",1.3))],
+  jj:["#23163a","#8a3f8f",N(7,function(i){return B(0,8+i*12,100,1.4,"#3b2558")})+C(22,26,9,"#f0a3d8",.25)+C(80,70,14,"#5fd0e0",.18)+B(20,42,60,36,"#15131c",4)+B(38,34,22,10,"#15131c",2)+B(20,50,60,10,"#3b3548")+C(50,60,15,"#0c0b11")+C(50,60,11.5,"#3a5d86")+C(50,60,7,"#142338")+C(46,56,2.6,"#d6ecff")+B(67,45,8,4,"#f3d87a",1)],
+  cap3:["#e9dfcb","#b9ad9a",P("M0 0H56L44 30L58 56L42 84L54 150H0Z","#24446e")+P("M100 0H56L44 30L58 56L42 84L54 150H100Z","#a3312d")+L("M56 0L44 30L58 56L42 84L54 150","#f5ecd8",3)+L("M44 30L24 38M58 56L80 62M42 84L20 78M44 30L64 22","#f5ecd8",1.4)+P("M8 58L30 50V64L20 74Z","#1a3355")+P("M72 34L92 28V46L80 52Z","#7f2320")],
+  lc:["#3c2a1a","#d99a33",B(0,0,100,150,"#5a2f20")+N(40,function(i){return B((i%5)*22-(Math.floor(i/5)%2)*11,Math.floor(i/5)*12,21,11,i%3?"#6b3a27":"#633424")})+B(38,14,24,8,"#e6e2d8",3)+C(50,12,6,"#ffe7a8")+B(41,22,18,52,"#f5f1e6")+'<clipPath id="a"><rect x="41" y="22" width="18" height="52"/></clipPath><g clip-path="url(#a)">'+N(6,function(i){return P("M41 "+(20+i*12)+"L59 "+(10+i*12)+"v5L41 "+(25+i*12)+"Z",i%2?"#2d5ba0":"#b8322c")})+'</g>'+B(38,74,24,8,"#e6e2d8",3)+C(50,48,34,"#ffd98a",.12)],
+  ds1:["#0f1f3d","#b5572b",O(50,46,42,"#e8a349",.8,.5)+gear(20,20,9,"#a9652c",10)+C(20,20,4,"#0f1f3d")+gear(83,74,10,"#a9652c",10)+C(83,74,4,"#1c2a45")+C(50,46,29,"#d99a45")+C(50,46,25.5,"#f5ead0")+N(12,function(i){return G("rotate("+i*30+" 50 46)",B(49.3,22.5,1.4,i%3?3:6,"#3a2416"))})+L("M50 46V29M50 46L62 53","#3a2416",2)+C(50,46,2.2,"#b5572b")],
+  ifi:["#2f6d62","#f0dca0",sun(68,30,11,"#fff4cf")+peaks(70,"#7fae98",3,42)+peaks(88,"#3f7565",8,28)+N(4,function(i){var y=80-i*11,w=17-i*3;return B(34-w*.6,y-6,w*1.2,7,"#8a2f22")+P("M"+(34-w-3)+" "+(y-5)+"Q"+(34-w*.6)+" "+(y-7)+" "+(34-w*.5)+" "+(y-11)+"H"+(34+w*.5)+"Q"+(34+w*.6)+" "+(y-7)+" "+(34+w+3)+" "+(y-5)+"Z","#d9a441")})+L("M34 36V28","#d9a441",1.4)+B(0,81,100,69,"#264a40")],
+  gotg2:["#240f4a","#0f7f93",stars(50,9)+C(18,22,5,"#ff9fc0")+C(50,46,22,"#f2693f")+P("M29 40Q50 48 71 38L72 45Q50 55 28 47Z","#ffb84d")+P("M31 56Q50 62 69 55L64 62Q50 68 36 62Z","#c93f63")+'<ellipse cx="50" cy="48" rx="38" ry="8" fill="none" stroke="#ffe3a6" stroke-width="3" stroke-dasharray="78 40 200" transform="rotate(-14 50 48)"/>'+C(84,82,4,"#b7f0d8")+peaks(108,"#1b0d38",4,16)],
+  sm1:["#2c5fa8","#ffc98a",cloud(66,16,.7,"#ffe7cf",.9)+N(8,function(i){return G("rotate("+i*45+" 50 44)",L("M50 44V15","#fff5e4",1.2)+B(46.5,10,7,6,i%2?"#d8433b":"#2f6fc4",1.5))})+O(50,44,29,"#fff5e4",2)+O(50,44,17,"#fff5e4",1)+C(50,44,3.5,"#d8433b")+L("M50 44L32 90M50 44L68 90","#e8dccb",2.4)+B(0,88,100,62,"#b8733f")+N(8,function(i){return P("M"+(i*13-2)+" 88V80H"+(i*13+11)+"V88Q"+(i*13+4)+" 92 "+(i*13-2)+" 88Z",i%2?"#d8433b":"#fff5e4")})],
+  def:["#1b2140","#b8453b",city(74,"#262d52",6,"#ffc766",46)+B(0,78,100,72,"#5a1f22")+P("M22 56H78Q76 80 60 84H40Q24 80 22 56Z","#f1e6cf")+B(22,56,56,4,"#c0392b")+E(50,56,28,5.5,"#e8b45a")+L("M30 55q5 -4 10 0t10 0t10 0t10 0","#fff0bf",1.6)+L("M60 54L86 22M65 54L92 26","#8a4b2a",2)+L("M38 46q-4 -6 0 -11t0 -11M50 46q-4 -6 0 -11t0 -11","#fff",1.6,.5)],
+  inh:["#0b1030","#3b4f86",stars(45,13)+C(24,22,9,"#8fc3ea")+P("M50 14L60 34L56 88H42L39 36Z","#6fd6d0")+P("M50 14L51 88H42L39 36Z","#a5efe6")+P("M28 42L36 54L38 90H24L20 56Z","#4aa6b8")+P("M28 42L29 90H24L20 56Z","#83d6db")+P("M72 36L82 52L78 90H64L62 54Z","#4aa6b8")+P("M72 36L71 90H64L62 54Z","#83d6db")+hills(90,"#a7adbd",5,4)+E(20,104,9,2.4,"#8b92a5")+E(76,100,7,2,"#8b92a5")],
+  thor3:["#e5407a","#ffb02e",rays(50,40,12,"#fff",.14)+P("M8 52Q50 30 92 52V90H8Z","#3a2a6b")+N(7,function(i){return B(13+i*11.2,54,6.5,13,"#35d0c4",3.2)})+N(7,function(i){return B(13+i*11.2,72,6.5,18,"#ffd23f",3.2)})+E(50,44.5,35,5,"#5b3f9b")+L("M20 40V22M50 38V16M80 40V22","#3a2a6b",1.6)+P("M20 22L32 26L20 30ZM50 16L62 20L50 24ZM80 22L92 26L80 30Z","#35d0c4")+B(0,90,100,60,"#2a1c50")],
+  puns:["#10131c","#49505e",stars(20,8)+P("M14 44L50 18L86 44Z","#c9c3b4")+P("M14 44L50 18L32 44ZM50 18L50 44H68Z","#7f2a2a")+B(14,44,72,5,"#e8e0cc")+N(9,function(i){return C(18+i*8,46.5,1.2,"#ffd873")})+B(48,49,4,36,"#a89a7c")+L("M24 49V84M40 49V84M60 49V84M76 49V84","#d9c98f",1)+N(4,function(i){var x=[24,40,60,76][i],y=66+(i%2)*5;return P("M"+(x-6)+" "+y+"Q"+x+" "+(y-4)+" "+(x+4)+" "+(y-7)+"L"+(x+7)+" "+(y-4)+"L"+(x+5)+" "+(y+3)+"L"+(x+6)+" "+(y+9)+"H"+(x+4)+"L"+(x+2)+" "+(y+4)+"H"+(x-3)+"L"+(x-5)+" "+(y+9)+"H"+(x-7)+"Z","#eee6d2")})+B(10,84,80,5,"#5a2626")+B(0,89,100,61,"#0b0d13")],
+  run:["#5a2a7a","#ff8f6b",sun(50,58,20,"#ffe08a")+hills(80,"#7a3566",4,9)+city(90,"#4a2154",15,"#ffd27a",16)+palm(16,104,62,"#1f0f2b")+palm(30,106,44,"#1f0f2b")+palm(84,104,70,"#1f0f2b")+B(0,102,100,48,"#1f0f2b")],
+  bp1:["#3d1a5c","#f08a4b",sun(62,52,17,"#ffd889")+hills(82,"#6b2b56",6,6)+P("M28 90Q30 66 24 52L28 54Q34 66 34 90Z","#1c0d24")+L("M27 60L12 48M29 62L44 48M26 54L24 42","#1c0d24",2)+E(26,43,27,6,"#1c0d24")+E(14,38,14,4,"#1c0d24")+E(38,37,14,4,"#1c0d24")+B(0,88,100,62,"#1c0d24")+N(9,function(i){var x=6+i*11.5;return L("M"+x+" 92v-9","#7d4bb0",.8)+C(x,82,2.2,"#b77bff")+C(x,82,.9,"#f2ddff")})],
+  av3:["#1b1430","#a3582f",sun(30,40,0,"#fff")+C(42,46,24,"#e9b36a")+P("M42 22Q60 34 54 70A24 24 0 0 1 42 22Z","#c9803f",.6)+(function(){var q=rnd(77);return N(90,function(){var a=q(),x=48+a*52,y=46+(q()-.5)*(46-a*8)-a*16,r=(1-a)*2.6+.5;return B(x,y,r,r,a<.25?"#1b1430":"#e9b36a")})})()+hills(92,"#3a1f2c",3,8)+hills(102,"#1a0f1c",8,5)],
+  cd:["#101018","#2b2b3c",P("M50 0H100V150H50Z","#f0e9da")+P("M50 18A28 28 0 0 1 50 74Z","#15151f")+P("M50 18A28 28 0 0 0 50 74Z","#fff6dd")+O(50,46,34,"#c9a24a",1.2)+B(12,78,76,2.5,"#c9a24a")+N(15,function(i){return L("M"+(15+i*5)+" 80v9","#c9a24a",1)+O(17.5+i*5,85,1.8,"#c9a24a",.7)})+B(12,89,76,2,"#c9a24a")],
+  ant2:["#0f4a5a","#8bd3c0",C(50,40,38,"#fff",.08)+B(26,80,50,7,"#23303a",3)+P("M58 80Q82 62 64 34L58 38Q70 60 48 76V80Z","#33444f")+G("rotate(24 50 40)",B(43,14,12,34,"#e9eef0",3)+B(45,7,8,8,"#33444f",1.5)+B(44.5,48,9,8,"#33444f",1.5))+B(28,68,28,3.6,"#33444f",1)+C(40,66.5,1.5,"#e2563b")+C(74,58,4,"#e2563b")],
+  sv1:["#1a1040","#e2316e",C(20,24,16,"#27c4d6",.8)+C(82,34,20,"#ffd23f",.8)+C(76,78,15,"#7b3ff2",.8)+N(30,function(i){return C(6+(i%6)*5,60+Math.floor(i/6)*5,1.4,"#ffffff",.5)})+G("rotate(12 50 54)",B(39,34,24,52,"#f4f1ea",3)+B(39,46,24,24,"#17131f")+L("M43 63q4 -12 8 -4t8 -8","#27c4d6",2.6)+P("M39 35Q41 27 46 26H56Q61 27 63 35Z","#b9b6c4")+B(47,18,8,9,"#e2316e",1.5))+C(36,17,5,"#e2316e",.7)+C(26,13,3.4,"#e2316e",.6)+C(29,21,2.4,"#e2316e",.6)],
+  cm1:["#0e1a4a","#f0a04b",stars(35,21,"#fff",50)+L("M12 100Q40 86 60 36","#fff",7,.18)+L("M20 100Q44 84 61 38","#ffe7b8",3,.5)+G("translate(63 30) rotate(24)",P("M0 -20Q5 -8 5 6V14H-5V6Q-5 -8 0 -20Z","#e6e9ee")+P("M-4 2L-18 14V18L-4 14ZM4 2L18 14V18L4 14Z","#a9b3c2")+P("M-3 -7Q0 -13 3 -7L2 -1H-2Z","#1d3a6b")+P("M-3 14H3L0 26Z","#ffd23f"))+cloud(0,92,1.3,"#ffd9a8")+cloud(50,98,1.7,"#f7bd80")],
+  av4:["#12182c","#6a5a8c",stars(30,2)+C(50,48,36,"#b9a4e6",.14)+B(28,12,44,6,"#c69a4c",2)+B(28,80,44,6,"#c69a4c",2)+L("M32 18V80M68 18V80","#8f6a30",2)+P("M36 18H64Q64 38 52 48V50Q64 60 64 80H36Q36 60 48 50V48Q36 38 36 18Z","#dfe9f5",.35)+P("M39 32H61Q58 41 51 47H49Q42 41 39 32Z","#f0c25a")+B(49.5,47,1,26,"#f0c25a")+P("M37 80Q42 70 50 69Q58 70 63 80Z","#f0c25a")],
+  sm2:["#3f7fc0","#ffd9a0",sun(76,22,8,"#fff3cf")+N(6,function(i){var c=["#d9785a","#e8b65f","#c95f4d","#dba27a","#b9574a","#e3c07a"][i],h=[34,44,28,40,48,32][i];return B(i*17,78-h,17,90,c)+N(4,function(j){return B(i*17+3+(j%2)*7,84-h+Math.floor(j/2)*12,4,7,"#40587a",2)})})+B(0,78,100,72,"#2f7f94")+N(8,function(i){return L("M"+(i*14-4)+" "+(90+(i%3)*6)+"h9","#8fd0d2",1,.6)})+P("M14 80Q30 90 50 90Q72 90 86 76Q80 98 52 98Q24 98 14 80Z","#17171f")+L("M70 92L56 58","#7a4b2a",1.4)+B(40,82,16,7,"#b8322c",2)],
+  hel:["#140a0a","#5a1a12",C(50,38,34,"#ff7a2c",.14)+C(50,38,22,"#ff9a3c",.2)+P("M50 12Q64 32 58 44Q50 54 42 44Q37 32 50 12Z","#ff8a2c")+P("M50 26Q57 38 54 44Q50 49 46 44Q43 38 50 26Z","#fff0b0")+L("M50 46V52","#1a0a08",1.4)+P("M40 52H60V90H40Z","#e6d6b8")+P("M40 52H60V60Q57 70 55 60Q52 76 48 62Q44 58 43 68Q40 72 40 60Z","#fff4dc")+E(50,91,24,4.5,"#8a6a3a")+P("M10 90V74H18V90ZM82 90V66H90V90Z","#b8a588")+C(14,69,3,"#ff9a3c")+C(86,61,3,"#ff9a3c")+B(0,92,100,58,"#0f0706")],
+  wv:["#7a2f4a","#e3a07a",N(40,function(i){return C((i%5)*24+(Math.floor(i/5)%2)*12,Math.floor(i/5)*13,3.2,"#8a3b56")})+L("M50 26L36 8M50 26L64 8","#e8ddc8",1.4)+B(18,26,64,48,"#6b3f26",6)+B(23,31,43,38,"#1d2226",9)+B(25,33,39,34,"#a9c3c0",8)+N(6,function(i){return B(26,36+i*5,37,1.1,"#dce8e4")})+C(74,40,3.6,"#e8c98a")+C(74,51,3.6,"#e8c98a")+B(70.5,59,7,1.2,"#3a2014")+B(70.5,62,7,1.2,"#3a2014")+L("M30 74L25 90M70 74L75 90","#3a2014",3)+B(0,90,100,60,"#4a2232")],
+  fws:["#2f6fa0","#ffd9a8",sun(24,30,9,"#fff0c4")+cloud(60,20,.8,"#fff",.7)+L("M8 18l4 -3l4 3M36 16l4 -3l4 3M44 28l3 -2l3 2","#24405c",1.2)+B(0,74,100,76,"#2a6b7c")+P("M12 66H88L80 86H24Z","#f1ede2")+P("M13 69H87L85 74H16Z","#b8433a")+B(48,48,22,18,"#e2dccb",1)+B(52,52,6,6,"#35566e")+B(61,52,6,6,"#35566e")+B(45,45,28,4,"#b8433a",1)+L("M32 66V24M32 26L52 46M32 26L14 64","#5a4632",1.4)+N(7,function(i){return L("M"+(i*16-6)+" "+(90+(i%2)*7)+"q5 -4 10 0","#9fd3d6",1.2,.7)})],
+  loki:["#0f2a22","#b8862f",(function(){var q=rnd(9);return N(13,function(i){var y=20+i*5,e=4+q()*88;return L("M0 "+f(50+(i-6)*1.1)+"C40 "+f(50+(i-6)*1.1)+" 50 "+f(y)+" 100 "+f(e),i%3?"#e8c25a":"#7fe0a8",i==6?2.6:1.1,i==6?1:.75)+C(62+q()*30,0,0,"#000")})})()+C(24,50,5,"#fff1b8")+C(24,50,10,"#fff1b8",.25)+B(0,104,100,46,"#0c1f19")],
+  bw:["#7c8a99","#e6e4de",snow(40,6)+peaks(78,"#a7b1ba",12,26)+B(0,82,100,68,"#cfd5d8")+P("M50 12C66 12 66 30 63 36C76 46 76 84 66 88H34C24 84 24 46 37 36C34 30 34 12 50 12Z","#1f1f28")+E(50,28,8.5,8.5,"#f0d2b0")+P("M41 27Q42 18 50 18Q58 18 59 27Q55 22 50 22Q45 22 41 27Z","#8c3a22")+C(47,28,1,"#1f1f28")+C(53,28,1,"#1f1f28")+L("M48 32q2 1.4 4 0","#b8322c",1)+E(50,64,14,18,"#a62a2a")+C(50,60,5,"#f0c25a")+N(6,function(i){var a=i*1.047;return C(50+6.4*Math.cos(a),60+6.4*Math.sin(a),2.6,"#f4e4c4")})+C(50,60,2.6,"#f0c25a")+P("M50 68q-8 1 -9 8q8 0 9 -8q1 8 9 8q-1 -7 -9 -8Z","#3f7a4d")],
+  sc:["#0f4a4a","#d8e08a",sun(54,34,15,"#fff6c4")+peaks(76,"#5f9a7a",10,24)+B(0,82,100,68,"#2f7f7a")+E(54,90,16,1.6,"#fff6c4")+E(54,96,10,1.2,"#fff6c4")+N(6,function(i){var x=[4,14,25,76,87,96][i],c=i%2?"#1f5a3a":"#2f7a45";return B(x-2,0,4.4,150,c)+N(6,function(j){return B(x-2.6,8+j*21+i*3,5.6,1.4,"#123f2a")})+P("M"+x+" "+(24+i*7)+"q9 -7 17 1q-9 4 -17 -1ZM"+x+" "+(50+i*5)+"q-9 -7 -17 1q9 4 17 -1Z",c)})],
+  et:["#17405c","#f2c46a",rays(50,34,18,"#fff3c4",.16)+C(50,34,10,"#fff6d8")+N(5,function(i){return B(14+i*8,82-i*9,72-i*16,10,i%2?"#a8733c":"#c08a4a")})+P("M46 91L48 46H52L54 91Z","#e3b872")+B(47,38,6,9,"#4a2f1c")+B(0,91,100,59,"#5f4024")],
+  hawk:["#1a1238","#6b3f8c",city(88,"#2a1d50",24,"#ffd27a",58)+snow(35,14)+pine(50,92,72,"#1f6b4a")+N(16,function(i){var r=i%4,y=34+r*14+(i%3)*3,x=50+((i*7)%(5+r*5)-(2+r*2.5))*1.4;return C(x,y,1.7,["#ffd23f","#e8433f","#7fd6ff","#ff9ad0"][i%4])})+C(50,20,3,"#fff2b0")+C(50,20,7,"#fff2b0",.3)+B(0,92,100,58,"#dfe3f4")],
+  sm3:["#1a2348","#5a3f7a",stars(25,16)+N(3,function(i){var x=20+i*30,c=["#ff9a4a","#ffd27a","#ff7a5a"][i];return C(x,54,17,c,.18)+P("M"+(x-9)+" 84V48A9 9 0 0 1 "+(x+9)+" 48V84Z",c)+P("M"+(x-6)+" 84V49A6 6 0 0 1 "+(x+6)+" 49V84Z","#fff0c8")+P("M"+(x-9)+" 84H"+(x+9)+"L"+(x+15)+" 108H"+(x-15)+"Z",c,.35)})+B(0,84,100,.8,"#2c2350")],
+  mk:["#0d1838","#4a5f96",stars(40,18)+sun(64,28,13,"#f3f0e0")+C(60,25,2.4,"#dcd8c4")+C(68,31,1.8,"#dcd8c4")+P("M34 44L74 88H-6Z","#c9a86a")+P("M34 44L40 88H74Z","#7f6640")+P("M78 58L106 88H50Z","#b3935a")+P("M78 58L82 88H106Z","#6d5636")+hills(90,"#a3834e",7,5)+hills(102,"#6b5334",3,6)],
+  ds2:["#2a0f1c","#a3243a",(function(){var c=["#e8586a","#7a1f4a","#f2a65a","#3a5f9a","#5fb8b0","#c9355a","#2a2a5a","#f0d08a","#8a3f8a","#3f8a7a"],a=[0,38,80,118,150,190,232,262,300,334,360];return N(10,function(i){var p=a[i]*Math.PI/180,q=a[i+1]*Math.PI/180;return P("M50 46L"+f(50+90*Math.cos(p))+" "+f(46+90*Math.sin(p))+"L"+f(50+90*Math.cos(q))+" "+f(46+90*Math.sin(q))+"Z",c[i])+L("M50 46L"+f(50+90*Math.cos(p))+" "+f(46+90*Math.sin(p)),"#fff",1.2)})})()+L("M68 30L84 44L78 60M30 70L44 82M22 34L30 24","#fff",.9)+B(0,0,100,5,"#c9954a")+B(0,0,5,150,"#c9954a")+B(95,0,5,150,"#c9954a")],
+  msm:["#3f3f9a","#ff9f8a",cloud(6,30,.8,"#ffd0c4",.8)+cloud(62,60,.9,"#ffd0c4",.8)+L("M54 46Q40 66 52 78T44 100","#fff",1)+G("translate(56 32) rotate(18)",P("M0 -20L15 0H0Z","#ffd23f")+P("M0 -20L-15 0H0Z","#e8433f")+P("M0 24L15 0H0Z","#2fb8b0")+P("M0 24L-15 0H0Z","#7b4fd0"))+P("M47 62l-6 -3v6ZM47 62l6 -3v6Z","#ffd23f")+P("M49 76l-6 -3v6ZM49 76l6 -3v6Z","#2fb8b0")+city(100,"#3a2560",22,"#ffd27a",20)],
+  thor4:["#3a2a8a","#ff9ac0",N(6,function(i){return O(50,84,48-i*4,["#e8433f","#ff9a3c","#ffd23f","#4cc46a","#3f8ff0","#8a4fe0"][i],4.1)})+cloud(-4,84,1,"#fff",.9)+cloud(76,84,1,"#fff",.9)+B(49,34,2,42,"#5a3420")+P("M30 38H70Q74 52 68 64H32Q26 52 30 38Z","#f7efe0")+P("M38 38H46Q48 52 45 64H37Q36 52 38 38ZM54 38H62Q64 52 63 64H55Q56 52 54 38Z","#d8506a")+P("M12 60Q16 76 26 76H74Q84 76 88 60Q94 88 72 90H28Q6 88 12 60Z","#6b3f26")+N(6,function(i){return C(29+i*8.5,81,3,i%2?"#ffd23f":"#2fb8b0")})+B(0,92,100,58,"#3f4fa8")],
+  shh:["#3f2a6b","#8fd08a",N(8,function(i){return B(i*14-3,0,7,150,"#fff",0)}).replace(/fill="#fff"/g,'fill="#fff" opacity=".05"')+B(48.5,20,3,60,"#e8c25a")+C(50,18,4,"#e8c25a")+L("M20 32Q50 24 80 24","#e8c25a",2.6)+L("M20 32L10 58M20 32L30 58M80 24L70 50M80 24L90 50","#f5e3a8",.9)+P("M7 58H33Q30 70 20 70Q10 70 7 58Z","#e8c25a")+P("M67 50H93Q90 62 80 62Q70 62 67 50Z","#e8c25a")+B(36,80,28,5,"#e8c25a",1.5)+B(30,85,40,6,"#c49a3c",1.5)+B(0,91,100,59,"#2a1c48")],
+  bp2:["#0a3f66","#062038",P("M20 0H40L30 100H-6ZM60 0H74L96 100H70Z","#bfeaff",.1)+G("translate(50 42) rotate(-8)",P("M-34 -2Q-22 -18 6 -15Q26 -12 34 -2L46 -14Q48 -4 40 3Q46 8 44 14L31 6Q8 18 -16 12Q-32 8 -34 -2Z","#2f6f96")+P("M-34 0Q-14 8 10 8Q-10 16 -22 9Q-32 6 -34 0Z","#d6eef5")+C(-22,-3,1.2,"#06182a")+P("M-6 9L-2 24L8 10Z","#235878"))+N(9,function(i){return C(14+i*3+(i%3)*3,30-i*2.6,1+(i%3)*.5,"#cdf1ff",.6)})+L("M14 104V82M14 92l-7 -8M14 90l7 -9M84 104V78M84 92l-8 -9M84 88l7 -9","#f0705a",3)+L("M34 106q-5 -9 0 -17M68 106q5 -9 0 -19","#3fae8a",2.6)+hills(100,"#04141f",5,4)],
+  ant3:["#2a0f5a","#e05a8a",stars(30,17,"#ffd9f0")+C(20,24,9,"#5fe0d0",.5)+C(17,21,2.6,"#fff",.7)+C(82,18,6,"#ffb84d",.6)+C(74,34,3,"#5fe0d0",.6)+N(3,function(i){var x=[28,60,84][i],y=[52,38,62][i],w=[20,25,15][i],c=["#ff7a5a","#5fd0d6","#ffc24d"][i];return P("M"+(x-3)+" 100Q"+x+" "+(y+20)+" "+(x-2.4)+" "+y+"H"+(x+2.4)+"Q"+(x+1)+" "+(y+20)+" "+(x+4)+" 100Z","#f0d9f0")+P("M"+(x-w)+" "+y+"Q"+(x-w*.7)+" "+(y-w*.95)+" "+x+" "+(y-w*.95)+"Q"+(x+w*.7)+" "+(y-w*.95)+" "+(x+w)+" "+y+"Q"+x+" "+(y+5)+" "+(x-w)+" "+y+"Z",c)+C(x-w*.4,y-w*.35,w*.13,"#fff",.8)+C(x+w*.2,y-w*.55,w*.1,"#fff",.8)+C(x+w*.5,y-w*.2,w*.11,"#fff",.8)})+hills(94,"#1f0a42",4,6)],
+  gotg3:["#1c2f6b","#f0a87a",stars(25,19)+B(14,24,72,58,"#a8653a",4)+B(17,27,66,52,"#c98250",3)+C(44,53,23,"#17151c")+O(44,53,19,"#34303d",.8)+O(44,53,15.5,"#34303d",.8)+O(44,53,12,"#34303d",.8)+C(44,53,8,"#e2563b")+C(44,53,1.4,"#f7efe0")+C(75,34,3.6,"#e8e2d4")+L("M75 34L74 58L62 65","#e8e2d4",2)+C(75,72,2.6,"#f0c25a")+B(0,86,100,64,"#3f2a4a")],
+  sv2:["#ff5a8a","#3a2fa8",P("M0 0H100V46L0 60Z","#ffb03a")+G("translate(100 0) rotate(180) translate(0 -36)",city(34,"#c22a6a",27,"#ffe28a",30))+city(92,"#17164a",33,"#4fe0e8",38)+N(24,function(i){return C(4+(i%8)*4,52+Math.floor(i/8)*4,1.1,"#fff",.55)})+L("M58 40l8 10l-6 4l9 10","#fff",1.6)],
+  si:["#26343a","#8aa39a",cloud(8,18,1,"#3a4b50")+cloud(60,24,1.2,"#3a4b50")+N(3,function(i){var x=[24,50,78][i],y=[52,38,56][i],k=[.85,1.15,.8][i],c=["#3f8a7a","#b8893a","#8a3f3a"][i];return G("translate("+x+" "+y+") scale("+k+")",L("M0 -22V-14","#d9c98f",1.2)+P("M0 -16Q2 -9 9 -4Q14 3 7 9H-7Q-14 3 -9 -4Q-2 -9 0 -16Z",c)+B(-7,9,14,50,"#d8d3c4")+B(-2,15,4,9,"#26343a",2))})+B(8,78,84,20,"#a8a08c")+N(9,function(i){return B(12+i*9,83,4,9,"#26343a",2)})+B(0,94,100,56,"#151d20")+rain(35,4)],
+  tm:["#150f3a","#7a3fa8",stars(45,29)+N(3,function(i){return'<ellipse cx="50" cy="46" rx="36" ry="12" fill="none" stroke="'+["#ff7a5a","#5fd0ff","#ffd23f"][i]+'" stroke-width="2.4" transform="rotate('+(i*60+15)+' 50 46)"/>'})+C(50,46,16,"#fff",.12)+C(50,46,8,"#fff6dc")+C(85,55,3.6,"#ff7a5a")+C(59,81,3.6,"#5fd0ff")+C(26,72,3.6,"#ffd23f")],
+  echo:["#4a2438","#f0955a",sun(50,54,15,"#ffe0a0")+L("M0 26h22M14 32h26M66 22h34M72 30h16","#ffc99a",1.4,.6)+hills(76,"#8a4a42",6,5)+B(0,78,100,72,"#a8693f")+P("M48 78H52L84 150H16Z","#2a1f26")+N(5,function(i){return P("M"+f(49.7-i*.4)+" "+(82+i*i*2.6)+"h"+f(.6+i*.8)+"l.6 "+(3+i*1.6)+"h-"+f(1.8+i*.8)+"Z","#f7d98a")})+N(4,function(i){var x=[8,24,78,93][i],h=[34,20,20,34][i];return L("M"+x+" 84v-"+h+"m-6 4h12","#2a1420",1.4)})+L("M8 54Q16 66 24 68M93 54Q86 66 78 68","#2a1420",.6)],
+  dw:["#c96a3a","#ffd98a",sun(74,26,10,"#fff0c0")+P("M0 76V56H18L24 76ZM62 76L68 48H90L100 76Z","#b0603a")+hills(82,"#d08a4a",5,6)+B(48,28,4,72,"#5a3a24")+P("M52 32H78L86 39L78 46H52Z","#b8322c")+P("M48 50H24L16 57L24 64H48Z","#e0b02f")+L("M57 39h16M30 57h14","#fff4dc",1.8)+P("M12 98V80q0 -3 2.500 -3t2.500 3V98ZM12 90H7V83h2.500v4H12ZM17 88h2.500V80H22v11H17Z","#4a6b3a")+hills(98,"#a8623a",8,4)],
+  aaa:["#1f1238","#6b3f7a",sun(50,26,11,"#f0dcff")+pines(74,"#2f1d4a",12,44)+B(0,80,100,70,"#1a0f2b")+P("M49 72Q62 78 46 84Q28 92 56 100Q80 112 40 150H92Q104 112 72 98Q46 90 58 84Q70 78 52 72Z","#b88ac9")+L("M10 96Q16 58 8 26M9 50L24 36M10 66L-2 52M90 96Q84 58 93 22M91 48L76 34M89 66L102 52","#0f081a",4)+N(5,function(i){var x=[38,66,28,82,22][i],y=[82,82,95,98,110][i];return C(x,y-4,4,"#ffc36b",.35)+B(x-.9,y-3,1.8,5,"#f7ecd4")+C(x,y-4.4,1.2,"#ffb03a")})],
+  cap4:["#7fa8d0","#ffe3e0",sun(28,28,9,"#fff8ec")+hills(80,"#a8b8d0",3,6)+B(0,84,100,66,"#6f93b8")+L("M104 4Q74 14 58 34Q44 48 22 50M72 20Q70 36 78 50M58 34Q50 24 38 24","#4a2f30",2.6)+(function(){var q=rnd(55),p=[[86,10],[72,18],[58,32],[44,44],[26,50],[76,46],[40,24],[66,28],[74,34],[50,40],[92,20],[34,48]];return N(48,function(i){var a=p[i%12];return C(a[0]+(q()-.5)*16,a[1]+(q()-.5)*13,2+q()*2.2,["#ffb3c7","#ff8fae","#ffd6e0"][i%3])})+N(14,function(){return E(f(q()*100),f(56+q()*36),1.7,.9,"#ffb3c7",40)})})()],
+  ddba:["#2a0f18","#b8433a",rays(50,96,16,"#ff9a7a",.08)+P("M12 38L50 16L88 38Z","#e0d2bc")+P("M24 35L50 20L76 35Z","#b8a48a")+B(10,38,80,5,"#e0d2bc")+N(5,function(i){return B(16+i*15.5,43,6.5,36,"#d6c6ac")+B(20+i*15.500,43,2.5,36,"#a8927a")+B(14.5+i*15.5,43,9.5,2.5,"#eee2cc")})+B(10,79,80,4,"#e0d2bc")+B(6,83,88,4,"#c9b89c")+B(2,87,96,5,"#b3a083")+B(0,92,100,58,"#1a0a10")],
+  tb:["#2a2f3a","#a8a08a",P("M30 40L10 110H34L44 44ZM52 44L46 110H64L62 42ZM70 40L82 110H104L80 38Z","#ffe9a8",.35)+cloud(18,38,1.9,"#59616e")+cloud(44,30,1.7,"#6d7684")+cloud(6,26,1.3,"#444b57")+bolt(32,50,.6,"#ffd23f")+bolt(62,52,.8,"#ffd23f")+city(98,"#1a1d24",37,"#ffd98a",18)],
+  ih:["#4a1a3a","#e0784a",gear(36,38,17,"#f0b04a",12)+C(36,38,7,"#5f2540")+gear(67,58,12,"#f7dca0",10)+C(67,58,4.6,"#8a3a42")+G("rotate(40 60 40)",B(57,18,6,52,"#cfd6de",3)+P("M50 14Q50 4 57 3V13H63V3Q70 4 70 14Q68 24 60 25Q52 24 50 14Z","#cfd6de"))+B(0,86,100,64,"#3a1828")+B(0,84,100,4,"#8a4a34")+C(16,80,3,"#cfd6de")+C(84,80,3,"#cfd6de")],
+  ff:["#2f8ab0","#ffe6b8",sun(20,24,8,"#fff6dc")+N(3,function(i){var x=[26,54,80][i],y=[46,26,52][i],w=[13,17,11][i];return P("M"+(x-1.5)+" "+y+"H"+(x+1.5)+"L"+(x+5)+" 100H"+(x-5)+"Z","#f4f0e4")+E(x,y,w,4,"#e8833a")+P("M"+(x-w*.6)+" "+(y-2)+"Q"+x+" "+(y-11)+" "+(x+w*.6)+" "+(y-2)+"Z","#bfe3ea")+L("M"+x+" "+(y-7)+"V"+(y-17),"#f4f0e4",1)+C(x,y-17,1.3,"#e8433f")})+L("M-4 78Q30 62 60 74T104 66","#1f5f7f",3)+B(30,65,14,5,"#e8433f",2.5)+city(98,"#1f5f7f",44,"#ffe6a0",18)],
+  wm:["#3a1f5a","#f08a5a",P("M30 150L8 0H34ZM70 150L64 0H92Z","#fff3c4",.16)+B(20,42,60,42,"#1c1c24",2)+B(20,42,60,3,"#3a3a46")+L("M26 57h48M26 67h48M44 57v10M60 57v10","#d8d4c8",.9)+B(27,72,30,2,"#d8d4c8")+G("rotate(-14 21 40)",B(20,30,60,10,"#f4f0e4",1)+N(5,function(i){return P("M"+(23+i*12)+" 30h6l-5 10h-6Z","#1c1c24")}))+N(6,function(i){return P("M"+(22+i*10)+" 42h5l4 6h-5Z","#f4f0e4")})+hills(96,"#2a1540",7,6)],
+  sm4:["#4a6fb8","#ffd08a",sun(50,62,17,"#fff3c0")+rays(50,62,16,"#fff",.09)+city(84,"#7f6f9a",14,"",40)+city(98,"#3a3560",30,"#ffe09a",30)+B(0,0,14,150,"#241f3f")+N(4,function(i){return L("M14 "+(20+i*24)+"h15M14 "+(13+i*24)+"h15M29 "+(13+i*24)+"v7M22 "+(13+i*24)+"v7M16 "+(20+i*24)+"L27 "+(37+i*24),"#241f3f",1.3)})],
+  vq:["#1f3a4a","#d8b87a",sun(50,30,16,"#fff0cc")+N(48,function(i){var r=Math.floor(i/8),c=i%8,y=74+r*r*1.9+r*4,h=4+r*3.8+1.9,w=9+r*3.4;return B(50+(c-4)*w,y,w+.2,h+.2,(r+c)%2?"#f2e6cc":"#33404a")})+G("translate(32 46)",C(0,0,6,"#f7f1e2")+B(-6,5,12,2.6,"#f7f1e2",1.3)+P("M-3.500 7H3.500Q4 20 8 26H-8Q-4 20 -3.500 7Z","#f7f1e2")+B(-10,26,20,5,"#f7f1e2",2))+G("translate(68 52)",C(0,0,6,"#1c2730")+B(-6,5,12,2.6,"#1c2730",1.3)+P("M-3.500 7H3.500Q4 20 8 26H-8Q-4 20 -3.500 7Z","#1c2730")+B(-10,26,20,5,"#1c2730",2))],
+  av5:["#0f2422","#4f7a5a",cloud(-2,14,1.6,"#1b3835")+cloud(50,10,1.9,"#1f423d")+P("M64 32L0 16V46Z","#f7f0b0",.4)+P("M66 32L102 24V42Z","#f7f0b0",.3)+bolt(26,30,.8,"#d8ffd0")+P("M44 92L52 78H80L92 92Z","#101a1a")+P("M60 38H70L74 80H56Z","#e8e4d4")+P("M59 48H71L72 58H58ZM57 68H73L74 78H56Z","#8a3a34")+B(60,28,10,9,"#ffe98a")+P("M58 28L65 20L72 28Z","#8a3a34")+B(58,36.500,14,2.5,"#26302e")+N(4,function(i){return P("M-6 "+(88+i*9)+N(6,function(j){return"q5 -9 10 -2q4 5 10 2"})+"V150H-6Z",["#2f5f5a","#24504c","#1b403e","#12302f"][i])})]
+  };
+})();
+function artUrl(id){var a=ART[id];return a?"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 150" width="300" height="450" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="'+a[0]+'"/><stop offset=".62" stop-color="'+a[1]+'"/></linearGradient></defs><rect width="100" height="150" fill="url(#s)"/>'+a[2]+'</svg>'):""}
+
+/* ---------- optional: your own pictures, from a folder named "posters" beside this page ---------- */
+var pics={},own={},EXT=["jpg","png","webp","jpeg"],picTimer;
 function slug(t){return t.toLowerCase().replace(/['’.]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+function twin(x){return all().some(function(o){return o.id!==x.id&&slug(o.t)===slug(x.t)})}
+function picName(x){return slug(x.t)+(x.y&&twin(x)?"-"+x.y:"")}
 function findPic(x,n){
   if(n>=EXT.length||!slug(x.t))return;
-  var im=new Image(),u="posters/"+slug(x.t)+"."+EXT[n];
-  im.onload=function(){pics[x.id]=u;document.body.classList.add("pics");picsReady()};
+  var im=new Image(),u="posters/"+picName(x)+"."+EXT[n];
+  im.onload=function(){pics[x.id]=u;own[x.id]=1;picsReady()};
   im.onerror=function(){findPic(x,n+1)};im.src=u;
+}
+var looked=false;
+function lookForPics(){if(looked)return;looked=true;all().forEach(function(x){findPic(x,0)})}
+function showPics(){
+  document.body.classList.toggle("pics",state.pics);
+  $("picTog").textContent=state.pics?"Hide pictures":"Show pictures";$("picTog").setAttribute("aria-pressed",state.pics);
+  if(state.pics)lookForPics();
+  render();
 }
 function picsReady(){clearTimeout(picTimer);picTimer=setTimeout(function(){if(drag||press)picsReady();else{render();if($("picDlg").open)listPics()}},80)}
 function listPics(){
-  $("picSum").textContent=all().filter(function(x){return pics[x.id]}).length+" of "+all().length+" found";
+  $("picSum").textContent=all().filter(function(x){return own[x.id]}).length+" of "+all().length+" added";
   $("picList").replaceChildren.apply($("picList"),all().map(function(x){
-    var li=document.createElement("li"),c=document.createElement("code");if(pics[x.id])li.className="ok";
-    li.textContent=(pics[x.id]?"✓ ":"")+x.t+(x.y?" ("+x.y+")":"");c.textContent=pics[x.id]?pics[x.id].split("/")[1]:slug(x.t)+".jpg";li.appendChild(c);return li}));
+    var li=document.createElement("li"),c=document.createElement("code");if(own[x.id])li.className="ok";
+    li.textContent=(own[x.id]?"✓ ":"")+x.t+(x.y?" ("+x.y+")":"");c.textContent=own[x.id]?pics[x.id].split("/")[1]:picName(x)+".jpg";li.appendChild(c);return li}));
 }
 
 /* ---------- drawing ---------- */
@@ -342,7 +525,7 @@ TIERS.forEach(function(t){
 
 function span(c,t){var e=document.createElement("span");e.className=c;e.textContent=t;return e}
 /* Long titles without a colon: show this first part small so the rest fits. */
-var SPLIT={gotg2:"Guardians of the Galaxy",gotg3:"Guardians of the Galaxy",ghs:"The Guardians of the Galaxy",ds2:"Doctor Strange in the",
+var SPLIT={gotg2:"Guardians of the Galaxy",gotg3:"Guardians of the Galaxy",asm1:"The Amazing",asm2:"The Amazing",ds2:"Doctor Strange in the",
   sc:"Shang-Chi and the Legend of the",fws:"The Falcon and the"};
 function parts(x){
   if(SPLIT[x.id])return[SPLIT[x.id],x.t.slice(SPLIT[x.id].length+1)];
@@ -353,7 +536,7 @@ function tile(x){
   b.type="button";b.className="tile p"+(x.p||0)+(sel===x.id?" sel":"");b.dataset.id=x.id;b.title=x.t;
   b.setAttribute("aria-label",x.t+", "+x.k+(x.y?", "+x.y:""));b.setAttribute("aria-pressed",sel===x.id);
   var box=b;
-  if(pics[x.id]){
+  if(state.pics&&pics[x.id]){
     b.classList.add("pic");var im=document.createElement("img");im.src=pics[x.id];im.alt="";im.draggable=false;im.decoding="sync";b.appendChild(im);
     box=document.createElement("span");box.className="cap";b.appendChild(box);
   }
@@ -368,7 +551,7 @@ function render(){
     board.querySelector('[data-zone="'+t+'"]').replaceChildren.apply(board.querySelector('[data-zone="'+t+'"]'),state.tiers[t].map(function(i){return tile(get(i))}));
   });
   var un=all().filter(function(x){return !tierOf(x.id)}),q=$("search").value.trim().toLowerCase(),k=$("kind").value;
-  var show=un.filter(function(x){return(!q||x.t.toLowerCase().indexOf(q)>-1)&&(!k||x.k===k)&&(phase===null||(x.p||0)===phase)});
+  var show=un.filter(function(x){return(!q||(x.t+" "+(TAGS[x.id]||"")).toLowerCase().indexOf(q)>-1)&&(!k||x.k===k)&&(phase===null||(x.p||0)===phase)});
   pool.replaceChildren.apply(pool,show.map(tile));
   if(!show.length){var n=document.createElement("p");n.className="note";n.textContent=un.length?"No unranked titles match these filters.":"Everything is ranked.";pool.appendChild(n)}
   pool.scrollLeft=left;pool.scrollTop=top;
@@ -403,7 +586,7 @@ document.addEventListener("click",function(e){
 },true);
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"){menu(false);if(drag)endDrag(false);else if(sel)choose(null);return}
-  if(!sel||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT)$/.test(e.target.tagName)||$("dlg").open||$("picDlg").open)return;
+  if(!sel||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT)$/.test(e.target.tagName)||$("dlg").open||$("picDlg").open||$("shotDlg").open)return;
   var k=e.key.toUpperCase();
   if(TIERS.indexOf(k)>-1){e.preventDefault();place(k)}
   else if(k==="U"){e.preventDefault();place("")}
@@ -502,18 +685,19 @@ $("name").oninput=function(){state.name=this.value;save();document.title=(this.v
 $("name").onkeydown=function(e){if(e.key==="Enter")this.blur()};
 $("search").oninput=$("kind").onchange=render;
 $("add").onclick=function(){menu(false);$("form").reset();$("dlg").showModal();$("fT").focus()};
-$("picBtn").onclick=function(){menu(false);listPics();$("picDlg").showModal()};$("picClose").onclick=function(){$("picDlg").close()};
+$("picTog").onclick=function(){menu(false);state.pics=!state.pics;save();showPics()};
+$("picBtn").onclick=function(){menu(false);lookForPics();listPics();$("picDlg").showModal()};$("picClose").onclick=function(){$("picDlg").close()};
 $("fCancel").onclick=function(){$("dlg").close()};
 $("form").onsubmit=function(e){
   e.preventDefault();var t=$("fT").value.trim();if(!t)return;var b=snap();
-  var c={id:"c"+Date.now().toString(36),t:t,y:$("fY").value.trim(),k:$("fK").value,p:0};state.custom.push(c);findPic(c,0);
+  var c={id:"c"+Date.now().toString(36),t:t,y:$("fY").value.trim(),k:$("fK").value,p:0};state.custom.push(c);if(looked)findPic(c,0);
   $("search").value="";$("kind").value="";phase=null;$("dlg").close();commit(b);
   pool.scrollLeft=pool.scrollWidth;pool.scrollTop=pool.scrollHeight;toast("Title added to Unranked.");
 };
 $("copy").onclick=function(){
   menu(false);
   var s=(state.name.trim()?state.name.trim()+" – ":"")+"MCU Tier List\n"+TIERS.map(function(t){
-    return t+": "+(state.tiers[t].map(function(i){return get(i).t}).join(", ")||"(none)")}).join("\n");
+    return t+": "+(state.tiers[t].map(function(i){var x=get(i);return x.t+(x.y&&twin(x)?" ("+x.y+")":"")}).join(", ")||"(none)")}).join("\n");
   /* The modern clipboard API is blocked on plain http:// addresses, so fall back to the older method. */
   function old(){
     var a=document.createElement("textarea");a.value=s;a.readOnly=true;a.style.cssText="position:fixed;top:0;left:0;opacity:0;font-size:16px";
@@ -522,10 +706,80 @@ $("copy").onclick=function(){
   }
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(s).then(function(){toast("Ranking copied.")},old);else old();
 };
+/* ---------- image of the ranked tiers ---------- */
+var shot=null;
+function drawShot(imgs){
+  var css=getComputedStyle(document.documentElement),FONT=css.getPropertyValue("--cond"),v=function(n){return css.getPropertyValue(n).trim()};
+  var W=1200,M=24,LW=84,G=6,PAD=7,cols=8,tw=(W-2*M-LW-2*PAD-(cols-1)*G)/cols,th=Math.round(state.pics?tw*1.5:tw*.86),top=92;
+  var rows=TIERS.map(function(t){return Math.max(1,Math.ceil(state.tiers[t].length/cols))});
+  var hs=rows.map(function(n,i){return state.tiers[TIERS[i]].length?n*th+(n-1)*G+2*PAD:76});
+  var H=top+hs.reduce(function(a,b){return a+b+8},0)+M-8;
+  var k=Math.min(2,Math.sqrt(16e6/(W*H))),cv=document.createElement("canvas"),c=cv.getContext("2d");
+  cv.width=Math.floor(W*k);cv.height=Math.floor(H*k);c.scale(k,k);
+  c.fillStyle=v("--bg");c.fillRect(0,0,W,H);
+  c.fillStyle=v("--text");c.font="700 42px "+FONT;c.textBaseline="alphabetic";
+  c.fillText(state.name.trim()?state.name.trim()+" – Marvel tier list":"Marvel tier list",M,60,W-2*M);
+  function lines(t,font,w,max){
+    c.font=font;var out=[],cur="";
+    t.split(" ").forEach(function(word){var n=cur?cur+" "+word:word;if(cur&&c.measureText(n).width>w){out.push(cur);cur=word}else cur=n});
+    out.push(cur);if(out.length>max){out=out.slice(0,max);out[max-1]+="…"}return out;
+  }
+  function tileAt(x,X,Y){
+    var im=imgs[x.id],pt=parts(x),w=tw-16,y;
+    c.save();c.beginPath();c.rect(X,Y,tw,th);c.clip();
+    c.fillStyle=v("--p"+(x.p||0));c.fillRect(X,Y,tw,th);
+    var big="700 19px "+FONT,small="400 14px "+FONT,a=pt[0]?lines(pt[0],small,w,2):[],b=lines(pt[1],big,w,3);
+    if(im){
+      var ih=th-6,s=Math.max(tw/im.naturalWidth,ih/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;
+      c.save();c.beginPath();c.rect(X,Y,tw,ih);c.clip();c.drawImage(im,X+(tw-dw)/2,Y+(ih-dh)/2,dw,dh);
+      var tall=a.length*16+b.length*20+24,g=c.createLinearGradient(0,Y+ih-tall-36,0,Y+ih);
+      g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(.42,"rgba(0,0,0,.8)");g.addColorStop(1,"rgba(0,0,0,.93)");
+      c.fillStyle=g;c.fillRect(X,Y+ih-tall-36,tw,tall+36);c.restore();y=Y+ih-tall;
+    }else y=Y+6;
+    c.fillStyle="#fff";
+    c.font=small;a.forEach(function(l){y+=16;c.fillText(l,X+8,y-2,w)});
+    c.font=big;b.forEach(function(l){y+=20;c.fillText(l,X+8,y-1,w)});
+    c.font=small;c.fillText((x.y?x.y+" ":"")+x.k,X+8,Y+th-(im?14:8));
+    c.restore();
+  }
+  var y=top;
+  TIERS.forEach(function(t,i){
+    var h=hs[i],cs=getComputedStyle(board.querySelector('[data-tier="'+t+'"] h2'));
+    c.fillStyle=v("--row");c.fillRect(M,y,W-2*M,h);
+    c.fillStyle=cs.backgroundColor;c.fillRect(M,y,LW,h);
+    c.fillStyle=cs.color;c.font="800 52px "+FONT;c.textAlign="center";c.fillText(t,M+LW/2,y+h/2+18);c.textAlign="left";
+    state.tiers[t].forEach(function(id,j){tileAt(get(id),M+LW+PAD+(j%cols)*(tw+G),y+PAD+Math.floor(j/cols)*(th+G))});
+    y+=h+8;
+  });
+  return cv;
+}
+function makeShot(){
+  var ids=[].concat.apply([],TIERS.map(function(t){return state.tiers[t]})),imgs={};
+  if(!ids.length){toast("Rank at least one title first.");return}
+  toast("Making your image…");
+  Promise.all(ids.map(function(id){return new Promise(function(ok){
+    if(!state.pics||!pics[id])return ok();
+    var im=new Image();im.onload=function(){imgs[id]=im;ok()};im.onerror=function(){ok()};im.src=pics[id];
+  })})).then(function(){return new Promise(function(ok,no){drawShot(imgs).toBlob(function(b){b?ok(b):no()},"image/png")})}).then(function(b){
+    if(shot)URL.revokeObjectURL(shot.url);
+    var name=(slug(state.name)||"my")+"-marvel-tier-list.png",file=null,can=false;
+    try{file=new File([b],name,{type:"image/png"});can=!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
+    shot={url:URL.createObjectURL(b),name:name,file:file};
+    $("shotImg").src=shot.url;$("shotSend").hidden=!can;$("shotSave").classList.toggle("primary",!can);
+    $("shotTip").textContent=can?"Unranked titles are left off.":matchMedia("(pointer:coarse)").matches?
+      "To send it, press and hold the image, then choose Share or Save. Unranked titles are left off.":
+      "Download it, then attach it to a message, or right-click the image to copy it. Unranked titles are left off.";
+    $("toast").classList.remove("show");$("shotDlg").showModal();
+  }).catch(function(){toast("The image couldn't be made. Hide pictures and try again.")});
+}
+$("shot").onclick=function(){menu(false);makeShot()};
+$("shotClose").onclick=function(){$("shotDlg").close()};
+$("shotSave").onclick=function(){var a=document.createElement("a");a.href=shot.url;a.download=shot.name;document.body.appendChild(a);a.click();a.remove()};
+$("shotSend").onclick=function(){navigator.share({files:[shot.file]}).catch(function(e){if(e&&e.name!=="AbortError")toast("Sending didn't work here. Use Download instead.")})};
+
 var tt;function toast(m){$("toast").textContent=m;$("toast").classList.add("show");clearTimeout(tt);tt=setTimeout(function(){$("toast").classList.remove("show")},2600)}
 
-load();$("name").value=state.name;if(state.name.trim())document.title=state.name.trim()+" – MCU Tier List";render();
-all().forEach(function(x){findPic(x,0)});
+load();$("name").value=state.name;if(state.name.trim())document.title=state.name.trim()+" – MCU Tier List";TITLES.forEach(function(x){var u=artUrl(x.id);if(u)pics[x.id]=u});showPics();
 })();
 </script>
 </body>
