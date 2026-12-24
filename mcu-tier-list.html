@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14161b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MCU Tiers">
+<title>MCU Tier List</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#14161b; --row:#1d2027; --panel:#23262f; --line:#383d49; --control:#30343f;
+  --text:#f3f1ec; --muted:#b0b4bf; --accent:#ffd166;
+  --p1:#a8342c; --p2:#855600; --p3:#2b6e3f; --p4:#0d6872; --p5:#3457a8; --p6:#7a3f99; --p0:#565c69;
+  --tw:98px; --th:78px;
+  --cond:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--text);font:16px/1.35 system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+#app{height:100vh;height:100dvh;display:grid;grid-template:auto minmax(0,1fr) auto / minmax(0,1fr);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+
+header{display:flex;gap:8px;align-items:center;padding:8px 10px;position:relative;z-index:5}
+#name{flex:1;min-width:0;height:44px;background:none;border:1px solid transparent;border-radius:6px;padding:0 6px;
+  font:700 22px/1 var(--cond)}
+#name::placeholder{color:var(--muted);opacity:1}
+#name:hover,#name:focus{border-color:var(--line)}
+.btn{height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--control);white-space:nowrap}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#201800;font-weight:600}
+#menu{position:absolute;right:10px;top:58px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px;
+  display:grid;min-width:210px;box-shadow:0 10px 30px #0009}
+#menu button{height:46px;text-align:left;background:none;border:0;border-radius:5px;padding:0 12px}
+#menu button:hover{background:var(--control)}
+
+#board{overflow-y:auto;overscroll-behavior:contain;padding:0 10px 10px;-webkit-overflow-scrolling:touch}
+.tier{display:grid;grid-template-columns:46px minmax(0,1fr);background:var(--row);border-radius:6px;margin-bottom:5px;overflow:hidden}
+.tier h2{margin:0;display:grid;place-items:center;font:800 30px/1 var(--cond)}
+.tier[data-tier=S] h2{background:#ffd166;color:#201800}
+.tier[data-tier=A] h2{background:#d9bd7c;color:#201800}
+.tier[data-tier=B] h2{background:#a99c80;color:#1a1710}
+.tier[data-tier=C] h2{background:#6a665e;color:#fff}
+.tier[data-tier=D] h2{background:#4a4a4c;color:#fff}
+.tier[data-tier=F] h2{background:#33353b;color:#fff}
+.zone{display:flex;flex-wrap:wrap;gap:5px;padding:5px;align-content:flex-start}
+.tier .zone{min-height:calc(var(--th) + 10px)}
+.picking .tier{cursor:pointer;box-shadow:inset 0 0 0 2px #ffd16688}
+.zone.over{background:#ffffff14}
+
+.tile{width:var(--tw);height:var(--th);flex:none;border:0;border-radius:4px;padding:6px 7px 5px;color:#fff;text-align:left;
+  display:flex;flex-direction:column;overflow:hidden;font-family:var(--cond);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.tile .pre{font-size:11px;line-height:1.1;flex:none}
+.tile .ttl{font-size:13.5px;font-weight:700;line-height:1.08;overflow:hidden;overflow-wrap:break-word;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+.tile .pre + .ttl{-webkit-line-clamp:2}
+.tile .meta{margin-top:auto;font-size:11px;line-height:1.1}
+.tile.sel{outline:3px solid var(--accent);outline-offset:0}
+.tile.src{opacity:.25}
+.ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;box-shadow:0 12px 28px #000b;will-change:transform}
+.mark{width:var(--tw);height:var(--th);flex:none;border:2px dashed var(--accent);border-radius:4px}
+.dragging,.dragging *{cursor:grabbing!important}
+.p0{background:var(--p0)}.p1{background:var(--p1)}.p2{background:var(--p2)}.p3{background:var(--p3)}
+.p4{background:var(--p4)}.p5{background:var(--p5)}.p6{background:var(--p6)}
+
+#tray{background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0;max-height:42vh}
+.tools{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px 4px;align-items:center}
+.tools h2{font:700 17px/1 var(--cond);margin:0 4px 0 0;white-space:nowrap}
+#search{flex:1 1 90px;min-width:0;height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 10px}
+#kind{height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 6px}
+#phases{display:flex;gap:5px;flex:1 1 100%;align-items:center;font-size:13px;color:var(--muted)}
+#phases button{flex:1;height:36px;border:2px solid transparent;border-radius:5px;color:#fff;font-weight:700;padding:0}
+#phases button[aria-pressed=true]{border-color:#fff}
+#phases.on button[aria-pressed=false]{opacity:.45}
+#pool{overflow-y:auto;overscroll-behavior:contain;padding:5px 10px 10px;min-height:calc(var(--th) + 15px);flex:1}
+#pool .note{color:var(--muted);margin:10px 0;align-self:center}
+.present #tray{display:none}
+
+#pick{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(560px,calc(100vw - 16px));
+  background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:10px;box-shadow:0 10px 34px #000c}
+#pick .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#pick strong{flex:1;min-width:0;line-height:1.2}
+#pick .tiers{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#pick .tiers button{height:50px;border:1px solid var(--line);border-radius:6px;background:var(--control);font:800 22px/1 var(--cond)}
+#pick .tiers button[aria-current=true]{background:var(--accent);color:#201800}
+#pick .extra{display:flex;gap:6px;margin-top:6px}
+#pick .extra button{flex:1;padding:0 6px}
+
+#toast{position:fixed;z-index:60;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--text);color:#14161b;
+  padding:10px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .15s;max-width:90vw}
+#toast.show{opacity:1}
+
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:18px;width:min(380px,calc(100vw - 32px))}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 12px;font:700 21px/1.1 var(--cond)}
+dialog label{display:block;margin-bottom:12px;font-size:14px;color:var(--muted)}
+dialog input,dialog select{display:block;width:100%;height:44px;margin-top:4px;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 10px}
+dialog .acts{display:flex;gap:8px;justify-content:flex-end}
+
+/* Phone: tray is one sideways-scrolling strip */
+@media (max-width:639px){
+  .btn{padding:0 9px;font-size:15px}
+  header{gap:6px}
+  #name{font-size:19px}
+  #pool{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;flex:none}
+  #pool .tile{touch-action:pan-x}
+}
+@media (min-width:640px){:root{--tw:122px;--th:84px}.tile .ttl{font-size:15px}.tile .pre,.tile .meta{font-size:12px}.tier{grid-template-columns:64px minmax(0,1fr)}.tier h2{font-size:40px}}
+/* Computer and landscape tablet/phone: tray sits at the side */
+@media (min-width:1000px),(orientation:landscape) and (min-width:640px){
+  #app:not(.present){grid-template:auto minmax(0,1fr) / minmax(0,1fr) clamp(286px,29vw,420px)}
+  header{grid-column:1}
+  #pool .tile{width:calc(50% - 3px)}
+  #tray{grid-area:1/2/3/3;max-height:none;border-top:0;border-left:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <input id="name" maxlength="30" autocomplete="off" spellcheck="false" placeholder="Your name" aria-label="Whose ranking is this?">
+    <button class="btn" id="undo" disabled>Undo</button>
+    <button class="btn" id="present" aria-pressed="false">Hide tray</button>
+    <button class="btn" id="more" aria-expanded="false" aria-controls="menu">More</button>
+    <div id="menu" hidden>
+      <button id="copy">Copy ranking as text</button>
+      <button id="add">Add a title</button>
+      <button id="reset">Clear all rankings</button>
+    </div>
+  </header>
+  <main id="board" aria-label="Tiers"></main>
+  <aside id="tray" aria-label="Unranked titles">
+    <div class="tools">
+      <h2>Unranked <span id="count"></span></h2>
+      <input id="search" type="search" placeholder="Search" aria-label="Search unranked titles" autocomplete="off">
+      <select id="kind" aria-label="Type"><option value="">All</option><option>Film</option><option>Series</option><option>Special</option></select>
+      <div id="phases" role="group" aria-label="Filter by phase"><span>Phase</span></div>
+    </div>
+    <div id="pool" class="zone" data-zone=""></div>
+  </aside>
+</div>
+
+<div id="pick" role="group" aria-label="Move selected title" hidden>
+  <div class="top"><strong id="pickName"></strong><button class="btn" id="pickCancel">Cancel</button></div>
+  <div class="tiers"></div>
+  <div class="extra">
+    <button class="btn" id="left">Move left</button>
+    <button class="btn" id="right">Move right</button>
+    <button class="btn" id="unrank">Unrank</button>
+    <button class="btn" id="del">Delete</button>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <h2>Add a title</h2>
+    <label>Title<input id="fT" required maxlength="80" autocomplete="off"></label>
+    <label>Year<input id="fY" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Optional"></label>
+    <label>Type<select id="fK"><option>Film</option><option>Series</option><option>Special</option></select></label>
+    <div class="acts"><button type="button" class="btn" id="fCancel">Cancel</button><button class="btn primary">Add title</button></div>
+  </form>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+/* To add titles permanently: add a line [id, title, year, type, phase].
+   IDs must be unique, and must not change once people have saved rankings. */
+var TITLES=[
+["im1","Iron Man",2008,"Film",1],
+["hulk","The Incredible Hulk",2008,"Film",1],
+["im2","Iron Man 2",2010,"Film",1],
+["thor1","Thor",2011,"Film",1],
+["cap1","Captain America: The First Avenger",2011,"Film",1],
+["av1","The Avengers",2012,"Film",1],
+["im3","Iron Man 3",2013,"Film",2],
+["thor2","Thor: The Dark World",2013,"Film",2],
+["cap2","Captain America: The Winter Soldier",2014,"Film",2],
+["gotg1","Guardians of the Galaxy",2014,"Film",2],
+["av2","Avengers: Age of Ultron",2015,"Film",2],
+["ant1","Ant-Man",2015,"Film",2],
+["cap3","Captain America: Civil War",2016,"Film",3],
+["ds1","Doctor Strange",2016,"Film",3],
+["gotg2","Guardians of the Galaxy Vol. 2",2017,"Film",3],
+["sm1","Spider-Man: Homecoming",2017,"Film",3],
+["thor3","Thor: Ragnarok",2017,"Film",3],
+["bp1","Black Panther",2018,"Film",3],
+["av3","Avengers: Infinity War",2018,"Film",3],
+["ant2","Ant-Man and the Wasp",2018,"Film",3],
+["cm1","Captain Marvel",2019,"Film",3],
+["av4","Avengers: Endgame",2019,"Film",3],
+["sm2","Spider-Man: Far From Home",2019,"Film",3],
+["wv","WandaVision",2021,"Series",4],
+["fws","The Falcon and the Winter Soldier",2021,"Series",4],
+["loki","Loki",2021,"Series",4],
+["bw","Black Widow",2021,"Film",4],
+["wi","What If...?",2021,"Series",4],
+["sc","Shang-Chi and the Legend of the Ten Rings",2021,"Film",4],
+["et","Eternals",2021,"Film",4],
+["hawk","Hawkeye",2021,"Series",4],
+["sm3","Spider-Man: No Way Home",2021,"Film",4],
+["mk","Moon Knight",2022,"Series",4],
+["ds2","Doctor Strange in the Multiverse of Madness",2022,"Film",4],
+["msm","Ms. Marvel",2022,"Series",4],
+["thor4","Thor: Love and Thunder",2022,"Film",4],
+["groot","I Am Groot",2022,"Series",4],
+["shh","She-Hulk: Attorney at Law",2022,"Series",4],
+["wbn","Werewolf by Night",2022,"Special",4],
+["bp2","Black Panther: Wakanda Forever",2022,"Film",4],
+["ghs","The Guardians of the Galaxy Holiday Special",2022,"Special",4],
+["ant3","Ant-Man and the Wasp: Quantumania",2023,"Film",5],
+["gotg3","Guardians of the Galaxy Vol. 3",2023,"Film",5],
+["si","Secret Invasion",2023,"Series",5],
+["tm","The Marvels",2023,"Film",5],
+["echo","Echo",2024,"Series",5],
+["dw","Deadpool & Wolverine",2024,"Film",5],
+["aaa","Agatha All Along",2024,"Series",5],
+["yfn","Your Friendly Neighborhood Spider-Man",2025,"Series",5],
+["cap4","Captain America: Brave New World",2025,"Film",5],
+["ddba","Daredevil: Born Again",2025,"Series",5],
+["tb","Thunderbolts*",2025,"Film",5],
+["ih","Ironheart",2025,"Series",5],
+["ff","The Fantastic Four: First Steps",2025,"Film",6],
+["eow","Eyes of Wakanda",2025,"Series",6],
+["mz","Marvel Zombies",2025,"Series",6],
+["wm","Wonder Man",2026,"Series",6],
+["pun","The Punisher: One Last Kill",2026,"Special",6],
+["sm4","Spider-Man: Brand New Day",2026,"Film",6],
+["vq","VisionQuest",2026,"Series",6],
+["av5","Avengers: Doomsday",2026,"Film",6]
+].map(function(a){return{id:a[0],t:a[1],y:a[2],k:a[3],p:a[4]}});
+
+var TIERS=["S","A","B","C","D","F"], KEY="mcu-tier-list-v1";
+var $=function(id){return document.getElementById(id)};
+var app=$("app"),board=$("board"),pool=$("pool"),pick=$("pick");
+var blank=function(){var r={};TIERS.forEach(function(t){r[t]=[]});return r};
+var state={name:"",tiers:blank(),custom:[]},past=[],sel=null,phase=0,saveWarned=false;
+
+/* ---------- saving ---------- */
+function load(){
+  try{
+    var d=JSON.parse(localStorage.getItem(KEY)); if(!d)return;
+    state.name=String(d.name||"");
+    state.custom=(d.custom||[]).filter(function(c){return c&&c.id&&c.t});
+    var ok={},seen={}; all().forEach(function(x){ok[x.id]=1});
+    TIERS.forEach(function(t){state.tiers[t]=((d.tiers||{})[t]||[]).filter(function(i){return ok[i]&&!seen[i]&&(seen[i]=1)})});
+  }catch(e){}
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state))}
+  catch(e){if(!saveWarned){saveWarned=true;toast("This browser won't save rankings. Keep this page open.")}}
+}
+function snap(){return JSON.stringify({tiers:state.tiers,custom:state.custom})}
+function commit(before){
+  if(before!==snap()){past.push(before);if(past.length>100)past.shift();save()}
+  render();
+}
+
+/* ---------- data ---------- */
+function all(){return TITLES.concat(state.custom)}
+function get(id){return all().find(function(x){return x.id===id})}
+function tierOf(id){return TIERS.find(function(t){return state.tiers[t].indexOf(id)>-1})||""}
+function move(id,tier,index){
+  var b=snap();
+  TIERS.forEach(function(t){state.tiers[t]=state.tiers[t].filter(function(x){return x!==id})});
+  if(tier){var a=state.tiers[tier];a.splice(index==null?a.length:index,0,id)}
+  commit(b);
+}
+
+/* ---------- drawing ---------- */
+TIERS.forEach(function(t){
+  var s=document.createElement("section");s.className="tier";s.dataset.tier=t;s.setAttribute("aria-label",t+" tier");
+  s.innerHTML='<h2>'+t+'</h2><div class="zone" data-zone="'+t+'"></div>';board.appendChild(s);
+  var b=document.createElement("button");b.textContent=t;b.dataset.t=t;b.setAttribute("aria-label","Move to "+t+" tier");
+  b.onclick=function(){place(t)};pick.querySelector(".tiers").appendChild(b);
+});
+for(var i=1;i<7;i++)(function(n){
+  var b=document.createElement("button");b.className="p"+n;b.textContent=n;b.setAttribute("aria-label","Phase "+n);
+  b.onclick=function(){phase=phase===n?0:n;render()};$("phases").appendChild(b);
+})(i);
+
+function span(c,t){var e=document.createElement("span");e.className=c;e.textContent=t;return e}
+/* Long titles without a colon: show this first part small so the rest fits. */
+var SPLIT={gotg2:"Guardians of the Galaxy",gotg3:"Guardians of the Galaxy",ghs:"The Guardians of the Galaxy",ds2:"Doctor Strange in the",
+  sc:"Shang-Chi and the Legend of the",fws:"The Falcon and the",yfn:"Your Friendly Neighborhood"};
+function parts(x){
+  if(SPLIT[x.id])return[SPLIT[x.id],x.t.slice(SPLIT[x.id].length+1)];
+  var c=x.t.indexOf(": ");return c>0?[x.t.slice(0,c),x.t.slice(c+2)]:["",x.t];
+}
+function tile(x){
+  var b=document.createElement("button"),pt=parts(x);
+  b.type="button";b.className="tile p"+(x.p||0)+(sel===x.id?" sel":"");b.dataset.id=x.id;b.title=x.t;
+  b.setAttribute("aria-label",x.t+", "+x.k+(x.y?", "+x.y:""));b.setAttribute("aria-pressed",sel===x.id);
+  if(pt[0])b.appendChild(span("pre",pt[0]));
+  b.appendChild(span("ttl",pt[1]));
+  b.appendChild(span("meta",(x.y?x.y+" ":"")+x.k));
+  return b;
+}
+function render(){
+  var f=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.id:null,left=pool.scrollLeft,top=pool.scrollTop;
+  TIERS.forEach(function(t){
+    board.querySelector('[data-zone="'+t+'"]').replaceChildren.apply(board.querySelector('[data-zone="'+t+'"]'),state.tiers[t].map(function(i){return tile(get(i))}));
+  });
+  var un=all().filter(function(x){return !tierOf(x.id)}),q=$("search").value.trim().toLowerCase(),k=$("kind").value;
+  var show=un.filter(function(x){return(!q||x.t.toLowerCase().indexOf(q)>-1)&&(!k||x.k===k)&&(!phase||x.p===phase)});
+  pool.replaceChildren.apply(pool,show.map(tile));
+  if(!show.length){var n=document.createElement("p");n.className="note";n.textContent=un.length?"No unranked titles match these filters.":"Everything is ranked.";pool.appendChild(n)}
+  pool.scrollLeft=left;pool.scrollTop=top;
+  $("count").textContent=un.length;
+  $("phases").classList.toggle("on",!!phase);
+  $("phases").querySelectorAll("button").forEach(function(b,i){b.setAttribute("aria-pressed",phase===i+1)});
+  $("undo").disabled=!past.length;
+  document.body.classList.toggle("picking",!!sel);
+  pick.hidden=!sel;
+  if(sel){
+    var x=get(sel),tr=tierOf(sel),a=tr?state.tiers[tr]:[],ix=a.indexOf(sel);
+    $("pickName").textContent=x.t;
+    pick.querySelectorAll("[data-t]").forEach(function(b){b.setAttribute("aria-current",b.dataset.t===tr)});
+    $("left").hidden=$("right").hidden=$("unrank").hidden=!tr;
+    $("left").disabled=ix<=0;$("right").disabled=ix===a.length-1;
+    $("del").hidden=!state.custom.some(function(c){return c.id===sel});
+  }
+  if(f){var e=document.querySelector('.tile[data-id="'+f+'"]');if(e)e.focus({preventScroll:true})}
+}
+function choose(id){sel=id;render()}
+function place(t){var id=sel;sel=null;if(tierOf(id)===t)render();else move(id,t)}
+function shift(d){var t=tierOf(sel);if(!t)return;var n=state.tiers[t].indexOf(sel)+d;if(n>=0&&n<state.tiers[t].length)move(sel,t,n)}
+
+/* ---------- tapping ---------- */
+var quietUntil=0;
+document.addEventListener("click",function(e){
+  if(Date.now()<quietUntil){e.preventDefault();e.stopPropagation();return}
+  if(!e.target.closest("#menu,#more"))menu(false);
+  var tl=e.target.closest(".tile");
+  if(tl){choose(sel===tl.dataset.id?null:tl.dataset.id);return}
+  var tr=sel&&e.target.closest(".tier");if(tr)place(tr.dataset.tier);
+},true);
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){menu(false);if(drag)endDrag(false);else if(sel)choose(null);return}
+  if(!sel||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT)$/.test(e.target.tagName)||$("dlg").open)return;
+  var k=e.key.toUpperCase();
+  if(TIERS.indexOf(k)>-1){e.preventDefault();place(k)}
+  else if(k==="U"){e.preventDefault();place("")}
+  else if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();shift(e.key==="ArrowLeft"?-1:1)}
+});
+
+/* ---------- dragging: mouse moves at once, touch holds briefly so swipes still scroll ---------- */
+var press=null,drag=null,strip=matchMedia("(max-width:639px)");
+document.addEventListener("pointerdown",function(e){
+  if(drag||press||e.button||!e.isPrimary)return;
+  var el=e.target.closest(".tile");if(!el)return;
+  press={el:el,id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType!=="mouse"};
+  if(press.touch)press.timer=setTimeout(function(){if(press)startDrag(press.x,press.y)},230);
+});
+document.addEventListener("pointermove",function(e){
+  if(drag){if(e.pointerId===drag.pid){drag.x=e.clientX;drag.y=e.clientY;updateDrag()}return}
+  if(!press||e.pointerId!==press.id)return;
+  var dx=Math.abs(e.clientX-press.x),dy=Math.abs(e.clientY-press.y);
+  if(Math.max(dx,dy)<7)return;
+  if(!press.touch||(strip.matches&&pool.contains(press.el)&&dy>dx))startDrag(e.clientX,e.clientY);
+  else dropPress();
+});
+document.addEventListener("pointerup",function(e){
+  if(drag&&e.pointerId===drag.pid){drag.x=e.clientX;drag.y=e.clientY;updateDrag();endDrag(true)}
+  else if(press&&e.pointerId===press.id)dropPress();
+});
+document.addEventListener("pointercancel",function(){if(drag)endDrag(false);dropPress()});
+window.addEventListener("blur",function(){if(drag)endDrag(false);dropPress()});
+document.addEventListener("touchmove",function(e){if(drag&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener("contextmenu",function(e){if(e.target.closest(".tile"))e.preventDefault()});
+function dropPress(){if(press)clearTimeout(press.timer);press=null}
+
+function startDrag(x,y){
+  var el=press.el,pid=press.id,ox=press.x,oy=press.y;dropPress();
+  if(sel){sel=null;pick.hidden=true;document.body.classList.remove("picking");el.classList.remove("sel")}
+  var r=el.getBoundingClientRect(),g=el.cloneNode(true);
+  g.classList.add("ghost");g.removeAttribute("data-id");document.body.appendChild(g);
+  var m=document.createElement("div");m.className="mark";
+  el.classList.add("src");document.body.classList.add("dragging");
+  drag={el:el,id:el.dataset.id,pid:pid,x:x,y:y,gx:ox-r.left,gy:oy-r.top,ghost:g,mark:m,zone:null,index:0};
+  if(navigator.vibrate)try{navigator.vibrate(10)}catch(e){}
+  updateDrag();drag.raf=requestAnimationFrame(autoScroll);
+}
+function updateDrag(){
+  var d=drag;d.ghost.style.transform="translate("+(d.x-d.gx)+"px,"+(d.y-d.gy)+"px) scale(1.05)";
+  var hit=document.elementFromPoint(d.x,d.y),row=hit&&hit.closest(".tier,#tray");
+  var z=row?(row.id==="tray"?pool:row.querySelector(".zone")):null;
+  if(z!==d.zone){if(d.zone)d.zone.classList.remove("over");if(z)z.classList.add("over");d.zone=z}
+  if(!z||z===pool){d.mark.remove();return}
+  var tiles=[].filter.call(z.querySelectorAll(".tile"),function(t){return t!==d.el});
+  var i=tiles.findIndex(function(t){var r=t.getBoundingClientRect();return d.y<r.top||(d.y<=r.bottom+3&&d.x<r.left+r.width/2)});
+  if(i<0)i=tiles.length;
+  d.index=i;
+  var ref=tiles[i]||null;
+  if(d.mark.parentNode!==z||d.mark.nextElementSibling!==ref)z.insertBefore(d.mark,ref);
+}
+function autoScroll(){
+  if(!drag)return;
+  var r=board.getBoundingClientRect(),edge=54,v=0;
+  if(drag.x<r.right&&drag.y<r.bottom+4){
+    if(drag.y<r.top+edge)v=-(r.top+edge-drag.y)/5;else if(drag.y>r.bottom-edge)v=(drag.y-r.bottom+edge)/5;
+  }
+  if(!v)drag.edge=0;else if(!drag.edge)drag.edge=Date.now();
+  if(v&&Date.now()-drag.edge>250){var b=board.scrollTop;board.scrollTop+=Math.max(-12,Math.min(12,v));if(board.scrollTop!==b)updateDrag()}
+  drag.raf=requestAnimationFrame(autoScroll);
+}
+function endDrag(ok){
+  var d=drag;drag=null;cancelAnimationFrame(d.raf);
+  d.ghost.remove();d.mark.remove();d.el.classList.remove("src");document.body.classList.remove("dragging");
+  if(d.zone)d.zone.classList.remove("over");
+  quietUntil=Date.now()+80;
+  if(ok&&d.zone)move(d.id,d.zone.dataset.zone,d.index);else render();
+}
+
+/* ---------- controls ---------- */
+function menu(open){$("menu").hidden=!open;$("more").setAttribute("aria-expanded",open)}
+$("more").onclick=function(){menu($("menu").hidden)};
+$("pickCancel").onclick=function(){choose(null)};
+$("left").onclick=function(){shift(-1)};$("right").onclick=function(){shift(1)};
+$("unrank").onclick=function(){place("")};
+$("del").onclick=function(){
+  var b=snap(),id=sel;sel=null;state.custom=state.custom.filter(function(c){return c.id!==id});
+  TIERS.forEach(function(t){state.tiers[t]=state.tiers[t].filter(function(x){return x!==id})});
+  commit(b);toast("Title deleted. Undo brings it back.");
+};
+$("undo").onclick=function(){if(!past.length)return;var p=JSON.parse(past.pop());state.tiers=p.tiers;state.custom=p.custom;sel=null;save();render()};
+$("present").onclick=function(){
+  var on=app.classList.toggle("present");this.textContent=on?"Show tray":"Hide tray";this.setAttribute("aria-pressed",on);
+};
+$("reset").onclick=function(){
+  menu(false);if(!confirm("Clear all rankings on this device?"))return;
+  var b=snap();sel=null;state.tiers=blank();commit(b);toast("Rankings cleared. Undo brings them back.");
+};
+$("name").oninput=function(){state.name=this.value;save();document.title=(this.value.trim()?this.value.trim()+" – ":"")+"MCU Tier List"};
+$("name").onkeydown=function(e){if(e.key==="Enter")this.blur()};
+$("search").oninput=$("kind").onchange=render;
+$("add").onclick=function(){menu(false);$("form").reset();$("dlg").showModal();$("fT").focus()};
+$("fCancel").onclick=function(){$("dlg").close()};
+$("form").onsubmit=function(e){
+  e.preventDefault();var t=$("fT").value.trim();if(!t)return;var b=snap();
+  state.custom.push({id:"c"+Date.now().toString(36),t:t,y:$("fY").value.trim(),k:$("fK").value,p:0});
+  $("search").value="";$("kind").value="";phase=0;$("dlg").close();commit(b);
+  pool.scrollLeft=pool.scrollWidth;pool.scrollTop=pool.scrollHeight;toast("Title added to Unranked.");
+};
+$("copy").onclick=function(){
+  menu(false);
+  var s=(state.name.trim()?state.name.trim()+" – ":"")+"MCU Tier List\n"+TIERS.map(function(t){
+    return t+": "+(state.tiers[t].map(function(i){return get(i).t}).join(", ")||"(none)")}).join("\n");
+  /* The modern clipboard API is blocked on plain http:// addresses, so fall back to the older method. */
+  function old(){
+    var a=document.createElement("textarea");a.value=s;a.readOnly=true;a.style.cssText="position:fixed;top:0;left:0;opacity:0;font-size:16px";
+    document.body.appendChild(a);a.select();a.setSelectionRange(0,s.length);
+    var ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();toast(ok?"Ranking copied.":"This browser blocked copying.");
+  }
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(s).then(function(){toast("Ranking copied.")},old);else old();
+};
+var tt;function toast(m){$("toast").textContent=m;$("toast").classList.add("show");clearTimeout(tt);tt=setTimeout(function(){$("toast").classList.remove("show")},2600)}
+
+load();$("name").value=state.name;if(state.name.trim())document.title=state.name.trim()+" – MCU Tier List";render();
+})();
+</script>
+</body>
+</html>
