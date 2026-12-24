@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14161b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Minecraft Tiers">
+<title>Minecraft Building Materials Tier List</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#14161b; --row:#1d2027; --panel:#23262f; --line:#383d49; --control:#30343f;
+  --text:#f3f1ec; --muted:#b0b4bf; --accent:#ffd166;
+  --p1:#0d6872; --p2:#855600; --p3:#565c69; --p4:#9c4a2b; --p5:#2b6e3f; --p6:#7a3f99; --p0:#3457a8;
+  --tw:98px; --th:83px;
+  --cond:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--text);font:16px/1.35 system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+#app{height:100vh;height:100dvh;display:grid;grid-template:auto minmax(0,1fr) auto / minmax(0,1fr);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+
+header{display:flex;gap:8px;align-items:center;padding:8px 10px;position:relative;z-index:5}
+#name{flex:1;min-width:0;height:44px;background:none;border:1px solid transparent;border-radius:6px;padding:0 6px;
+  font:700 22px/1 var(--cond)}
+#name::placeholder{color:var(--muted);opacity:1}
+#name:hover,#name:focus{border-color:var(--line)}
+.btn{height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--control);white-space:nowrap}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#201800;font-weight:600}
+#menu{position:absolute;right:10px;top:58px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px;
+  display:grid;min-width:210px;box-shadow:0 10px 30px #0009}
+#menu button{height:46px;text-align:left;background:none;border:0;border-radius:5px;padding:0 12px}
+#menu button:hover{background:var(--control)}
+
+#board{overflow-y:auto;overscroll-behavior:contain;padding:0 10px 10px;-webkit-overflow-scrolling:touch}
+.tier{display:grid;grid-template-columns:46px minmax(0,1fr);background:var(--row);border-radius:6px;margin-bottom:5px;overflow:hidden}
+.tier h2{margin:0;display:grid;place-items:center;font:800 30px/1 var(--cond)}
+.tier[data-tier=S] h2{background:#ffd166;color:#201800}
+.tier[data-tier=A] h2{background:#d9bd7c;color:#201800}
+.tier[data-tier=B] h2{background:#a99c80;color:#1a1710}
+.tier[data-tier=C] h2{background:#6a665e;color:#fff}
+.tier[data-tier=D] h2{background:#4a4a4c;color:#fff}
+.tier[data-tier=F] h2{background:#33353b;color:#fff}
+.zone{display:flex;flex-wrap:wrap;gap:5px;padding:5px;align-content:flex-start}
+.tier .zone{min-height:calc(var(--th) + 10px)}
+.picking .tier{cursor:pointer;box-shadow:inset 0 0 0 2px #ffd16688}
+.zone.over{background:#ffffff14}
+
+.tile{width:var(--tw);height:var(--th);flex:none;border:0;border-radius:4px;padding:6px 7px 5px;color:#fff;text-align:left;
+  display:flex;flex-direction:column;overflow:hidden;font-family:var(--cond);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.tile .pre{font-size:11px;line-height:1.1;flex:none}
+.tile .ttl{font-size:13.5px;font-weight:700;line-height:1.08;overflow:hidden;overflow-wrap:break-word;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+.tile .pre + .ttl{-webkit-line-clamp:3}
+.tile .meta{margin-top:auto;font-size:11px;line-height:1.1}
+.tile.sel{outline:3px solid var(--accent);outline-offset:0}
+.tile.src{opacity:.25}
+.ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;box-shadow:0 12px 28px #000b;will-change:transform}
+.mark{width:var(--tw);height:var(--th);flex:none;border:2px dashed var(--accent);border-radius:4px}
+.pics{--tw:88px;--th:132px}
+.tier .zone:empty{min-height:62px}
+.tile.pic{position:relative;padding:0;justify-content:flex-end}
+.tile.pic img{position:absolute;inset:0;width:100%;height:calc(100% - 5px);object-fit:cover;pointer-events:none}
+.tile.pic .cap{position:relative;margin-bottom:5px;padding:26px 6px 5px;background:linear-gradient(#0000,#000c 45%,#000e);display:flex;flex-direction:column}
+.tile.pic .pre{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.pic .ttl,.tile.pic .pre + .ttl{font-size:13px;-webkit-line-clamp:3}
+.tile.pic .meta{margin-top:2px}
+#picList{list-style:none;margin:0 0 14px;padding:0;max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:6px}
+#picList li{padding:8px 10px;border-bottom:1px solid var(--line);font-size:14px}
+#picList code{display:block;font-size:13px;color:var(--muted);overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+#picList .ok code{color:#8fd6a0}
+#shotDlg{width:min(720px,calc(100vw - 24px));max-height:94vh;max-height:94dvh}
+#shotImg{display:block;max-width:100%;max-height:60vh;margin:0 auto 12px;border:1px solid var(--line);-webkit-touch-callout:default}
+#shotTip{font-size:14px;margin:0 0 12px}
+#picDlg p{font-size:14px;margin:0 0 12px}
+.dragging,.dragging *{cursor:grabbing!important}
+.p0{background:var(--p0)}.p1{background:var(--p1)}.p2{background:var(--p2)}.p3{background:var(--p3)}
+.p4{background:var(--p4)}.p5{background:var(--p5)}.p6{background:var(--p6)}
+
+#tray{background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0;max-height:42vh}
+.tools{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px 4px;align-items:center}
+.tools h2{font:700 17px/1 var(--cond);margin:0 4px 0 0;white-space:nowrap}
+#search{flex:1 1 90px;min-width:0;height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 10px}
+#kind{height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 6px}
+#phases{display:flex;gap:5px;flex:1 1 100%;align-items:center;font-size:13px;color:var(--muted)}
+#phases button{flex:1 1 0;min-width:0;height:36px;border:2px solid transparent;border-radius:5px;color:#fff;font-weight:700;padding:0}
+#phases button[aria-pressed=true]{border-color:#fff}
+#phases.on button[aria-pressed=false]{opacity:.45}
+#pool{overflow-y:auto;overscroll-behavior:contain;padding:5px 10px 10px;min-height:calc(var(--th) + 15px);flex:1}
+#pool .note{color:var(--muted);margin:10px 0;align-self:center}
+.present #tray{display:none}
+
+#pick{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(560px,calc(100vw - 16px));
+  background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:10px;box-shadow:0 10px 34px #000c}
+#pick .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#pick strong{flex:1;min-width:0;line-height:1.2}
+#pick .tiers{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#pick .tiers button{height:50px;border:1px solid var(--line);border-radius:6px;background:var(--control);font:800 22px/1 var(--cond)}
+#pick .tiers button[aria-current=true]{background:var(--accent);color:#201800}
+#pick .extra{display:flex;gap:6px;margin-top:6px}
+#pick .extra button{flex:1;padding:0 6px}
+
+#toast{position:fixed;z-index:60;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--text);color:#14161b;
+  padding:10px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .15s;max-width:90vw}
+#toast.show{opacity:1}
+
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:18px;width:min(380px,calc(100vw - 32px))}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 12px;font:700 21px/1.1 var(--cond)}
+dialog label{display:block;margin-bottom:12px;font-size:14px;color:var(--muted)}
+dialog input,dialog select{display:block;width:100%;height:44px;margin-top:4px;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 10px}
+dialog .acts{display:flex;gap:8px;justify-content:flex-end}
+
+/* Phone: tray is one sideways-scrolling strip */
+@media (max-width:639px){
+  .btn{padding:0 9px;font-size:15px}
+  header{gap:6px}
+  #name{font-size:19px}
+  #pool{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;flex:none}
+  #pool .tile{touch-action:pan-x}
+}
+@media (min-width:640px){:root{--tw:122px;--th:84px}.pics{--tw:112px;--th:168px}.tile .ttl{font-size:15px}.tile .pre,.tile .meta{font-size:12px}.tier{grid-template-columns:64px minmax(0,1fr)}.tier h2{font-size:40px}}
+/* Computer and landscape tablet/phone: tray sits at the side */
+@media (min-width:1000px),(orientation:landscape) and (min-width:640px){
+  #app:not(.present){grid-template:auto minmax(0,1fr) / minmax(0,1fr) clamp(286px,29vw,420px)}
+  header{grid-column:1}
+  #pool .tile:not(.pic){width:calc(50% - 3px)}
+  .pics #pool .tile{width:var(--tw)}
+  #tray{grid-area:1/2/3/3;max-height:none;border-top:0;border-left:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <input id="name" maxlength="30" autocomplete="off" spellcheck="false" placeholder="Your name" aria-label="Whose ranking is this?">
+    <button class="btn" id="undo" disabled>Undo</button>
+    <button class="btn" id="present" aria-pressed="false">Hide tray</button>
+    <button class="btn" id="more" aria-expanded="false" aria-controls="menu">More</button>
+    <div id="menu" hidden>
+      <button id="picTog" aria-pressed="false">Show pictures</button>
+      <button id="shot">Save or send as an image</button>
+      <button id="copy">Copy ranking as text</button>
+      <button id="add">Add a material</button>
+      <button id="picBtn">Use your own pictures</button>
+      <button id="reset">Clear all rankings</button>
+    </div>
+  </header>
+  <main id="board" aria-label="Tiers"></main>
+  <aside id="tray" aria-label="Unranked materials">
+    <div class="tools">
+      <h2>Unranked <span id="count"></span></h2>
+      <input id="search" type="search" placeholder="Search" aria-label="Search unranked materials" autocomplete="off">
+      <select id="kind" aria-label="Where it is found"><option value="">All</option><option>Overworld</option><option>Nether</option><option>End</option></select>
+      <div id="phases" role="group" aria-label="Filter by group"></div>
+    </div>
+    <div id="pool" class="zone" data-zone=""></div>
+  </aside>
+</div>
+
+<div id="pick" role="group" aria-label="Move selected material" hidden>
+  <div class="top"><strong id="pickName"></strong><button class="btn" id="pickCancel">Cancel</button></div>
+  <div class="tiers"></div>
+  <div class="extra">
+    <button class="btn" id="left">Move left</button>
+    <button class="btn" id="right">Move right</button>
+    <button class="btn" id="unrank">Unrank</button>
+    <button class="btn" id="del">Delete</button>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<dialog id="shotDlg">
+  <h2>Your tier list image</h2>
+  <img id="shotImg" alt="Image of your ranked tiers">
+  <p id="shotTip"></p>
+  <div class="acts"><button class="btn" id="shotClose">Close</button><button class="btn" id="shotSave">Download</button><button class="btn primary" id="shotSend">Send</button></div>
+</dialog>
+<dialog id="picDlg">
+  <h2>Your pictures: <span id="picSum"></span></h2>
+  <p>Optional: replace any built-in picture with your own. On the computer hosting this page, make a folder named <b>minecraft-pictures</b> next to it. Save each picture there with the name below, then refresh and choose <b>More &gt; Show pictures</b>. JPG, PNG and WebP all work.</p>
+  <ul id="picList" tabindex="0" aria-label="Picture file names"></ul>
+  <div class="acts"><button class="btn primary" id="picClose">Close</button></div>
+</dialog>
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <h2>Add a material</h2>
+    <label>Name<input id="fT" required maxlength="80" autocomplete="off"></label>
+    <label>Group<select id="fG"><option value="1">Ores</option><option value="2">Wood</option><option value="3">Stone</option><option value="4">Ground</option><option value="5">Plants</option><option value="6">Mobs</option></select></label>
+    <label>Found in<select id="fK"><option>Overworld</option><option>Nether</option><option>End</option></select></label>
+    <div class="acts"><button type="button" class="btn" id="fCancel">Cancel</button><button class="btn primary">Add material</button></div>
+  </form>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+/* To add materials permanently: add a line [id, name, where found, group, block it becomes (optional)].
+   IDs must be unique, and must not change once people have saved rankings. */
+var GROUPS=["","Ores","Wood","Stone","Ground","Plants","Mobs"];
+var TITLES=[
+["coal","Coal","Overworld",1,"Coal Block"],
+["iron","Raw Iron","Overworld",1,"Iron Block"],
+["copper","Raw Copper","Overworld",1,"Copper Block"],
+["gold","Raw Gold","Overworld",1,"Gold Block"],
+["redstone","Redstone Dust","Overworld",1,"Redstone Block"],
+["lapis","Lapis Lazuli","Overworld",1,"Lapis Block"],
+["diamond","Diamond","Overworld",1,"Diamond Block"],
+["emerald","Emerald","Overworld",1,"Emerald Block"],
+["amethyst","Amethyst Shard","Overworld",1,"Amethyst Block"],
+["quartz","Nether Quartz","Nether",1,"Quartz Block"],
+["glowstone","Glowstone Dust","Nether",1,"Glowstone"],
+["debris","Ancient Debris","Nether",1,"Netherite Block"],
+["oak","Oak Log","Overworld",2],
+["spruce","Spruce Log","Overworld",2],
+["birch","Birch Log","Overworld",2],
+["jungle","Jungle Log","Overworld",2],
+["acacia","Acacia Log","Overworld",2],
+["darkoak","Dark Oak Log","Overworld",2],
+["mangrove","Mangrove Log","Overworld",2],
+["cherry","Cherry Log","Overworld",2],
+["paleoak","Pale Oak Log","Overworld",2],
+["poplar","Poplar Log","Overworld",2],
+["bamboo","Bamboo","Overworld",2],
+["crimson","Crimson Stem","Nether",2],
+["warped","Warped Stem","Nether",2],
+["stone","Stone","Overworld",3],
+["cobble","Cobblestone","Overworld",3],
+["granite","Granite","Overworld",3],
+["diorite","Diorite","Overworld",3],
+["andesite","Andesite","Overworld",3],
+["deepslate","Deepslate","Overworld",3],
+["tuff","Tuff","Overworld",3],
+["calcite","Calcite","Overworld",3],
+["dripstone","Dripstone","Overworld",3],
+["sandstone","Sandstone","Overworld",3],
+["terracotta","Terracotta","Overworld",3],
+["cinnabar","Cinnabar","Overworld",3],
+["sulfur","Sulfur","Overworld",3],
+["obsidian","Obsidian","Overworld",3],
+["netherrack","Netherrack","Nether",3],
+["basalt","Basalt","Nether",3],
+["blackstone","Blackstone","Nether",3],
+["endstone","End Stone","End",3],
+["dirt","Dirt","Overworld",4],
+["sand","Sand","Overworld",4],
+["redsand","Red Sand","Overworld",4],
+["gravel","Gravel","Overworld",4],
+["clay","Clay Ball","Overworld",4,"Bricks"],
+["mud","Mud","Overworld",4],
+["moss","Moss Block","Overworld",4],
+["snow","Snowball","Overworld",4,"Snow Block"],
+["ice","Ice","Overworld",4],
+["blueice","Blue Ice","Overworld",4],
+["sculk","Sculk","Overworld",4],
+["soulsand","Soul Sand","Nether",4],
+["wheat","Wheat","Overworld",5,"Hay Bale"],
+["melon","Melon Slice","Overworld",5,"Melon Block"],
+["pumpkin","Pumpkin","Overworld",5],
+["kelp","Kelp","Overworld",5,"Dried Kelp Block"],
+["mushrooms","Mushrooms","Overworld",5,"Mushroom Block"],
+["resin","Resin Clump","Overworld",5,"Resin Block"],
+["netherwart","Nether Wart","Nether",5,"Nether Wart Block"],
+["chorus","Chorus Fruit","End",5,"Purpur Block"],
+["bone","Bone","Overworld",6,"Bone Block"],
+["slime","Slimeball","Overworld",6,"Slime Block"],
+["wool","Wool","Overworld",6],
+["honeycomb","Honeycomb","Overworld",6,"Honeycomb Block"],
+["prismarine","Prismarine Shard","Overworld",6,"Prismarine"],
+["magmacream","Magma Cream","Nether",6,"Magma Block"]
+].map(function(a){return{id:a[0],t:a[1],y:"",k:a[2],p:a[3],b:a[4]||""}});
+
+var TIERS=["S","A","B","C","D","F"], KEY="minecraft-tier-list-v1";
+var $=function(id){return document.getElementById(id)};
+var app=$("app"),board=$("board"),pool=$("pool"),pick=$("pick");
+var blank=function(){var r={};TIERS.forEach(function(t){r[t]=[]});return r};
+var state={name:"",tiers:blank(),custom:[],pics:false},past=[],sel=null,phase=null,saveWarned=false;
+
+/* ---------- saving ---------- */
+function load(){
+  try{
+    var d=JSON.parse(localStorage.getItem(KEY)); if(!d)return;
+    state.name=String(d.name||"");state.pics=d.pics===true;
+    state.custom=(d.custom||[]).filter(function(c){return c&&c.id&&c.t});
+    var ok={},seen={}; all().forEach(function(x){ok[x.id]=1});
+    TIERS.forEach(function(t){state.tiers[t]=((d.tiers||{})[t]||[]).filter(function(i){return ok[i]&&!seen[i]&&(seen[i]=1)})});
+  }catch(e){}
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state))}
+  catch(e){if(!saveWarned){saveWarned=true;toast("This browser won't save rankings. Keep this page open.")}}
+}
+function snap(){return JSON.stringify({tiers:state.tiers,custom:state.custom})}
+function commit(before){
+  if(before!==snap()){past.push(before);if(past.length>100)past.shift();save()}
+  render();
+}
+
+/* ---------- data ---------- */
+function all(){return TITLES.concat(state.custom)}
+function get(id){return all().find(function(x){return x.id===id})}
+function tierOf(id){return TIERS.find(function(t){return state.tiers[t].indexOf(id)>-1})||""}
+function move(id,tier,index){
+  var b=snap();
+  TIERS.forEach(function(t){state.tiers[t]=state.tiers[t].filter(function(x){return x!==id})});
+  if(tier){var a=state.tiers[tier];a.splice(index==null?a.length:index,0,id)}
+  commit(b);
+}
+
+/* ---------- built-in artwork: original scenes, drawn in code. [sky top, sky bottom, drawing] ---------- */
+var ART=(function(){
+  function rnd(s){return function(){s=(s*16807)%2147483647;return s/2147483647}}
+  function f(n){return Math.round(n*10)/10}
+  function C(x,y,r,c,o){return'<circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(r)+'" fill="'+c+'"'+(o?' opacity="'+o+'"':'')+'/>'}
+  function O(x,y,r,c,w,o){return'<circle cx="'+x+'" cy="'+y+'" r="'+f(r)+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"'+(o?' opacity="'+o+'"':'')+'/>'}
+  function E(x,y,a,b,c,t){return'<ellipse cx="'+x+'" cy="'+y+'" rx="'+a+'" ry="'+b+'" fill="'+c+'"'+(t?' transform="rotate('+t+' '+x+' '+y+')"':'')+'/>'}
+  function B(x,y,w,h,c,r){return'<rect x="'+f(x)+'" y="'+f(y)+'" width="'+f(w)+'" height="'+f(h)+'" fill="'+c+'"'+(r?' rx="'+r+'"':'')+'/>'}
+  function P(d,c,o){return'<path d="'+d+'" fill="'+c+'"'+(o?' opacity="'+o+'"':'')+'/>'}
+  function L(d,c,w,o){return'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"'+(o?' opacity="'+o+'"':'')+'/>'}
+  function G(t,s){return'<g transform="'+t+'">'+s+'</g>'}
+  function N(n,g){for(var s="",i=0;i<n;i++)s+=g(i);return s}
+  function sun(x,y,r,c){return C(x,y,r*1.9,c,.13)+C(x,y,r*1.4,c,.22)+C(x,y,r,c)}
+  function stars(n,s,c,h){var q=rnd(s);return N(n,function(){return C(q()*100,q()*(h||95),.35+q()*.7,c||"#fff",.45+q()*.5)})}
+  function hills(y,c,s,a){var q=rnd(s),d="M0 150V"+y,x;for(x=0;x<100;x+=25)d+="Q"+(x+12.5)+" "+f(y-(a||9)*(q()*2-.4))+" "+(x+25)+" "+f(y+q()*4-2);return P(d+"V150Z",c)}
+  function peaks(y,c,s,a){var q=rnd(s),d="M0 150V"+y,x=0;while(x<100){var w=12+q()*12;d+="L"+f(x+w/2)+" "+f(y-a*(.5+q()*.6))+"L"+f(x+w)+" "+f(y-q()*4);x+=w}return P(d+"V150Z",c)}
+  function city(y,c,s,w,a){var q=rnd(s),o="",x=-2;while(x<100){var b=8+q()*8,h=(a||30)*(.35+q()*.8),i,j;o+=B(x,y-h,b+.3,160,c);
+    if(q()>.65)o+=B(x+b/2-.4,y-h-6,.8,7,c);
+    if(w)for(i=x+1.8;i<x+b-1.6;i+=2.8)for(j=y-h+3;j<y+28;j+=4.4)if(q()>.6)o+=B(i,j,1.3,2,w);x+=b}return o}
+  function pine(x,y,h,c){return P("M"+x+" "+(y-h)+"l"+f(h*.16)+" "+f(h*.35)+"h-"+f(h*.07)+"l"+f(h*.14)+" "+f(h*.3)+"h-"+f(h*.08)+"l"+f(h*.15)+" "+f(h*.35)+"H"+f(x-h*.3)+"l"+f(h*.15)+" -"+f(h*.35)+"h-"+f(h*.08)+"l"+f(h*.14)+" -"+f(h*.3)+"h-"+f(h*.07)+"Z",c)}
+  function pines(y,c,s,h){var q=rnd(s);return N(11,function(i){return pine(f(i*10),f(y+q()*5),h*(.7+q()*.6),c)})+B(0,y,100,160-y,c)}
+  function snow(n,s){return stars(n,s,"#fff",120)}
+  function cloud(x,y,k,c,o){return G("translate("+x+" "+y+") scale("+k+")",'<g opacity="'+(o||1)+'">'+C(0,0,9,c)+C(11,-5,12,c)+C(24,-1,9,c)+B(-9,0,42,9,c,4.5)+'</g>')}
+  function bolt(x,y,k,c){return G("translate("+x+" "+y+") scale("+k+")",P("M6 0L-6 24H2L-3 46L14 17H5L13 0Z",c))}
+  function gear(x,y,r,c,n){return N(n,function(i){return G("rotate("+f(i*360/n)+" "+x+" "+y+")",B(x-r*.14,y-r*1.24,r*.28,r*.4,c,.8))})+C(x,y,r,c)}
+  function rays(x,y,n,c,o){return N(n,function(i){var a=i*2*Math.PI/n,b=a+Math.PI/n;return P("M"+x+" "+y+"L"+f(x+160*Math.cos(a))+" "+f(y+160*Math.sin(a))+"L"+f(x+160*Math.cos(b))+" "+f(y+160*Math.sin(b))+"Z",c,o)})}
+  function palm(x,y,h,c){return L("M"+x+" "+y+"q3 -"+h/2+" 0 -"+h,c,1.8)+G("translate("+x+" "+(y-h)+")",L("M0 0q-7 -7 -13 1M0 0q7 -7 13 1M0 0q-9 -1 -11 9M0 0q9 -1 11 9M0 0q-2 -8 -8 -9M0 0q2 -8 8 -9",c,2))}
+  function rain(n,s){var q=rnd(s);return N(n,function(){var x=q()*110,y=q()*120;return L("M"+f(x)+" "+f(y)+"l-2 7","#cfe0ff",.5,.5)})}
+  /* backgrounds: ore, wood, stone, ground, plant, mob, nether, end */
+  var BG={o:["#1b2740","#4f6f96"],w:["#2f5f7a","#cfe0b8"],s:["#33465c","#a9bccb"],g:["#4f95c4","#dcecee"],p:["#2f7a68","#dcebaa"],m:["#33264f","#a88ac4"],n:["#33090f","#b8452a"],e:["#120e2a","#66548c"]};
+  function A(b,s,glow){return[BG[b][0],BG[b][1],C(50,48,36,glow||"#fff",.1)+(b=="e"?stars(28,7):"")+E(50,83,27,5,"#00000040")+s]}
+  /* drawn in a 10 x 10 square, then laid on a cube face */
+  function specks(cols,n,s,r){var q=rnd(s);return N(n,function(){var w=(r||1)*(.6+q()*1.1),h=(r||1)*(.5+q()*.8);return B(.3+q()*(9.4-w),.3+q()*(9.4-h),w,h,cols[Math.floor(q()*cols.length)],.3)})}
+  function cube(t,l,r,pt,pl,pr){return P("M50 18L78 32L50 46L22 32Z",t)+P("M22 32L50 46V80L22 66Z",l)+P("M78 32L50 46V80L78 66Z",r)+
+    G("matrix(2.8 1.4 -2.8 1.4 50 18)",pt||"")+G("matrix(2.8 1.4 0 3.4 22 32)",pl||"")+G("matrix(2.8 -1.4 0 3.4 50 46)",pr||"")}
+  function rock(t,l,r,c,n,s,z){return cube(t,l,r,specks(c,n,s,z),specks(c,n,s+5,z),specks(c,n,s+9,z)+B(0,0,10,10,"#00000018"))}
+  function bands(c,h){return N(c.length,function(i){return B(0,i*h,10,h+.05,c[i])})}
+  function leaf(x,y,a,k,c){return G("translate("+x+" "+y+") rotate("+a+") scale("+k+")",P("M0 0Q-7 -8 0 -19Q7 -8 0 0Z",c)+L("M0 0V-15","#00000030",.8))}
+  function log(b,d,w,ring,lf,s){var q=rnd(s),bark=function(){return N(7,function(i){return B(.4+i*1.4,q()*3,.45,4+q()*4,d,.2)})};
+    return cube(w,b,b,O(5,5,3.9,ring,.5)+O(5,5,2.5,ring,.45)+O(5,5,1.1,ring,.45)+B(0,0,10,.7,b)+B(0,9.3,10,.7,b)+B(0,0,.7,10,b)+B(9.3,0,.7,10,b),bark(),bark()+B(0,0,10,10,"#00000026"))+(lf?leaf(25,82,-50,.9,lf)+leaf(25,82,8,1,lf)+leaf(26,82,58,.8,lf):"")}
+  function lump(c,d,h,s,extra){return P("M24 66L28 44L40 32L58 28L73 40L78 60L70 76L46 81L30 77Z",c)+P("M24 66L28 44L44 54L46 81L30 77Z",d)+P("M46 81L44 54L62 52L78 60L70 76Z",d,.55)+P("M40 32L58 28L62 52L44 54L28 44Z",h,.55)+(extra||"")}
+  function pile(c,d,h,s){var q=rnd(s);return P("M18 80Q30 72 38 56Q50 36 60 54Q70 72 82 80Q50 88 18 80Z",c)+P("M50 45Q60 48 64 60Q72 74 82 80Q66 85 50 84Q62 66 50 45Z",d)+N(26,function(){var y=56+q()*24,w=(y-44)*.75;return C(50+(q()-.5)*2*w,y,.8+q()*1.3,q()>.5?h:d)})+N(7,function(){return C(18+q()*64,82+q()*4,1+q(),c)})}
+  function shard(x,y,w,h,a,c,d,l){return G("translate("+x+" "+y+") rotate("+a+")",P("M0 "+-h+"L"+w+" "+-h*.72+"L"+w*.8+" 0H"+-w*.8+"L"+-w+" "+-h*.72+"Z",c)+P("M0 "+-h+"L"+w+" "+-h*.72+"L"+w*.8+" 0H"+w*.1+"L"+w*.15+" "+-h*.66+"Z",d)+P("M0 "+-h+"L"+w*.15+" "+-h*.66+"L"+-w+" "+-h*.72+"Z",l))}
+  function ball(c,d,h,r){r=r||24;return C(50,52,r,d)+C(48,50,r*.9,c)+E(50-r*.38,52-r*.45,r*.26,r*.17,h,-35)}
+  function rod(c,d,h){return G("rotate(38 50 50)",B(45,14,10,70,d,5)+B(45,14,6.5,70,c,3.2)+B(46.5,18,1.8,58,h,.9))}
+  function root(c,d,lf){return leaf(50,36,-32,1.1,lf)+leaf(50,36,0,1.35,lf)+leaf(50,36,32,1.1,lf)+P("M36 40Q50 30 64 40Q64 62 50 84Q36 62 36 40Z",c)+L("M40 46h8M52 54h8M44 63h7","#00000030",1.4)+P("M54 34Q66 38 63 48Q60 66 50 84Q58 58 54 34Z",d,.5)}
+  function drop(c,d,h){return P("M50 14Q72 44 72 58A22 22 0 0 1 28 58Q28 44 50 14Z",c)+P("M50 14Q72 44 72 58A22 22 0 0 1 50 80Q66 60 50 14Z",d,.6)+E(41,58,4,8,h,18)}
+  function skin(c,d){return P("M34 20L42 26H58L66 20L70 30L64 38L66 58L78 66L72 78L60 70L50 82L40 70L28 78L22 66L34 58L36 38L30 30Z",c)+P("M50 26H58L66 20L70 30L64 38L66 58L78 66L72 78L60 70L50 82Z",d,.45)+L("M50 32V70","#00000025",1.2)}
+  function sac(c,d,h){return P("M44 22Q50 16 56 22L54 32Q74 40 74 60Q72 80 50 80Q28 80 26 60Q26 40 46 32Z",c)+P("M54 32Q74 40 74 60Q72 80 50 80Q70 62 54 32Z",d)+B(43,29,14,4,h,2)+E(38,54,4,8,h,20)}
+  function scute(c,d,l){return P("M50 18L76 32V60L50 82L24 60V32Z",d)+P("M50 24L70 35V57L50 74L30 57V35Z",c)+P("M50 34L61 40V53L50 62L39 53V40Z",l)+L("M50 24V34M70 35L61 40M70 57L61 53M50 74V62M30 57L39 53M30 35L39 40",d,1.4)}
+  function shroom(x,y,k,c,sp){return G("translate("+x+" "+y+") scale("+k+")",P("M-6 0Q-4 -14 -5 -24H5Q4 -14 6 0Z","#efe4cf")+P("M-22 -22Q-20 -46 0 -46Q20 -46 22 -22Q0 -16 -22 -22Z",c)+(sp?C(-9,-33,3.4,"#fff")+C(5,-38,3,"#fff")+C(12,-28,2.6,"#fff"):E(-8,-36,5,2.6,"#ffffff50",-25)))}
+  function flower(x,y,c,m,a){return L("M"+x+" 84Q"+(x+a)+" 66 "+x+" "+y,"#2f7a3f",2)+leaf(x,76,a>0?-55:55,.6,"#3f944c")+N(6,function(i){return G("rotate("+i*60+" "+x+" "+y+")",E(x,y-6,3.6,5.6,c))})+C(x,y,3.8,m)}
+  return{
+  coal:A("o",lump("#2f323b","#1b1d24","#6a7080",1,P("M52 34L58 40L50 44Z","#8d95a8")+P("M34 60L39 64L33 69Z","#4c515f"))),
+  iron:A("o",lump("#d9ab8c","#a87558","#f7dcc8",2,specks(["#8f5f48","#f3cdb2"],0,1)+C(54,64,3,"#8f5f48")+C(38,64,2.4,"#8f5f48")+C(66,56,2,"#f7dcc8"))),
+  copper:A("o",lump("#e0774a","#a84a2c","#ffb68a",3,C(56,66,4,"#4fae92")+C(37,62,3.2,"#4fae92")+C(66,62,2.4,"#6fcfae")+C(52,40,2.6,"#4fae92"))),
+  gold:A("o",lump("#f5c22e","#c4851a","#fff0a0",4,P("M56 60l2 -5l2 5l5 2l-5 2l-2 5l-2 -5l-5 -2Z","#fffbe0")),"#ffe27a"),
+  redstone:A("o",pile("#d8261c","#8f1210","#ff7a5a",5),"#ff3a2a"),
+  lapis:A("o",G("translate(-9 6) scale(.8)",lump("#2f57c4","#1c3585","#7fa4ff",6,C(50,64,2.4,"#f0c84a")+C(60,44,1.8,"#f0c84a")))+G("translate(42 38) scale(.5)",lump("#3a68dc","#234099","#9ab8ff",7,C(56,60,3,"#f0c84a")))),
+  diamond:A("o",P("M30 28H70L84 46L50 84L16 46Z","#5fe0e0")+P("M30 28H70L62 46H38Z","#c8fbf8")+P("M16 46H38L50 84Z","#38b8c4")+P("M62 46H84L50 84Z","#2a98aa")+P("M30 28L38 46H16ZM70 28L62 46H84Z","#8ff0ec")+L("M80 20v8M76 24h8M18 66v6M15 69h6","#fff",1.4),"#8ff"),
+  emerald:A("o",P("M50 14L72 28V68L50 82L28 68V28Z","#1fa858")+P("M50 14L72 28L62 34L50 27L38 34L28 28Z","#8ff0ae")+P("M28 28L38 34V62L28 68Z","#46cf7a")+P("M72 28L62 34V62L72 68Z","#12793e")+P("M50 27L62 34V62L50 69L38 62V34Z","#34c46c")+P("M28 68L38 62L50 69L62 62L72 68L50 82Z","#0f6534")+P("M42 36L48 32V60L42 57Z","#b8f8cc",.6)),
+  quartz:A("n",shard(36,80,9,38,-20,"#efe6de","#c9b8ac","#fff")+shard(66,80,9,42,18,"#e8ddd4","#bfae a2".replace(" ",""),"#fff")+shard(50,82,12,62,0,"#f7f1ea","#d8c8bc","#fff")),
+  debris:A("n",cube("#7a5548","#5a3c34","#4a302a",O(5,5,3.6,"#c49a80",.7)+O(5,5,1.9,"#c49a80",.7)+C(5,5,.7,"#c49a80"),bands(["#6b483c","#4a302a","#7a5548","#4a302a","#6b483c"],2)+specks(["#a87e68"],5,4),bands(["#5a3c34","#3c2622","#66463a","#3c2622","#5a3c34"],2)+specks(["#8f6854"],5,8))),
+  amethyst:A("o",shard(30,80,8,34,-28,"#a06ae0","#6f3fb0","#dcc0ff")+shard(70,80,8,36,26,"#a06ae0","#6f3fb0","#dcc0ff")+shard(42,82,9,52,-9,"#b482f0","#7f4cc4","#ecd8ff")+shard(58,82,10,60,8,"#c094f8","#8654cc","#f4e6ff"),"#c9f"),
+  glowstone:A("n",C(50,58,34,"#ffd86a",.25)+pile("#f7c552","#c4862a","#fff3b0",11)),
+  oak:A("w",log("#7a5a34","#54391d","#c9a368","#8f6a38","#4f9a3f",1)),
+  spruce:A("w",log("#4a3220","#2c1c10","#9a7348","#6b4a28","#2f6a50",2)),
+  birch:A("w",log("#ece8dc","#33302c","#dcc88c","#b09a5c","#8fbf4f",3)),
+  jungle:A("w",log("#6b5428","#463614","#c49068","#94603c","#2fae3a",4)),
+  acacia:A("w",log("#77706a","#524c46","#d4723c","#a04a1e","#a8b03a",5)),
+  darkoak:A("w",log("#3c2c1a","#22170b","#5f4226","#3a2612","#2f6f2a",6)),
+  mangrove:A("w",log("#5c4634","#3a2a1e","#8f3834","#642220","#5fae3f",7)),
+  cherry:A("w",log("#4a2a3a","#2e1622","#f0b8b4","#cc8488","#ff9ec4",8)),
+  paleoak:A("w",log("#8f8984","#5f5a56","#efe6e0","#c4b8b0","#b8c0b0",9)),
+  poplar:A("w",log("#a8a48c","#6f6b56","#e0cc94","#b09858","#f0a02c",10)),
+  crimson:A("n",log("#6f2038","#d8384a","#a84060","#6f2038","",11)+G("translate(23 84) scale(.34)",shroom(0,0,1,"#d8283a",0))),
+  warped:A("n",log("#2f5a5a","#2fc4a8","#3f9a94","#246460","",12)+G("translate(23 84) scale(.34)",shroom(0,0,1,"#1fb098",0))),
+  bamboo:A("w",N(4,function(i){var x=26+i*14,t=[24,12,18,30][i],c=i%2?"#7fb83a":"#94cc4a";return B(x,t,8,84-t,c,1.5)+B(x+5.4,t,2.6,84-t,"#4f8a28",1)+N(4,function(j){var y=t+10+j*17;return y>80?"":B(x-.8,y,9.6,1.8,"#4f8a28",.9)})})+leaf(34,34,-60,1,"#5fae3a")+leaf(62,28,55,1,"#5fae3a")+leaf(76,44,50,.9,"#5fae3a")),
+  stone:A("s",rock("#a4a6aa","#85878c","#74767b",["#96989d","#b4b6ba","#7c7e83"],12,3,1.7)),
+  cobble:A("s",(function(){var c=["#9a9ca0","#85878c","#aeb0b4","#76787d"],f=function(d){return N(12,function(i){var r=Math.floor(i/3),x=(i%3)*3.4-(r%2?1.2:0);return B(Math.max(.2,x+.2),r*2.5+.2,x<0?2:Math.min(3,9.8-x),2.1,c[(i*5+d)%4],.8)})};return cube("#5c5e63","#54565b","#4a4c51",f(0),f(1),f(2)+B(0,0,10,10,"#00000022"))})()),
+  granite:A("s",rock("#b88068","#9c6650","#8a5844",["#d8a890","#7f4c3a","#c48c74","#e8c4b0"],26,5)),
+  diorite:A("s",rock("#dcdcda","#c0c0be","#aeaeac",["#fff","#8f8f90","#a8a8a8","#f0f0ee"],26,6)),
+  andesite:A("s",rock("#9aa09c","#7f8581","#707672",["#b4bab6","#686e6a","#8f9591"],22,7)),
+  deepslate:A("s",cube("#5c5e68","#44464f","#3a3c44",specks(["#70727c","#4a4c55"],12,3),N(8,function(i){return B((i*3)%4,.4+i*1.2,5.8,.45,i%2?"#5c5e68":"#30323a",.2)}),N(8,function(i){return B((i*2)%4,.4+i*1.2,5.8,.45,i%2?"#50525c":"#282a31",.2)}))),
+  tuff:A("s",rock("#7c8078","#666a62","#585c54",["#949a8c","#50544c","#888074"],24,8,.8)),
+  calcite:A("s",cube("#f4f4f0","#dcdedc","#caccca",L("M0 3Q4 1 10 4M0 7Q5 5 10 8","#cfd2d0",.4),L("M0 2Q5 4 10 1M0 5Q4 7 10 5M0 8.500Q6 7 10 9","#f8f8f6",.6),L("M0 2Q5 4 10 1M0 5Q4 7 10 5M0 8.500Q6 7 10 9","#e4e6e4",.6))),
+  dripstone:A("s",B(14,12,72,9,"#6b4f40",2)+N(5,function(i){var x=22+i*14,h=[26,44,30,38,20][i];return P("M"+(x-6)+" 20H"+(x+6)+"L"+x+" "+(20+h)+"Z",i%2?"#a07c66":"#8a6854")+P("M"+x+" 20H"+(x+6)+"L"+x+" "+(20+h)+"Z","#6b4f40",.6)})+B(14,79,72,6,"#6b4f40",2)+P("M28 80L36 58L44 80Z","#a07c66")+P("M56 80L64 64L72 80Z","#8a6854")+C(36,53,1.6,"#8fd0f0")),
+  sandstone:A("s",cube("#ecdca4","#dcc888","#c8b272",specks(["#f8ecc0","#d4c080"],10,2),bands(["#ecdca4","#d0ba78","#dcc888","#c4ac68","#e0ce90"],2),bands(["#d8c68c","#bca464","#c8b272","#b09856","#ccb87c"],2))),
+  terracotta:A("s",cube("#b0603c","#9c5234","#86442a",specks(["#c47450","#9c5234"],10,3),bands(["#b0603c","#e0a848","#8f3f2c","#d8c0a8","#a8583a","#5c3a2c","#c47048"],1.43),bands(["#984e30","#c49038","#7a3424","#bca690","#904a30","#4c2f24","#a85e3c"],1.43))),
+  cinnabar:A("s",rock("#c43c34","#a02a28","#862020",["#e05c4c","#7a1a1c","#f08468","#b03430"],18,9,1.3),"#f98"),
+  sulfur:A("s",rock("#ecd848","#ccb430","#b09a24",["#fff08a","#b89c20","#f8e868"],18,10,1.3)+shard(24,84,5,20,-16,"#f4e25a","#c4a828","#fff6a8")+shard(33,86,4,15,12,"#f4e25a","#c4a828","#fff6a8"),"#ff8"),
+  obsidian:A("s",cube("#3a2a58","#241a3c","#1a122e",P("M1 1L5 2L3 5Z","#6a4c9a")+P("M6 5L9 6L7 9Z","#503a78"),P("M1 1L6 3L2 5Z","#4c3674")+P("M5 6L9 5L8 9Z","#35265a"),P("M2 2L7 1L6 5Z","#35265a")+P("M3 7L6 6L8 9Z","#2c1f4c"))),
+  netherrack:A("n",rock("#8f3c3a","#74292a","#602022",["#b0585a","#571a1e","#a04a48"],26,12)),
+  basalt:A("n",cube("#74747c","#54545c","#46464e",O(5,5,3.6,"#54545c",.6)+O(5,5,1.8,"#54545c",.6),N(7,function(i){return B(.3+i*1.4,0,.7,10,i%2?"#6c6c76":"#3e3e46")}),N(7,function(i){return B(.3+i*1.4,0,.7,10,i%2?"#5a5a64":"#32323a")}))),
+  blackstone:A("n",rock("#3c3640","#2a262e","#201c24",["#55505c","#18151b","#48424e"],18,13,1.3)),
+  endstone:A("e",rock("#ecf0b4","#d4d894","#bec27e",["#f8fcd0","#b4b878","#c8cc8c"],16,14,1.4)),
+  dirt:A("g",rock("#8f6844","#7a5636","#68482c",["#a88058","#5c3e24","#94704c"],22,15)),
+  sand:A("g",pile("#ecdca4","#d0ba78","#fff6d0",16)),
+  redsand:A("g",pile("#d0702c","#a04e1a","#f09850",17)),
+  gravel:A("g",N(17,function(i){var x=[24,36,49,62,75,30,43,56,69,36,49,62,42,55,49,20,80][i],y=[78,79,80,79,78,68,69,69,68,58,59,58,49,49,40,83,83][i];return E(x,y,7.5-(i%3),5.6-(i%2),["#8f8a88","#a8a29e","#746e6c","#bcb6b0"][i%4],(i*37)%60-30)})),
+  clay:A("g",ball("#a9b2c4","#7f889c","#dfe5f0")),
+  mud:A("g",cube("#5a4c4a","#463a3a","#3a3030",E(3.5,4,2.3,1.3,"#7a8c98")+E(7,7,1.6,1,"#7a8c98"),specks(["#5a4c4a","#332a2a"],12,3),specks(["#4c4040","#2a2222"],12,5))+E(30,85,8,2.6,"#463a3a")+E(66,86,11,2.8,"#3a3030")),
+  moss:A("g",rock("#7a9a34","#62802a","#526c22",["#94b444","#4c661c","#86a63c"],26,18)+N(9,function(i){return L("M"+(30+i*5)+" "+(29+(i%3)*4)+"q-1 -5 "+(i%2?2:-2)+" -8","#94b444",1.4)})),
+  snow:A("g",ball("#fff","#c8d8ec","#fff",25)+C(24,76,8,"#dce8f6")+C(22,74,6.500,"#fff")+N(9,function(i){return C([18,30,70,84,78,14,60,88,40][i],[24,14,16,34,62,48,12,54,20][i],1.6,"#fff")})),
+  ice:A("g",cube("#c4e4ff","#94c4f8","#7cb0ec",L("M2 3L5 5L4 8M5 5L8 4","#fff",.35),L("M2 1L4 4L2 8M4 4L8 6","#d8eeff",.35),L("M8 1L6 5L8 9M6 5L2 4","#b8dcff",.35))+P("M26 38L32 41V58L26 55Z","#fff",.45)),
+  blueice:A("g",cube("#7cb4fc","#4c8cf0","#3a74d8",L("M1 5L9 3M4 1L6 9","#b8dcff",.4),L("M1 2L9 5M3 9L7 1","#8cc0ff",.4),L("M1 7L9 3M4 1L7 9","#6ca4f4",.4))+P("M26 38L32 41V58L26 55Z","#fff",.35)),
+  soulsand:A("n",rock("#6c5444","#584236","#48362c",["#806454","#3c2a22"],16,19)+E(31,50,2.6,4,"#2a1c16",20)+E(41,55,2.6,4,"#2a1c16",20)+E(36,64,4,3,"#2a1c16",25)+E(60,60,2.2,3.6,"#241812",-20)+E(69,56,2.2,3.6,"#241812",-20)),
+  sculk:A("o",cube("#0f3440","#0a2430","#081c26",specks(["#1f8a94","#3fd4d0"],10,20,.8),specks(["#176a78","#2fc0c4"],9,24,.8),specks(["#125460","#26a4ac"],9,28,.8))+C(38,58,2,"#8ffcf4")+C(62,52,1.6,"#8ffcf4")+C(50,30,1.8,"#8ffcf4"),"#3fd4d0"),
+  wheat:A("p",N(5,function(i){var a=(i-2)*13;return G("rotate("+a+" 50 86)",L("M50 86V34","#d4a836",2)+N(5,function(j){return E(46.5,42-j*6,2.6,4.6,"#f0c84a",-28)+E(53.5,42-j*6,2.6,4.6,"#e0b03a",28)})+E(50,12,2.4,4.6,"#f8d868"))})+B(41,64,18,5,"#a87428",2)),
+  melon:A("p",P("M12 42H88A38 38 0 0 1 12 42Z","#3f8a34")+P("M17 42H83A33 33 0 0 1 17 42Z","#e4f0c0")+P("M21 42H79A29 29 0 0 1 21 42Z","#e8403c")+N(8,function(i){return E([32,42,52,62,70,38,50,60][i],[48,50,48,50,47,58,61,57][i],1.3,2.2,"#2a1a18")})),
+  pumpkin:A("p",E(28,58,14,20,"#d87414")+E(72,58,14,20,"#c46410")+E(38,57,14,23,"#ec8a20")+E(62,57,14,23,"#dc7a18")+E(50,57,12,24,"#f89c30")+P("M46 36Q46 24 54 20L59 24Q54 28 55 36Z","#4f8a3a")+L("M56 28Q68 20 72 30T82 34","#4f8a3a",1.6)),
+  kelp:["#0f4a78","#2f9ab0",N(5,function(i){var x=22+i*14,h=[52,68,60,74,46][i];return L("M"+x+" 92Q"+(x-7)+" "+(92-h*.35)+" "+x+" "+(92-h*.55)+"T"+x+" "+(92-h),"#4f8a34",3)+N(4,function(j){var y=88-j*h*.23;return leaf(x,y,j%2?55:-55,.75,j%2?"#6fa840":"#5a9438")})})+N(8,function(i){return C(14+(i*29)%74,14+(i*19)%50,1.500+(i%3)*.6,"#d0f4ff",.6)})+hills(92,"#c8b880",3,3)],
+  mushrooms:A("p",shroom(37,84,1.05,"#d42c2c",1)+shroom(68,86,.78,"#a87c58",0)),
+  netherwart:A("n",N(5,function(i){var x=24+i*13,h=[24,38,48,34,22][i];return L("M"+x+" 84V"+(84-h),"#6f1420",3)+C(x,82-h,7.500,"#b81c2c")+C(x-5,88-h,5,"#94141f")+C(x+5,89-h,5,"#a01826")+C(x-2,79-h,2.200,"#f0606c")})+rockbed()),
+  chorus:A("e",P("M50 24Q66 18 72 32Q84 38 78 52Q84 66 70 72Q60 84 48 78Q32 82 28 68Q16 60 24 48Q20 32 36 30Q42 20 50 24Z","#8f62a8")+P("M58 22Q68 22 72 32Q84 38 78 52Q84 66 70 72Q60 84 48 78Q74 62 58 22Z","#6b4484")+N(7,function(i){return C([40,56,34,50,64,44,58][i],[38,36,54,54,54,68,68][i],3.600,"#d8b4e8")})),
+  resin:A("w",P("M40 20Q58 14 62 30Q76 32 74 48Q80 64 64 70Q60 84 46 78Q30 82 28 66Q18 54 30 44Q28 26 40 20Z","#f07818")+P("M58 20Q62 24 62 30Q76 32 74 48Q80 64 64 70Q60 84 46 78Q66 62 58 20Z","#c4540c")+E(40,36,7,4,"#ffd08a",-30)+E(38,58,4,3,"#ffb45a",-20)+E(56,50,4,2.6,"#ffb45a",-20),"#fa5"),
+  bone:A("m",G("rotate(42 50 50)",B(45,24,10,52,"#f0ead8",3)+B(51,24,4,52,"#d0c8b0",2)+C(44,22,7.500,"#f0ead8")+C(56,22,7.500,"#e4dcc8")+C(44,78,7.500,"#f0ead8")+C(56,78,7.500,"#e4dcc8"))),
+  slime:A("m",P("M26 50Q26 26 50 26Q76 26 76 52Q78 78 50 78Q22 78 26 50Z","#78c860")+P("M58 28Q76 32 76 52Q78 78 50 78Q74 62 58 28Z","#4f9a40")+E(40,40,7,4.500,"#d8f8c8",-28)+C(56,60,3.500,"#a4e890")+C(42,62,2.4,"#a4e890")),
+  wool:A("m",N(13,function(i){return C([32,44,56,68,26,38,50,62,74,34,46,58,68][i],[38,32,32,38,52,48,46,48,52,66,68,68,66][i],11,i%3?"#f4f2ee":"#e4e0da")})+L("M36 44q4 -5 8 0t8 0M48 60q4 -5 8 0t8 0M30 58q3 -4 6 0","#c8c2ba",1.500)),
+  honeycomb:A("m",N(7,function(i){var a=i*Math.PI/3,x=50+(i<6?17.500*Math.cos(a+Math.PI/6):0),y=50+(i<6?17.500*Math.sin(a+Math.PI/6):0);return P(N(6,function(j){var b=j*Math.PI/3+Math.PI/2;return(j?"L":"M")+f(x+10*Math.cos(b))+" "+f(y+10*Math.sin(b))})+"Z","#c87c14")+P(N(6,function(j){var b=j*Math.PI/3+Math.PI/2;return(j?"L":"M")+f(x+7.500*Math.cos(b))+" "+f(y+7.500*Math.sin(b))})+"Z",i%2?"#f8b830":"#ffd05a")})+P("M48 78Q52 84 50 88Q46 88 46 84Z","#f8b830"),"#fc6"),
+  prismarine:["#0c3f5c","#2f9a94",C(50,48,36,"#fff",.1)+shard(34,82,8,38,-24,"#6fc0ac","#3f8a80","#c8f4e4")+shard(66,82,8,42,22,"#6fc0ac","#3f8a80","#c8f4e4")+shard(50,84,11,64,2,"#8cd8c0","#4f9c90","#dcfcf0")],
+  magmacream:A("n",ball("#e88424","#a84c10","#ffe48a")+E(58,60,7,4,"#ffd048",20)+E(42,64,5,3,"#ffd048",-15)+E(60,42,4,2.600,"#7ab840",10)+E(46,46,3,2,"#7ab840",0))
+  };
+  function rockbed(){return P("M10 84H90L84 92H16Z","#4a2c24")}
+})();
+function artUrl(id){var a=ART[id];return a?"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 150" width="300" height="450" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="'+a[0]+'"/><stop offset=".62" stop-color="'+a[1]+'"/></linearGradient></defs><rect width="100" height="150" fill="url(#s)"/>'+a[2]+'</svg>'):""}
+
+/* ---------- optional: your own pictures, from a folder named "minecraft-pictures" beside this page ---------- */
+var pics={},own={},EXT=["jpg","png","webp","jpeg"],picTimer;
+function slug(t){return t.toLowerCase().replace(/['’.]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+function twin(x){return all().some(function(o){return o.id!==x.id&&slug(o.t)===slug(x.t)})}
+function picName(x){return slug(x.t)+(x.y&&twin(x)?"-"+x.y:"")}
+function findPic(x,n){
+  if(n>=EXT.length||!slug(x.t))return;
+  var im=new Image(),u="minecraft-pictures/"+picName(x)+"."+EXT[n];
+  im.onload=function(){pics[x.id]=u;own[x.id]=1;picsReady()};
+  im.onerror=function(){findPic(x,n+1)};im.src=u;
+}
+var looked=false;
+function lookForPics(){if(looked)return;looked=true;all().forEach(function(x){findPic(x,0)})}
+function showPics(){
+  document.body.classList.toggle("pics",state.pics);
+  $("picTog").textContent=state.pics?"Hide pictures":"Show pictures";$("picTog").setAttribute("aria-pressed",state.pics);
+  if(state.pics)lookForPics();
+  render();
+}
+function picsReady(){clearTimeout(picTimer);picTimer=setTimeout(function(){if(drag||press)picsReady();else{render();if($("picDlg").open)listPics()}},80)}
+function listPics(){
+  $("picSum").textContent=all().filter(function(x){return own[x.id]}).length+" of "+all().length+" added";
+  $("picList").replaceChildren.apply($("picList"),all().map(function(x){
+    var li=document.createElement("li"),c=document.createElement("code");if(own[x.id])li.className="ok";
+    li.textContent=(own[x.id]?"✓ ":"")+x.t+(x.y?" ("+x.y+")":"");c.textContent=own[x.id]?pics[x.id].split("/")[1]:picName(x)+".jpg";li.appendChild(c);return li}));
+}
+
+/* ---------- drawing ---------- */
+TIERS.forEach(function(t){
+  var s=document.createElement("section");s.className="tier";s.dataset.tier=t;s.setAttribute("aria-label",t+" tier");
+  s.innerHTML='<h2>'+t+'</h2><div class="zone" data-zone="'+t+'"></div>';board.appendChild(s);
+  var b=document.createElement("button");b.textContent=t;b.dataset.t=t;b.setAttribute("aria-label","Move to "+t+" tier");
+  b.onclick=function(){place(t)};pick.querySelector(".tiers").appendChild(b);
+});
+[1,2,3,4,5,6].forEach(function(n){
+  var b=document.createElement("button");b.className="p"+n;b.dataset.p=n;b.textContent=GROUPS[n];
+  b.onclick=function(){phase=phase===n?null:n;render()};$("phases").appendChild(b);
+});
+
+function span(c,t){var e=document.createElement("span");e.className=c;e.textContent=t;return e}
+var SPLIT={};
+function parts(x){
+  if(SPLIT[x.id])return[SPLIT[x.id],x.t.slice(SPLIT[x.id].length+1)];
+  var c=x.t.indexOf(": ");return c>0?[x.t.slice(0,c),x.t.slice(c+2)]:["",x.t];
+}
+function tile(x){
+  var b=document.createElement("button"),pt=parts(x);
+  b.type="button";b.className="tile p"+(x.p||0)+(sel===x.id?" sel":"");b.dataset.id=x.id;b.title=x.t;
+  b.setAttribute("aria-label",x.t+(x.b?", becomes "+x.b:"")+", "+x.k);b.setAttribute("aria-pressed",sel===x.id);
+  var box=b;
+  if(state.pics&&pics[x.id]){
+    b.classList.add("pic");var im=document.createElement("img");im.src=pics[x.id];im.alt="";im.draggable=false;im.decoding="sync";b.appendChild(im);
+    box=document.createElement("span");box.className="cap";b.appendChild(box);
+  }
+  if(pt[0])box.appendChild(span("pre",pt[0]));
+  box.appendChild(span("ttl",pt[1]));
+  box.appendChild(span("meta",x.b?"→ "+x.b:x.k));
+  return b;
+}
+function render(){
+  var f=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.id:null,left=pool.scrollLeft,top=pool.scrollTop;
+  TIERS.forEach(function(t){
+    board.querySelector('[data-zone="'+t+'"]').replaceChildren.apply(board.querySelector('[data-zone="'+t+'"]'),state.tiers[t].map(function(i){return tile(get(i))}));
+  });
+  var un=all().filter(function(x){return !tierOf(x.id)}),q=$("search").value.trim().toLowerCase(),k=$("kind").value;
+  var show=un.filter(function(x){return(!q||(x.t+" "+GROUPS[x.p||0]+" "+(x.b||"")).toLowerCase().indexOf(q)>-1)&&(!k||x.k===k)&&(phase===null||(x.p||0)===phase)});
+  pool.replaceChildren.apply(pool,show.map(tile));
+  if(!show.length){var n=document.createElement("p");n.className="note";n.textContent=un.length?"No unranked materials match these filters.":"Everything is ranked.";pool.appendChild(n)}
+  pool.scrollLeft=left;pool.scrollTop=top;
+  $("count").textContent=un.length;
+  $("phases").classList.toggle("on",phase!==null);
+  $("phases").querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",phase===+b.dataset.p)});
+  $("undo").disabled=!past.length;
+  document.body.classList.toggle("picking",!!sel);
+  pick.hidden=!sel;
+  if(sel){
+    var x=get(sel),tr=tierOf(sel),a=tr?state.tiers[tr]:[],ix=a.indexOf(sel);
+    $("pickName").textContent=x.t+(x.b?" → "+x.b:"");
+    pick.querySelectorAll("[data-t]").forEach(function(b){b.setAttribute("aria-current",b.dataset.t===tr)});
+    $("left").hidden=$("right").hidden=$("unrank").hidden=!tr;
+    $("left").disabled=ix<=0;$("right").disabled=ix===a.length-1;
+    $("del").hidden=!state.custom.some(function(c){return c.id===sel});
+  }
+  if(f){var e=document.querySelector('.tile[data-id="'+f+'"]');if(e)e.focus({preventScroll:true})}
+}
+function choose(id){sel=id;render()}
+function place(t){var id=sel;sel=null;if(tierOf(id)===t)render();else move(id,t)}
+function shift(d){var t=tierOf(sel);if(!t)return;var n=state.tiers[t].indexOf(sel)+d;if(n>=0&&n<state.tiers[t].length)move(sel,t,n)}
+
+/* ---------- tapping ---------- */
+var quietUntil=0;
+document.addEventListener("click",function(e){
+  if(Date.now()<quietUntil){e.preventDefault();e.stopPropagation();return}
+  if(!e.target.closest("#menu,#more"))menu(false);
+  var tl=e.target.closest(".tile");
+  if(tl){choose(sel===tl.dataset.id?null:tl.dataset.id);return}
+  var tr=sel&&e.target.closest(".tier");if(tr)place(tr.dataset.tier);
+},true);
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){menu(false);if(drag)endDrag(false);else if(sel)choose(null);return}
+  if(!sel||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT)$/.test(e.target.tagName)||$("dlg").open||$("picDlg").open||$("shotDlg").open)return;
+  var k=e.key.toUpperCase();
+  if(TIERS.indexOf(k)>-1){e.preventDefault();place(k)}
+  else if(k==="U"){e.preventDefault();place("")}
+  else if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();shift(e.key==="ArrowLeft"?-1:1)}
+});
+
+/* ---------- dragging: mouse moves at once, touch holds briefly so swipes still scroll ---------- */
+var press=null,drag=null,strip=matchMedia("(max-width:639px)");
+document.addEventListener("pointerdown",function(e){
+  if(drag||press||e.button||!e.isPrimary)return;
+  var el=e.target.closest(".tile");if(!el)return;
+  press={el:el,id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType!=="mouse"};
+  if(press.touch)press.timer=setTimeout(function(){if(press)startDrag(press.x,press.y)},230);
+});
+document.addEventListener("pointermove",function(e){
+  if(drag){if(e.pointerId===drag.pid){drag.x=e.clientX;drag.y=e.clientY;updateDrag()}return}
+  if(!press||e.pointerId!==press.id)return;
+  var dx=Math.abs(e.clientX-press.x),dy=Math.abs(e.clientY-press.y);
+  if(Math.max(dx,dy)<7)return;
+  if(!press.touch||(strip.matches&&pool.contains(press.el)&&dy>dx))startDrag(e.clientX,e.clientY);
+  else dropPress();
+});
+document.addEventListener("pointerup",function(e){
+  if(drag&&e.pointerId===drag.pid){drag.x=e.clientX;drag.y=e.clientY;updateDrag();endDrag(true)}
+  else if(press&&e.pointerId===press.id)dropPress();
+});
+document.addEventListener("pointercancel",function(){if(drag)endDrag(false);dropPress()});
+window.addEventListener("blur",function(){if(drag)endDrag(false);dropPress()});
+document.addEventListener("touchmove",function(e){if(drag&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener("contextmenu",function(e){if(e.target.closest(".tile"))e.preventDefault()});
+function dropPress(){if(press)clearTimeout(press.timer);press=null}
+
+function startDrag(x,y){
+  var el=press.el,pid=press.id,ox=press.x,oy=press.y;dropPress();
+  if(sel){sel=null;pick.hidden=true;document.body.classList.remove("picking");el.classList.remove("sel")}
+  var r=el.getBoundingClientRect(),g=el.cloneNode(true);
+  g.classList.add("ghost");g.removeAttribute("data-id");document.body.appendChild(g);
+  var m=document.createElement("div");m.className="mark";
+  el.classList.add("src");document.body.classList.add("dragging");
+  drag={el:el,id:el.dataset.id,pid:pid,x:x,y:y,gx:ox-r.left,gy:oy-r.top,ghost:g,mark:m,zone:null,index:0};
+  if(navigator.vibrate)try{navigator.vibrate(10)}catch(e){}
+  updateDrag();drag.raf=requestAnimationFrame(autoScroll);
+}
+function updateDrag(){
+  var d=drag;d.ghost.style.transform="translate("+(d.x-d.gx)+"px,"+(d.y-d.gy)+"px) scale(1.05)";
+  var hit=document.elementFromPoint(d.x,d.y),row=hit&&hit.closest(".tier,#tray");
+  var z=row?(row.id==="tray"?pool:row.querySelector(".zone")):null;
+  if(z!==d.zone){if(d.zone)d.zone.classList.remove("over");if(z)z.classList.add("over");d.zone=z}
+  if(!z||z===pool){d.mark.remove();return}
+  var tiles=[].filter.call(z.querySelectorAll(".tile"),function(t){return t!==d.el});
+  if(!tiles.length){d.index=0;d.mark.remove();return}
+  var i=tiles.findIndex(function(t){var r=t.getBoundingClientRect();return d.y<r.top||(d.y<=r.bottom+3&&d.x<r.left+r.width/2)});
+  if(i<0)i=tiles.length;
+  d.index=i;
+  var ref=tiles[i]||null;
+  if(d.mark.parentNode!==z||d.mark.nextElementSibling!==ref)z.insertBefore(d.mark,ref);
+}
+function autoScroll(){
+  if(!drag)return;
+  var r=board.getBoundingClientRect(),edge=54,v=0;
+  if(drag.x<r.right&&drag.y<r.bottom+4){
+    if(drag.y<r.top+edge)v=-(r.top+edge-drag.y)/5;else if(drag.y>r.bottom-edge)v=(drag.y-r.bottom+edge)/5;
+  }
+  if(!v)drag.edge=0;else if(!drag.edge)drag.edge=Date.now();
+  if(v&&Date.now()-drag.edge>250){var b=board.scrollTop;board.scrollTop+=Math.max(-12,Math.min(12,v));if(board.scrollTop!==b)updateDrag()}
+  drag.raf=requestAnimationFrame(autoScroll);
+}
+function endDrag(ok){
+  var d=drag;drag=null;cancelAnimationFrame(d.raf);
+  d.ghost.remove();d.mark.remove();d.el.classList.remove("src");document.body.classList.remove("dragging");
+  if(d.zone)d.zone.classList.remove("over");
+  quietUntil=Date.now()+80;
+  if(ok&&d.zone)move(d.id,d.zone.dataset.zone,d.index);else render();
+}
+
+/* ---------- controls ---------- */
+function menu(open){$("menu").hidden=!open;$("more").setAttribute("aria-expanded",open)}
+$("more").onclick=function(){menu($("menu").hidden)};
+$("pickCancel").onclick=function(){choose(null)};
+$("left").onclick=function(){shift(-1)};$("right").onclick=function(){shift(1)};
+$("unrank").onclick=function(){place("")};
+$("del").onclick=function(){
+  var b=snap(),id=sel;sel=null;state.custom=state.custom.filter(function(c){return c.id!==id});
+  TIERS.forEach(function(t){state.tiers[t]=state.tiers[t].filter(function(x){return x!==id})});
+  commit(b);toast("Material deleted. Undo brings it back.");
+};
+$("undo").onclick=function(){if(!past.length)return;var p=JSON.parse(past.pop());state.tiers=p.tiers;state.custom=p.custom;sel=null;save();render()};
+$("present").onclick=function(){
+  var on=app.classList.toggle("present");this.textContent=on?"Show tray":"Hide tray";this.setAttribute("aria-pressed",on);
+};
+$("reset").onclick=function(){
+  menu(false);if(!confirm("Clear all rankings on this device?"))return;
+  var b=snap();sel=null;state.tiers=blank();commit(b);toast("Rankings cleared. Undo brings them back.");
+};
+$("name").oninput=function(){state.name=this.value;save();document.title=(this.value.trim()?this.value.trim()+" – ":"")+"Minecraft Building Materials Tier List"};
+$("name").onkeydown=function(e){if(e.key==="Enter")this.blur()};
+$("search").oninput=$("kind").onchange=render;
+$("add").onclick=function(){menu(false);$("form").reset();$("dlg").showModal();$("fT").focus()};
+$("picTog").onclick=function(){menu(false);state.pics=!state.pics;save();showPics()};
+$("picBtn").onclick=function(){menu(false);lookForPics();listPics();$("picDlg").showModal()};$("picClose").onclick=function(){$("picDlg").close()};
+$("fCancel").onclick=function(){$("dlg").close()};
+$("form").onsubmit=function(e){
+  e.preventDefault();var t=$("fT").value.trim();if(!t)return;var b=snap();
+  var c={id:"c"+Date.now().toString(36),t:t,y:"",k:$("fK").value,p:+$("fG").value};state.custom.push(c);if(looked)findPic(c,0);
+  $("search").value="";$("kind").value="";phase=null;$("dlg").close();commit(b);
+  pool.scrollLeft=pool.scrollWidth;pool.scrollTop=pool.scrollHeight;toast("Material added to Unranked.");
+};
+$("copy").onclick=function(){
+  menu(false);
+  var s=(state.name.trim()?state.name.trim()+" – ":"")+"Minecraft Building Materials Tier List\n"+TIERS.map(function(t){
+    return t+": "+(state.tiers[t].map(function(i){var x=get(i);return x.t+(x.y&&twin(x)?" ("+x.y+")":"")}).join(", ")||"(none)")}).join("\n");
+  /* The modern clipboard API is blocked on plain http:// addresses, so fall back to the older method. */
+  function old(){
+    var a=document.createElement("textarea");a.value=s;a.readOnly=true;a.style.cssText="position:fixed;top:0;left:0;opacity:0;font-size:16px";
+    document.body.appendChild(a);a.select();a.setSelectionRange(0,s.length);
+    var ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();toast(ok?"Ranking copied.":"This browser blocked copying.");
+  }
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(s).then(function(){toast("Ranking copied.")},old);else old();
+};
+/* ---------- image of the ranked tiers ---------- */
+var shot=null;
+function drawShot(imgs){
+  var css=getComputedStyle(document.documentElement),FONT=css.getPropertyValue("--cond"),v=function(n){return css.getPropertyValue(n).trim()};
+  var W=1200,M=24,LW=84,G=6,PAD=7,cols=8,tw=(W-2*M-LW-2*PAD-(cols-1)*G)/cols,th=Math.round(state.pics?tw*1.5:tw*.86),top=92;
+  var rows=TIERS.map(function(t){return Math.max(1,Math.ceil(state.tiers[t].length/cols))});
+  var hs=rows.map(function(n,i){return state.tiers[TIERS[i]].length?n*th+(n-1)*G+2*PAD:76});
+  var H=top+hs.reduce(function(a,b){return a+b+8},0)+M-8;
+  var k=Math.min(2,Math.sqrt(16e6/(W*H))),cv=document.createElement("canvas"),c=cv.getContext("2d");
+  cv.width=Math.floor(W*k);cv.height=Math.floor(H*k);c.scale(k,k);
+  c.fillStyle=v("--bg");c.fillRect(0,0,W,H);
+  c.fillStyle=v("--text");c.font="700 42px "+FONT;c.textBaseline="alphabetic";
+  c.fillText(state.name.trim()?state.name.trim()+" – Minecraft building materials tier list":"Minecraft building materials tier list",M,60,W-2*M);
+  function lines(t,font,w,max){
+    c.font=font;var out=[],cur="";
+    t.split(" ").forEach(function(word){var n=cur?cur+" "+word:word;if(cur&&c.measureText(n).width>w){out.push(cur);cur=word}else cur=n});
+    out.push(cur);if(out.length>max){out=out.slice(0,max);out[max-1]+="…"}return out;
+  }
+  function tileAt(x,X,Y){
+    var im=imgs[x.id],pt=parts(x),w=tw-16,y;
+    c.save();c.beginPath();c.rect(X,Y,tw,th);c.clip();
+    c.fillStyle=v("--p"+(x.p||0));c.fillRect(X,Y,tw,th);
+    var big="700 19px "+FONT,small="400 14px "+FONT,a=pt[0]?lines(pt[0],small,w,2):[],b=lines(pt[1],big,w,3);
+    if(im){
+      var ih=th-6,s=Math.max(tw/im.naturalWidth,ih/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;
+      c.save();c.beginPath();c.rect(X,Y,tw,ih);c.clip();c.drawImage(im,X+(tw-dw)/2,Y+(ih-dh)/2,dw,dh);
+      var tall=a.length*16+b.length*20+24,g=c.createLinearGradient(0,Y+ih-tall-36,0,Y+ih);
+      g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(.42,"rgba(0,0,0,.8)");g.addColorStop(1,"rgba(0,0,0,.93)");
+      c.fillStyle=g;c.fillRect(X,Y+ih-tall-36,tw,tall+36);c.restore();y=Y+ih-tall;
+    }else y=Y+6;
+    c.fillStyle="#fff";
+    c.font=small;a.forEach(function(l){y+=16;c.fillText(l,X+8,y-2,w)});
+    c.font=big;b.forEach(function(l){y+=20;c.fillText(l,X+8,y-1,w)});
+    c.font=small;c.fillText(x.b?"→ "+x.b:x.k,X+8,Y+th-(im?14:8),w);
+    c.restore();
+  }
+  var y=top;
+  TIERS.forEach(function(t,i){
+    var h=hs[i],cs=getComputedStyle(board.querySelector('[data-tier="'+t+'"] h2'));
+    c.fillStyle=v("--row");c.fillRect(M,y,W-2*M,h);
+    c.fillStyle=cs.backgroundColor;c.fillRect(M,y,LW,h);
+    c.fillStyle=cs.color;c.font="800 52px "+FONT;c.textAlign="center";c.fillText(t,M+LW/2,y+h/2+18);c.textAlign="left";
+    state.tiers[t].forEach(function(id,j){tileAt(get(id),M+LW+PAD+(j%cols)*(tw+G),y+PAD+Math.floor(j/cols)*(th+G))});
+    y+=h+8;
+  });
+  return cv;
+}
+function makeShot(){
+  var ids=[].concat.apply([],TIERS.map(function(t){return state.tiers[t]})),imgs={};
+  if(!ids.length){toast("Rank at least one material first.");return}
+  toast("Making your image…");
+  Promise.all(ids.map(function(id){return new Promise(function(ok){
+    if(!state.pics||!pics[id])return ok();
+    var im=new Image();im.onload=function(){imgs[id]=im;ok()};im.onerror=function(){ok()};im.src=pics[id];
+  })})).then(function(){return new Promise(function(ok,no){drawShot(imgs).toBlob(function(b){b?ok(b):no()},"image/png")})}).then(function(b){
+    if(shot)URL.revokeObjectURL(shot.url);
+    var name=(slug(state.name)||"my")+"-minecraft-tier-list.png",file=null,can=false;
+    try{file=new File([b],name,{type:"image/png"});can=!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
+    shot={url:URL.createObjectURL(b),name:name,file:file};
+    $("shotImg").src=shot.url;$("shotSend").hidden=!can;$("shotSave").classList.toggle("primary",!can);
+    $("shotTip").textContent=can?"Unranked materials are left off.":matchMedia("(pointer:coarse)").matches?
+      "To send it, press and hold the image, then choose Share or Save. Unranked materials are left off.":
+      "Download it, then attach it to a message, or right-click the image to copy it. Unranked materials are left off.";
+    $("toast").classList.remove("show");$("shotDlg").showModal();
+  }).catch(function(){toast("The image couldn't be made. Hide pictures and try again.")});
+}
+$("shot").onclick=function(){menu(false);makeShot()};
+$("shotClose").onclick=function(){$("shotDlg").close()};
+$("shotSave").onclick=function(){var a=document.createElement("a");a.href=shot.url;a.download=shot.name;document.body.appendChild(a);a.click();a.remove()};
+$("shotSend").onclick=function(){navigator.share({files:[shot.file]}).catch(function(e){if(e&&e.name!=="AbortError")toast("Sending didn't work here. Use Download instead.")})};
+
+var tt;function toast(m){$("toast").textContent=m;$("toast").classList.add("show");clearTimeout(tt);tt=setTimeout(function(){$("toast").classList.remove("show")},2600)}
+
+load();$("name").value=state.name;if(state.name.trim())document.title=state.name.trim()+" – Minecraft Building Materials Tier List";TITLES.forEach(function(x){var u=artUrl(x.id);if(u)pics[x.id]=u});showPics();
+})();
+</script>
+</body>
+</html>
