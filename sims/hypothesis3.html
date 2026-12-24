@@ -790,7 +790,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 </div><!-- /container -->
 
 <script>
-function xq(id,q,o){const h=document.getElementById(id);h.innerHTML='<div class="q">'+q+'</div><div class="opts">'+o.map((a,i)=>`<button type="button" data-i="${i}">${a[0]}</button>`).join('')+'</div><div class="fb" aria-live="polite"></div>';h.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=o[+b.dataset.i],f=h.querySelector('.fb');h.querySelectorAll('button').forEach(x=>x.classList.remove('wrong'));b.classList.add(a[1]?'right':'wrong');f.className='fb '+(a[1]?'y':'n');f.innerHTML='<strong>'+(a[1]?'Yes.':'Not quite.')+'</strong> '+a[2]}}
+function xq(id,q,o){const h=document.getElementById(id);h.innerHTML='<div class="q">'+q+'</div><div class="opts">'+o.map((a,i)=>`<button type="button" data-i="${i}">${a[0]}</button>`).join('')+'</div><div class="fb" aria-live="polite"></div>';h.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=o[+b.dataset.i],f=h.querySelector('.fb');h.querySelectorAll('button').forEach(x=>x.classList.remove('wrong'));b.classList.add(a[1]?'right':'wrong');f.className='fb '+(a[1]?'y':'n');f.innerHTML='<strong>'+(a[1]?'Correct.':'Not quite.')+'</strong> '+a[2]}}
 
 var LY={$:i=>document.getElementById(i),card:i=>LY.$(i).closest('.card'),
  h:t=>[...document.querySelectorAll('.card h3,.ctrl-card h3')].find(e=>e.textContent.trim().startsWith(t)).closest('.card,.ctrl-card'),
@@ -998,7 +998,7 @@ const LESSONS = {
   },
   parable: {
     title: 'Lesson 6: The Boy Who Cried Wolf',
-    body: `The parable maps perfectly onto the four outcomes of hypothesis testing. Each time the boy cries wolf without one, the villagers <strong>reject H₀</strong> ("no wolf") when H₀ is actually true: a <strong>Type I Error</strong>. When the real wolf finally arrives, the villagers <strong>fail to reject H₀</strong> when H₁ is true: a <strong>Type II Error</strong>.<br><br>
+    body: `The parable lines up well with the four outcomes of hypothesis testing, though not perfectly: the villagers lose trust as they go, while a real test keeps the α that you set in advance. Each time the boy cries wolf without one, the villagers <strong>reject H₀</strong> ("no wolf") when H₀ is actually true: a <strong>Type I Error</strong>. When the real wolf finally arrives, the villagers <strong>fail to reject H₀</strong> when H₁ is true: a <strong>Type II Error</strong>.<br><br>
 But there is a deeper lesson: the repeated Type I errors did not just waste effort. They <em>caused</em> the Type II error. By eroding trust, they raised the villagers' effective threshold so high that a genuine signal could no longer pass it. Step through the scenes and watch the error table highlight each outcome.`,
     preset: { dir:'right', alpha:0.05, mode:'compute', mu0:50, xbar:52, sd:10, n:25, ts:1.0, df:24, testType:'z' },
     showPower: false
