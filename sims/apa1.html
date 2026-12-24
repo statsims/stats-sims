@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from Chris Stefancik. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APA Write-Up Lab</title>
+<style>
+
+:root {
+  --bg:#f6f7f9; --card:#ffffff; --border:#d9dde3;
+  --text:#1f2937; --muted:#6b7280; --soft:#f3f4f6;
+  --blue:#2563eb; --red:#dc2626; --green:#16a34a;
+  --amber:#d97706; --gray:#9ca3af;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);padding:20px;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+
+/* Tab bar */
+.tab-bar{display:flex;align-items:center;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab-btn{padding:10px 18px;border:none;border-bottom:2px solid transparent;background:none;font-family:Arial,sans-serif;font-size:.85rem;font-weight:700;color:var(--muted);cursor:pointer;margin-bottom:-2px;white-space:nowrap}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-hint{font-size:.76rem;color:var(--gray);font-style:italic;margin-left:auto;padding-right:6px}
+
+/* Header */
+.intro-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.intro-title{flex:1 1 400px}
+.intro-title h2{margin:0 0 5px;font-size:1.2rem}
+.intro-subtitle{font-size:.9rem;color:var(--muted);margin:0;line-height:1.5}
+.header-btns{display:flex;flex-direction:column;gap:8px;flex-shrink:0;margin-top:2px}
+
+/* Concept strip */
+.concept-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.concept-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft)}
+.concept-label{font-weight:700;font-size:.84rem;color:var(--text)}
+.concept-desc{font-size:.76rem;color:var(--muted);margin-top:4px;line-height:1.4}
+
+/* Guide */
+.guide-section{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+.guide-section.open{display:block}
+.guide-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.guide-col h4{margin:0 0 7px;font-size:.9rem;color:var(--text)}
+.guide-col ul{padding-left:18px;margin:0}
+.guide-col li{font-size:.83rem;color:var(--muted);line-height:1.5;margin-bottom:3px}
+.guide-col li strong{color:var(--text)}
+
+/* Buttons */
+button{padding:8px 13px;border:1px solid #bfc6d1;border-radius:10px;background:white;cursor:pointer;font-family:Arial,sans-serif;font-size:.84rem;color:var(--text);transition:background .15s}
+button:hover{background:#f8fafc}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:white}
+.btn-primary:hover{background:#1d4ed8}
+
+/* Layouts */
+.two-panel{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.sc-tab-grid{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+
+/* Scenario cards */
+.sc-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft);cursor:pointer;transition:all .15s}
+.sc-card:hover{border-color:var(--blue);background:#eff6ff}
+.sc-card.active{border-color:var(--blue);background:#eff6ff}
+.sc-name{font-weight:700;font-size:.88rem;margin-bottom:4px}
+.sc-desc{font-size:.78rem;color:var(--muted);line-height:1.4}
+
+/* Controls */
+.control-box{background:var(--soft);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px}
+.control-title{font-size:.82rem;font-weight:700;display:block;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-family:Arial,sans-serif;font-size:.84rem;background:white}
+.val-display{font-size:.8rem;color:var(--muted);margin-top:3px}
+
+/* Panel header */
+.panel-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.panel-header h3{margin:0;font-size:1rem}
+.panel-badge{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--soft);color:var(--muted)}
+
+/* What-to-watch */
+.wtw{margin:0 0 10px;padding:9px 11px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;font-size:.82rem;color:#075985;line-height:1.45}
+.wtw strong{color:#0c4a6e}
+
+/* Metrics */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric{border:1px solid var(--border);background:var(--soft);border-radius:8px;padding:8px 10px}
+.metric-label{font-size:.72rem;color:var(--muted)}
+.metric-value{font-weight:700;font-size:.95rem;font-family:ui-monospace,monospace;margin-top:1px}
+
+/* Interpretation */
+.interp-box{padding:12px 14px;border:1px solid;border-left:5px solid;border-radius:10px;transition:all .35s;margin-bottom:10px}
+.interp-box.pending{background:#eff6ff;border-color:#c7d2fe;border-left-color:var(--blue)}
+.interp-box.not-sig{background:var(--soft);border-color:var(--border);border-left-color:var(--gray)}
+.interp-box.marginal{background:#fff7ed;border-color:#fdba74;border-left-color:var(--amber)}
+.interp-box.sig{background:#ecfdf5;border-color:#86efac;border-left-color:var(--green)}
+.interp-box.very-sig{background:#f0fdf4;border-color:#4ade80;border-left-color:#15803d}
+.interp-verdict{font-weight:700;margin-bottom:4px}
+.interp-ctx{font-size:.84rem;color:var(--muted)}
+
+/* Null value prominent control */
+.null-hero{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.null-hero-label{font-size:.82rem;font-weight:700;color:var(--text);display:block;margin-bottom:4px}
+.null-hero-val{font-size:1.5rem;font-weight:700;font-family:ui-monospace,monospace;margin:6px 0;text-align:center;padding:6px;border-radius:8px;transition:color .3s,background .3s}
+.null-hero-val.excludes{color:#15803d;background:#f0fdf4}
+.null-hero-val.includes{color:#b91c1c;background:#fef2f2}
+.null-hero-sub{font-size:.74rem;color:var(--muted);text-align:center;margin-top:4px}
+.null-preset-row{display:flex;gap:6px;margin-top:8px}
+.null-preset-row button{flex:1;font-size:.78rem;padding:5px 8px}
+
+/* SVG charts */
+.chart-wrap svg{width:100%;display:block}
+
+/* Help / reference */
+.help-card{display:none}
+.help-card.open{display:block}
+.help-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.help-section{margin-bottom:18px}
+.help-section h4{margin:0 0 6px;font-size:.93rem;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:4px}
+.help-section p,.help-section li{font-size:.86rem;color:var(--muted);line-height:1.5;margin:4px 0}
+.help-section ul{padding-left:18px;margin:6px 0}
+.help-section li strong{color:var(--text)}
+.formula-box{background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-family:ui-monospace,monospace;font-size:.82rem;color:var(--text);margin:6px 0;line-height:1.7}
+
+@media(max-width:900px){
+  .two-panel,.sc-tab-grid,.guide-cols,.scenario-grid,.help-2col,.concept-row,.metric-grid{grid-template-columns:1fr}
+}
+@media(max-width:800px){.tab-hint{display:none}.tab-bar{flex-wrap:wrap}}
+/* Lab additions */
+h3{font-size:1rem}
+.lead{font-size:.84rem;color:var(--muted);margin:4px 0 10px}
+.step-row{display:flex;gap:8px;flex-wrap:wrap}
+.step-row button{flex:1 1 120px}
+.q{font-weight:700;font-size:.9rem;margin-bottom:8px}
+.opts{display:grid;gap:7px}
+.opts.row{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.opts button{text-align:left}
+.opts.row button{text-align:center}
+.opts button.right{background:#ecfdf5;border-color:#16a34a;color:#14532d}
+.opts button.wrong{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.fb{margin-top:10px}
+.fb:empty{display:none}
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+table{border-collapse:collapse;font-size:.8rem;width:100%}
+th,td{padding:6px 9px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th{background:var(--soft);text-align:left;font-weight:700}
+tr:last-child td{border-bottom:0}
+.grid-t th{padding:0}
+.grid-t th button{border:0;border-radius:0;background:none;width:100%;font-size:.78rem;font-weight:700;padding:8px 9px;text-align:right;color:var(--blue)}
+.grid-t th button.on{background:#dbeafe}
+.grid-t td.on{background:#eff6ff}
+.grid-t td.na{color:var(--gray);font-style:italic}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:.84rem;padding:5px 0;cursor:pointer}
+.ck input{margin-top:3px;accent-color:var(--blue);flex:none}
+.two-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=number]{width:100%;padding:7px 8px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:.88rem;background:#fff}
+textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.88rem;resize:vertical}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.see{font-size:.8rem;margin-top:10px;color:var(--muted)}
+.see a{color:var(--blue)}
+.log{font-size:.8rem;color:var(--muted);padding-left:18px;margin-top:6px}
+.log li{margin-bottom:2px}
+[hidden]{display:none!important}
+.task{border-color:#bfdbfe}
+.task h3{margin-bottom:3px}
+.task .why{font-size:.88rem;color:var(--text);margin-bottom:10px;max-width:90ch}
+.steps{list-style:none;display:grid;gap:6px}
+.steps button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border-color:var(--border);line-height:1.45}
+.steps i{flex:none;width:20px;height:20px;border:2px solid #9ca3af;border-radius:50%;font-style:normal;font-size:12px;line-height:16px;text-align:center;color:#fff;font-weight:700}
+.steps .ok{background:#f0fdf4;border-color:#bbf7d0}
+.steps .ok i{background:var(--green);border-color:var(--green)}
+.steps small{display:block;color:var(--muted);font-size:.78rem}
+.take{margin-top:10px}
+.part{font-size:1rem;margin:4px 0 10px}
+.term{border:0;border-bottom:1.5px dotted var(--blue);border-radius:0;background:none;padding:0;font:inherit;color:inherit;display:inline;text-align:inherit}
+.term:hover{background:#eff6ff}
+#pop{position:absolute;z-index:30;width:min(320px,calc(100vw - 24px));background:#1f2937;color:#fff;border-radius:10px;padding:12px 14px;font-size:.84rem;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#pop strong{display:block;margin-bottom:2px}
+.flash{outline:3px solid #93c5fd;outline-offset:2px}
+.chips{display:grid;gap:7px}
+.chips button{text-align:left}
+.chips button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.chips button.ok::after{content:' \2713';color:var(--green);font-weight:700}
+.ex td,.ex th{white-space:normal}
+.good{padding-left:18px;font-size:.84rem;color:var(--muted)}
+.good strong{color:var(--text)}
+button:disabled{opacity:.5;cursor:default}
+.opts button.right:disabled,.opts button.on:disabled{opacity:1}
+.tab-btn{margin-bottom:0;border-radius:0}
+.tab-btn:focus-visible{outline-offset:-3px}
+#flagged td{text-align:left}
+.next{margin-top:2px;margin-bottom:16px;width:100%}
+.dim{opacity:.55}
+svg text{font-family:Arial,sans-serif}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tab-bar{overflow-x:auto;overflow-y:hidden}
+.two-panel>*,.guide-cols>*{min-width:0}
+@media(max-width:900px){.metric-grid{grid-template-columns:1fr 1fr}.header-btns{flex-direction:row}.ctl-first>*:last-child{order:-1}}
+@media(max-width:800px){.tab-bar{flex-wrap:nowrap}.tab-btn{padding:10px 12px}body{padding:12px}}
+
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--muted);margin-top:8px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.seg4{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px}
+.seg4 button.on,.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.tall td{text-align:left;white-space:normal}
+canvas{display:block;width:100%}
+.metric-grid+button,.metric-grid+.ck{margin-top:10px}
+div:has(>.metric-grid)+button{margin-top:10px}
+.stack>*+*{margin-top:10px}
+.concept-row{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+@media(min-width:901px){.steps{grid-template-columns:1fr 1fr}}
+.tab-hint .dw{border-bottom:1.5px dotted var(--blue)}
+.part-l{font-size:.72rem;font-weight:700;color:#1e40af;background:#eff6ff;border:1px solid #bfdbfe;border-radius:99px;padding:3px 9px;white-space:nowrap;margin:0 4px 0 2px}
+.two-panel.even{grid-template-columns:1fr 1fr}
+.part-sep{flex:none;width:2px;height:24px;background:#bfc6d1;margin:0 12px 0 10px}
+.part-head{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:baseline;border-left:4px solid var(--blue);background:#eff6ff;color:#1e3a8a;border-radius:0 10px 10px 0;padding:11px 14px;margin-bottom:16px;font-size:.88rem;line-height:1.5}
+.part-head strong{font-size:1rem}
+@media(max-width:900px){.two-panel{display:flex;flex-direction:column;align-items:stretch;gap:0}.two-panel>div:not(.card){display:contents}.two-panel>.card:last-child{order:2}.two-panel>.card:first-child{order:1}
+.two-panel>div:not(.card):first-child>*{order:3}.two-panel>div:not(.card):first-child>*:first-child{order:1}.two-panel>div:not(.card):last-child>*{order:4}.two-panel>div:not(.card):last-child>*:first-child{order:2}
+.two-panel.ctl-first>*:last-child,.two-panel.ctl-first>div:last-child>*{order:0!important}.two-panel.plain>div>*{order:0!important}}
+
+.wr{font-size:.95rem;line-height:1.9}.wr p{margin:0}
+.sg{border:0;border-radius:4px;padding:2px 3px;color:inherit;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}.sg:focus-visible{outline:2px solid var(--blue)}
+.p0{background:#dbeafe}.p1{background:#fef3c7}.p2{background:#dcfce7}.sg.on{outline:2px solid #1f2937;outline-offset:1px}
+.tok{border:1px solid #bfc6d1;border-radius:6px;padding:1px 6px;font:inherit;line-height:1.5;background:#fff;display:inline;margin:0 1px}.tok.ok{background:#ecfdf5;border-color:#86efac}.tok.bad{background:#fef2f2;border-color:#fca5a5}
+.rt td.hit{background:#fef08a;font-weight:700}.rt caption{caption-side:top;text-align:left;font-size:.8rem;color:var(--muted);padding:8px 9px 6px}
+.fi{display:inline-flex;align-items:baseline;gap:2px}.wr input,.wr select{width:auto;font:inherit;font-size:.9rem;padding:2px 5px;border:1px solid #9ca3af;border-radius:6px;background:#fff}.wr input{width:74px;text-align:center}.wr .g{border-color:#16a34a;background:#ecfdf5}.wr .b{border-color:#dc2626;background:#fef2f2}
+.fixl{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}.fixl li{border:1px solid var(--border);border-left:4px solid var(--amber);border-radius:8px;padding:8px 11px;font-size:.85rem;line-height:1.5}.fixl li.good{border-left-color:var(--green)}.fixl li.wd{border-left-color:var(--blue)}.fixl b{display:block}
+.pcs{display:grid;gap:7px}.pcs button{text-align:left;line-height:1.5}.slot{border:2px dashed #cbd5e1;border-radius:10px;padding:9px 12px;min-height:44px;font-size:.88rem;color:var(--muted);line-height:1.5}.slot button{border:0;padding:0;background:none;text-align:left;font:inherit;color:var(--text)}
+.sen{border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-top:10px}.sen p{margin:0 0 9px;font-size:.95rem;line-height:1.55}.sen .st{font-size:.8rem;font-weight:700;color:var(--muted);margin:10px 0 6px}
+.srt{display:grid;gap:10px}.srt>div{border:1px solid var(--border);border-radius:10px;padding:10px 12px}.srt p{margin:0 0 7px;font-size:.88rem;line-height:1.5}.srt .cb{display:flex;flex-wrap:wrap;gap:6px}.srt .cb button{padding:6px 11px}.srt .cb .right{background:#ecfdf5;border-color:#16a34a;color:#14532d}.srt .cb .wrong{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}.srt .ex{font-size:.83rem;color:var(--muted);margin:7px 0 0}
+.lm{display:grid;grid-template-columns:1fr 22px 1fr 22px 1fr;gap:6px;align-items:stretch;margin-bottom:12px}.lm>div{border:1px solid #bfdbfe;border-radius:10px;padding:9px 10px;background:#f8fafc;min-height:92px;font-size:.82rem;line-height:1.45}.lm>i{align-self:center;text-align:center;font-style:normal;color:#2563eb;font-weight:700;font-size:1.1rem}.lm strong{display:block;margin-bottom:4px}.lm span{display:block;border-left:3px solid #2563eb;padding-left:7px;margin-top:4px}
+@media(max-width:640px){.lm{grid-template-columns:1fr}.lm>i{transform:rotate(90deg)}.lm>div{min-height:0}}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px;align-items:end}.ctl label:first-child{grid-column:1/-1}.ctl label{font-size:.78rem;font-weight:700}.ctl select{margin-top:4px}
+.tab-btn{padding:10px 13px}.rt th .term{font-weight:700}
+#tx,#ox{min-height:190px;font-size:.95rem;line-height:1.6}
+.pv0{border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:var(--soft);font-size:.95rem;line-height:1.7;overflow-wrap:anywhere}
+
+.own-h{display:flex;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;align-items:baseline}
+.own-t{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.own-t button.on{background:#eff6ff;border-color:#2563eb;color:#1d4ed8;font-weight:700}
+.own-i{margin:14px 0 0;border-left:4px solid #2563eb;padding:2px 0 2px 12px;font-size:.88rem;line-height:1.5}
+.own-i ul{margin:5px 0 0;padding-left:18px}.own-i li{margin-top:3px}
+#ownHost{margin-top:16px}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+  <div class="intro-header">
+    <div class="intro-title"><h2>APA Write-Up Lab</h2><p class="intro-subtitle">You ran the analysis and the numbers are on the screen. Now say what they mean, in a paragraph that a researcher would accept and a neighbor could follow. <strong>Practice the numbers, the wording, and the judgment.</strong></p></div>
+    <div class="header-btns"><button id="btnGuide" aria-expanded="false">&#9660; Quick-Start Guide</button><button id="btnRef" aria-expanded="false">&#128218; Full Reference</button></div>
+  </div>
+  <div class="concept-row"><div class="concept-card"><div class="concept-label">The Three Parts</div><div class="concept-desc">Say what was done, give the result with its statistics, and finish with a plain "so what." Blue, yellow, and green mark these parts throughout the lab.</div></div><div class="concept-card"><div class="concept-label">The Key Point</div><div class="concept-desc">A write-up can have every number right and still claim too much. The design of the study decides what you may say, and the numbers decide how strongly.</div></div></div>
+  <div class="guide-section" id="guideSection"><div class="guide-cols"><div class="guide-col"><h4>Start Here</h4><ul><li>Follow the task list at the top of each tab. Select a step to jump to it.</li><li>You can move between tabs at any time.</li><li>The last tab, <strong>Explore on Your Own</strong>, has no steps. Use it to test your own ideas.</li><li>Select any word with a <button class="term" data-term="demo">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</li><li>Nothing is scored or sent anywhere. Nothing is saved: refresh or close the page and you start fresh. <button id="wipe" style="padding:3px 9px;font-size:.78rem">Clear my ticks</button></li></ul></div><div class="guide-col"><h4>What You Will Do</h4><ul><li><strong>See</strong> what each phrase in a write-up is for.</li><li><strong>Build</strong> one and check its number format.</li><li><strong>Judge</strong> wording that says too much.</li><li><strong>Frame</strong> a result, then <strong>write</strong> your own.</li></ul></div><div class="guide-col"><h4>Keep in Mind</h4><ul><li>All studies are made up. A new study brings new numbers.</li><li>The results tables look like software output, so p can appear as 0.000. Part of the job is turning that into APA style.</li><li>Two or three decimals are both fine here.</li></ul></div></div></div>
+</div>
+<div class="tab-bar" id="tabs"></div>
+<div class="tab-content" data-t="0">
+<div class="card task" id="task0"></div>
+<div class="two-panel even"><div><div class="card"><div class="panel-header"><h3>The Study</h3><span class="panel-badge" id="b0"></span></div><div class="ctl"><label>Analysis<select autocomplete=off id="k0"></select></label><label>Result<select autocomplete=off id="r0"><option value="">Any</option><option value="1">Significant</option><option value="0">Not significant</option></select></label><button type="button" id="n0" class="btn-primary">New study</button></div><p id="s0" style="font-size:.9rem;line-height:1.55;margin-bottom:10px"></p><div class="scroll" id="t0"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>The Finished Write-Up</h3></div><p class="wtw"><strong>Select any phrase</strong> to see its job and where its number comes from.</p><div class="key"><span><i style="background:#93c5fd"></i>What was done</span><span><i style="background:#fcd34d"></i>The result, in APA style</span><span><i style="background:#86efac"></i>So what</span></div><div class="wr" id="w0" style="margin-top:12px"></div><div class="fb" id="f0" aria-live="polite"></div></div>
+<div class="card"><div id="q1"></div></div></div></div>
+<button class="btn-primary next" data-go="1">Next: Build It</button>
+</div>
+<div class="tab-content" data-t="1" hidden>
+<div class="card task" id="task1"></div>
+<div class="two-panel even"><div><div class="card"><div class="panel-header"><h3>The Study</h3><span class="panel-badge" id="b1"></span></div><div class="ctl"><label>Analysis<select autocomplete=off id="k1"></select></label><label>Result<select autocomplete=off id="r1"><option value="">Any</option><option value="1">Significant</option><option value="0">Not significant</option></select></label><button type="button" id="n1" class="btn-primary">New study</button></div><p id="s1" style="font-size:.9rem;line-height:1.55;margin-bottom:10px"></p><div class="scroll" id="t1"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Step 1: Put the Pieces in Order</h3></div><div class="pcs" id="sl"></div><p class="lead" style="margin:12px 0 6px">Select a piece to place it. Select a placed piece to take it back.</p><div class="pcs" id="pc"></div><div class="fb" id="f1" aria-live="polite"></div></div>
+<div class="card"><div class="panel-header"><h3>Step 2: Fill In the Numbers</h3></div><p class="wtw">Take each number from the table. For <em>p</em>, choose the sign as well.</p><div class="wr" id="w1"></div><div class="step-row" style="margin-top:12px"><button type="button" class="btn-primary" id="c1">Check my numbers</button><button type="button" id="a1">Show the answers</button></div><div id="g1" aria-live="polite"></div></div>
+<div class="card"><div id="q2"></div></div></div></div>
+<button class="btn-primary next" data-go="2">Next: Check the Format</button>
+</div>
+<div class="tab-content" data-t="2" hidden>
+<div class="card task" id="task2"></div>
+<div class="two-panel even"><div><div class="card"><div class="panel-header"><h3>The Study</h3><span class="panel-badge" id="b2"></span></div><div class="ctl"><label>Analysis<select autocomplete=off id="k2"></select></label><label>Result<select autocomplete=off id="r2"><option value="">Any</option><option value="1">Significant</option><option value="0">Not significant</option></select></label><button type="button" id="n2" class="btn-primary">New study</button></div><p id="s2" style="font-size:.9rem;line-height:1.55;margin-bottom:10px"></p><div class="scroll" id="t2"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Find What Is Wrong</h3></div><p class="wtw">Compare with the table. Select each boxed part that has a mistake. There may be several, one, or none.</p><div class="wr" id="w2"></div><div class="step-row" style="margin-top:12px"><button type="button" class="btn-primary" id="c2">That is all of them</button><button type="button" id="m2">Same study, new errors</button></div><div class="fb" id="f2" aria-live="polite"></div></div>
+<div class="card"><div id="q3"></div></div></div></div>
+<button class="btn-primary next" data-go="3">Next: Judge the Wording</button>
+</div>
+<div class="tab-content" data-t="3" hidden>
+<div class="card task" id="task3"></div>
+<div class="card"><div class="panel-header"><h3>Is This Write-Up Appropriate?</h3><span class="panel-badge" id="jb"></span></div><div class="ctl"><label>Study<select autocomplete=off id="js"></select></label><button type="button" id="jn" class="btn-primary">Next study</button></div><div class="wtw" id="jt" style="font-size:.9rem"></div><p class="lead">Read each sentence as an editor. Some are fine, and in some studies all of them are.</p><div id="jl"></div><div class="fb" id="jf" aria-live="polite"></div></div>
+<div class="card"><div id="q5"></div></div><button class="btn-primary next" data-go="4">Next: Frame It</button>
+</div>
+<div class="tab-content" data-t="4" hidden>
+<div class="card task" id="task4"></div>
+<div class="two-panel even"><div><div class="card"><div class="panel-header"><h3>What Kind of Study Is It?</h3><span class="panel-badge" id="ksb"></span></div><p class="lead">The kind of study sets the kind of conclusion that readers expect.</p><div class="srt" id="ks"></div></div>
+<div class="card"><div class="panel-header"><h3>Which Kind of Framework Is It?</h3><span class="panel-badge" id="fsb"></span></div><p class="lead">A framework is the set of ideas that you use to make sense of a problem. It rests on earlier research, and you choose it before you see the results.</p><div class="srt" id="fs"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Sort the Pieces of a Framework</h3><span class="panel-badge" id="lsb"></span></div><p class="lead">Astin's I-E-O model asks what people bring with them (inputs), what they experience (environment), and what happens (outcomes). Sort the pieces for this question: do first-year students who join a campus club return for a second year?</p><div class="lm" id="lm"></div><div class="srt" id="ls"></div></div>
+<div class="card"><div class="panel-header"><h3>One Result, Four Lenses</h3></div><div id="lz"></div><div id="lx" style="margin-top:12px"></div></div>
+<div class="card"><div id="q6"></div></div></div></div>
+<button class="btn-primary next" data-go="5">Next: Write It</button>
+</div>
+<div class="tab-content" data-t="5" hidden>
+<div class="card task" id="task5"></div>
+<div class="two-panel even"><div><div class="card"><div class="panel-header"><h3>The Study</h3><span class="panel-badge" id="b5"></span></div><div class="ctl"><label>Analysis<select autocomplete=off id="k5"></select></label><label>Result<select autocomplete=off id="r5"><option value="">Any</option><option value="1">Significant</option><option value="0">Not significant</option></select></label><button type="button" id="n5" class="btn-primary">New study</button></div><p id="s5" style="font-size:.9rem;line-height:1.55;margin-bottom:10px"></p><div class="scroll" id="t5"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>Your Write-Up</h3></div><textarea autocomplete=off id="tx" aria-label="Your write-up" placeholder="What was done, the result with its statistics, and a plain so what."></textarea><p class="lead" style="margin:8px 0 6px">Do not worry about italics. The preview adds them. Type χ² as chi-square, η² as eta-squared, and φ as phi if that is easier.</p><div class="pv0" id="pv" hidden></div><div class="step-row" style="margin-top:12px"><button type="button" class="btn-primary" id="c5">Check my write-up</button><button type="button" id="a5" disabled>Compare with a model answer</button></div><div id="g5" aria-live="polite"></div><div id="mo" hidden></div></div>
+<div class="card"><div class="panel-header"><h3>What Only You Can Judge</h3></div><p class="lead">No program can tell whether your last sentences make sense to a reader. Tick each one when it is true.</p><div id="sc"></div><p class="see">Practice the idea: <a data-sim="effect12">Effect Size, Significance &amp; Power Explorer</a>, <a data-sim="equiv1">Equivalence Testing Lab</a>, <a data-sim="dag9">DAG Explorer</a>, <a data-sim="explore1">Data Exploration Lab</a></p></div>
+</div></div>
+</div><div class="tab-content" data-t="90" hidden><div class="two-panel even"><div><div class="card"><div class="panel-header"><h3>Your Text</h3></div><textarea autocomplete=off id="ox" aria-label="Your own text" placeholder="Paste a paragraph of results here."></textarea><label class="ck"><input autocomplete=off type="checkbox" id="or" ><span>People were assigned to groups at random</span></label><p class="lead" style="margin:8px 0 0">Nothing is sent or saved. The page recalculates <em>p</em> for each <em>t</em>, <em>F</em>, <em>r</em>, and χ² that it finds with its degrees of freedom. It cannot see your data, so it cannot tell whether you chose the right test.</p></div>
+</div><div><div class="card"><div class="panel-header"><h3>What to Check</h3></div><div id="og"></div></div>
+</div></div>
+
+</div>
+<div class="card help-card" id="refCard"><h3 style="margin-bottom:14px">Full Reference</h3><div class="help-2col"><div><div class="help-section"><h4>The Three Parts</h4><ul><li><strong>What was done:</strong> the question, the test, and who was studied.</li><li><strong>The result:</strong> the direction in words, then the statistics in APA style.</li><li><strong>So what:</strong> one or two plain sentences for a general reader, with no symbols.</li></ul></div><div class="help-section"><h4>Writing Numbers</h4><ul><li>Italicize statistical symbols such as <em>M</em>, <em>SD</em>, <em>t</em>, <em>F</em>, <em>p</em>, <em>r</em>, <em>d</em>, and <em>N</em>. Do not italicize Greek letters such as χ² and η².</li><li>Drop the zero before the decimal point when the statistic cannot be larger than 1: <em>p</em> = .032, <em>r</em> = .45. Keep it when it can be: <em>d</em> = 0.42, <em>B</em> = 0.59.</li><li>Give the exact <em>p</em>, except below .001. Then write <em>p</em> &lt; .001. Never write <em>p</em> = .000.</li><li>APA style usually uses two decimals for most statistics, and two or three for <em>p</em>. This lab accepts two or three for all of them.</li></ul></div><div class="help-section"><h4>Degrees of Freedom</h4><ul><li>One-sample and paired <em>t</em>: people (or pairs) minus 1.</li><li>Independent <em>t</em>: both groups added, minus 2. Correlation: people minus 2.</li><li>ANOVA: groups minus 1, then people minus groups: <em>F</em>(2, 87).</li><li>Chi-square: (rows minus 1) times (columns minus 1), followed by the sample size: χ²(1, <em>N</em> = 160).</li><li>Regression model: predictors, then people minus predictors minus 1.</li></ul></div><div class="help-section"><h4>Words to Check</h4><ul><li><strong>Prove, proof, clearly, obviously, conclusively:</strong> data support a claim. They do not settle it. Try "the results suggest."</li><li><strong>Caused, led to, raised:</strong> fine for a well-run study with random assignment. Otherwise write "was associated with."</li><li><strong>I feel, I think, I believe:</strong> give the evidence instead. "We measured" is fine, because it says who did what.</li><li><strong>Likely:</strong> fine for rates, as in "renters were more likely than owners to move." Not fine as a guess.</li><li><strong>Valid, reliable:</strong> use them only in their technical sense.</li><li><strong>Significant:</strong> write "statistically significant" so that nobody reads it as "important."</li></ul></div><div class="help-section"><h4>Cause</h4><ul><li>Random assignment makes the groups alike on average, so a difference can be credited to the treatment, within the limits of that study.</li><li>Surveys and before-and-after studies leave other explanations open. Name one or two.</li><li>One study rarely settles a question. Repeated results from different studies make a stronger case.</li></ul></div><div class="help-section"><h4>Not Significant</h4><ul><li>Write "the study did not detect a difference," not "there was no difference."</li><li>Give the interval. It shows which differences are still possible.</li><li>To show that two things are close enough, you need an equivalence test.</li></ul></div></div><div><div class="help-section"><h4>How Large Is the Effect?</h4><ul><li><strong>Cohen's (1988) benchmarks</strong> for small, medium, and large: <em>d</em> 0.20, 0.50, 0.80; <em>r</em> and φ (2 × 2 table) .10, .30, .50; η² .01, .06, .14; <em>R</em>² .02, .13, .26.</li><li><strong>Kraft (2020)</strong> suggests other cut points for studies of education programs that measure test scores: below 0.05 is small, 0.05 to below 0.20 is medium, and 0.20 or more is large.</li><li>They can disagree, so say whose benchmarks you used. A label is not a verdict: cost and context matter too.</li></ul></div><div class="help-section"><h4>Biases That Get Missed</h4><ul><li><strong>Who answered:</strong> volunteers and people who are easy to reach differ from everyone else. A larger sample does not fix that.</li><li><strong>Who stayed:</strong> people who drop out are often those for whom it was not working.</li><li><strong>What was asked:</strong> a loaded question pushes people toward an answer.</li><li><strong>What was reported:</strong> with 20 tests, one is likely to fall below .05 by chance alone.</li></ul></div><div class="help-section"><h4>Frameworks</h4><ul><li><strong>Conceptual framework:</strong> built from concepts, experience, and earlier findings, for your problem.</li><li><strong>Theoretical framework:</strong> relies on an established theory, such as self-efficacy.</li><li><strong>Theory of action:</strong> says how a program is expected to lead to its outcomes, step by step.</li><li><strong>Logic model:</strong> a chart that shows how the pieces connect.</li><li>State your framework openly. It guides what you ask and how you explain the result. It must not change the numbers.</li></ul></div><div class="help-section"><h4>Kinds of Studies</h4><ul><li><strong>Exploratory:</strong> looks for the factors behind a problem and suggests possible solutions.</li><li><strong>Implementation:</strong> documents and critiques how an existing program or policy is carried out.</li><li><strong>Outcomes:</strong> analyzes the results of an existing program or policy.</li></ul></div><div class="help-section"><h4>Sources</h4><ul><li>American Psychological Association. (2020). <em>Publication manual of the American Psychological Association</em> (7th ed.).</li><li>Astin, A. W. (1993). <em>What matters in college? Four critical years revisited</em>. Jossey-Bass.</li><li>Cohen, J. (1988). <em>Statistical power analysis for the behavioral sciences</em> (2nd ed.). Lawrence Erlbaum Associates.</li><li>Kraft, M. A. (2020). Interpreting effect sizes of education interventions. <em>Educational Researcher, 49</em>(4), 241–253.</li></ul></div></div></div></div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), nf=(x,d=2)=>x==null||!isFinite(x)?'–':x.toFixed(d).replace(/^-(?=0\.?0*$)/,'').replace('-','−');
+const pf=p=>p<.001?'p < 0.001':'p = '+p.toFixed(3), pct=x=>(100*x).toFixed(1)+'%', cm=n=>n.toLocaleString('en-US');
+
+const ok=x=>x!=null, mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const vr=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)}, sd=a=>Math.sqrt(vr(a));
+const quant=(a,q)=>{const s=[...a].sort((x,y)=>x-y),h=(s.length-1)*q,l=Math.floor(h);return s[l]+(h-l)*((s[l+1]??s[l])-s[l])};
+// ── Statistics ──
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-5.395239384953e-6];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));
+ const cf=(x,a,b)=>{let c=1,d=1-(a+b)*x/(a+1);if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<400;m++){const m2=2*m;let n=m*(b-m)*x/((a+m2-1)*(a+m2));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;n=-(a+m)*(a+b+m)*x/((a+m2)*(a+m2+1));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const e=d*c;h*=e;if(Math.abs(e-1)<1e-12)break}return h};
+ return x<(a+1)/(a+b+2)?bt*cf(x,a,b)/a:1-bt*cf(1-x,b,a)/b}
+const tP=(t,df)=>ibeta(df/(df+t*t),df/2,.5), fP=(f,a,b)=>ibeta(b/(b+a*f),b/2,a/2);
+const tQ=df=>{let l=1,h=20;for(let i=0;i<60;i++){const m=(l+h)/2;tP(m,df)>.05?l=m:h=m}return l};
+const chiP=(x,k)=>{const a=k/2;x/=2;if(x<=0)return 1;let s=1/a,t=s;for(let n=1;n<600;n++){t*=x/(a+n);s+=t;if(t<s*1e-14)break}return Math.max(0,1-s*Math.exp(-x+a*Math.log(x)-lgam(a)))};
+const zP=z=>{z=Math.abs(z);return z>8?0:chiP(z*z,1)};
+function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...r.map((_,j)=>+(i===j))]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];const d=M[c][c];for(let j=0;j<2*n;j++)M[c][j]/=d;for(let r=0;r<n;r++)if(r!==c){const f=M[r][c];if(f)for(let j=0;j<2*n;j++)M[r][j]-=f*M[c][j]}}return M.map(r=>r.slice(n))}
+const cross=(X,w)=>{const k=X[0].length,A=Array.from({length:k},()=>Array(k).fill(0));X.forEach((x,i)=>{const q=w?w[i]:1;for(let a=0;a<k;a++)for(let b=0;b<k;b++)A[a][b]+=q*x[a]*x[b]});return A};
+const mv=(A,v)=>A.map(r=>r.reduce((s,x,i)=>s+x*v[i],0)), XtY=(X,y)=>X[0].map((_,j)=>X.reduce((s,x,i)=>s+x[j]*y[i],0));
+const full=(rows,ks)=>rows.filter(r=>ks.every(k=>ok(r[k])));
+function ols(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]),I=inv(cross(X)),b=mv(I,XtY(X,Y)),n=R.length,df=n-X[0].length;
+ let e=0,t=0;const m=mean(Y);X.forEach((x,i)=>{const f=x.reduce((s,v,j)=>s+v*b[j],0);e+=(Y[i]-f)**2;t+=(Y[i]-m)**2});const se=I.map((r,i)=>Math.sqrt(r[i]*e/df)),q=tQ(df);
+ return{n,b,se,r2:1-e/t,est:b[1],lo:b[1]-q*se[1],hi:b[1]+q*se[1],p:tP(b[1]/se[1],df)}}
+function logit(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]);let b=X[0].map(()=>0),I;
+ for(let it=0;it<30;it++){const m=X.map(x=>1/(1+Math.exp(-x.reduce((s,v,j)=>s+v*b[j],0))));I=inv(cross(X,m.map(p=>p*(1-p))));const st=mv(I,XtY(X,Y.map((v,i)=>v-m[i])));b=b.map((v,i)=>v+st[i]);if(Math.max(...st.map(Math.abs))<1e-9)break}
+ const se=I.map((r,i)=>Math.sqrt(r[i]));return{n:R.length,b,se,est:Math.exp(b[1]),lo:Math.exp(b[1]-1.96*se[1]),hi:Math.exp(b[1]+1.96*se[1]),p:zP(b[1]/se[1])}}
+function ttest(a,b){const n=a.length+b.length-2,s2=((a.length-1)*vr(a)+(b.length-1)*vr(b))/n,se=Math.sqrt(s2*(1/a.length+1/b.length)),d=mean(a)-mean(b),q=tQ(n);return{diff:d,se,lo:d-q*se,hi:d+q*se,t:d/se,p:tP(d/se,n),d:d/Math.sqrt(s2)}}
+const corr=(a,b)=>{const x=mean(a),y=mean(b);let u=0,v=0,w=0;a.forEach((p,i)=>{u+=(p-x)*(b[i]-y);v+=(p-x)**2;w+=(b[i]-y)**2});return u/Math.sqrt(v*w)};
+// ── Drawing ──
+const B='#2563eb',A2='#d97706',G='#6b7280';
+const W=el=>Math.max(280,Math.min(900,$(el).clientWidth||560));
+const svg=(el,w,h,s,label)=>{$(el).innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${s}</svg>`};
+const T=(x,y,s,o='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="12" fill="${G}" ${o}>${s}</text>`;
+const L=(a,b,c,d,o='stroke="#9ca3af"')=>`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" ${o}/>`;
+const R_=(x,y,w,h,o)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" ${o}/>`;
+const C=(x,y,r,o)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" ${o}/>`;
+const ticks=(a,b,n=5)=>{const s=(b-a)/n,p=10**Math.floor(Math.log10(s)),m=[1,2,2.5,5,10].find(k=>k*p>=s-1e-9)*p,o=[];for(let v=Math.ceil(a/m-1e-9)*m;v<=b+1e-9;v+=m)o.push(+v.toFixed(6));return o};
+const xAxis=(sx,a,b,y,w,label,n=5)=>L(sx(a),y,sx(b),y)+ticks(a,b,n).map(v=>L(sx(v),y,sx(v),y+4)+T(sx(v),y+17,String(v).replace('-','−'),'text-anchor="middle"')).join('')+T((sx(a)+sx(b))/2,y+35,label,'text-anchor="middle"');
+const yAxis=(sy,a,b,x,w,label)=>ticks(a,b,4).map(v=>L(x,sy(v),w,sy(v),'stroke="#eef0f3"')+T(x-6,sy(v)+4,v,'text-anchor="end"')).join('')+T(4,13,label);
+const rng=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
+const box=(k,h,t)=>`<div class="interp-box ${k}" style="margin-bottom:0"><div class="interp-verdict">${h}</div><div class="interp-ctx">${t}</div></div>`;
+// ── Terms ──
+const TERMS={demo:['Just like this','Select a dotted word to open its meaning. Select anywhere else to close it.'],gpa:['GPA','Grade point average: course grades averaged on a US scale from 0 to 4, where 4 is the best.'],
+ p:['p-value','If there were truly no difference, how often would chance alone produce one at least this large? Small values make chance a poor explanation. It does not tell you how big or important the difference is.'],
+ ci:['95% interval','A range of plausible values for the true size, given these data. A narrow range means a more certain answer.'],
+ d:["Cohen's d",'The difference measured in standard deviations, so you can compare it across studies. About 0.2 is commonly called small, 0.5 medium and 0.8 large.'],
+ sd:['Standard deviation (SD)','How far values typically are from the average. A larger SD means more spread.'],med0:['Median','The middle value when everyone is lined up in order. Extreme values barely move it.'],mean:['Mean','The ordinary average: add up the values and divide by how many there are.'],
+ half:['Middle half','The range that holds the middle 50% of students. A quarter are below it and a quarter above.'],
+ alpha:["Cronbach's alpha",'How consistently a set of questions goes together, from about 0 to 1. Many researchers look for at least 0.70.'],
+ or:['Odds ratio','Compares the odds of a yes in two groups. 1 means no difference, and above 1 means higher odds.'],eta:['Eta squared','The share of the differences between students that goes with the groups they are in, from 0 to 1.'],
+ F:['F statistic','Compares the differences between groups with the differences inside them. Larger values mean the groups stand further apart.'],chi:['Chi-squared','Measures how far the percentages are from what you would see if the groups were all the same.'],
+ r:['Correlation (r)','How closely two numbers follow a straight line. It runs from −1 through 0 (no line) to 1.'],r2:['r squared','The share of the variation in one variable that a straight line on the other accounts for.'],
+ conf:['Confounder','Something that affects both the thing you are testing and the outcome, so it can create a misleading link.'],med:['Mediator','A step in between: A changes B, and B changes C.'],
+ type:['Variable type','What kind of values a variable holds: yes or no, ordered categories, a number, or just an identifier.'],adj:['Adjusting','Comparing people who are alike on some other variable, so that it cannot explain the difference.']};
+const LT={'p-value':'p','95% interval':'ci',"Cohen's d":'d',SD:'sd',Median:'med0',Mean:'mean','Middle half':'half','Odds ratio':'or','Eta squared':'eta','F statistic':'F','Chi-squared':'chi','Correlation r':'r','r squared':'r2'};
+const tm=(t,k)=>`<button class="term" data-term="${k}">${t}</button>`, lab=l=>LT[l]?tm(l,LT[l]):l;
+const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','status');document.body.append(pop);
+document.addEventListener('click',e=>{const b=e.target.closest('.term');if(!b){pop.hidden=true;return}e.preventDefault();const t=TERMS[b.dataset.term];pop.innerHTML=`<strong>${t[0]}</strong>${t[1]}`;pop.hidden=false;const q=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(12,Math.min(innerWidth-w-12,q.left))+'px';pop.style.top=scrollY+(q.bottom+h+12>innerHeight&&q.top>h+12?q.top-h-8:q.bottom+8)+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.hidden=true});
+
+// ── Task lists ──
+let prog={};
+const doneT=i=>TASKS[i].s.every(q=>prog[i+q[0]]);
+function task(i){const t=TASKS[i],n=t.s.filter(q=>prog[i+q[0]]).length;$('task'+i).innerHTML=`<div class="panel-header" style="margin-bottom:0"><h3>Your Task: ${t.t}</h3><span class="panel-badge">${n} of ${t.s.length} done</span></div><p class="why">${t.w}</p><ul class="steps">${t.s.map(q=>{const o=prog[i+q[0]];return `<li><button data-to="${q[2]}" class="${o?'ok':''}"><i aria-hidden="true">${o?'✓':''}</i><span>${q[1].replace(/<button[^>]*>|<\/button>/g,'')}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${o?' (done)':''}</span></span></button></li>`}).join('')}</ul>${n===t.s.length&&i===TASKS.length-1?`<div class="take">${box('very-sig','Finished',t.k)}</div>`:''}`;
+ const b=document.querySelectorAll('.tab-btn')[i];if(b)b.textContent=names[i]+(n===t.s.length?' ✓':'');foot(i)}
+function tick(i,k){if(prog[i+k]||!TASKS[i].s.some(q=>q[0]===k))return;prog[i+k]=1;task(i)}
+function foot(i){if(doneT(i)){const n=document.querySelector(`[data-t="${i}"] .next`);if(n){let d=n.previousElementSibling;if(!d||!d.classList.contains('take2')){d=document.createElement('div');d.className='take2';d.style.marginBottom='12px';n.before(d)}d.innerHTML=box('very-sig','Task complete. What to take with you',TASKS[i].k)}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const c=$(b.dataset.to).closest('.card')||$(b.dataset.to);c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600)});
+
+// ── Multiple choice ──
+function mcq(el,q,opts,row,win){const h=$(el);h.innerHTML=`<div class="q">${q}</div><div class="opts${row?' row':''}">${opts.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+ h.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=opts[b.dataset.i];h.querySelectorAll('.opts button').forEach(x=>x.classList.remove('wrong','right'));b.classList.add(o[1]?'right':'wrong');h.querySelector('.fb').innerHTML=box(o[1]?'sig':'marginal',o[1]?'Correct':'Not quite',o[2]);if(o[1]&&win)win()}}
+
+
+// ── Tabs ──
+let tab=0;const draw=[];
+function go(i){tab=i;document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==i);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-current',j===i?'step':'false')});const tb=document.querySelectorAll('.tab-btn')[i];document.querySelector('.concept-row').hidden=i>0;if(PART&&PART.sub){const e=document.querySelector('.intro-subtitle');e.dataset.a=e.dataset.a||e.innerHTML;e.innerHTML=i>=PART.at?PART.sub:e.dataset.a}$('tabs').scrollLeft=tb.offsetLeft-60;draw[i]()}
+function boot(){
+ $('tabs').innerHTML=names.map((n,i)=>(PART&&i===0?'<span class="part-l">Part 1</span>':PART&&i===PART.at?'<span class="part-sep"></span><span class="part-l">Part 2</span>':'')+`<button class="tab-btn${i?'':' active'}" data-go="${i}">${n}</button>`).join('')+'<span class="tab-hint">Select any <span class="dw">dotted word</span> to see what it means.</span>';
+ $('wipe').onclick=()=>{prog={};TASKS.forEach((_,i)=>task(i));document.querySelectorAll('.take2').forEach(d=>d.remove())};
+ TASKS.forEach((_,i)=>task(i));go(0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(+b.dataset.go);if(b.classList.contains('next'))$('tabs').scrollIntoView()}});
+[['btnGuide','guideSection'],['btnRef','refCard']].forEach(([b,s])=>$(b).onclick=()=>{const o=$(s).classList.toggle('open');$(b).setAttribute('aria-expanded',o);if(b==='btnGuide')$(b).innerHTML=(o?'▲':'▼')+' Quick-Start Guide';if(o&&b==='btnRef')$(s).scrollIntoView({block:'start'})});
+document.querySelectorAll('[data-sim]').forEach(a=>{const id=a.dataset.sim;a.href=id+'.html';a.onclick=e=>{if(window.parent!==window){e.preventDefault();window.parent.postMessage({type:'statssims-open',id},'*')}}});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>draw[tab](),120)});
+
+// ── Small helpers ──
+const val=id=>+$(id).value, OR='#d97706', RED='#dc2626', GN='#16a34a';
+const rn=(r=Math.random)=>Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());
+function sl(id,fmt,fn){const e=$(id),s=()=>{$(id+'V').textContent=fmt(+e.value)};e.addEventListener('input',()=>{s();if(fn)fn()});s();return s}
+const key=a=>'<div class="key">'+a.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')+'</div>';
+const M=(l,v)=>`<div class="metric"><div class="metric-label">${lab(l)}</div><div class="metric-value">${v}</div></div>`;
+const Ms=a=>`<div class="metric-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${a.map(q=>M(...q)).join('')}</div>`;
+function pick(el,opts,fn,cur=0){const h=$(el);h.classList.add('seg4');h.innerHTML=opts.map((o,i)=>`<button type="button" data-i="${i}" class="${i===cur?'on':''}" aria-pressed="${i===cur}">${o}</button>`).join('');h.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(+b.dataset.i);fn(+b.dataset.i)};const set=i=>h.querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-pressed',j===i)});return set}
+const tQa=(df,a)=>{let l=0,h=200;for(let i=0;i<80;i++){const m=(l+h)/2;tP(m,df)>a?l=m:h=m}return l};
+const poly=(p,o)=>`<path d="${p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')}" fill="none" ${o}/>`;
+const bold='font-weight="700" style="fill:#1f2937"';
+
+const names=['1. See It', '2. Build It', '3. Check the Format', '4. Judge the Wording', '5. Frame It', '6. Write It'],PART=null;
+const TASKS=[
+ {t:'Learn what each phrase is for',w:'Read a finished write-up. Every phrase has a job, and every number comes from the table.',s:[['col','Select at least one phrase of each color.','w0'],['kin','Look at three different analyses.','k0'],['ns','Find a result that is not significant. Which words change?','r0'],['q','Answer the question about the "so what."','q1']],k:'Say what was done, give the result with its statistics, then say what it means in words that anyone can follow.'},
+ {t:'Build a write-up from parts',w:'Put the pieces in order, then move the numbers from the table into APA style.',s:[['ord','Put the pieces in the right order.','pc'],['num','Fill in every number correctly.','c1'],['two','Do the numbers for a second kind of analysis.','k1'],['q','Answer the question about <em>p</em> = 0.000.','q2']],k:'The words carry the meaning and the statistics back them up. A zero goes before the decimal point only if the number could be 1 or more.'},
+ {t:'Catch the format errors',w:'Someone else wrote this one in a hurry. Compare it with the table and select what is wrong.',s:[['fnd','Find every error in one write-up without a wrong guess.','w2'],['thr','Finish three write-ups.','m2'],['q','Answer the question about degrees of freedom.','q3']],k:'Check a write-up against the table line by line. Copying errors look just as tidy as correct numbers.'},
+ {t:'Judge what the words claim',w:'Now the numbers are right, but the sentences may not be. Decide which ones the study can support.',s:[['two','Finish two studies.','jl'],['num','Catch a claim that the <em>p</em>-value or the effect size does not support.','js'],['bias','Catch a bias that the writer missed.','js'],['cau','Catch a claim about cause that the design cannot support.','js'],['q','Answer the question about the same sentence in two studies.','q5']],k:'Ask three things of every sentence: does the design allow it, do the numbers support it, and who might be missing?'},
+ {t:'Put the result in a frame',w:'A result does not explain itself. The kind of study and the framework shape what you ask and how you explain what you find.',s:[['ks','Match all six descriptions to a kind of study.','ks'],['fs','Tell the kinds of framework apart.','fs'],['lm','Sort every piece of the I-E-O model.','ls'],['lz','Look at the same result through all four lenses.','lz'],['q','Answer the question about what a framework may change.','q6']],k:'Name your framework early and openly. It guides the questions and the explanation. It never changes the numbers or turns a link into a cause.'},
+ {t:'Write your own',w:'Write the whole paragraph. The page checks the numbers and points out words to look at again. You judge the rest.',s:[['chk','Write a paragraph and check it.','tx'],['num','Get every number right and in APA style.','c5'],['cmp','Compare yours with a model answer.','a5'],['slf','Tick the four things that only you can judge.','sc']],k:'You can now go from a table to a paragraph that is accurate, careful, and readable. That is the skill that people outside statistics notice first.'}];
+const XT={90:'Your Own Text'};
+Object.assign(TERMS,{df:['Degrees of freedom','Roughly, how much independent information the test had to work with. It usually sits a little below the number of people.'],phi:['Phi (φ)','The strength of a link between two yes-or-no variables, from 0 to 1.'],B:['Coefficient (B)','How much the predicted outcome changes when this predictor goes up by 1 and the others stay the same.']});
+const I_=s=>`<em>${s}</em>`,rr=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rr(a,b+1)),r2=(x,d=2)=>+x.toFixed(d),mn=s=>String(s).replace('-','−'),any=a=>a[ri(0,a.length-1)],shf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a},cap=s=>s[0].toUpperCase()+s.slice(1);
+// Field types: i whole number, m two decimals, n statistic that can pass 1, u statistic that cannot, p p-value, c percentage
+const f_=(v,ty,nm)=>({v:ty==='i'?v:r2(v,ty==='m'?2:ty==='c'?1:3),ty,nm});
+const u0=s=>s.replace(/^([-−]?)0\./,'$1.');
+const apP=v=>v<.001?`${I_('p')} &lt; .001`:`${I_('p')} = ${u0(v.toFixed(3))}`;
+const ap=f=>f.ty==='i'?String(f.v):f.ty==='p'?apP(f.v):f.ty==='c'?f.v.toFixed(1)+'%':mn(f.ty==='u'?u0(f.v.toFixed(2)):f.v.toFixed(2));
+const raw=f=>f.ty==='i'?String(f.v):mn(f.v.toFixed(f.ty==='m'?2:f.ty==='c'?1:3))+(f.ty==='c'?'%':'');
+const fil=(h,F,g=ap)=>h.replace(/\{(\w+)\}/g,(_,k)=>g(F[k],k));
+const okp=(p,sg)=>(p<.0005||p>=.0015)&&(p<.044||p>.056)&&(p<.985||p===1)&&(sg===''||(p<.05)===(sg==='1'));
+const NMS=['small','medium','large'],art_=s=>'a '+s;
+function size(v,b){v=Math.abs(v);if(v<b[0]*.88)return"below Cohen's benchmark for a small effect";if(v>b[2]*1.12)return"above Cohen's benchmark for a large effect";for(let i=0;i<3;i++)if(Math.abs(v/b[i]-1)<=.12)return`close to Cohen's benchmark for ${art_(NMS[i])} effect`;return v<b[1]?"between Cohen's benchmarks for small and medium effects":"between Cohen's benchmarks for medium and large effects"}
+const NOTE={test:'Names the test and the question, so readers know what was done.',n:'Says how many people or things were studied.',what:'Says what was studied, in plain words.',dir:'Gives the direction in words. Readers should not have to work it out from the numbers.',
+ sig:'Says whether the result was statistically significant.',nd:'Says that no difference was <em>detected</em>. It does not say that there is none.',m:'The mean, right next to the group that it describes. The number comes from the table.',sd:'The standard deviation, which shows how much people varied around the mean.',mdn:'The median, or middle value. It is useful next to the mean when a few values are extreme.',
+ stat:'The test statistic, with its degrees of freedom in parentheses.',p:'The exact <em>p</em>-value, with no zero before the decimal point. Below .001, write <em>p</em> &lt; .001.',eff:'The effect size. It says how large the result is, which <em>p</em> cannot.',lab:'Puts the effect size in words and says whose benchmarks were used.',ci:'The 95% confidence interval: the range of plausible values, lower end first.',
+ pc:'The percentage for each group, which is easier to picture than counts.',B:'The coefficient: the change in the outcome for one more unit of this predictor.',hold:'Says that the other predictors were held constant. Without this, the coefficient is easy to misread.',plain:'The "so what": the finding in everyday words, with no symbols.',lim:'A limit. It keeps the claim no larger than the study.',pair:'Says which groups differ. The overall test does not.'};
+const DF={desc:'',one:'the number of people minus 1',ind:'both groups added together, minus 2',pair:'the number of people minus 1',corr:'the number of people minus 2',anova:'',chi:'',reg:''};
+const KN={desc:'Descriptive statistics',one:'One-sample t test',ind:'Independent-samples t test',pair:'Paired-samples t test',anova:'One-way ANOVA',corr:'Correlation',chi:'Chi-square test',reg:'Multiple regression'},KS=Object.keys(KN);
+const g_=(k,h,c)=>({k,h,c:c||[...h.matchAll(/\{(\w+)\}/g)].map(m=>m[1])}),x_=h=>({k:'',h,c:[]});
+const row=(h,...c)=>`<tr><td style="text-align:left">${h}</td>${c.map(q=>q===''?'<td></td>':`<td data-c="${q}">{${q}}</td>`).join('')}</tr>`;
+const TT={df:'df',p:'p',"Cohen's d":'d',SD:'sd',Median:'med0','Eta squared':'eta',Phi:'phi',B:'B',F:'F','Chi-square':'chi','Pearson r':'r','R squared':'r2'};
+const hd=(...h)=>`<tr>${h.map((q,i)=>`<th style="${i?'text-align:right':''}">${TT[q]?tm(q,TT[q]):q}</th>`).join('')}</tr>`;
+const tb=(cp,...r)=>`<table class="rt"><caption>${cp}</caption>${r.join('')}</table>`;
+const msd=(a,b)=>[g_('m',I_('M')+` = {${a}}`),x_(', '),g_('sd',I_('SD')+` = {${b}}`)];
+const SO=(a,b)=>({p:2,g:[g_('plain',a),x_(' '),g_('lim',b)]});
+const GEN={
+ desc(){const q=any([
+   {t:'Library books',s:'A city library counted how many books each new member borrowed in the first year. It wants to describe a typical member.',w:'new library members',y:'books borrowed in the first year',m:[11,17],sd:[3.5,5.5],a:'members borrowed',u:'books',so:(m,d)=>`A typical new member borrowed about ${m} books in the first year, but it was common to borrow ${d} more or ${d} fewer.`},
+   {t:'Bus delays',s:'A town timed its morning buses on randomly chosen days. It wants to describe how late they usually are.',w:'morning buses',y:'minutes late',m:[6,10],sd:[2,3.5],a:'buses were late by',u:'minutes',so:(m,d)=>`A typical morning bus ran about ${m} minutes late, and it was common for a bus to be ${d} minutes better or worse than that.`}]);
+  const n=ri(60,160),M=rr(...q.m),D=rr(...q.sd),F={N:f_(n,'i','sample size'),M1:f_(M,'m','mean'),S1:f_(D,'m','standard deviation'),Md:f_(Math.round(M-rr(0,1.4)),'m','median')};
+  return{...q,F,sig:null,tab:tb(cap(q.y),hd('','N','Mean','SD','Median'),row(cap(q.w),'N','M1','S1','Md')),S:[{p:0,g:[g_('what',`Descriptive statistics were calculated for ${q.y}`),x_(' '),g_('n',`for {N} ${q.w}.`)]},{p:1,g:[g_('dir',`On average, ${q.a} about ${Math.round(F.M1.v)} ${q.u}`),x_(' ('),...msd('M1','S1'),x_('), and '),g_('mdn',`the median was {Md} ${q.u}.`)]},SO(q.so(Math.round(F.M1.v),Math.round(F.S1.v)),'These numbers describe the '+q.w+' that were counted. They do not explain why some values were higher than others.')]}},
+ one(sg){for(;;){const q=any([
+   {t:'Sleep before a shift',s:'A researcher drew a random sample of nurses at one large hospital and asked how many hours they slept before their last shift. Common advice for adults is at least 7 hours.',w:'nurses',y:'hours of sleep',mu:7,m:[6.3,7.3],sd:[.9,1.4],u:'hours',g:'nurses',v:'slept',hi:'longer',lo:'less',lim:'The sample came from one hospital, and people often misjudge how long they sleep.'},
+   {t:'A full cup',s:'A café promises 250 ml in every medium coffee. An inspector bought cups at random times over a month and measured them.',w:'cups of coffee',y:'amount of coffee',mu:250,m:[243,254],sd:[6,12],u:'ml',g:'cups',v:'held',hi:'more',lo:'less',lim:'The result covers one café in one month.'}]);
+  const n=ri(30,80),M=r2(rr(...q.m)),D=r2(rr(...q.sd)),se=D/Math.sqrt(n),t=(M-q.mu)/se,p=tP(t,n-1);if(p>.98||!okp(p,sg)||Math.abs(t)>7)continue;const h=tQ(n-1)*se,s=p<.05,up=M>q.mu;
+  const F={N:f_(n,'i','sample size'),M1:f_(M,'m','mean'),S1:f_(D,'m','standard deviation'),df:f_(n-1,'i','degrees of freedom'),t:f_(t,'n','t'),p:f_(p,'p','p'),d:f_((M-q.mu)/D,'n','d'),lo:f_(M-h,'m','lower end'),hi:f_(M+h,'m','upper end')};
+  return{...q,F,sig:s,tab:tb(`${cap(q.y)}, compared with ${q.mu}`,hd('','N','Mean','SD'),row(cap(q.g),'N','M1','S1'))+tb('Test',hd('t','df','p',"Cohen's d",'95% interval for the mean'),`<tr><td data-c="t" style="text-align:left">{t}</td><td data-c="df">{df}</td><td data-c="p">{p}</td><td data-c="d">{d}</td><td><span data-c="lo">{lo}</span> to <span data-c="hi">{hi}</span></td></tr>`),
+   S:[{p:0,g:[g_('test',`A one-sample ${I_('t')} test compared the average ${q.y} with ${q.mu} ${q.u}`),x_(' '),g_('n',`in a sample of {N} ${q.w}.`)]},
+    {p:1,g:[s?g_('dir',`The ${q.g} ${q.v} significantly ${up?q.hi:q.lo} than ${q.mu} ${q.u} on average`):g_('nd',`The study did not detect a difference between the average and ${q.mu} ${q.u}`),x_(' ('),...msd('M1','S1'),x_('), '),g_('stat',I_('t')+'({df}) = {t}'),x_(', '),g_('p','{p}'),x_(', '),g_('ci','95% CI [{lo}, {hi}]'),x_('.')]},
+    {p:1,g:[x_('The effect size was '),g_('eff',I_('d')+' = {d}'),x_(', '),g_('lab',size(F.d.v,[.2,.5,.8])),x_('.')]},
+    SO(s?`On average, these ${q.g} ${q.v} about ${nf(Math.abs(M-q.mu),1)} ${q.u} ${up?q.hi:q.lo} than the standard.`:`These data do not show that the average is above or below the standard. A small gap is still possible.`,q.lim)]}}},
+ ind(sg){for(;;){const q=any([
+   {t:'Paper or screen',rand:1,s:'Adults who signed up for a study were assigned at random to read the same article on paper or on a screen. Then they took a quiz worth 100 points.',a:'paper',b:'screen',A:'Paper',B_:'Screen',y:'quiz scores',m:[66,76],sd:[9,13],u:'points',v:'scored',hi:'higher',lo:'lower',w:'readers',so:(h,l,x)=>`In this study, reading on ${h==='paper'?h:'a screen'} led to scores that were about ${x} points higher than reading on ${l==='paper'?l:'a screen'}.`,lim:'All of the readers were volunteers, and there was only one article.'},
+   {t:'Bus or car',rand:0,s:'A city asked commuters about their trip to work. Each person rated the stress of a typical trip from 0 (none) to 100 (extreme). People chose for themselves how to travel.',a:'bus',b:'car',A:'Bus',B_:'Car',y:'stress ratings',m:[38,48],sd:[9,14],u:'points',v:'reported',hi:'higher stress',lo:'lower stress',w:'commuters',so:(h,l,x)=>`People who commuted by ${h} reported more stress than people who commuted by ${l}, by about ${x} points out of 100.`,lim:'People chose how to travel, so the study cannot say what the bus or the car itself does. Longer trips or other differences may matter.'}]);
+  const n1=ri(32,75),n2=ri(32,75),D1=r2(rr(...q.sd)),D2=r2(rr(...q.sd)),M1=r2(rr(...q.m)),M2=r2(rr(...q.m)),df=n1+n2-2,sp=Math.sqrt(((n1-1)*D1**2+(n2-1)*D2**2)/df),se=sp*Math.sqrt(1/n1+1/n2),t=(M1-M2)/se,p=tP(t,df);if(!okp(p,sg)||Math.abs(t)>5)continue;const h=tQ(df)*se,s=p<.05,up=M1>M2,H=up?q.a:q.b,L_=up?q.b:q.a,df_=M1-M2;
+  const F={n1:f_(n1,'i','group size'),n2:f_(n2,'i','group size'),M1:f_(M1,'m','mean'),S1:f_(D1,'m','standard deviation'),M2:f_(M2,'m','mean'),S2:f_(D2,'m','standard deviation'),df:f_(df,'i','degrees of freedom'),t:f_(t,'n','t'),p:f_(p,'p','p'),d:f_(df_/sp,'n','d'),lo:f_(df_-h,'m','lower end'),hi:f_(df_+h,'m','upper end')};
+  return{...q,F,sig:s,tab:tb(cap(q.y),hd('Group','n','Mean','SD'),row(q.A,'n1','M1','S1'),row(q.B_,'n2','M2','S2'))+tb(`Test, ${q.A} minus ${q.B_}`,hd('t','df','p',"Cohen's d",'95% interval for the difference'),`<tr><td data-c="t" style="text-align:left">{t}</td><td data-c="df">{df}</td><td data-c="p">{p}</td><td data-c="d">{d}</td><td><span data-c="lo">{lo}</span> to <span data-c="hi">{hi}</span></td></tr>`),
+   S:[{p:0,g:[g_('test',`An independent-samples ${I_('t')} test compared the ${q.y}`),x_(' '),g_('n',`of ${q.w} in the ${q.a} group (${I_('n')} = {n1}) and the ${q.b} group (${I_('n')} = {n2}).`)]},
+    {p:1,g:[s?g_('dir',`The ${q.a} group ${q.v} significantly ${up?q.hi:q.lo}`):g_('nd',`The study did not detect a difference between the ${q.a} group`),x_(' ('),...msd('M1','S1'),x_(s?`) than the ${q.b} group (`:`) and the ${q.b} group (`),...msd('M2','S2'),x_('), '),g_('stat',I_('t')+'({df}) = {t}'),x_(', '),g_('p','{p}'),x_(', '),g_('ci','95% CI for the difference [{lo}, {hi}]'),x_('.')]},
+    {p:1,g:[x_('The effect size was '),g_('eff',I_('d')+' = {d}'),x_(', '),g_('lab',size(F.d.v,[.2,.5,.8])),x_('.')]},
+    SO(s?q.so(H,L_,nf(Math.abs(df_),1)):`These data do not show which group had ${q.rand?'the better scores':'the more stressful trip'} on average. The interval still leaves room for a difference either way.`,q.lim)]}}},
+ pair(sg){for(;;){const q=any([
+   {t:'Phone-free evenings',ev:'the challenge',s:'Adults who joined a one-month challenge kept their phones off after 8 p.m. Each person recorded daily screen time, in hours, before and after the month. Nobody was in a comparison group.',w:'people',y:'daily screen time',m:[4.5,6.2],c:[-1.1,.25],sd:[1.1,1.7],sc:[1,1.7],u:'hours',less:'lower',more:'higher',lim:'People chose to take the challenge and there was no comparison group, so the study cannot say what the challenge itself did.'},
+   {t:'Typing course',ev:'the course',s:'Office workers took a typing test, measured in words per minute, before and after a four-week course. Nobody was in a comparison group.',w:'workers',y:'typing speed',m:[38,46],c:[-1,5],sd:[7,11],sc:[5,9],u:'words per minute',less:'lower',more:'higher',lim:'There was no comparison group, so the study cannot separate the course from simple practice on the test.'}]);
+  const n=ri(28,60),M1=r2(rr(...q.m)),M2=r2(M1+rr(...q.c)),D1=r2(rr(...q.sd)),D2=r2(D1*rr(.92,1.08)),Dc=r2(rr(...q.sc)),df_=M2-M1,se=Dc/Math.sqrt(n),t=df_/se,p=tP(t,n-1);if(!okp(p,sg)||Math.abs(t)>6||Dc>1.6*D1)continue;const h=tQ(n-1)*se,s=p<.05,up=df_>0;
+  const F={N:f_(n,'i','sample size'),M2:f_(M2,'m','mean'),S2:f_(D2,'m','standard deviation'),M1:f_(M1,'m','mean'),S1:f_(D1,'m','standard deviation'),df:f_(n-1,'i','degrees of freedom'),t:f_(t,'n','t'),p:f_(p,'p','p'),d:f_(df_/Dc,'n','d'),lo:f_(df_-h,'m','lower end'),hi:f_(df_+h,'m','upper end')};
+  return{...q,F,sig:s,rand:0,tab:tb(`${cap(q.y)}, ${q.u} (${n} ${q.w})`,hd('','N','Mean','SD'),row('Before','N','M1','S1'),row('After','','M2','S2'))+tb('Test, after minus before',hd('t','df','p',"Cohen's d",'95% interval for the change'),`<tr><td data-c="t" style="text-align:left">{t}</td><td data-c="df">{df}</td><td data-c="p">{p}</td><td data-c="d">{d}</td><td><span data-c="lo">{lo}</span> to <span data-c="hi">{hi}</span></td></tr>`),
+   S:[{p:0,g:[g_('test',`A paired-samples ${I_('t')} test compared ${q.y} before and after ${q.ev}`),x_(' '),g_('n',`for the same {N} ${q.w}.`)]},
+    {p:1,g:[s?g_('dir',`${cap(q.y)} was significantly ${up?q.more:q.less} after`):g_('nd',`The study did not detect a difference between the average after`),x_(' ('),...msd('M2','S2'),x_(s?') than before (':') and the average before ('),...msd('M1','S1'),x_('), '),g_('stat',I_('t')+'({df}) = {t}'),x_(', '),g_('p','{p}'),x_(', '),g_('ci','95% CI for the change [{lo}, {hi}]'),x_('.')]},
+    {p:1,g:[x_('The effect size, based on the changes, was '),g_('eff',I_('d')+' = {d}'),x_(', '),g_('lab',size(F.d.v,[.2,.5,.8])),x_('.')]},
+    SO(s?`On average, ${q.y} was about ${nf(Math.abs(df_),1)} ${q.u} ${up?q.more:q.less} at the end than at the start.`:`These data do not show whether ${q.y} went up or down on average.`,q.lim)]}}},
+ anova(sg){for(;;){const q=any([
+   {t:'Three ways to study',rand:1,s:'Students who volunteered were assigned at random to study a chapter by rereading it, using flashcards, or taking practice quizzes. A week later they took a test worth 100 points.',G:['rereading','flashcards','practice quizzes'],y:'test scores',w:'students',m:[64,76],sd:[8,12],u:'points',so:(h,l,x)=>`In this study, students who used ${h} scored about ${x} points higher than students who used ${l}.`,lim:'It covered one chapter and one test.'},
+   {t:'Three bank branches',rand:0,s:'A bank timed how many minutes randomly chosen customers waited at each of its three branches.',G:['North branch','Center branch','South branch'],y:'waiting times',w:'customers',m:[8,13],sd:[3,4.5],u:'minutes',so:(h,l,x)=>`Customers at the ${h} waited about ${x} minutes longer, on average, than customers at the ${l}.`,lim:'The branches differ in many ways, so the numbers do not say why.'}]);
+  const n=ri(24,45),Ms_=q.G.map(()=>r2(rr(...q.m))),Ds=q.G.map(()=>r2(rr(...q.sd))),gm=mean(Ms_),sb=n*Ms_.reduce((a,m)=>a+(m-gm)**2,0),sw=(n-1)*Ds.reduce((a,d)=>a+d*d,0),N=3*n,Fv=(sb/2)/(sw/(N-3)),p=fP(Fv,2,N-3);if(!okp(p,sg)||Fv>14)continue;const s=p<.05,sp=Math.sqrt(sw/(N-3)),pr=[[0,1],[0,2],[1,2]].map(([a,b])=>({a:Ms_[a]>Ms_[b]?a:b,b:Ms_[a]>Ms_[b]?b:a,p:Math.min(1,3*tP((Ms_[a]-Ms_[b])/(sp*Math.sqrt(2/n)),N-3))}));
+  if(pr.some(z=>!okp(z.p,'')||z.p>.99&&z.p<1))continue;const sp_=pr.filter(z=>z.p<.05).sort((x,y)=>x.p-y.p);if(s&&!sp_.length||!s&&sp_.length)continue;
+  const F={n:f_(n,'i','group size'),d1:f_(2,'i','first degrees of freedom'),d2:f_(N-3,'i','second degrees of freedom'),F:f_(Fv,'n','F'),p:f_(p,'p','p'),e:f_(sb/(sb+sw),'u','eta squared')};Ms_.forEach((m,i)=>{F['M'+(i+1)]=f_(m,'m','mean');F['S'+(i+1)]=f_(Ds[i],'m','standard deviation')});pr.forEach((z,i)=>{z.k='q'+i;F[z.k]=f_(z.p,'p','p')});const t0=sp_[0];
+  return{...q,F,N,sig:s,tab:tb(cap(q.y),hd('Group','n','Mean','SD'),...q.G.map((g,i)=>row(cap(g),i?'':'n','M'+(i+1),'S'+(i+1)).replace('<td></td>',i?`<td>${n}</td>`:'<td></td>')))+tb('Overall test',hd('F','df','p','Eta squared'),`<tr><td data-c="F" style="text-align:left">{F}</td><td><span data-c="d1">{d1}</span>, <span data-c="d2">{d2}</span></td><td data-c="p">{p}</td><td data-c="e">{e}</td></tr>`)+tb('Pairs, with Bonferroni correction',hd('Pair','p'),...pr.map(z=>row(`${cap(q.G[Math.min(z.a,z.b)])} and ${q.G[Math.max(z.a,z.b)]}`,z.k))),
+   S:[{p:0,g:[g_('test',`A one-way ANOVA compared the ${q.y}`),x_(' '),g_('n',`of ${N} ${q.w} in three groups of {n}: `),...q.G.flatMap((g,i)=>[x_(`${i===2?'and ':''}${g} (`),...msd('M'+(i+1),'S'+(i+1)),x_(i===2?').':'), ')])]},
+    {p:1,g:[s?g_('sig',`${cap(q.y)} differed significantly between the groups`):g_('nd','The study did not detect a difference between the groups'),x_(', '),g_('stat',I_('F')+'({d1}, {d2}) = {F}'),x_(', '),g_('p','{p}'),...(s?[x_('. In Bonferroni-corrected comparisons, '),...sp_.flatMap((z,i)=>[x_(i?(i===sp_.length-1?', and ':', '):''),g_('pair',`the mean for ${q.rand?'':'the '}${q.G[z.a]} was higher than for ${q.rand?'':'the '}${q.G[z.b]}`,['M'+(z.a+1),'M'+(z.b+1)]),x_(', '),g_('p',`{${z.k}}`)]),x_(sp_.length<3?`. No other pair differed significantly.`:'.')]:[x_('.')])]},
+    {p:1,g:[x_('The effect size was '),g_('eff','η² = {e}'),x_(', '),g_('lab',size(F.e.v,[.01,.06,.14])),x_('.')]},
+    SO(s?q.so(q.G[t0.a],q.G[t0.b],nf(Math.abs(Ms_[t0.a]-Ms_[t0.b]),1)):`These data do not show that any group had a higher or lower average than another.`,q.lim)]}}},
+ corr(sg){for(;;){const q=any([
+   {t:'Sleep and mood',s:'An online survey asked adults how many hours they usually sleep and how they would rate their mood from 0 to 100.',a:'hours of sleep',b:'mood ratings',w:'adults',sg:1,so:'Adults who slept longer tended to report a better mood.',lim:'A survey cannot say whether sleep improves mood, a good mood helps people sleep, or something else affects both.'},
+   {t:'Exercise and pulse',s:'A clinic recorded how many hours per week its adult visitors exercise, along with their resting pulse in beats per minute.',a:'weekly hours of exercise',b:'resting pulse',w:'visitors',sg:-1,so:'Visitors who exercised more tended to have a lower resting pulse.',lim:'People were not assigned to exercise, so the study cannot show that exercise changes the pulse. Age or general health may matter.'}]);
+  const n=ri(40,140),r=r2(q.sg*rr(.02,.6),3),t=r*Math.sqrt((n-2)/(1-r*r)),p=tP(t,n-2);if(!okp(p,sg))continue;const s=p<.05,z=Math.atanh(r),h=1.959964/Math.sqrt(n-3);
+  const F={N:f_(n,'i','sample size'),df:f_(n-2,'i','degrees of freedom'),r:f_(r,'u','r'),p:f_(p,'p','p'),lo:f_(Math.tanh(z-h),'u','lower end'),hi:f_(Math.tanh(z+h),'u','upper end')};
+  return{...q,F,sig:s,rand:0,tab:tb(`${cap(q.a)} and ${q.b}`,hd('Pearson r','N','p','95% interval'),`<tr><td data-c="r" style="text-align:left">{r}</td><td data-c="N">{N}</td><td data-c="p">{p}</td><td><span data-c="lo">{lo}</span> to <span data-c="hi">{hi}</span></td></tr>`),
+   S:[{p:0,g:[g_('test',`A Pearson correlation examined the link between ${q.a} and ${q.b}`),x_(' '),g_('n',`among {N} ${q.w}.`)]},
+    {p:1,g:[s?g_('dir',`There was a statistically significant ${r>0?'positive':'negative'} correlation`):g_('nd','The study did not detect a correlation'),x_(', '),g_('stat',I_('r')+'({df}) = {r}'),x_(', '),g_('p','{p}'),x_(', '),g_('ci','95% CI [{lo}, {hi}]'),x_('.')]},
+    {p:1,g:[x_('The size of the correlation was '),g_('lab',size(r,[.1,.3,.5])),x_('.')]},
+    SO(s?q.so:`These data do not show a clear link between ${q.a} and ${q.b}. A weak link is still possible.`,q.lim)]}}},
+ chi(sg){for(;;){const q=any([
+   {t:'Reminder messages',rand:1,s:'A dentist assigned patients at random to get a text message the day before a visit, or no message. The office recorded who showed up.',A:'Message',B_:'No message',a:'patients who got a message',b:'patients who did not',y:'Came',z:'Did not come',v:'came to the visit',w:'patients',x:'getting a reminder and coming to the visit',pa:[.72,.92],pb:[.62,.85],so:(h,l)=>h?'In this office, a text message the day before led more patients to come to their visits.':'In this office, patients who got a message came less often than patients who did not, which is the opposite of what the office hoped for.',lim:'It was one office, so other offices may see a different result.'},
+   {t:'Homes and pets',rand:0,s:'A telephone survey asked adults whether they live in a house or an apartment, and whether they have a pet.',A:'House',B_:'Apartment',a:'people in houses',b:'people in apartments',y:'Pet',z:'No pet',v:'had a pet',w:'adults',x:'type of home and having a pet',pa:[.45,.68],pb:[.35,.6],so:h=>h?'Having a pet was more common in houses than in apartments.':'Having a pet was more common in apartments than in houses.',lim:'The survey does not say why. Rules against pets, space, and income may all play a part.'}]);
+  const n1=ri(55,130),n2=ri(55,130),a=Math.round(n1*rr(...q.pa)),c=Math.round(n2*rr(...q.pb)),b=n1-a,d=n2-c,N=n1+n2,X=N*(a*d-b*c)**2/(n1*n2*(a+c)*(b+d)),p=chiP(X,1);if(!okp(p,sg)||Math.min((b+d)*n1/N,(b+d)*n2/N)<6)continue;const s=p<.05,P1=100*a/n1,P2=100*c/n2;
+  const F={a:f_(a,'i','count'),b:f_(b,'i','count'),c:f_(c,'i','count'),d:f_(d,'i','count'),P1:f_(P1,'c','percentage'),P2:f_(P2,'c','percentage'),df:f_(1,'i','degrees of freedom'),N:f_(N,'i','sample size'),X:f_(X,'n','chi-square'),p:f_(p,'p','p'),e:f_(Math.sqrt(X/N),'u','phi')};
+  return{...q,F,sig:s,tab:tb('Counts',hd('Group',q.y,q.z,`${q.y}, %`),row(q.A,'a','b','P1'),row(q.B_,'c','d','P2'))+tb('Test',hd('Chi-square','df','N','p','Phi'),`<tr><td data-c="X" style="text-align:left">{X}</td><td data-c="df">{df}</td><td data-c="N">{N}</td><td data-c="p">{p}</td><td data-c="e">{e}</td></tr>`),
+   S:[{p:0,g:[g_('test',`A chi-square test of independence examined the link between ${q.x}`),x_(' '),g_('n',`among ${N} ${q.w}.`,['N'])]},
+    {p:1,g:[s?g_('dir',`${cap(P1>P2?q.a:q.b)} were significantly more likely than ${P1>P2?q.b:q.a} to have ${q.v.replace('had','had').replace('came','come')}`):g_('nd',`The study did not detect a difference in how often ${q.a} and ${q.b} ${q.v}`),x_(' ('),g_('pc',!s||P1>P2?'{P1} compared with {P2}':'{P2} compared with {P1}'),x_('), '),g_('stat',`χ²({df}, ${I_('N')} = {N}) = {X}`),x_(', '),g_('p','{p}'),x_('.')]},
+    {p:1,g:[x_('The effect size was '),g_('eff','φ = {e}'),x_(', '),g_('lab',size(F.e.v,[.1,.3,.5])),x_('.')]},
+    SO(s?q.so(P1>P2):`These data do not show that ${q.a} and ${q.b} differ in this respect.`,q.lim)]}}},
+ reg(sg){for(;;){const q=any([
+   {t:'What rent depends on',s:'A student collected apartment ads in one city and recorded the monthly rent in dollars, the size in square meters, and the distance to the center in kilometers.',w:'apartments',y:'monthly rent',a:'size',b:'distance',An:'Size (square meters)',Bn:'Distance (km)',x1:[30,110],x2:[1,15],b0:500,b1:[8,13],b2:[-32,2],e:[120,210],u:'dollars',U1:'each additional square meter',U2:'each additional kilometer',c1:'larger apartments cost more',c2:['rents were lower farther from the center','rents were higher farther from the center'],lim:'These are asking prices in one city, and other features, such as age, were not included.'},
+   {t:'Exam scores',s:'A survey asked students how many hours they studied for an exam and how many hours they slept the night before. The school added their scores, out of 100.',w:'students',y:'exam scores',a:'study time',b:'sleep',An:'Study time (hours)',Bn:'Sleep (hours)',x1:[2,20],x2:[4,9],b0:40,b1:[1,1.8],b2:[-.4,2.8],e:[7,10],u:'points',U1:'each additional hour of study',U2:'each additional hour of sleep',c1:'students who studied longer scored higher',c2:['students who slept longer scored lower','students who slept longer scored higher'],lim:'Students chose how long to study and sleep, so other differences between them may explain part of this.'}]);
+  const n=ri(60,120),b1=rr(...q.b1),b2=rr(...q.b2),e=rr(...q.e),R=Array.from({length:n},()=>{const x1=r2(rr(...q.x1),1),x2=r2(rr(...q.x2),1);return{x1,x2,y:q.b0+b1*x1+b2*x2+e*rn()}}),m=ols(R,'y',['x1','x2']),tv=m.b.map((b,i)=>b/m.se[i]),pv=tv.map(t=>tP(t,n-3)),Fv=(m.r2/2)/((1-m.r2)/(n-3)),p=fP(Fv,2,n-3);
+  if(!okp(p,'1')||!okp(pv[1],'1')||!okp(pv[2],sg)||!okp(pv[0],'')||Math.abs(m.b[2])<.1)continue;const s=pv[2]<.05;
+  const F={N:f_(n,'i','sample size'),d1:f_(2,'i','first degrees of freedom'),d2:f_(n-3,'i','second degrees of freedom'),F:f_(Fv,'n','F'),p:f_(p,'p','p'),R:f_(m.r2,'u','R squared')};[0,1,2].forEach(i=>{F['B'+i]=f_(m.b[i],'n','coefficient');F['E'+i]=f_(m.se[i],'n','standard error');F['T'+i]=f_(tv[i],'n','t');F['p'+i]=f_(pv[i],'p','p')});
+  const ln=(i,u)=>`${u} was associated with a predicted ${q.y==='exam scores'?'score':'rent'} {B${i}} ${q.u} ${m.b[i]>0?'higher':'lower'}`;
+  return{...q,F,sig:s,rand:0,tab:tb(`Predicting ${q.y}`,hd('','B','SE','t','p'),...['(Constant)',q.An,q.Bn].map((h,i)=>row(h,'B'+i,'E'+i,'T'+i,'p'+i)))+tb('Whole model',hd('R squared','F','df','p','N'),`<tr><td data-c="R" style="text-align:left">{R}</td><td data-c="F">{F}</td><td><span data-c="d1">{d1}</span>, <span data-c="d2">{d2}</span></td><td data-c="p">{p}</td><td data-c="N">{N}</td></tr>`),
+   S:[{p:0,g:[g_('test',`A multiple linear regression modeled ${q.y} as a function of ${q.a} and ${q.b}`),x_(' '),g_('n',`for {N} ${q.w}.`)]},
+    {p:1,g:[g_('hold',`Holding ${q.b} constant`),x_(', '),g_('dir',`${q.U1} was associated with ${q.y==='exam scores'?'higher scores':'higher rent'}`,['B1']),x_(', '),g_('B',I_('B')+' = {B1}'),x_(', '),g_('p','{p1}'),x_('. '),...(s?[g_('hold',`Holding ${q.a} constant`),x_(', '),g_('dir',`${q.U2} was associated with ${m.b[2]>0?'higher':'lower'} ${q.y==='exam scores'?'scores':'rent'}`,['B2'])]:[g_('nd',`Holding ${q.a} constant, the study did not detect a link with ${q.b}`)]),x_(', '),g_('B',I_('B')+' = {B2}'),x_(', '),g_('p','{p2}'),x_('.')]},
+    {p:1,g:[x_('Together, the two predictors explained '),g_('eff',`about ${Math.round(100*F.R.v)}% of the variance in ${q.y}, ${I_('R')}² = {R}`),x_(', '),g_('stat',I_('F')+'({d1}, {d2}) = {F}'),x_(', '),g_('p','{p}'),x_('.')]},
+    SO(s?`In these data, ${q.c1}, and ${q.c2[+(m.b[2]>0)]} when the other factor stayed the same.`:`In these data, ${q.c1}. For ${q.b}, the study could not tell.`,q.lim)]}}}
+};
+const mkS=(k,sg)=>{const s=GEN[k](k==='desc'?'':sg);s.kind=k;return s};
+const paint=(i,s)=>{$('b'+i).textContent=s.t;$('s'+i).innerHTML=s.s;$('t'+i).innerHTML=fil(s.tab,s.F,raw)};
+// Each tab keeps its own study
+const ST={};function wire(i,fn){const k=$('k'+i),r=$('r'+i);k.innerHTML=KS.map(q=>`<option value="${q}">${KN[q]}</option>`).join('');k.value='ind';const go_=e=>{r.disabled=k.value==='desc';ST[i]=mkS(k.value,r.value);paint(i,ST[i]);fn(e)};k.onchange=r.onchange=$('n'+i).onclick=go_;go_()}
+const segs=(s,g)=>s.S.map((q,a)=>q.g.map((z,b)=>g(z,q.p,a+'_'+b)).join('')).join(' ');
+
+// ── See it ──
+const seen=new Set(),kinds=new Set();
+wire(0,ev=>{const s=ST[0];$('w0').innerHTML='<p>'+segs(s,(z,p,id)=>z.k?`<span role="button" tabindex="0" class="sg p${p}" data-s="${id}">${fil(z.h,s.F)}</span>`:fil(z.h,s.F))+'</p>';$('f0').innerHTML=box('pending','Select a phrase','Its job and its numbers will show here and in the table.');kinds.add(s.kind);if(ev&&tab===0){if(kinds.size>2)tick(0,'kin');if(s.sig===false)tick(0,'ns')}});
+$('w0').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=ST[0],[a,c]=b.dataset.s.split('_').map(Number),z=s.S[a].g[c];$('w0').querySelectorAll('.sg').forEach(x=>x.classList.toggle('on',x===b));$('t0').querySelectorAll('[data-c]').forEach(x=>(x.closest('td')||x).classList.remove('hit'));$('t0').querySelectorAll('[data-c]').forEach(x=>{if(z.c.includes(x.dataset.c))(x.closest('td')||x).classList.add('hit')});
+ let t=NOTE[z.k];if(z.k==='stat'){if(DF[s.kind])t+=` Here the degrees of freedom are ${DF[s.kind]}.`;if(s.kind==='anova')t+=' ANOVA has two: groups minus 1, then people minus groups.';if(s.kind==='reg')t+=' The first is the number of predictors. The second is people minus predictors minus 1.';if(s.kind==='chi')t+=' It is followed by the sample size. A table with two rows and two columns has 1.';if(s.kind==='corr')t+=' The correlation is also the effect size.'}if(z.k==='lab'&&s.kind==='pair')t+=' Benchmarks for changes in the same people are only a rough guide.';
+ $('f0').innerHTML=box('sig',['What was done','The result','So what'][s.S[a].p],t);seen.add(s.S[a].p);if(seen.size===3)tick(0,'col')};
+$('w0').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.s){e.preventDefault();e.target.click()}};draw[0]=()=>{};
+mcq('q1','Which sentence works best as a "so what" for a general reader?',[['"The test was significant, <em>t</em>(88) = 2.17, <em>p</em> = .033."',0,'That is the result again. A general reader learns nothing new from it.'],['"In this study, people who read on paper scored about 5 points higher than people who read on a screen."',1,'It is plain, it gives the size in points, and it stays with this study.'],['"This shows that screens are bad for learning."',0,'One quiz about one article cannot support that. The "so what" should be simpler than the result, not larger.']],0,()=>tick(0,'q'));
+
+// ── Numbers: check one typed value and explain what is wrong ──
+const nm_=f=>['t','F','r','d'].includes(f.nm)?I_(f.nm):['phi','eta squared','R squared','chi-square'].includes(f.nm)?f.nm:'the '+f.nm,Nm=f=>{const x=nm_(f);return x[0]==='<'?x:cap(x)};
+function diag(f,ty,s,k){let x=ty.trim().replace(/[−–]/g,'-').replace(/[$,%\s]/g,'');const F=s.F,wh=f.nm;if(x==='')return{ok:0,why:`${Nm(f)} is empty.`,fix:'Find it in the table and type it here.'};
+ if(!/^-?\d*\.?\d+$/.test(x))return{ok:0,why:`"${ty}" is not a number.`,fix:'Type digits only.'};const v=+x,dc=(x.split('.')[1]||'').length,lead=/^-?0\./.test(x),bare=/^-?\./.test(x);
+ if(f.ty==='i'){if(v===f.v)return{ok:1};if(k==='df'&&F.N&&v===F.N.v)return{ok:0,why:`${v} is the number of people, not the degrees of freedom.`,fix:s.kind==='chi'?'For a table with two rows and two columns, df = (2 − 1) × (2 − 1).':`Here df is ${DF[s.kind]}.`};if(k==='df'&&s.kind==='ind'&&v===F.n1.v+F.n2.v)return{ok:0,why:`${v} is everyone in both groups.`,fix:'Subtract 2, one for each group.'};if(k==='d2'&&(v===f.v+1||v===f.v+3))return{ok:0,why:'That is not the second degrees of freedom.',fix:s.kind==='reg'?'Take people minus predictors minus 1.':'Take all of the people minus the number of groups.'};return{ok:0,why:`This does not match ${nm_(f)} in the table.`,fix:DF[s.kind]&&k==='df'?`Look under df. It is ${DF[s.kind]}.`:'Copy it from the table exactly. Whole numbers are not rounded.'}}
+ const near=(t,d)=>Math.abs(v-t)<=.5*10**-d+1e-9;
+ if(near(f.v,Math.min(dc,3))&&dc>=(f.ty==='c'?0:2)||(f.ty==='c'&&dc<2&&near(f.v,dc))){if(dc>3)return{ok:0,why:'The number is right, but it has too many decimals. They suggest more precision than the study has.',fix:'Round to two decimals. Three are fine too.'};if(f.ty==='u'&&lead)return{ok:0,why:`The number is right, but the zero does not belong. ${Nm(f)} cannot be larger than 1.`,fix:`Write ${mn(u0(x))} instead of ${mn(x)}.`};if('nm'.includes(f.ty)&&bare)return{ok:0,why:`The number is right, but it needs a zero in front. ${Nm(f)} can be larger than 1.`,fix:`Write ${mn(x.replace('.','0.'))} instead of ${mn(x)}.`};return{ok:1}}
+ if(near(-f.v,Math.min(dc,3))&&dc>=2&&f.v)return{ok:0,why:'The sign is wrong. The sign carries the direction.',fix:f.v<0?'The table shows a minus sign. Keep it.':'The table shows a positive number. Drop the minus sign.'};
+ if(near(f.v,dc)&&dc<2)return{ok:0,why:'It is rounded too far.',fix:'Give two or three decimals.'};
+ const o=Object.keys(F).find(q=>F[q]!==f&&F[q].ty!=='i'&&F[q].ty!=='p'&&Math.abs(F[q].v-v)<=.5*10**-dc+1e-9&&dc>1&&F[q].v!==f.v);
+ if(o)return{ok:0,why:F[o].nm===wh?`That is ${nm_(f)} from another row.`:`That is ${nm_(F[o])}, not ${nm_(f)}.`,fix:'Read the column heading and the row again.'};
+ return{ok:0,why:`${mn(x)} does not match ${nm_(f)} in the table.`,fix:'Find the value again. When you round, look at the next digit: 5 or more rounds up.'}}
+function diagP(f,op,ty){let x=ty.trim().replace(/\s/g,'');if(x==='')return{ok:0,why:'The <em>p</em>-value is empty.',fix:'Find it in the table and type it here.'};if(!/^\d*\.?\d+$/.test(x))return{ok:0,why:`"${ty}" is not a <em>p</em>-value.`,fix:'Type a number between 0 and 1.'};
+ const v=+x,dc=(x.split('.')[1]||'').length,z=/^0\./.test(x),sm=f.v<.001;
+ if(v===0)return{ok:0,why:'A <em>p</em>-value is never exactly 0. The software rounded a very small number.',fix:'Write <em>p</em> &lt; .001.'};
+ if(sm){if(op==='<'&&v===.001)return z?{ok:0,why:'The zero does not belong, because <em>p</em> cannot be larger than 1.',fix:'Write <em>p</em> &lt; .001.'}:{ok:1};if(op==='='&&v===.001)return{ok:0,why:'The table shows 0.000, so <em>p</em> is below .001, not equal to it.',fix:'Write <em>p</em> &lt; .001.'};if(op==='<')return{ok:0,why:`"Less than ${u0(x)}" is true, but it hides how small <em>p</em> is.`,fix:'Write <em>p</em> &lt; .001.'};return{ok:0,why:'That does not match the table.',fix:'The table shows 0.000, which means below .001.'}}
+ if(op==='<')return{ok:0,why:v===.05?'"Below .05" hides whether it was .049 or .002.':'The sign should be =, because you know the value.',fix:'Give the exact value with an equals sign.'};
+ if(dc>3)return{ok:0,why:'It has too many decimals.',fix:'Use two or three.'};if(Math.abs(v-f.v)>.5*10**-dc+1e-9)return{ok:0,why:'It does not match the <em>p</em>-value in the table.',fix:'Copy it again, and check that you are in the right row.'};if(dc<2)return{ok:0,why:'It is rounded too far.',fix:'Use two or three decimals.'};if(z)return{ok:0,why:'The number is right, but the zero does not belong. <em>p</em> cannot be larger than 1.',fix:`Write ${u0(x)} instead of ${x}.`};return{ok:1}}
+
+// ── Build it ──
+let ordr=[],plc=[],kd1=new Set();const pt=(s,i)=>s.S[i].g.map(z=>fil(z.h,s.F,f=>f.ty==='p'?I_('p')+' ___':'___')).join(''); // numbers stay hidden: step 2 asks for them
+const PW=(s,a)=>{const n=s.S.length,q=a.map(i=>i),f=q.findIndex((v,i)=>v!==i);if(q[0]!==0)return['Start with what was done.','Readers need the question and the test before a result makes sense. Move that piece to the front.'];if(q[n-1]!==n-1)return['End with the "so what."','It is the plain summary of everything above it, so it goes last.'];return['Swap the two middle pieces.','Say that there is a difference before you say how large it is. The result comes first, then its size.']};
+function pcs(){const s=ST[1];$('sl').innerHTML=s.S.map((_,i)=>`<div class="slot">${i+1}. ${plc[i]===undefined?'':`<button type="button" data-u="${i}" aria-label="Take back piece ${i+1}">${pt(s,plc[i])}</button>`}</div>`).join('');$('pc').innerHTML=ordr.filter(i=>!plc.includes(i)).map(i=>`<button type="button" data-p="${i}">${pt(s,i)}</button>`).join('');
+ if(plc.length===s.S.length){if(plc.every((v,i)=>v===i)){$('f1').innerHTML=box('sig','That order works',s.S.length>3?'What was done, the result, its size, and the "so what." Many published papers follow this order.':'What was done, the result, and the "so what."');tick(1,'ord')}else{const w=PW(s,plc);$('f1').innerHTML=box('marginal','Not quite: '+w[0],w[1])}}else $('f1').innerHTML=''}
+$('pc').onclick=e=>{const b=e.target.closest('[data-p]');if(b){plc.push(+b.dataset.p);pcs()}};$('sl').onclick=e=>{const b=e.target.closest('[data-u]');if(b){plc.splice(+b.dataset.u,1);pcs()}};
+const resS=s=>s.S.filter(q=>q.p===1);
+function blanks(){const s=ST[1];let u=0;const seenF={};$('w1').innerHTML='<p>'+resS(s).map(q=>q.g.map(z=>fil(z.h,s.F,(f,k)=>{const i=u++;return f.ty==='p'?`<span class="fi">${I_('p')} <select autocomplete=off data-o="${i}" aria-label="Sign for p"><option>=</option><option>&lt;</option></select><input autocomplete=off data-k="${k}" data-i="${i}" aria-label="p-value" inputmode="text"></span>`:`<input autocomplete=off data-k="${k}" data-i="${i}" aria-label="${f.nm}" inputmode="text">${f.ty==='c'?'%':''}`})).join('')).join(' ')+'</p>';$('g1').innerHTML=''}
+wire(1,()=>{const s=ST[1];plc=[];do ordr=shf(s.S.map((_,i)=>i));while(ordr.every((v,i)=>v===i));pcs();blanks()});
+$('c1').onclick=()=>{const s=ST[1],o=[];let good=0,n=0;$('w1').querySelectorAll('input').forEach(e=>{const f=s.F[e.dataset.k],op=$('w1').querySelector(`[data-o="${e.dataset.i}"]`),d=f.ty==='p'?diagP(f,op.value,e.value):diag(f,e.value,s,e.dataset.k);n++;e.classList.toggle('g',!!d.ok);e.classList.toggle('b',!d.ok);e.setAttribute('aria-invalid',!d.ok);if(d.ok)good++;else if(e.value.trim())o.push(`<li><b>${cap(f.ty==='p'?'p-value':f.nm)}: ${op&&op.value==='<'?'&lt; ':''}${e.value.replace(/</g,'&lt;')}</b>${d.why} <strong>${d.fix}</strong></li>`)});
+ const em=n-good-o.length;$('g1').innerHTML=(good===n?box('sig','Every number is right',`All ${n} are correct and in APA style. Now read the paragraph once as a reader.`):box('marginal',`${good} of ${n} are right`,em?`${em} ${em===1?'is':'are'} still empty.`:'Each one below says why and what to do.'))+(o.length?`<ul class="fixl">${o.join('')}</ul>`:'');$('g1').style.marginTop='10px';if(good===n&&!shown1){tick(1,'num');kd1.add(s.kind);if(kd1.size>1)tick(1,'two')}};
+let shown1=false;$('a1').onclick=()=>{const s=ST[1];shown1=true;$('w1').querySelectorAll('input').forEach(e=>{const f=s.F[e.dataset.k],op=$('w1').querySelector(`[data-o="${e.dataset.i}"]`);if(op){op.value=f.v<.001?'<':'=';e.value=f.v<.001?'.001':u0(f.v.toFixed(3))}else e.value=ap(f).replace('%','');e.className='g'});$('g1').innerHTML=box('pending','These are the answers','Choose "New study" to try one yourself.')};
+['k1','r1'].forEach(i=>$(i).addEventListener('change',()=>shown1=false));$('n1').addEventListener('click',()=>shown1=false);draw[1]=()=>{};
+mcq('q2','The software prints <em>p</em> = 0.000. What do you write?',[['<em>p</em> = .000',0,'That says the result was impossible under chance alone. No <em>p</em>-value is exactly 0.'],['<em>p</em> &lt; .001',1,'The software shows only three decimals. The true value is below .001, so say that.'],['<em>p</em> = 0',0,'The printed zero comes from rounding. A <em>p</em>-value is never exactly 0.'],['Nothing, just "significant"',0,'Readers want to see the value. Significant could mean .049 or .0001.']],0,()=>tick(1,'q'));
+
+// ── Check the format ──
+let E3={},hits=0,miss3=0,done3=0,over3=false;
+function errs(z,s){const F=s.F,f=F[z.c[0]],fixd=fil(z.h,F),o=[],bad=x=>{let v=x;while(Math.abs(v-x)<.15*Math.max(1,Math.abs(x)*.2))v=x+rr(-1,1)*Math.max(.6,Math.abs(x)*.3);return v};
+ if(z.k==='p'){if(f.v<.001)o.push([`${I_('p')} = .000`,'A <em>p</em>-value is never exactly 0. The software rounded it.'],[`${I_('p')} &lt; 0.001`,'The zero does not belong, because <em>p</em> cannot be larger than 1.']);else o.push([`${I_('p')} = ${f.v.toFixed(3)}`,'The zero does not belong, because <em>p</em> cannot be larger than 1.'],[f.v<.05?`${I_('p')} &lt; .05`:`${I_('p')} &gt; .05`,'It hides the exact value, which you know.'],[`p = ${u0(f.v.toFixed(3))}`,'The symbol <em>p</em> should be in italics.'])}
+ else if(z.k==='stat'){if(s.kind==='ind'||s.kind==='pair'||s.kind==='one'){o.push([`${I_('t')}(${s.kind==='ind'?F.n1.v+F.n2.v:F.N.v}) = ${ap(F.t)}`,`That is the number of people. Here df is ${DF[s.kind]}.`],[`t(${F.df.v}) = ${ap(F.t)}`,'The symbol <em>t</em> should be in italics.'],[`${I_('t')} = ${ap(F.t)}`,'The degrees of freedom are missing. They go in parentheses right after <em>t</em>.'],[`${I_('t')}(${F.df.v}) = ${mn((-F.t.v).toFixed(2))}`,'The sign does not match the table.'])}
+  if(s.kind==='corr')o.push([`${I_('r')}(${F.N.v}) = ${ap(F.r)}`,`That is the number of people. For a correlation, df is ${DF.corr}.`],[`${I_('r')}(${F.df.v}) = ${mn(F.r.v.toFixed(2))}`,'The zero does not belong, because <em>r</em> cannot be larger than 1.']);
+  if(s.kind==='anova'||s.kind==='reg')o.push([`${I_('F')}(${F.d2.v}) = ${ap(F.F)}`,'<em>F</em> needs two degrees of freedom, and only the second one is here.'],[`${I_('F')}(${F.d2.v}, 2) = ${ap(F.F)}`,'The two degrees of freedom are in the wrong order. The smaller one, for groups or predictors, comes first.']);
+  if(s.kind==='chi')o.push([`χ²(1) = ${ap(F.X)}`,'The sample size is missing. For chi-square, it goes in the parentheses after df.'],[`χ²(${F.N.v}, ${I_('N')} = ${F.N.v}) = ${ap(F.X)}`,'The first number should be the degrees of freedom, not the sample size.'])}
+ else if(z.k==='m')o.push([`${I_('M')} = ${mn((f.v+rr(-.004,.004)).toFixed(5))}`,'Five decimals suggest far more precision than the study has.'],[`${I_('M')} = ${ap({...f,v:r2(bad(f.v))})}`,'This does not match the mean in the table.']);
+ else if(z.k==='sd')o.push([`${I_('SD')} = ${ap({...f,v:Math.abs(r2(bad(f.v)))+.01})}`,'This does not match the standard deviation in the table.'],[`SD = ${ap(f)}`,'The symbol <em>SD</em> should be in italics.']);
+ else if(z.k==='eff'&&f.ty==='n')o.push([`${I_('d')} = ${mn(u0(f.v.toFixed(2)))}`,"It needs a zero in front, because <em>d</em> can be larger than 1."],[`${I_('d')} = ${ap(F.t)}`,'That is <em>t</em>, not <em>d</em>. The two answer different questions.']);
+ else if(z.k==='eff'&&(s.kind==='anova'||s.kind==='chi')){const y=s.kind==='chi'?'φ':'η²';o.push([`${y} = ${f.v.toFixed(2)}`,`The zero does not belong, because ${y} cannot be larger than 1.`])}
+ else if(z.k==='ci')o.push([fixd.replace(/\[(.*), (.*)\]/,'[$2, $1]'),'The ends are in the wrong order. The lower end comes first.']);
+ else if(z.k==='B')o.push([`${I_('B')} = ${ap(F[z.c[0].replace('B','T')])}`,'That is <em>t</em>, not the coefficient. Check the column heading.'],[`B = ${ap(f)}`,'The symbol <em>B</em> should be in italics.']);
+ if(z.k==='mdn')o.push([fixd.replace(ap(f),ap(F.M1)),'That is the mean, not the median.']);
+ return o.filter(x=>x[0]!==fixd).map(x=>({h:x[0],why:x[1],fix:fixd}))}
+function plant(){const s=ST[2],T=[];s.S.forEach((q,a)=>q.g.forEach((z,b)=>{if(z.k){const o=errs(z,s);if(o.length)T.push([a+'_'+b,o])}}));const n=any([0,1,2,2,3,3]);E3={};shf(T).slice(0,n).forEach(([i,o])=>E3[i]=any(o));hits=miss3=0;over3=false;
+ $('w2').innerHTML='<p>'+segs(s,(z,p,id)=>errs(z,s).length?`<button type="button" class="tok" data-e="${id}">${E3[id]?E3[id].h:fil(z.h,s.F)}</button>`:fil(z.h,s.F))+'</p>';$('f2').innerHTML='';}
+wire(2,plant);$('m2').onclick=plant;
+const why3=e=>`<strong>Why:</strong> ${e.why} <strong>Write instead:</strong> ${e.fix}`;
+$('w2').onclick=e=>{const b=e.target.closest('[data-e]');if(!b||over3||b.classList.contains('ok')||b.classList.contains('bad'))return;const x=E3[b.dataset.e];if(x){b.classList.add('ok');hits++;b.innerHTML=x.fix;$('f2').innerHTML=box('sig','Correct, that was wrong',why3(x))}else{miss3++;b.classList.add('bad');$('f2').innerHTML=box('marginal','This one is fine','It matches the table and follows APA style. Compare it once more so that you know why.')}};
+$('c2').onclick=()=>{if(over3)return;over3=true;const n=Object.keys(E3).length,l=[];$('w2').querySelectorAll('[data-e]').forEach(b=>{const x=E3[b.dataset.e];if(x&&!b.classList.contains('ok')){l.push(`<li><b>${x.h}</b>${why3(x)}</li>`);b.classList.add('bad')}});done3++;
+ $('f2').innerHTML=l.length?box('marginal',`You found ${hits} of ${n}`,'Here is what is left.')+`<ul class="fixl">${l.join('')}</ul>`:box('sig',n?`You found ${n===1?'the only error':'all '+n}`:'Right, there was nothing to find',miss3?`You also selected ${miss3} ${miss3===1?'part that was':'parts that were'} fine.`:n?'And you left the correct parts alone.':'Checking a clean write-up and leaving it alone is part of the job.');if(!l.length&&!miss3&&n)tick(2,'fnd');if(done3>2)tick(2,'thr')};draw[2]=()=>{};
+mcq('q3','A study compares two groups of 30 people with a <em>t</em> test. Which one is right?',[['<em>t</em>(60) = 2.41',0,'60 is the number of people. Each group uses up 1, so subtract 2.'],['<em>t</em>(58) = 2.41',1,'30 + 30 − 2 = 58. The number in parentheses is the degrees of freedom.'],['<em>t</em>(30) = 2.41',0,'30 is the size of one group. The test uses both groups.']],0,()=>tick(2,'q'));
+
+// ── Judge the wording ──
+const TY={proof:'Claims proof',cause:'Claims a cause that the design cannot show',loaded:'Uses loaded or emotional words',belief:'Gives a belief or a guess instead of evidence',over:'Goes beyond the people who were studied',nul:'Treats "not significant" as "no difference"',size:'Confuses significance with importance',num:'Says something that the numbers do not support',pval:'Misreads the p-value',bias:'Misses a bias in who was studied, or in what was asked or reported'},
+ TX={proof:['loaded','num','size'],cause:['num','proof','over'],loaded:['proof','belief','size','num'],belief:['loaded','num','proof'],over:['bias','num','proof'],nul:['num','pval','proof'],size:['pval','num'],num:['pval','size','nul','cause'],pval:['num','proof'],bias:['over','num','cause','proof']};
+const P_='<em>p</em>',D_='<em>d</em>',J=[
+ {t:'Sleep and grades',s:'120 university students answered an online survey that was open to anyone. They reported their sleep and their average grade.',r:`<em>r</em>(118) = .34, ${P_} &lt; .001`,q:[
+  ['Students who slept longer tended to report higher grades.',0,'It describes a pattern in this sample, gives the direction, and does not claim a cause.'],
+  ['Sleeping longer therefore raises grades.','cause','This is a survey. Good grades may help people sleep, or a calmer schedule may help with both.',[['Sleep was positively associated with grades in this sample.',1,''],['Sleeping longer probably raises grades.',0,'"Probably" softens the tone, but it is still a claim about cause.'],['Sleeping longer raised grades by .34.',0,'It is still a cause, and <em>r</em> is not a number of grade points.']]],
+  ['These results prove our hypothesis.','proof','One sample can support a hypothesis. It cannot settle it, because another sample could turn out differently.',[['These results fully confirm our hypothesis.',0,'"Fully confirm" is proof in other words.'],['These results are consistent with our hypothesis.',1,''],['These results suggest that our hypothesis is a fact.',0,'"Suggest" is good, but "a fact" takes it back.']]],
+  ['Because students chose whether to take part, the pattern may differ among other students.',0,'It names who may be missing and what that could change.']]},
+ {t:'Paper or screen',s:'90 adult volunteers were assigned at random to read an article on paper or on a screen. Then they took a quiz worth 100 points.',r:`Paper <em>M</em> = 74.10, <em>SD</em> = 10.20; screen <em>M</em> = 69.30, <em>SD</em> = 10.80; <em>t</em>(88) = 2.17, ${P_} = .033, ${D_} = 0.46`,q:[
+  ['In this study, reading on paper led to higher scores on average.',0,'"Led to" is allowed here. People were assigned at random, so the groups were alike on average before they read.'],
+  ['Everyone understands text better on paper.','over','An average says nothing about everyone. Many screen readers beat many paper readers, and all of them were volunteers who read one article.',[['In this sample, readers did better on paper on average.',1,''],['Most people in the world understand text better on paper.',0,'The study did not sample the world, and an average difference does not tell you about most people.'],['Paper is always the better choice for reading.',0,'"Always" goes even further than "everyone."']]],
+  ['The effect, <em>d</em> = 0.46, was close to Cohen\'s benchmark for a medium effect.',0,'It reports the size and says whose benchmark it used.'],
+  [`With ${P_} = .033, there is a 96.7% chance that paper is better.`,'pval','The <em>p</em>-value starts from the idea that there is no difference. It says how often chance alone would give a result this large. It is not the chance that a claim is true.',[['The probability that chance produced this result is 3.3%.',0,'This is the same misreading in other words. The <em>p</em>-value assumes chance alone. It does not give the probability of it.'],['If the format made no difference, a gap this large or larger would turn up in about 3.3% of studies like this one.',1,''],['We can be 96.7% confident that the difference is real.',0,'Confidence levels do not work this way either.']]]]},
+ {t:'The walking program',s:'100 people joined a program to walk more. After two months, 40 were still taking part. Their daily steps were compared with their own steps before the program. There was no comparison group.',r:`Average change = 770 steps, <em>t</em>(39) = 2.32, ${P_} = .026, ${D_} = 0.37`,q:[
+  ['Among the 40 people who finished, daily steps were higher at the end than at the start.',0,'It says exactly who was measured and what changed.'],
+  ['The program increased daily steps by 770.','cause','Nobody was left out of the program for comparison. Warmer weather or simply wearing a step counter could do the same.',[['Daily steps were about 770 higher after the program than before it.',1,''],['The program was responsible for most of the 770 steps.',0,'The study cannot split up the credit at all.'],['Thanks to the program, people walked 770 steps more.',0,'"Thanks to" names a cause.']]],
+  ['The results show what people can expect if they join.','bias','60 of the 100 people left. Those who stayed may be the ones for whom it was working.',[['The results show what most people can expect if they join.',0,'Most of the people who joined are not in the results.'],['The results describe the 40 people who stayed. The 60 who left may have done less well.',1,''],['With 100 people, the results are dependable.',0,'Only 40 were measured at the end, and the number is not the problem. Who is missing is.']]],
+  ['A comparison group would help to rule out other explanations, such as the weather.',0,'It names the gap in the design and how to close it.']]},
+ {t:'A very large survey',s:'A company asked 24,000 customers how satisfied they are, from 1 to 5. Half use its app and half do not.',r:`App <em>M</em> = 4.12, no app <em>M</em> = 4.08, <em>SD</em> = 0.90 in both groups; <em>t</em>(23998) = 3.44, ${P_} &lt; .001, ${D_} = 0.04`,q:[
+  ['Customers who use the app reported slightly higher satisfaction.',0,'"Slightly" fits a difference of 0.04 on a scale from 1 to 5.'],
+  [`The highly significant result (${P_} &lt; .001) shows that the app matters a great deal to customers.`,'size','With 24,000 people, almost any difference is significant. The effect size, <em>d</em> = 0.04, says that this one is tiny.',[['The result was statistically significant, but the difference was very small.',1,''],['The result was extremely significant, so the difference is reliable and important.',0,'A smaller <em>p</em> does not make a difference more important.'],['The result was significant, so the company should invest in the app.',0,'Whether 0.04 points are worth money is a separate question.']]],
+  ['The difference is far below Cohen\'s benchmark for a small effect.',0,'The benchmark for a small effect is <em>d</em> = 0.20, and this is 0.04.'],
+  ['This remarkable gap should thrill everyone at the company.','loaded','"Remarkable" and "thrill" tell readers how to feel. They also describe a gap of 0.04 points.',[['This impressive gap is good news for the company.',0,'"Impressive" and "good news" still tell readers how to feel.'],['The gap was 0.04 points on a scale from 1 to 5.',1,''],['This gap is clearly worth attention.',0,'"Clearly" pushes the reader instead of giving evidence.']]]]},
+ {t:'A small stress study',s:'24 office workers were assigned at random to do a breathing exercise or to rest quietly. Then they rated their stress from 0 to 60.',r:`Exercise <em>M</em> = 28.40, <em>SD</em> = 8.40; rest <em>M</em> = 31.20, <em>SD</em> = 8.00; <em>t</em>(22) = −0.84, ${P_} = .412, ${D_} = −0.34, 95% CI for the difference [−9.74, 4.14]`,q:[
+  ['The study did not detect a difference in stress between the two groups.',0,'It says what the study found, without claiming that the groups are the same.'],
+  ['The breathing exercise does not work.','nul','The interval runs from 9.74 points less stress to 4.14 points more. The study is too small to rule out a useful effect.',[['The breathing exercise made no difference at all.',0,'This is the same claim again. The interval includes many differences other than 0.'],['The study was too small to tell whether the exercise helps.',1,''],['The study shows that the two activities are equally relaxing.',0,'To show that two things are close enough, you need an equivalence test and a larger study.']]],
+  ['The exercise lowered stress, although the result just missed significance.','num',`${P_} = .412 is nowhere near .05. A result like this is common when there is no effect at all.`,[['The exercise showed a trend toward lower stress.',0,'"Trend" suggests that the result was nearly there. It was not.'],['The exercise group reported 2.8 points less stress on average, but a gap this size is common by chance alone in a study this small.',1,''],['With more people, the result would have been significant.',0,'Nobody knows that. With more people, the difference might also have shrunk.']]],
+  ['The interval includes no difference as well as differences that could matter, so a larger study is needed.',0,'It uses the interval to say what remains possible.']]},
+ {t:'The bus lane poll',s:'A city called 500 residents on landline phones on a weekday morning and asked: "Do you support the much-needed new bus lanes?"',r:'62% said yes.',q:[
+  ['Of the 500 residents who answered, 62% said that they supported the lanes.',0,'It reports what was measured, and among whom.'],
+  ['Most residents of the city support the new bus lanes.','bias','People who are at home on a weekday morning and still have a landline are not like the whole city. The question also pushed them toward yes.',[['About 62% of the city supports the new bus lanes.',0,'This has the same problem. The people who answered do not stand for the city.'],['Among the people reached this way, 62% said yes to a question that favored the lanes.',1,''],['Most residents would say yes if they were asked.',0,'The poll cannot say that about people it was unlikely to reach.']]],
+  ['Since 500 people is a large sample, the result can be trusted.','bias','A larger sample reduces luck. It does not fix the wrong people or a loaded question. Calling 5,000 people this way would repeat the same mistake.',[['The sample was large enough to cancel out any bias.',0,'Bias does not cancel out. It pushes every answer the same way.'],['The sample was large, but the way people were reached and asked may have raised the share who said yes.',1,''],['The sample was large, so the margin of error is all that matters.',0,'The margin of error covers luck only.']]],
+  ['Calling the lanes "much-needed" may have encouraged people to say yes.',0,'It points out a problem in the question and which way it probably pushed.']]},
+ {t:'Tutoring and test scores',s:'2,400 students were assigned at random to be offered tutoring or not. At the end of the year, all of them took the same state reading test.',r:`Difference = 3.00 points, <em>t</em>(2398) = 3.67, ${P_} &lt; .001, ${D_} = 0.15`,q:[
+  ['Students who were offered tutoring scored 3 points higher on average than students who were not.',0,'It says "offered," which is what was assigned at random, and it gives the size in points.'],
+  ['By Kraft\'s (2020) benchmarks for education programs, this is a medium effect.',0,"Kraft's medium runs from 0.05 to below 0.20. By Cohen's benchmarks the same effect is below small. Naming the source avoids confusion."],
+  ['Cohen would call this effect less than small, so the program is not worth its cost.','size','A label does not settle what something is worth. That depends on the price, on the other options, and on what usually works in schools.',[['The effect is below small, so schools should drop the program.',0,'This is the same jump from a label to a decision.'],['The effect was 0.15 standard deviations. Whether that is worth it depends on the cost and the other options.',1,''],['The effect is significant, so the program is worth its cost.',0,'Significance says nothing about cost.']]],
+  ['I feel strongly that every school needs this program.','belief','A write-up reports evidence. A feeling is not evidence, and "every school" goes far beyond this study.',[['In my opinion, schools should consider this program.',0,'It is gentler, but it is still an opinion with no evidence attached.'],['The evidence from this study supports trying the program in similar schools.',1,''],['Obviously, schools need this program.',0,'"Obviously" replaces the feeling with pressure.']]]]},
+ {t:'Dogs and exercise',s:'A random sample of 300 adults told a survey whether they have a dog and whether they exercise regularly.',r:`Dog: 55.0% exercise regularly (66 of 120). No dog: 40.0% (72 of 180). χ²(1, <em>N</em> = 300) = 6.52, ${P_} = .011, φ = .15`,q:[
+  ['Adults with a dog were more likely than adults without one to exercise regularly (55.0% compared with 40.0%).',0,'"More likely" is fine here. It describes two rates, and both are given.'],
+  ['Dog owners are probably healthier people.','belief','Nobody measured health. "Probably" marks a guess that the data do not address.',[['Dog owners are likely to be in better health.',0,'It is the same guess. Here "likely" does not describe any rate in the data.'],['More dog owners than others said that they exercise regularly. Health was not measured.',1,''],['Dog owners are 15% healthier.',0,'The 15 percentage points are about exercise, not health.']]],
+  ['Getting a dog would make people exercise more.','cause','People were not assigned to have a dog. Active people may be the ones who choose to get one.',[['Dog ownership was associated with regular exercise.',1,''],['Having a dog leads to more exercise.',0,'"Leads to" is still a cause.'],['Getting a dog could be a proven way to exercise more.',0,'"Could be" and "proven" cancel out, and the cause is still there.']]],
+  [`The low <em>p</em>-value (${P_} = .011) shows a strong link between dogs and exercise.`,'size','The <em>p</em>-value does not measure strength. The effect size does, and φ = .15 is much closer to Cohen\'s benchmark for a small effect (.10) than for a medium one (.30).',[['The link was statistically significant and fairly small, φ = .15.',1,''],['The low <em>p</em>-value shows a moderate link between dogs and exercise.',0,'The word is milder, but it still reads strength from <em>p</em>.'],['The link is so significant that it must be strong.',0,'A weak link can be significant in a large enough sample.']]]]},
+ {t:'Rent and distance',s:'A regression predicted monthly rent for 80 randomly chosen apartments from their size and their distance to the center.',r:`Size: <em>B</em> = 11.20, ${P_} &lt; .001. Distance: <em>B</em> = −8.40, ${P_} = .210. <em>R</em>² = .62`,q:[
+  ['Holding distance constant, each additional square meter was associated with $11.20 more in monthly rent.',0,'It names what was held constant, gives the unit, and avoids a cause.'],
+  ['The study did not detect a link between distance and rent once size was held constant.',0,'It reports what the study could not show, without claiming that distance does not matter.'],
+  ['With <em>R</em>² = .62, the model predicts rent correctly 62% of the time.','num','<em>R</em>² is a share of the variation. It does not count how many predictions are right.',[['The model explains about 62% of the variation in rent.',1,''],['The model is 62% accurate.',0,'Accuracy is a different idea, and nothing here measures it.'],['The model explains 62% of the apartments.',0,'It explains variation in rent, not a share of the apartments.']]],
+  ['The two predictors leave about 38% of the variation in rent unexplained.',0,'It is the other side of <em>R</em>² = .62, stated correctly.']]},
+ {t:'The memory pill',s:'A company assigned 200 people at random to take a pill or a placebo, then compared the groups on 20 different tests. Only memory gave a <em>p</em>-value below .05.',r:`Memory: ${P_} = .040, ${D_} = 0.29. The other 19 tests: ${P_} between .080 and .950`,q:[
+  ['The pill improved memory.','bias','With 20 tests and a useless pill, the chance that at least one falls below .05 is about 64% if the tests are independent. Leaving the other 19 out hides this from readers.',[['The pill improved memory significantly.',0,'Adding "significantly" does not mention the other 19 tests.'],['Of 20 tests, only memory fell below .05, which can easily happen by chance.',1,''],['The pill improved memory but not the other abilities.',0,'It mentions the others, but it still treats one lucky result as an effect.']]],
+  ['One result below .05 among 20 is about what chance alone would produce.',0,'5% of 20 is 1. This is the comparison that readers need.'],
+  ['The other tests were left out of the report because they showed nothing interesting.','bias','What was left out changes the meaning of what was kept. Readers need to know how many tests there were.',[['Only the most relevant test is reported here.',0,'It sounds tidy, but it hides 19 results.'],['All 20 tests were run, and all of the results are reported in a table.',1,''],['The other tests are available if anyone asks.',0,'Readers would first have to know that there is something to ask for.']]],
+  ['A new study should test memory alone, chosen in advance.',0,'A result found by searching needs a fresh test.']]},
+ {t:'Commuters again',s:'A city asked a random sample of commuters to rate the stress of their trip from 0 to 100. People chose for themselves how to travel.',r:`Bus <em>M</em> = 42.60, <em>SD</em> = 9.10, <em>n</em> = 64; car <em>M</em> = 38.90, <em>SD</em> = 9.80, <em>n</em> = 70; <em>t</em>(132) = 2.26, ${P_} = .026, ${D_} = 0.39`,q:[
+  ['Bus commuters reported significantly higher stress than car commuters.',0,`${P_} = .026 supports "significantly," and "reported" says how stress was measured.`],
+  ["The effect size, <em>d</em> = 0.39, was between Cohen's benchmarks for small and medium effects.",0,'The benchmarks are 0.20 and 0.50, and this lies between them.'],
+  ['Because people chose how to travel, longer trips or other differences may explain the gap.',0,'It does not claim a cause, and it names another explanation.'],
+  ['On average, the two groups differed by about 4 points out of 100.',0,'42.60 minus 38.90 is 3.70. Giving the scale helps readers judge the size.']]}];
+let ji=0,js_=[],jd=new Set();
+function jload(i){ji=i;$('js').value=i;const q=J[i];$('jt').innerHTML=`<strong>The study:</strong> ${q.s}<br><strong>The results:</strong> ${q.r}`;js_=q.q.map(x=>({st:0,ok:1,ty:x[1]?shf([x[1],...shf(TX[x[1]]).slice(0,2)]):0,fx:x[1]?shf(x[3]):0,no:[]}));$('jf').innerHTML='';q.q.forEach((_,k)=>jd1(k,1))}
+function jd1(k,mk){const q=J[ji].q[k],s=js_[k];if(mk&&k===0)$('jl').innerHTML=J[ji].q.map((_,n)=>`<div class="sen" id="je${n}"></div>`).join('');const bad=!!q[1];let h=`<p>"${q[0]}"</p>`;
+ if(s.st===0)h+=`<div class="step-row"><button type="button" data-v="0">Appropriate</button><button type="button" data-v="1">Needs work</button></div>`;
+ else{const right=(s.v==='1')===bad;h+=box(right?'sig':'marginal',right?(bad?'Correct, this needs work':'Correct, this is appropriate'):(bad?'This one needs work':'This one is fine'),bad&&s.st===1?'What is the main problem?':q[2]);
+  if(bad){if(s.st===1)h+=`<div class="opts" style="margin-top:8px">${s.ty.map(t=>`<button type="button" data-y="${t}" class="${s.no.includes(t)?'wrong':''}">${TY[t]}</button>`).join('')}</div>${s.m?`<div class="fb">${s.m}</div>`:''}`;
+   else{h+=`<div class="st">The problem: ${TY[q[1]].toLowerCase()}. How would you fix it?</div>`;h+=`<div class="opts">${s.fx.map((f,n)=>`<button type="button" data-f="${n}" ${s.st===3?'disabled':''} class="${s.st===3&&f[1]?'right':s.no.includes('f'+n)?'wrong':''}">"${f[0]}"</button>`).join('')}</div>`+(s.m2?`<div class="fb">${s.m2}</div>`:'')}}}
+ $('je'+k).innerHTML=h;const n=js_.filter((s,i)=>J[ji].q[i][1]?s.st===3:s.st>0).length;$('jb').textContent=`${n} of 4 sentences done`;
+ if(n===4&&!$('jf').innerHTML){const g=js_.filter(s=>s.ok).length;$('jf').innerHTML=box('sig',`${g} of 4 right on the first try`,J[ji].q.some(x=>x[1])?'Read the study once more. Which detail in the design gave the problems away?':'Every sentence in this write-up was appropriate. Good editors leave good sentences alone.');jd.add(ji);if(jd.size>1)tick(3,'two')}}
+const GRP={num:'num',size:'num',pval:'num',nul:'num',bias:'bias',cause:'cau'};
+$('jl').onclick=e=>{const c=e.target.closest('.sen'),b=e.target.closest('button');if(!c||!b)return;const k=+c.id.slice(2),q=J[ji].q[k],s=js_[k];
+ if(b.dataset.v!==undefined){s.v=b.dataset.v;s.st=1;if((s.v==='1')!==!!q[1])s.ok=0}
+ else if(b.dataset.y){if(b.dataset.y===q[1]){s.st=2;s.no=[];if(s.v==='1'&&GRP[q[1]])tick(3,GRP[q[1]])}else{s.ok=0;s.no.push(b.dataset.y);s.m=box('marginal','Not the main problem',HN[b.dataset.y]+' Try another one.')}}
+ else if(b.dataset.f!==undefined){const f=s.fx[+b.dataset.f];if(f[1]){s.st=3;s.m2=box('sig','That fixes it',FX[q[1]])}else{s.ok=0;s.no.push('f'+b.dataset.f);s.m2=box('marginal','Not yet',f[2])}}
+ jd1(k);const w=$('je'+k).querySelector('button:not(:disabled)');if(w)w.focus({preventScroll:true})};
+const HN={proof:'That would be a sentence that treats the matter as settled, with words such as "prove."',cause:'That would be a sentence that says one thing makes another happen.',loaded:'That would be a sentence that tells readers how to feel.',belief:'That would be a sentence that rests on a feeling or a guess.',over:'That would be a sentence about people whom the study did not include.',nul:'That would be a sentence that turns a non-significant result into "no difference."',size:'That would be a sentence that treats a small <em>p</em>-value, or a label, as a measure of importance.',num:'That would be a sentence that the reported numbers contradict or do not address.',pval:'That would be a sentence that gives the <em>p</em>-value the wrong meaning.',bias:'That would be a sentence that overlooks who was studied, what was asked, or what was left out.'},
+ FX={proof:'Rule: data support, suggest, or are consistent with a claim. They do not prove it.',cause:'Rule: without random assignment, write "was associated with" or simply describe the pattern.',loaded:'Rule: give the number and the scale, and let readers judge.',belief:'Rule: replace the feeling or guess with what was measured, and say what was not.',over:'Rule: name the people you studied, and add "on average."',nul:'Rule: write "did not detect," and use the interval to show what is still possible.',size:'Rule: use the effect size for how large, and context for how important.',num:'Rule: check the sentence against the actual numbers before you keep it.',pval:'Rule: a <em>p</em>-value starts with "if there were no difference." Keep that part in the sentence.',bias:'Rule: ask who is missing, how the question was put, and what was not reported. Then tell the reader.'};
+$('js').innerHTML=J.map((q,i)=>`<option value="${i}">${i+1}. ${q.t}</option>`).join('');$('js').onchange=()=>jload(+$('js').value);$('jn').onclick=()=>{jload((ji+1)%J.length);$('js').closest('.card').scrollIntoView({block:'start'})};jload(0);draw[3]=()=>{};
+mcq('q5','"The training led to faster work." In which study is this sentence appropriate?',[['Workers who signed up for the training were compared with workers who did not',0,'People who sign up may be keener or faster to begin with.'],['Workers were assigned at random to the training or to a waiting list',1,'Chance decided who got the training, so the groups were alike on average at the start. The same words would be too strong in the other two studies.'],['Workers were timed before and after the training',0,'With no comparison group, practice or a quieter month could explain the change.']],0,()=>tick(3,'q'));
+
+// ── Frame it ──
+function sorter(el,bd,items,cats,win){const a=items.map(()=>0),d=()=>{const n=a.filter(x=>x===1).length;if(bd)$(bd).textContent=`${n} of ${items.length}`;if(n===items.length)win()};
+ $(el).innerHTML=items.map((q,i)=>`<div data-r="${i}"><p>${q[0]}</p><div class="cb">${cats.map((c,j)=>`<button type="button" data-j="${j}">${c}</button>`).join('')}</div><p class="ex" aria-live="polite" hidden></p></div>`).join('');d();
+ $(el).onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const r=b.closest('[data-r]'),i=+r.dataset.r,q=items[i],ok_=+b.dataset.j===q[1],x=r.querySelector('.ex');if(a[i])return;b.classList.add(ok_?'right':'wrong');x.hidden=false;x.innerHTML=(ok_?'<strong>Correct.</strong> ':'<strong>Not quite.</strong> ')+(ok_?q[2]:(q[3]&&q[3][b.dataset.j])||q[4]||'Look at what the study sets out to do, then try again.');if(ok_){a[i]=1;r.querySelectorAll('.cb button').forEach(z=>z.disabled=z!==b);if(q.on)q.on()}d()}}
+sorter('ks','ksb',[
+ ['Why do so many new teachers leave within three years? A team surveys and interviews teachers to find the main factors.',0,'It looks for the factors behind a problem.',{1:'No program is being carried out here. The team is still trying to understand the problem.',2:'No program has results to analyze yet.'}],
+ ['A district started a mentoring program last year. Did every school hold the weekly meetings that the plan called for?',1,'It asks how the program is carried out, compared with the plan.',{0:'The program already exists, and the question is about how it is run.',2:'Meetings are part of the program itself. An outcomes study would ask what they achieved.'}],
+ ['Do new teachers in the mentoring program stay longer than similar teachers who were not in it?',2,'It analyzes a result of an existing program.',{0:'The program already exists, and the question is about its result.',1:'An implementation study would ask how the mentoring was carried out.'}],
+ ['Which parts of a new attendance policy do schools skip, and why?',1,'It documents and critiques how a policy is carried out.',{0:'It asks "why," but about carrying out an existing policy.',2:'It does not ask whether attendance changed.'}],
+ ['Nobody knows why library visits are falling. A city looks at its records for patterns and lists ideas to try.',0,'It explores a problem and suggests possible solutions.',{1:'There is no program to examine yet.',2:'Falling visits are the problem here, not the outcome of a program.'}],
+ ['After a free-bus policy, did the number of passengers change?',2,'It asks about the outcome of a policy. To credit the policy, it would still need a good comparison.',{0:'The policy exists, and its result is the question.',1:'It does not ask how the policy was carried out.'}]],['Exploratory','Implementation','Outcomes'],()=>tick(4,'ks'));
+sorter('fs','fsb',[
+ ['"We draw on earlier findings about workload, support, and pay to map what may matter for staying in the job."',0,'It joins concepts and earlier findings into a map for this problem.',{1:'No single established theory is named here.',2:'It does not describe steps of a program.'}],
+ ['"Following self-efficacy theory, we expect that people who believe they can do a task will keep at it longer."',1,'It rests on an established theory and takes its prediction from there.',{0:'It starts from a formal theory, not from a set of concepts put together for this problem.',2:'It describes how people behave, not how a program is meant to work.'}],
+ ['"Mentors meet new teachers each week, so problems are solved early, so teachers feel supported, so fewer leave."',2,'It is a chain from action to outcome. It says how a program is expected to work.',{0:'It is about the steps of one program.',1:'It names no established theory.'}]],['Conceptual','Theoretical','Theory of action'],()=>tick(4,'fs'));
+const LM=[[],[],[]],LI=[['High school grades',0,'Students bring these with them on the first day.'],['Family income',0,'It is part of a student\'s background.'],['Joining a campus club',1,'It is an experience at college, and it is the one that this question is about.'],['Living on campus',1,'It is part of what students experience.'],['Talks with an adviser',1,'They happen during college.'],['Returning for a second year',2,'It is what the study tries to explain.']];
+const lmD=()=>$('lm').innerHTML=['Inputs','Environment','Outcomes'].map((t,i)=>`<div><strong>${t}</strong>${LM[i].map(x=>`<span>${x}</span>`).join('')}</div>`).join('<i aria-hidden="true">→</i>');
+sorter('ls','lsb',LI.map(q=>{const r=[q[0],q[1],q[2],0,'Ask when it happens: before college, during the first year, or as the result?'];r.on=()=>{LM[q[1]].push(q[0]);lmD()};return r}),['Input','Environment','Outcome'],()=>tick(4,'lm'));lmD();
+const LZ=[['I-E-O model','What did students bring with them, and what did they experience?','Students who join clubs may have arrived with better grades or more free time. Before crediting the clubs, compare students who were alike on arrival.','Grades and income before college'],['Self-efficacy theory','Do students believe that they can succeed here?','Joining a club may go along with a stronger belief that one can manage college. The survey did not measure that belief, so this remains an idea to test.','Confidence in doing college work'],['Social ecological model','Which circles surround the student: friends, campus, family, city, policy?','The club is one circle among several. Students with long commutes or jobs may have no time to join, so the answer may lie outside the campus.','Commuting time, work hours, family duties'],['Expectancy-value theory','Do students expect to succeed, and is the degree worth it to them?','Club members may see more value in staying, perhaps because friends are there. Ask what a degree is worth to them and what it costs.','How much students value the degree']],lv=new Set();
+pick('lz',LZ.map(q=>q[0]),i=>{lens(i);lv.add(i);if(lv.size===4)tick(4,'lz')});
+function lens(i){const q=LZ[i];$('lx').innerHTML=`<p class="lead" style="color:var(--text)"><strong>The result, whichever lens you choose:</strong> students in a club returned more often (84.0%, 168 of 200) than other students (70.8%, 150 of 212), χ²(1, <em>N</em> = 412) = 10.25, <em>p</em> = .001, φ = .16. It was a survey. Students chose whether to join.</p><div class="scroll"><table class="tall"><tbody><tr><td><strong>It asks</strong></td><td>${q[1]}</td></tr><tr><td><strong>It explains</strong></td><td>${q[2]}</td></tr><tr><td><strong>Measure next</strong></td><td>${q[3]}</td></tr></tbody></table></div>`}
+lens(0);lv.add(0);draw[4]=()=>{};
+mcq('q6','A team chose its framework before the study. The results do not fit it. What should the team do?',[['Pick another framework that fits, and do not mention the first',0,'Readers would think that the new framework had predicted the result. That hides how the study went.'],['Report the results as they are, and discuss why the framework did not fit',1,'A framework that does not fit is a finding too. It may be incomplete, or the study may have missed something.'],['Leave out the results that do not fit',0,'The framework may guide the explanation. It may not decide which results are reported.']],0,()=>tick(4,'q'));
+
+// ── Checking free text ──
+const esc_=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const nrm=t=>t.replace(/[−–‐‑]/g,'-').replace(/[’]/g,"'").replace(/χ\s*(²|2|\^2)|\bchi[- ]?squared?\b|\bX(²|\^2)|\bX2\b/gi,'chi2').replace(/η\s*(²|2|\^2)|\beta[- ]?squared\b|\beta(2|\^2)/gi,'eta2').replace(/[φϕ]|\bphi\b/gi,'phi').replace(/\bR\s*(²|\^2)|\bR2\b|\bR[- ]squared\b/g,'Rsq');
+const NUM='(-?\\d[\\d,]*\\.?\\d*|-?\\.\\d+)';
+function finds(t,sym){const re=new RegExp('(^|[^A-Za-z0-9])'+sym+'\\s*(\\(([^)]*)\\))?\\s*=\\s*\\$?\\s*'+NUM,'g'),o=[];let m;while(m=re.exec(t))o.push({par:m[3],v:m[4].replace(/,(?=\d{3})/g,'').replace(/[.,]$/,''),i:m.index});return o}
+const findP=t=>{const re=/(^|[^A-Za-z0-9])p\s*(<|>|=|≤)\s*(\d*\.\d+|\d+)/gi,o=[];let m;while(m=re.exec(t))o.push({op:m[2],v:m[3],i:m.index});return o};
+const WF=[[/\b(prov(e|es|ed|en|ing)|proof)\b/i,'proof','Data support a claim. They do not prove it, because another sample could differ.','Try "suggest," "support," or "are consistent with."'],[/\b(clearly|obviously|undoubtedly|conclusively|definitively|without exception|undeniabl[ey])\b/i,'loaded','It pushes readers instead of showing them.','Delete it. The numbers make the case.'],[/\b(amazing|remarkable|impressive|shocking|dramatic(ally)?|incredible|incredibly|exciting|wonderful|terrible|stunning)\b/i,'loaded','It tells readers how to feel.','Give the size of the difference instead.'],[/\b(I|we) (feel|think|believe|know)\b/i,'belief','A write-up rests on evidence, not on feelings.','Try "the data suggest," or say what was measured. "We measured" is fine.'],[/\bprobably\b/i,'belief','It marks a guess.','Say what the data show, or name the possible explanation as one that was not tested.'],[/\b(highly|extremely|very|strongly) significant\b/i,'size','A smaller <em>p</em> does not make a result more important.','Write "statistically significant" and let the effect size show how large it is.'],[/\b(approach(es|ed|ing) significance|marginally significant|nearly significant|almost significant|trend(ed|ing)? toward|just missed)\b/i,'num','A result does not lean toward significance.','Give the exact <em>p</em> and say that no difference was detected.'],[/\b(everyone|everybody|always|never|all people|no one|nobody)\b/i,'over','An average says little about every person, and a sample is not everyone.','Name the people you studied, and add "on average."']];
+const CW=/\b(caus(e|es|ed|ing)|led to|leads? to|leading to|result(s|ed) in|impact(s|ed|ing)?|because of|due to|thanks to|increased|decreased|raised|raises|lowered|lowers|improved|improves|reduced|reduces|made)\b/i,NL=/\b(no (difference|effect|relationship|relation|link|association|correlation|change)|are the same|were the same|equally|does not work|did not work|doesn't work|identical)\b/i,NG=/(\bnot|n't|\bcannot|\bno|\bnever|\brather than|\bwithout)\s+(\w+\s+){0,3}$/i;
+const sn=(t,m)=>{const a=Math.max(0,m.index-32),b=Math.min(t.length,m.index+m[0].length+32);return `${a?'… ':''}${esc_(t.slice(a,m.index))}<mark>${esc_(m[0])}</mark>${esc_(t.slice(m.index+m[0].length,b))}${b<t.length?' …':''}`};
+function words(t,o){const r=[],add=(re,k,why,fix)=>{const g=new RegExp(re.source,'gi');let m,n=0;while((m=g.exec(t))&&n<2){if(NG.test(t.slice(0,m.index)))continue;r.push({q:sn(t,m),why,fix,k});n++}};WF.forEach(q=>add(...q));
+ if(!o.rand)add(CW,'cause','This may claim a cause. People were not assigned at random, so other explanations remain.','If you mean a cause, write "was associated with" instead. If not, leave it.');
+ if(o.sig===false||o.own)add(NL,'nul',o.own?'If this rests on a result that was not significant, it claims too much.':'The result was not significant. That does not show that there is nothing there.','Write "the study did not detect a difference."');return r}
+const wl=w=>w.map(x=>`<li class="wd"><b>${x.q}</b>${x.why} <strong>${x.fix}</strong></li>`).join('');
+const ital=t=>esc_(t).replace(/(^|[^A-Za-z])(Mdn|M|SD|N|n|B|d|p|t|F|r|R²|R)(?=\s*(\([^)]*\))?\s*(=|&lt;|&gt;))/g,(_,a,b)=>a+(b==='R²'?'<em>R</em>²':`<em>${b}</em>`)).replace(/(^|[^A-Za-z])R²/g,'$1<em>R</em>²');
+const nx_=(l,v,h)=>`<li><b>${l}</b>${v} <strong>${h}</strong></li>`;
+
+// ── Write it ──
+let five=0;function chk5(){const s=ST[5],t0=$('tx').value.trim(),F=s.F;if(t0.split(/\s+/).length<12){$('g5').innerHTML=box('pending','Write a little more first','Aim for three to six sentences: what was done, the result, and the so what.');return}
+ const t=nrm(t0),o=[],good=[];const need=[],ps=findP(t),up=new Set();
+ // which numbers this kind of write-up needs: [label, how to find it, field, pattern to show]
+ const K=s.kind,dfc=(m,exp,lbl)=>{if(m.par===undefined)return['The degrees of freedom are missing.',`Put them in parentheses right after the symbol: ${lbl}.`];const a=m.par.replace(/N\s*=/i,'').split(/[,;]/).map(x=>+x.trim());if(exp.every((e,i)=>a[i]===e))return 0;if(K==='chi'&&a.length<2)return['The sample size is missing.',`For chi-square, the parentheses hold both df and <em>N</em>: ${lbl}.`];return['The number in the parentheses does not match.',K==='anova'?'Use groups minus 1, then people minus groups.':K==='reg'?'Use the number of predictors, then people minus predictors minus 1.':K==='chi'?'Use 1 for a table with two rows and two columns, then the sample size.':`Here df is ${DF[K]}.`]};
+ const one1=(l,sym,k,exp,lbl)=>{const h=finds(t,sym);if(!h.length){o.push(nx_(l+': missing',NOTE[k==='d'||k==='e'||k==='R'?'eff':'stat'],`Write it like this: ${lbl}.`));return}const m=h.map(x=>[x,diag(F[k],x.v,s,k)]),b=m.find(x=>x[1].ok)||m[0],e=exp?dfc(b[0],exp,lbl):0;if(b[1].ok&&!e)good.push(l);else{if(!b[1].ok)o.push(nx_(`${l}: ${esc_(b[0].v)}`,b[1].why,b[1].fix));if(e)o.push(nx_(l,...e))}};
+ const many=(l,sym,ks,nk)=>{const h=finds(t,sym);let g=0;ks.forEach(k=>{if(h.some(x=>diag(F[k],x.v,s,k).ok))g++});if(g===ks.length){good.push(l);return}if(!h.length)o.push(nx_(l+': missing',NOTE[nk],`Write ${ks.length===1?'it':'each one'} next to what it describes, like this: ${sym==='M'?'<em>M</em> = 00.00':sym==='SD'?'<em>SD</em> = 0.00':'<em>B</em> = 0.00'}.`));else{const w=h.find(x=>!ks.some(k=>diag(F[k],x.v,s,k).ok));if(w){const c=ks.map(k=>diag(F[k],w.v,s,k)),d=c.find(x=>/right, but|sign|too far/.test(x.why))||c[0];o.push(nx_(`${l}: ${esc_(w.v)}`,d.why,d.fix))}else o.push(nx_(l,`You gave ${g} of ${ks.length}.`,'Readers need one for each group or predictor.'))}};
+ const I2=I_;
+ if(['one','desc'].includes(K)){many('Mean','M',['M1'],'m');many('Standard deviation','SD',['S1'],'sd')}
+ if(['ind','pair'].includes(K)){many('Means','M',['M1','M2'],'m');many('Standard deviations','SD',['S1','S2'],'sd')}
+ if(K==='anova'){many('Means','M',['M1','M2','M3'],'m');many('Standard deviations','SD',['S1','S2','S3'],'sd');one1('F statistic','F','F',[F.d1.v,F.d2.v],`${I2('F')}(df, df) = 0.00`);one1('Effect size','eta2','e',0,'η² = .00')}
+ if(['one','ind','pair'].includes(K)){one1('t statistic','t','t',[F.df.v],`${I2('t')}(df) = 0.00`);one1('Effect size','d','d',0,`${I2('d')} = 0.00`)}
+ if(K==='corr')one1('Correlation','r','r',[F.df.v],`${I2('r')}(df) = .00`);
+ if(K==='chi'){one1('Chi-square','chi2','X',[1,F.N.v],`χ²(df, ${I2('N')} = 000) = 0.00`);one1('Effect size','phi','e',0,'φ = .00');const g=['P1','P2'].filter(k=>[...t.matchAll(/(\d+(?:\.\d+)?)\s*(?:%|percent)/g)].some(m=>Math.abs(+m[1]-F[k].v)<=.5*10**-(m[1].split('.')[1]||'').length+1e-9)).length;if(g===2)good.push('Percentages');else o.push(nx_('Percentages: '+(g?'one is missing':'missing'),NOTE.pc,'Give one for each group.'))}
+ if(K==='reg'){many('Coefficients','B',['B1','B2'],'B');one1('R squared','Rsq','R',0,`${I2('R')}² = .00`);one1('F statistic','F','F',[F.d1.v,F.d2.v],`${I2('F')}(df, df) = 0.00`)}
+ const pk=K==='desc'?[]:K==='anova'?['p',...s.S[1].g.filter(z=>z.k==='p').map(z=>z.c[0]).filter(k=>k!=='p')]:K==='reg'?['p','p1','p2']:['p'];
+ if(pk.length){const g=pk.filter(k=>ps.some(x=>diagP(F[k],x.op,x.v).ok)),bad=ps.filter(x=>!Object.keys(F).some(k=>F[k].ty==='p'&&diagP(F[k],x.op,x.v).ok));bad.forEach(x=>{const c=pk.map(k=>diagP(F[k],x.op,x.v)),d=c.find(q=>!/match/.test(q.why))||c[0];o.push(nx_(`p-value: ${esc_(x.op+' '+x.v)}`,d.why,d.fix))});if(!ps.length)o.push(nx_('p-value: missing',NOTE.p,'Write it right after the test statistic.'));else if(g.length<pk.length&&!bad.length)o.push(nx_('p-values',`You gave ${g.length} of ${pk.length}.`,K==='reg'?'Give one for each predictor and one for the model.':'Give one for the overall test and one for each pair that differs.'));if(g.length===pk.length&&!bad.length)good.push(pk.length>1?'p-values':'p-value')}
+ const nn=K==='ind'?[F.n1.v,F.n2.v]:K==='anova'?[s.N]:[F.N.v],hasN=v=>new RegExp('(^|[^\\d.,])'+v+'(?![\\d%]|\\.\\d)').test(t.replace(/\([^)]*\)\s*=/g,''));
+ if(nn.every(hasN)||K==='ind'&&hasN(nn[0]+nn[1])||K==='anova'&&hasN(F.n.v)||K==='chi'&&hasN(nn[0]))good.push('Sample size');else o.push(nx_('Sample size: missing',NOTE.n,'Give it in the first sentence.'));
+ // words against numbers
+ const w=words(t0,{rand:s.rand,sig:s.sig}),neg=/\b(not|no|n't|non)\W+(\w+\W+){0,3}?significan|\bnon-?significan|did not (detect|find|show)|no (statistically )?significan/i.test(t),pos=/\bsignifican/i.test(t.replace(/\b(not|no|n't|non)\W+(\w+\W+){0,3}?significan\w*|non-?significan\w*|(\w+\W+){0,4}significance level/gi,''));
+ if(K!=='desc'&&K!=='reg'){if(s.sig&&neg&&!pos)w.unshift({q:'"not significant" or "did not detect"',why:'The table shows a <em>p</em>-value below .05, so the words and the number disagree.',fix:'Say that the result was statistically significant.'});if(!s.sig&&pos)w.unshift({q:'"significant"',why:'The table shows a <em>p</em>-value above .05, so the words and the number disagree.',fix:'Say that the study did not detect a difference.'});if(!neg&&!pos)w.push({q:'No verdict found',why:'Nothing says whether the result was statistically significant.',fix:'Add it in words, next to the statistics.'})}
+ if(s.sig&&!['desc','reg'].includes(K)&&!/\b(more|less|higher|lower|greater|fewer|smaller|larger|longer|shorter|faster|slower|better|worse|positive(ly)?|negative(ly)?|above|below|increase|decrease|tended)\b/i.test(t))w.push({q:'No direction found',why:'Readers cannot tell which way the result goes.',fix:'Say which group was higher, or whether the link was positive or negative.'});
+ const E={d:[.2,.5,.8],e:K==='chi'?[.1,.3,.5]:[.01,.06,.14],r:[.1,.3,.5]},ek=K==='anova'||K==='chi'?'e':K==='corr'?'r':F.d&&K!=='chi'?'d':0;
+ const lm=/\b(small|medium|moderate|large|strong|weak)(-to-\w+)?\s+(effect|correlation|difference|association|relationship)|\beffect\s+(size\s+)?(was|is)\s+(\w+\s+)?(small|medium|moderate|large)/i.exec(t);
+ if(lm&&ek&&!/cohen|kraft/i.test(t))w.push({q:sn(t0,/\b(small|medium|moderate|large|strong|weak)/i.exec(t0)||lm),why:'Different authors draw the line in different places, so the same effect can get different labels.',fix:'Say whose benchmarks you used, such as Cohen (1988).'});
+ if(lm&&ek&&!/kraft/i.test(t)&&!/\b(between|below|above|less than|smaller than|larger than|not)\b[^.]*$/i.test(t.slice(Math.max(0,lm.index-60),lm.index))){const v=Math.abs(F[ek].v),b=E[ek],m=/large|strong/i.test(lm[0])?2:/medium|moderate/i.test(lm[0])?1:0;if((m===2&&v<(b[1]+b[2])/2*.95)||(m===1&&(v<(b[0]+b[1])/2*.9||v>b[2]*1.12))||(m===0&&v>b[1]*1.05))w.push({q:`"${esc_(lm[0])}"`,why:`The effect size does not support this label. Cohen's benchmarks here are ${b.map(x=>ek==='d'?x.toFixed(2):u0(x.toFixed(2))).join(', ')} for small, medium, and large, and yours is ${ap(F[ek])}.`,fix:'Choose the label that fits, or say that it lies between two benchmarks.'})}
+ const se=t0.match(/[^.!?]+(?:[.!?](?=\d)[^.!?]*)*[.!?]*/g)||[t0],ls=se.filter(x=>/[a-z]{3}/i.test(x)).pop()||'';if(/\b(p|t|F|r|d|M|SD)\s*(\([^)]*\))?\s*[=<]/.test(ls))w.push({q:'Your last sentence still has statistics in it',why:'The "so what" is for readers who do not know the symbols.',fix:'End with a sentence in plain words.'});if(se.length<3)w.push({q:`${se.length===1?'One sentence':'Two sentences'}`,why:'It is hard to fit all three parts into so little space.',fix:'Give what was done, the result, and the so what a sentence each.'});
+ const seen5=new Set(),dd=o.filter(x=>!seen5.has(x)&&seen5.add(x));o.length=0;o.push(...dd);
+ $('g5').innerHTML=(o.length?box('marginal',`${good.length} of ${good.length+o.length} number checks passed`,'Each one below says why and how to fix it.'):box('sig','Every number is right and in APA style',good.join(', ')+'.'))+(o.length?`<ul class="fixl">${o.join('')}${good.length?`<li class="good"><b>These are right</b>${good.join(', ')}.</li>`:''}</ul>`:'')+(w.length?`<p class="lead" style="margin:14px 0 0"><strong>Words to look at again.</strong> These are prompts, not verdicts. You may have a good reason to keep them.</p><ul class="fixl">${wl(w)}</ul>`:'<p class="lead" style="margin:12px 0 0">No wording prompts. That does not mean the wording is perfect, so use the list below.</p>');$('g5').style.marginTop='12px';
+ $('a5').disabled=false;tick(5,'chk');if(!o.length)tick(5,'num')}
+wire(5,()=>{$('mo').hidden=true;$('g5').innerHTML='';$('a5').disabled=true;$('tx').value='';$('pv').hidden=true;self_()});
+$('tx').oninput=()=>{const v=$('tx').value;$('pv').hidden=!v.trim();$('pv').innerHTML=ital(v).replace(/\n/g,'<br>')};$('c5').onclick=chk5;
+$('a5').onclick=()=>{const s=ST[5];$('mo').hidden=false;$('mo').innerHTML=`<div class="wtw" style="margin-top:12px"><strong>One good answer, not the only one</strong></div>${KEY_}<div class="wr" style="margin-top:8px"><p>${segs(s,(z,p)=>z.k?`<span class="sg p${p}" style="cursor:default">${fil(z.h,s.F)}</span>`:fil(z.h,s.F))}</p></div>`;tick(5,'cmp')};
+const KEY_=document.querySelector('[data-t="0"] .key').outerHTML;
+function self_(){$('sc').innerHTML=['Someone with no training in statistics could follow my last sentence.','My claim is no larger than the study: these people, this design, these measures.','I named a limit, or another explanation that is still open.','I would write the same way if the result had gone against my hopes.'].map(x=>`<label class="ck"><input type="checkbox" autocomplete="off"><span>${x}</span></label>`).join('')}
+$('sc').onchange=()=>{if([...$('sc').querySelectorAll('input')].every(x=>x.checked))tick(5,'slf')};draw[5]=()=>{};
+
+// ── Your own text: format, wording, and whether p fits its statistic ──
+function own_(){const t0=$('ox').value;if(!t0.trim()){$('og').innerHTML='<p class="lead" style="padding:30px 10px;text-align:center">Paste some text to begin.</p>';return}const t=nrm(t0),o=[],good=[],B_=[];
+ const re=/(^|[^A-Za-z0-9])(t|F|r|chi2)\s*\(([^)]*)\)\s*=\s*(-?\d*\.?\d+)([^.;]|\.(?=\d)){0,40}?\bp\s*(<|=|>)\s*(\d*\.\d+)/g;let m;
+ while(m=re.exec(t)){const k=m[2],a=m[3].replace(/N\s*=/i,'').split(/[,;]/).map(x=>parseFloat(x)),v=+m[4],dc=(m[4].split('.')[1]||'').length,h=.56*10**-dc,P=x=>k==='t'?tP(x,a[0]):k==='F'?fP(Math.max(0,x),a[0],a[1]):k==='chi2'?chiP(Math.max(1e-9,x),a[0]):Math.abs(x)>=1?0:tP(x*Math.sqrt(a[0]/(1-x*x)),a[0]);if(!(a[0]>0)||k==='F'&&!(a[1]>0))continue;const lo=P(Math.abs(v)+h),hi=P(Math.max(0,Math.abs(v)-h)),op=m[6],q=+m[7],pd=(m[7].split('.')[1]||'').length,e=.5*10**-pd,fit=op==='='?q+e>=lo-1e-9&&q-e<=hi+1e-9:op==='<'?lo<q:hi>q,half=k==='t'&&op==='='&&q+e>=lo/2-1e-9&&q-e<=hi/2+1e-9,lab_=`${{chi2:'χ²'}[k]||I_(k)}(${esc_(m[3])}) = ${mn(m[4])}, ${I_('p')} ${esc_(op)} ${m[7]}`,c=P(Math.abs(v)),cs=c<.001?'&lt; .001':'= '+u0(c.toFixed(3));
+  if(fit)good.push(lab_);else o.push(nx_(lab_,half?`This <em>p</em> is half of the usual two-sided value, ${I_('p')} ${cs}.`:`With these numbers, ${I_('p')} should be about ${cs}.`,half?'If the test was one-sided, say so.':'Check the statistic, the degrees of freedom, and <em>p</em>.'))}
+ findP(t).forEach(x=>{const l=`p ${esc_(x.op)} ${x.v}`;if(+x.v===0)o.push(nx_(l,'A <em>p</em>-value is never exactly 0.','Write <em>p</em> &lt; .001.'));else{if(/^0\./.test(x.v))o.push(nx_(l,'The zero does not belong, because <em>p</em> cannot be larger than 1.',`Write ${u0(x.v)}.`));if(x.op!=='='&&+x.v>=.01)o.push(nx_(l,'It hides the exact value.','Give the exact <em>p</em>, unless it is below .001.'));if((x.v.split('.')[1]||'').length>3)o.push(nx_(l,'It has too many decimals.','Use two or three.'))}});
+ [['r','r'],['eta2','η²'],['phi','φ'],['Rsq','R²']].forEach(([a,b])=>finds(t,a).forEach(x=>{if(/^-?0\./.test(x.v))o.push(nx_(`${b} = ${x.v}`,'The zero does not belong, because this cannot be larger than 1.',`Write ${mn(u0(x.v))}.`))}));finds(t,'d').forEach(x=>{if(/^-?\./.test(x.v))o.push(nx_(`d = ${x.v}`,'It needs a zero in front, because <em>d</em> can be larger than 1.',`Write ${mn(x.v.replace('.','0.'))}.`))});
+ ['t','F'].forEach(k=>finds(t,k).forEach(x=>{if(x.par===undefined)o.push(nx_(`${k} = ${x.v}`,'The degrees of freedom are missing.',`Put them in parentheses right after ${I_(k)}.`))}));
+ const w=words(t0,{rand:$('or').checked,own:1});$('og').innerHTML=(o.length?box('marginal',`${o.length} ${o.length===1?'number':'numbers'} to check`,'Each one says why and what to do.'):box(good.length?'sig':'pending',good.length?'The numbers fit together':'No number problems found',good.length?`${good.length} ${good.length===1?'result was':'results were'} recalculated.`:'The page looks for results such as <em>t</em>(58) = 2.10, <em>p</em> = .040.'))+(o.length?`<ul class="fixl">${o.join('')}</ul>`:'')+(good.length?`<ul class="fixl"><li class="good"><b>The p-value fits</b>${good.join('<br>')}</li></ul>`:'')+(w.length?`<p class="lead" style="margin:14px 0 0"><strong>Words to look at again.</strong> These are prompts, not verdicts.</p><ul class="fixl">${wl(w)}</ul>`:'<p class="lead" style="margin:12px 0 0">No wording prompts.</p>')}
+$('ox').oninput=$('or').onchange=own_;draw[90]=own_;
+
+boot();
+</script>
+<script>
+{const IDEAS={"0": ["Find a significant and a non-significant version of the same analysis. Which words change?", "Which phrase would a general reader miss least?", "Pick a regression. Where does it say what was held constant?"], "2": ["Set the result to not significant and look for errors. Are they harder to see?", "Which error would do the most harm if nobody caught it?", "Find a clean write-up. How long did it take you to trust it?"], "90": ["Paste a results paragraph from an article. Do its <em>p</em>-values fit its statistics?", "Paste something you wrote last year.", "Paste a news story about a study. Which words get flagged, and do you agree?"]},N=names.length,XN=typeof XT==='undefined'?{}:XT,K=[...Object.keys(XN),...Object.keys(IDEAS).filter(k=>!XN[k])].map(Number),QS=['q1','q2','q3','q5','pollQ','wtQ','svQ','missQ','sumQ','exQ'],nm=i=>XN[i]||names[i].replace(/^\d+\. /,'');
+ const host=document.createElement('div');host.className='tab-content';host.dataset.t=N;host.hidden=true;
+ host.innerHTML='<div class="card"><div class="own-h"><h3>Explore on Your Own</h3><span class="panel-badge">no steps, no score</span></div><p class="lead">Pick a tool and change anything you like. Nothing here counts toward your tasks.</p><div class="own-t">'+K.map(i=>`<button type="button" data-tool="${i}">${nm(i)}</button>`).join('')+'</div><div class="own-i" id="ownIdeas"></div></div><div id="ownHost"></div>';
+ const last=document.querySelector(`.tab-content[data-t="${N-1}"]`);last.after(host);
+ const nb=document.createElement('button');nb.className='next';nb.dataset.go=N;nb.style.width='100%';nb.textContent='Explore on your own';last.append(nb);
+ const h=document.querySelector('.tab-hint'),sep=document.createElement('span'),tb=document.createElement('button');sep.className='part-sep';tb.className='tab-btn';tb.dataset.go=N;tb.textContent='Explore on Your Own';h.before(sep,tb);
+ let cur=K[0],moved=[],hid=[];
+ const back=()=>{moved.forEach(([e,m])=>m.replaceWith(e));moved=[];hid.forEach(e=>e.hidden=false);hid=[]};
+ const open=i=>{back();cur=i;const src=document.querySelector(`.tab-content[data-t="${i}"]`);
+  [...src.children].filter(e=>e.matches('.two-panel,.part,p.lead')).forEach(e=>{const m=document.createComment('');e.before(m);moved.push([e,m]);$('ownHost').append(e)});
+  QS.forEach(q=>{const e=$(q);if(!e||!$('ownHost').contains(e))return;const c=e.closest('.card'),t=c.querySelector('input,select,.seg,.btn-primary')?e:c;if(!t.hidden){t.hidden=true;hid.push(t)}});
+  document.querySelectorAll('.own-t button').forEach(b=>{b.classList.toggle('on',+b.dataset.tool===i);b.setAttribute('aria-pressed',+b.dataset.tool===i)});
+  $('ownIdeas').innerHTML='<strong>Ideas, if you want them</strong><ul>'+IDEAS[i].map(x=>`<li>${x}</li>`).join('')+'</ul>';draw[i]()};
+ const t0=tick,g0=go;tick=function(i,k){if(tab!==N)t0(i,k)};
+ go=function(i){if(i===N){tab=N;draw[N]=()=>draw[cur]();document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==N);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===N);b.setAttribute('aria-current',j===N?'step':'false')});document.querySelector('.concept-row').hidden=true;const e=document.querySelector('.intro-subtitle');if(e&&e.dataset.a)e.innerHTML=e.dataset.a;$('tabs').scrollLeft=tb.offsetLeft-60;open(cur)}else{back();g0(i)}};
+ host.addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(b)open(+b.dataset.tool)});}
+</script>
+
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script>
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
+</body>
+</html>
