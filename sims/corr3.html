@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- (c) 2026 Chris Stefancik. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from Chris Stefancik.
+<!-- (c) 2026 StatSims. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from StatSims.
 -->
 <html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   
@@ -1364,7 +1364,7 @@ setLesson=function(k){base(k);const c=LQ[k];LY.$('lQ').hidden=!(c&&c.length>1);i
 try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 </script>
-<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 Chris Stefancik. All rights reserved.</p>
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 StatSims. All rights reserved.</p>
 <script>{const M={"noise": "Each dot is one day at a small café. X is the outdoor temperature in °C. Y is how many more drinks were sold than on a slow day, so it can fall below 0. Think of iced tea for a positive direction and hot chocolate for a negative one. <strong>How closely do sales follow the temperature?</strong>", "outlier": "Each dot is one day at a small café. X is the outdoor temperature in °C. Y is how many more drinks were sold than on a slow day. Press <strong>Add an outlier</strong> to include one day when the thermometer broke and showed more than 40 degrees. <strong>What does that single wrong reading do to the correlation?</strong>", "curve": "Each dot is one day at a small café. X is the outdoor temperature in °C. With the monotone curve, Y is sales of iced tea: slow at first, then rising fast in the heat. With the U shape, Y is the café's electricity use: high on cold days for heating, high on hot days for cooling, and low in between.", "n": "Each dot is one day at a small café. X is the outdoor temperature in °C. Y is how many more drinks were sold than on a slow day, and many other things affect it. After watching for only a few days, <strong>can you tell a real link from luck?</strong>", "partial": "Each dot is one day at a beach. X is ice cream sold and Y is people with sunburn, both compared with a cool, quiet day. Z is how hot the day was. Hot days raise both, so X and Y rise together although neither causes the other. The <strong>X → Y direct</strong> slider is the exception: it adds a real link between them."},b=setLesson;setLesson=function(k){b(k);const h=document.getElementById('scn');h.style.display=M[k]?'':'none';if(M[k])document.getElementById('scnT').innerHTML=M[k]}}</script>
 <style>.sc-card:focus-visible,.chip:focus-visible{outline:3px solid #2563eb;outline-offset:2px}</style>
 <script>

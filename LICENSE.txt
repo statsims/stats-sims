@@ -1,10 +1,10 @@
 Stats Sims
 
-Copyright (c) 2026 Chris Stefancik. All rights reserved.
+Copyright (c) 2026 StatSims. All rights reserved.
 
-You may use the simulations on the website where Chris Stefancik publishes them.
+You may use the simulations on the website where StatSims publishes them.
 You may not copy, change, republish or redistribute the pages, text, artwork or
-code, in whole or in part, without written permission from Chris Stefancik.
+code, in whole or in part, without written permission from StatSims.
 
 The parts listed below were made by others and keep their own licenses.
 
