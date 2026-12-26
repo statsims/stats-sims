@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<!-- (c) 2026 StatSims. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from StatSims. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Effects Without Random Assignment Lab</title>
+<style>
+
+:root {
+  --bg:#f6f7f9; --card:#ffffff; --border:#d9dde3;
+  --text:#1f2937; --muted:#6b7280; --soft:#f3f4f6;
+  --blue:#2563eb; --red:#dc2626; --green:#16a34a;
+  --amber:#d97706; --gray:#9ca3af;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);padding:20px;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:auto}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+
+/* Tab bar */
+.tab-bar{display:flex;align-items:center;border-bottom:2px solid var(--border);margin-bottom:16px}
+.tab-btn{padding:10px 18px;border:none;border-bottom:2px solid transparent;background:none;font-family:Arial,sans-serif;font-size:.85rem;font-weight:700;color:var(--muted);cursor:pointer;margin-bottom:-2px;white-space:nowrap}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-hint{font-size:.76rem;color:var(--gray);font-style:italic;margin-left:auto;padding-right:6px}
+
+/* Header */
+.intro-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.intro-title{flex:1 1 400px}
+.intro-title h2{margin:0 0 5px;font-size:1.2rem}
+.intro-subtitle{font-size:.9rem;color:var(--muted);margin:0;line-height:1.5}
+.header-btns{display:flex;flex-direction:column;gap:8px;flex-shrink:0;margin-top:2px}
+
+/* Concept strip */
+.concept-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.concept-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft)}
+.concept-label{font-weight:700;font-size:.84rem;color:var(--text)}
+.concept-desc{font-size:.76rem;color:var(--muted);margin-top:4px;line-height:1.4}
+
+/* Guide */
+.guide-section{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+.guide-section.open{display:block}
+.guide-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.guide-col h4{margin:0 0 7px;font-size:.9rem;color:var(--text)}
+.guide-col ul{padding-left:18px;margin:0}
+.guide-col li{font-size:.83rem;color:var(--muted);line-height:1.5;margin-bottom:3px}
+.guide-col li strong{color:var(--text)}
+
+/* Buttons */
+button{padding:8px 13px;border:1px solid #bfc6d1;border-radius:10px;background:white;cursor:pointer;font-family:Arial,sans-serif;font-size:.84rem;color:var(--text);transition:background .15s}
+button:hover{background:#f8fafc}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:white}
+.btn-primary:hover{background:#1d4ed8}
+
+/* Layouts */
+.two-panel{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.sc-tab-grid{display:grid;grid-template-columns:3fr 2fr;gap:16px;align-items:start}
+.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+
+/* Scenario cards */
+.sc-card{border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--soft);cursor:pointer;transition:all .15s}
+.sc-card:hover{border-color:var(--blue);background:#eff6ff}
+.sc-card.active{border-color:var(--blue);background:#eff6ff}
+.sc-name{font-weight:700;font-size:.88rem;margin-bottom:4px}
+.sc-desc{font-size:.78rem;color:var(--muted);line-height:1.4}
+
+/* Controls */
+.control-box{background:var(--soft);padding:10px;border-radius:10px;border:1px solid var(--border);margin-bottom:10px}
+.control-title{font-size:.82rem;font-weight:700;display:block;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+select{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-family:Arial,sans-serif;font-size:.84rem;background:white}
+.val-display{font-size:.8rem;color:var(--muted);margin-top:3px}
+
+/* Panel header */
+.panel-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.panel-header h3{margin:0;font-size:1rem}
+.panel-badge{font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--soft);color:var(--muted)}
+
+/* What-to-watch */
+.wtw{margin:0 0 10px;padding:9px 11px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;font-size:.82rem;color:#075985;line-height:1.45}
+.wtw strong{color:#0c4a6e}
+
+/* Metrics */
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric{border:1px solid var(--border);background:var(--soft);border-radius:8px;padding:8px 10px}
+.metric-label{font-size:.72rem;color:var(--muted)}
+.metric-value{font-weight:700;font-size:.95rem;font-family:ui-monospace,monospace;margin-top:1px}
+
+/* Interpretation */
+.interp-box{padding:12px 14px;border:1px solid;border-left:5px solid;border-radius:10px;transition:all .35s;margin-bottom:10px}
+.interp-box.pending{background:#eff6ff;border-color:#c7d2fe;border-left-color:var(--blue)}
+.interp-box.not-sig{background:var(--soft);border-color:var(--border);border-left-color:var(--gray)}
+.interp-box.marginal{background:#fff7ed;border-color:#fdba74;border-left-color:var(--amber)}
+.interp-box.sig{background:#ecfdf5;border-color:#86efac;border-left-color:var(--green)}
+.interp-box.very-sig{background:#f0fdf4;border-color:#4ade80;border-left-color:#15803d}
+.interp-verdict{font-weight:700;margin-bottom:4px}
+.interp-ctx{font-size:.84rem;color:var(--muted)}
+
+/* Null value prominent control */
+.null-hero{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.null-hero-label{font-size:.82rem;font-weight:700;color:var(--text);display:block;margin-bottom:4px}
+.null-hero-val{font-size:1.5rem;font-weight:700;font-family:ui-monospace,monospace;margin:6px 0;text-align:center;padding:6px;border-radius:8px;transition:color .3s,background .3s}
+.null-hero-val.excludes{color:#15803d;background:#f0fdf4}
+.null-hero-val.includes{color:#b91c1c;background:#fef2f2}
+.null-hero-sub{font-size:.74rem;color:var(--muted);text-align:center;margin-top:4px}
+.null-preset-row{display:flex;gap:6px;margin-top:8px}
+.null-preset-row button{flex:1;font-size:.78rem;padding:5px 8px}
+
+/* SVG charts */
+.chart-wrap svg{width:100%;display:block}
+
+/* Help / reference */
+.help-card{display:none}
+.help-card.open{display:block}
+.help-2col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.help-section{margin-bottom:18px}
+.help-section h4{margin:0 0 6px;font-size:.93rem;color:var(--text);border-bottom:1px solid var(--border);padding-bottom:4px}
+.help-section p,.help-section li{font-size:.86rem;color:var(--muted);line-height:1.5;margin:4px 0}
+.help-section ul{padding-left:18px;margin:6px 0}
+.help-section li strong{color:var(--text)}
+.formula-box{background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-family:ui-monospace,monospace;font-size:.82rem;color:var(--text);margin:6px 0;line-height:1.7}
+
+@media(max-width:900px){
+  .two-panel,.sc-tab-grid,.guide-cols,.scenario-grid,.help-2col,.concept-row,.metric-grid{grid-template-columns:1fr}
+}
+@media(max-width:800px){.tab-hint{display:none}.tab-bar{flex-wrap:wrap}}
+/* Lab additions */
+h3{font-size:1rem}
+.lead{font-size:.84rem;color:var(--muted);margin:4px 0 10px}
+.step-row{display:flex;gap:8px;flex-wrap:wrap}
+.step-row button{flex:1 1 120px}
+.q{font-weight:700;font-size:.9rem;margin-bottom:8px}
+.opts{display:grid;gap:7px}
+.opts.row{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.opts button{text-align:left}
+.opts.row button{text-align:center}
+.opts button.right{background:#ecfdf5;border-color:#16a34a;color:#14532d}
+.opts button.wrong{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.fb{margin-top:10px}
+.fb:empty{display:none}
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:8px}
+table{border-collapse:collapse;font-size:.8rem;width:100%}
+th,td{padding:6px 9px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th{background:var(--soft);text-align:left;font-weight:700}
+tr:last-child td{border-bottom:0}
+.grid-t th{padding:0}
+.grid-t th button{border:0;border-radius:0;background:none;width:100%;font-size:.78rem;font-weight:700;padding:8px 9px;text-align:right;color:var(--blue)}
+.grid-t th button.on{background:#dbeafe}
+.grid-t td.on{background:#eff6ff}
+.grid-t td.na{color:var(--gray);font-style:italic}
+.ck{display:flex;gap:8px;align-items:flex-start;font-size:.84rem;padding:5px 0;cursor:pointer}
+.ck input{margin-top:3px;accent-color:var(--blue);flex:none}
+.two-in{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=number]{width:100%;padding:7px 8px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:.88rem;background:#fff}
+textarea{width:100%;min-height:150px;padding:10px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.88rem;resize:vertical}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.see{font-size:.8rem;margin-top:10px;color:var(--muted)}
+.see a{color:var(--blue)}
+.log{font-size:.8rem;color:var(--muted);padding-left:18px;margin-top:6px}
+.log li{margin-bottom:2px}
+[hidden]{display:none!important}
+.task{border-color:#bfdbfe}
+.task h3{margin-bottom:3px}
+.task .why{font-size:.88rem;color:var(--text);margin-bottom:10px;max-width:90ch}
+.steps{list-style:none;display:grid;gap:6px}
+.steps button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border-color:var(--border);line-height:1.45}
+.steps i{flex:none;width:20px;height:20px;border:2px solid #9ca3af;border-radius:50%;font-style:normal;font-size:12px;line-height:16px;text-align:center;color:#fff;font-weight:700}
+.steps .ok{background:#f0fdf4;border-color:#bbf7d0}
+.steps .ok i{background:var(--green);border-color:var(--green)}
+.steps small{display:block;color:var(--muted);font-size:.78rem}
+.take{margin-top:10px}
+.part{font-size:1rem;margin:4px 0 10px}
+.term{border:0;border-bottom:1.5px dotted var(--blue);border-radius:0;background:none;padding:0;font:inherit;color:inherit;display:inline;text-align:inherit}
+.term:hover{background:#eff6ff}
+#pop{position:absolute;z-index:30;width:min(320px,calc(100vw - 24px));background:#1f2937;color:#fff;border-radius:10px;padding:12px 14px;font-size:.84rem;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#pop strong{display:block;margin-bottom:2px}
+.flash{outline:3px solid #93c5fd;outline-offset:2px}
+.chips{display:grid;gap:7px}
+.chips button{text-align:left}
+.chips button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.chips button.ok::after{content:' \2713';color:var(--green);font-weight:700}
+.ex td,.ex th{white-space:normal}
+.good{padding-left:18px;font-size:.84rem;color:var(--muted)}
+.good strong{color:var(--text)}
+button:disabled{opacity:.5;cursor:default}
+.opts button.right:disabled,.opts button.on:disabled{opacity:1}
+.tab-btn{margin-bottom:0;border-radius:0}
+.tab-btn:focus-visible{outline-offset:-3px}
+#flagged td{text-align:left}
+.next{margin-top:2px;margin-bottom:16px;width:100%}
+.dim{opacity:.55}
+svg text{font-family:Arial,sans-serif}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tab-bar{overflow-x:auto;overflow-y:hidden}
+.two-panel>*,.guide-cols>*{min-width:0}
+@media(max-width:900px){.metric-grid{grid-template-columns:1fr 1fr}.header-btns{flex-direction:row}.ctl-first>*:last-child{order:-1}}
+@media(max-width:800px){.tab-bar{flex-wrap:nowrap}.tab-btn{padding:10px 12px}body{padding:12px}}
+
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--muted);margin-top:8px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.seg4{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px}
+.seg4 button.on,.opts button.on{background:#eff6ff;border-color:var(--blue);color:#1e40af}
+.tall td{text-align:left;white-space:normal}
+canvas{display:block;width:100%}
+.metric-grid+button,.metric-grid+.ck{margin-top:10px}
+div:has(>.metric-grid)+button{margin-top:10px}
+.stack>*+*{margin-top:10px}
+.concept-row{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+@media(min-width:901px){.steps{grid-template-columns:1fr 1fr}}
+.tab-hint .dw{border-bottom:1.5px dotted var(--blue)}
+.part-l{font-size:.72rem;font-weight:700;color:#1e40af;background:#eff6ff;border:1px solid #bfdbfe;border-radius:99px;padding:3px 9px;white-space:nowrap;margin:0 4px 0 2px}
+.two-panel.even{grid-template-columns:1fr 1fr}
+.part-sep{flex:none;width:2px;height:24px;background:#bfc6d1;margin:0 12px 0 10px}
+.part-head{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:baseline;border-left:4px solid var(--blue);background:#eff6ff;color:#1e3a8a;border-radius:0 10px 10px 0;padding:11px 14px;margin-bottom:16px;font-size:.88rem;line-height:1.5}
+.part-head strong{font-size:1rem}
+@media(max-width:900px){.two-panel{display:flex;flex-direction:column;align-items:stretch;gap:0}.two-panel>div:not(.card){display:contents}.two-panel>.card:last-child{order:2}.two-panel>.card:first-child{order:1}
+.two-panel>div:not(.card):first-child>*{order:3}.two-panel>div:not(.card):first-child>*:first-child{order:1}.two-panel>div:not(.card):last-child>*{order:4}.two-panel>div:not(.card):last-child>*:first-child{order:2}
+.two-panel.ctl-first>*:last-child,.two-panel.ctl-first>div:last-child>*{order:0!important}.two-panel.plain>div>*{order:0!important}}
+
+.srt{display:grid;gap:10px}.srt>div{border:1px solid var(--border);border-radius:10px;padding:10px 12px}.srt p{margin:0 0 7px;font-size:.9rem;line-height:1.5}.srt .cb{display:flex;flex-wrap:wrap;gap:6px}.srt .cb button{padding:6px 11px}.srt .cb .right{background:#ecfdf5;border-color:#16a34a;color:#14532d}.srt .cb .wrong{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}.srt .ex{font-size:.84rem;color:var(--muted);margin:7px 0 0}
+.dz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.dz button{padding:10px 12px 12px;text-align:left;line-height:1.35;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}.dz button.on{border-color:#2563eb;background:#eff6ff;box-shadow:inset 0 0 0 1px #2563eb}.dz svg{width:100%;display:block}.dz strong{display:block;font-size:.92rem}.dz span{display:block;font-size:.8rem;color:var(--muted);margin-top:2px;font-weight:400}@media(max-width:700px){.dz{grid-template-columns:1fr}.dz svg{max-width:260px}}
+.tab-btn{padding:12px 11px;font-size:.84rem}.tab-hint{display:none!important}.fb>*+*{margin-top:8px}
+.eq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.92rem;margin-bottom:12px}.eq button{padding:7px 10px;line-height:1.3}.eq button.on{border-color:#16a34a;background:#ecfdf5;box-shadow:inset 0 0 0 1px #16a34a}
+.tt td,.tt th{text-align:right}.tt td:first-child,.tt th:first-child{text-align:left}.tt .e td{background:#ecfdf5;font-weight:700}
+
+.own-h{display:flex;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;align-items:baseline}
+.own-t{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.own-t button.on{background:#eff6ff;border-color:#2563eb;color:#1d4ed8;font-weight:700}
+.own-i{margin:14px 0 0;border-left:4px solid #2563eb;padding:2px 0 2px 12px;font-size:.88rem;line-height:1.5}
+.own-i ul{margin:5px 0 0;padding-left:18px}.own-i li{margin-top:3px}
+#ownHost{margin-top:16px}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+  <div class="intro-header">
+    <div class="intro-title"><h2>Effects Without Random Assignment Lab</h2><p class="intro-subtitle">A city adds speed cameras. A school tutors its lowest scorers. A town makes its buses free. Nobody flipped a coin, so what did each one really change? <strong>Three kinds of regression can answer, each in its own way.</strong></p></div>
+    <div class="header-btns"><button id="btnGuide" aria-expanded="false">&#9660; Quick-Start Guide</button><button id="btnRef" aria-expanded="false">&#128218; Full Reference</button></div>
+  </div>
+  <div class="concept-row"><div class="concept-card"><div class="concept-label">The Question</div><div class="concept-desc">To know what something changed, you need to know what would have happened <button class="term" data-term="q_cf">without it</button>. You can never see that, so each design finds a stand-in.</div></div><div class="concept-card"><div class="concept-label">The Key Point</div><div class="concept-desc"><strong>Interrupted time series</strong> uses the past. <strong>Regression discontinuity</strong> uses people just across a cutoff. <strong>Difference-in-differences</strong> uses a group that was left alone.</div></div></div>
+  <div class="guide-section" id="guideSection"><div class="guide-cols"><div class="guide-col"><h4>Start Here</h4><ul><li>Follow the task list at the top of each tab. Select a step to jump to it.</li><li>You can move between tabs at any time.</li><li>The last tab, <strong>Explore on Your Own</strong>, has no steps. Use it to test your own ideas.</li><li>Select any word with a <button class="term" data-term="demo">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</li><li>Nothing is scored or sent anywhere. Nothing is saved: refresh or close the page and you start fresh. <button id="wipe" style="padding:3px 9px;font-size:.78rem">Clear my ticks</button></li></ul></div><div class="guide-col"><h4>What You Will Do</h4><ul><li><strong>See</strong> the three designs side by side.</li><li><strong>Try</strong> each one with a truth that you set yourself.</li><li><strong>Break</strong> each one, so that you know what to check.</li><li><strong>Read</strong> the regression output and <strong>choose</strong> a design.</li></ul></div><div class="guide-col"><h4>Keep in Mind</h4><ul><li>All towns, students, and numbers are made up.</li><li>It helps to know simple regression first. The OLS Regression Explorer covers it.</li><li>These are called quasi-experiments. They are weaker than a coin flip and stronger than a plain comparison.</li></ul></div></div></div>
+</div>
+<div class="tab-bar" id="tabs"></div>
+<div class="tab-content" data-t="0">
+<div class="card task" id="task0"></div>
+<div class="card"><div class="panel-header"><h3>Three Designs at a Glance</h3></div><p class="wtw"><strong>How to read them:</strong> the dashed line is what would have happened anyway. The green bar is the effect. Select a design to see it large.</p><div class="dz" id="dz"></div></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3><span id="oh"></span></h3><span class="panel-badge" id="ob"></span></div><div id="op"></div><div style="height:12px"></div><div class="chart-wrap" id="oc"></div><div id="ok"></div><div class="fb" id="of" aria-live="polite"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>What Makes It Work</h3></div><div class="scroll"><table class="tall" id="ot"></table></div></div>
+<div class="card"><div id="q1"></div></div></div></div>
+<button class="btn-primary next" data-go="1">Next: Interrupted Time Series</button>
+</div>
+<div class="tab-content" data-t="1" hidden>
+<div class="card task" id="task1"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Crashes per Month in One City</h3><span class="panel-badge" id="ib"></span></div><p class="wtw"><strong>What to look for:</strong> cameras arrive after month 24. Compare the orange line with the dashed one, not with the average before.</p><div class="chart-wrap" id="ic"></div><div id="ik"></div><div class="fb" id="if" aria-live="polite"></div></div>
+<div class="card"><div class="panel-header"><h3>The Regression</h3></div><div class="scroll"><table class="tall tt" id="it"></table></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>The Truth, Which You Control</h3></div><div class="control-box"><label class="control-title" for="i1">Trend before the cameras, per month</label><input autocomplete=off type="range" id="i1" min="-0.4" max="0.4" step="0.1" value="0"><div class="val-display" id="i1V"></div></div><div class="control-box"><label class="control-title" for="i2">Change right away</label><input autocomplete=off type="range" id="i2" min="-15" max="10" step="1" value="-8"><div class="val-display" id="i2V"></div></div><div class="control-box"><label class="control-title" for="i3">Extra change each month after that</label><input autocomplete=off type="range" id="i3" min="-0.6" max="0.6" step="0.1" value="0"><div class="val-display" id="i3V"></div></div><label class="ck"><input autocomplete=off type="checkbox" id="is" ><span>Fuel prices jump in the same month (8 fewer crashes)</span></label><label class="ck"><input autocomplete=off type="checkbox" id="ia" ><span>Good and bad months come in runs</span></label><button type="button" id="in" class="btn-primary" style="width:100%;margin-bottom:10px">Draw new data</button><button type="button" id="ix" class="" style="width:100%;margin-bottom:10px">Run 500 studies where cameras do nothing</button><div id="ir"></div></div>
+<div class="card"><div id="q2"></div></div></div></div>
+<button class="btn-primary next" data-go="2">Next: Regression Discontinuity</button>
+</div>
+<div class="tab-content" data-t="2" hidden>
+<div class="card task" id="task2"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Tutoring for Everyone Who Scored Below 50</h3><span class="panel-badge" id="rb"></span></div><p class="wtw"><strong>What to look for:</strong> the gap between the two lines right at the cutoff.</p><div class="chart-wrap" id="rc"></div><div id="rk"></div><div class="fb" id="rf" aria-live="polite"></div></div>
+<div class="card"><div class="panel-header"><h3>How Many Students Got Each Score?</h3></div><p class="wtw"><strong>What to look for:</strong> a pile-up on one side of the cutoff.</p><div class="chart-wrap" id="rh"></div><div class="fb" id="rg" aria-live="polite"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>The Truth, Which You Control</h3></div><div class="control-box"><label class="control-title" for="r1">What tutoring adds to the final exam</label><input autocomplete=off type="range" id="r1" min="0" max="15" step="1" value="8"><div class="val-display" id="r1V"></div></div><div class="control-box"><label class="control-title" for="r2">How curved the link between the two tests is</label><input autocomplete=off type="range" id="r2" min="0" max="30" step="5" value="0"><div class="val-display" id="r2V"></div></div><label class="ck"><input autocomplete=off type="checkbox" id="rs" ><span>Some students fail on purpose to get tutoring</span></label></div>
+<div class="card"><div class="panel-header"><h3>Your Analysis</h3></div><div class="control-box"><label class="control-title" for="r3">Use students within this many points of 50</label><input autocomplete=off type="range" id="r3" min="3" max="49" step="1" value="20"><div class="val-display" id="r3V"></div></div><button type="button" id="rn" class="btn-primary" style="width:100%;margin-bottom:10px">Draw new students</button><div id="rm"></div></div>
+<div class="card"><div id="q3"></div></div></div></div>
+<button class="btn-primary next" data-go="3">Next: Difference-in-Differences</button>
+</div>
+<div class="tab-content" data-t="3" hidden>
+<div class="card task" id="task3"></div>
+<div class="two-panel "><div><div class="card"><div class="panel-header"><h3>Bus Trips per Person</h3><span class="panel-badge" id="db"></span></div><p class="wtw"><strong>What to look for:</strong> buses become free in 10 towns at the start of year 5. The other 10 towns change nothing.</p><div class="chart-wrap" id="dc"></div><div id="dk"></div><div class="fb" id="df" aria-live="polite"></div></div>
+<div class="card"><div class="panel-header"><h3>Two Differences, Then One</h3></div><div class="scroll"><table class="tall tt" id="dt"></table></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>The Truth, Which You Control</h3></div><div class="control-box"><label class="control-title" for="d1">What free buses add</label><input autocomplete=off type="range" id="d1" min="0" max="12" step="1" value="6"><div class="val-display" id="d1V"></div></div><div class="control-box"><label class="control-title" for="d2">Gap between the groups from the start</label><input autocomplete=off type="range" id="d2" min="-15" max="15" step="1" value="0"><div class="val-display" id="d2V"></div></div><div class="control-box"><label class="control-title" for="d3">Change per year in all towns</label><input autocomplete=off type="range" id="d3" min="-2" max="3" step="0.5" value="0"><div class="val-display" id="d3V"></div></div><div class="control-box"><label class="control-title" for="d4">Extra change per year in the free-bus towns, from the start</label><input autocomplete=off type="range" id="d4" min="-2" max="2" step="0.5" value="0"><div class="val-display" id="d4V"></div></div><button type="button" id="dn" class="btn-primary" style="width:100%;margin-bottom:10px">Draw new towns</button><label class="ck"><input autocomplete=off type="checkbox" id="dp" ><span>Test years 1 to 4 only, as if buses became free in year 3</span></label></div>
+<div class="card"><div id="q4"></div></div></div></div>
+<button class="btn-primary next" data-go="4">Next: Read the Output</button>
+</div>
+<div class="tab-content" data-t="4" hidden>
+<div class="card task" id="task4"></div>
+<div class="two-panel even"><div><div class="card"><div class="panel-header"><h3>One Equation, Four Parts</h3></div><p class="wtw"><strong>Select a part of the equation</strong> to see it in the picture.</p><div id="ep"></div><div style="height:12px"></div><div class="eq" id="eq"></div><div class="chart-wrap" id="ec"></div><div class="fb" id="ef" aria-live="polite"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>What Does This Number Tell You?</h3><span class="panel-badge" id="rsb"></span></div><div class="srt" id="rs2"></div></div>
+</div></div>
+<div class="card"><div id="q5"></div></div><button class="btn-primary next" data-go="5">Next: Which Fits?</button>
+</div>
+<div class="tab-content" data-t="5" hidden>
+<div class="card task" id="task5"></div>
+<div class="two-panel even"><div><div class="card"><div class="panel-header"><h3>Choose a Design</h3><span class="panel-badge" id="cb"></span></div><p class="lead">What do you have: a long past, a cutoff, or a group that was left alone?</p><div class="srt" id="cs"></div></div>
+</div><div><div class="card"><div class="panel-header"><h3>What Is the Biggest Worry?</h3><span class="panel-badge" id="wb"></span></div><p class="lead">Each design rests on something that could be false.</p><div class="srt" id="ws"></div></div>
+<div class="card"><div id="q6"></div><p class="see">Practice the idea: <a data-sim="ols4">OLS Regression Explorer</a>, <a data-sim="interaction1">Interaction Lab</a>, <a data-sim="dag9">DAG Explorer</a>, <a data-sim="advreg2">Panel Models Explorer</a>, <a data-sim="design1">Study Designs Over Time Lab</a></p></div></div></div>
+
+</div>
+<div class="card help-card" id="refCard"><h3 style="margin-bottom:14px">Full Reference</h3><div class="help-2col"><div><div class="help-section"><h4>What Would Have Happened?</h4><ul><li>The effect is the difference between what happened and what would have happened without the change. The second part is called the <strong>counterfactual</strong>.</li><li>Nobody can observe it. Random assignment builds a fair stand-in. Without it, you need a good argument for the stand-in you chose.</li></ul></div><div class="help-section"><h4>Interrupted Time Series</h4><ul><li><strong>You need:</strong> many measurements before and after a change with a known date.</li><li><strong>Stand-in:</strong> the earlier trend, continued.</li><li><strong>Assumes:</strong> nothing else changed the outcome at that moment, and the earlier trend would have gone on.</li><li><strong>Check:</strong> what else happened then, whether the seasons matter, and whether the way of counting changed.</li><li>Months that resemble their neighbors (autocorrelation) make ordinary standard errors too small. Use Newey-West standard errors or a model for the runs.</li></ul></div><div class="help-section"><h4>Regression Discontinuity</h4><ul><li><strong>You need:</strong> a rule that gives something to everyone on one side of a cutoff.</li><li><strong>Stand-in:</strong> people just across the line, who are nearly the same.</li><li><strong>Assumes:</strong> people cannot place themselves on one side exactly, and nothing else changes at that cutoff.</li><li><strong>Check:</strong> a pile-up of people at the line, other traits that jump there, and several bandwidths.</li><li>The result is about people near the cutoff. It may not hold far away from it.</li><li>If the rule is not always followed, it is called a fuzzy design, and it needs a further step.</li></ul></div><div class="help-section"><h4>Difference-in-Differences</h4><ul><li><strong>You need:</strong> two groups, measured before and after, where only one gets the change.</li><li><strong>Stand-in:</strong> the change in the other group.</li><li><strong>Assumes:</strong> without the change, both groups would have moved in parallel. The groups may start at different levels.</li><li><strong>Check:</strong> the years before. Drifting apart early is a warning. Moving together early helps, but it is not proof.</li><li>If towns start in different years, the simplest regression can mislead. Newer methods deal with that.</li></ul></div><div class="help-section"><h4>The Equations</h4><ul><li>Interrupted time series: <em>Y</em> = <em>B</em><sub>0</sub> + <em>B</em><sub>1</sub> Month + <em>B</em><sub>2</sub> After + <em>B</em><sub>3</sub> Months since</li><li>Regression discontinuity: <em>Y</em> = <em>B</em><sub>0</sub> + <em>B</em><sub>1</sub> (Score − cutoff) + <em>B</em><sub>2</sub> Tutored + <em>B</em><sub>3</sub> Tutored × (Score − cutoff)</li><li>Difference-in-differences: <em>Y</em> = <em>B</em><sub>0</sub> + <em>B</em><sub>1</sub> Group + <em>B</em><sub>2</sub> After + <em>B</em><sub>3</sub> Group × After</li><li>"After," "Tutored," and "Group" are 1 for yes and 0 for no.</li></ul></div></div><div><div class="help-section"><h4>Choosing a Bandwidth</h4><ul><li>A narrow band keeps people comparable, but few of them are left, so the interval is wide.</li><li>A wide band is precise, but a straight line may not fit so far out.</li><li>Report several. If the answer changes a lot, say so.</li></ul></div><div class="help-section"><h4>Can They Show a Cause?</h4><ul><li>They can support a causal claim if the assumptions are believable. State them, and show the checks.</li><li>Say who the result is about: this city, students near the cutoff, or the towns that changed.</li><li>The designs can be combined. An interrupted time series with a comparison city is stronger than one without.</li></ul></div><div class="help-section"><h4>How This Lab Works</h4><ul><li>Time series: 48 months, with ups and downs of about 4 crashes. "Runs" means that 60% of one month's luck carries over to the next.</li><li>Discontinuity: 600 students. The lines use only the students in your band, with a separate slope on each side.</li><li>Differences: 20 towns over 8 years. The test compares each town's own change, so towns, not years, are counted.</li><li>All intervals are 95%.</li></ul></div><div class="help-section"><h4>Where They Come From</h4><ul><li>Thistlethwaite and Campbell introduced regression discontinuity in 1960, in a study of scholarships.</li><li>Card and Krueger made difference-in-differences widely known in 1994 with a study of minimum wages in New Jersey and Pennsylvania.</li><li>Shadish, W. R., Cook, T. D., &amp; Campbell, D. T. (2002). <em>Experimental and quasi-experimental designs for generalized causal inference</em>. Houghton Mifflin.</li></ul></div></div></div></div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), nf=(x,d=2)=>x==null||!isFinite(x)?'–':x.toFixed(d).replace(/^-(?=0\.?0*$)/,'').replace('-','−');
+const pf=p=>p<.001?'p < 0.001':'p = '+p.toFixed(3), pct=x=>(100*x).toFixed(1)+'%', cm=n=>n.toLocaleString('en-US');
+
+const ok=x=>x!=null, mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const vr=a=>{const m=mean(a);return a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)}, sd=a=>Math.sqrt(vr(a));
+const quant=(a,q)=>{const s=[...a].sort((x,y)=>x-y),h=(s.length-1)*q,l=Math.floor(h);return s[l]+(h-l)*((s[l+1]??s[l])-s[l])};
+// ── Statistics ──
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-5.395239384953e-6];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function ibeta(x,a,b){if(x<=0)return 0;if(x>=1)return 1;const bt=Math.exp(lgam(a+b)-lgam(a)-lgam(b)+a*Math.log(x)+b*Math.log(1-x));
+ const cf=(x,a,b)=>{let c=1,d=1-(a+b)*x/(a+1);if(Math.abs(d)<1e-30)d=1e-30;d=1/d;let h=d;for(let m=1;m<400;m++){const m2=2*m;let n=m*(b-m)*x/((a+m2-1)*(a+m2));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;h*=d*c;n=-(a+m)*(a+b+m)*x/((a+m2)*(a+m2+1));d=1+n*d;if(Math.abs(d)<1e-30)d=1e-30;c=1+n/c;if(Math.abs(c)<1e-30)c=1e-30;d=1/d;const e=d*c;h*=e;if(Math.abs(e-1)<1e-12)break}return h};
+ return x<(a+1)/(a+b+2)?bt*cf(x,a,b)/a:1-bt*cf(1-x,b,a)/b}
+const tP=(t,df)=>ibeta(df/(df+t*t),df/2,.5), fP=(f,a,b)=>ibeta(b/(b+a*f),b/2,a/2);
+const tQ=df=>{let l=1,h=20;for(let i=0;i<60;i++){const m=(l+h)/2;tP(m,df)>.05?l=m:h=m}return l};
+const chiP=(x,k)=>{const a=k/2;x/=2;if(x<=0)return 1;let s=1/a,t=s;for(let n=1;n<600;n++){t*=x/(a+n);s+=t;if(t<s*1e-14)break}return Math.max(0,1-s*Math.exp(-x+a*Math.log(x)-lgam(a)))};
+const zP=z=>{z=Math.abs(z);return z>8?0:chiP(z*z,1)};
+function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...r.map((_,j)=>+(i===j))]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];const d=M[c][c];for(let j=0;j<2*n;j++)M[c][j]/=d;for(let r=0;r<n;r++)if(r!==c){const f=M[r][c];if(f)for(let j=0;j<2*n;j++)M[r][j]-=f*M[c][j]}}return M.map(r=>r.slice(n))}
+const cross=(X,w)=>{const k=X[0].length,A=Array.from({length:k},()=>Array(k).fill(0));X.forEach((x,i)=>{const q=w?w[i]:1;for(let a=0;a<k;a++)for(let b=0;b<k;b++)A[a][b]+=q*x[a]*x[b]});return A};
+const mv=(A,v)=>A.map(r=>r.reduce((s,x,i)=>s+x*v[i],0)), XtY=(X,y)=>X[0].map((_,j)=>X.reduce((s,x,i)=>s+x[j]*y[i],0));
+const full=(rows,ks)=>rows.filter(r=>ks.every(k=>ok(r[k])));
+function ols(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]),I=inv(cross(X)),b=mv(I,XtY(X,Y)),n=R.length,df=n-X[0].length;
+ let e=0,t=0;const m=mean(Y);X.forEach((x,i)=>{const f=x.reduce((s,v,j)=>s+v*b[j],0);e+=(Y[i]-f)**2;t+=(Y[i]-m)**2});const se=I.map((r,i)=>Math.sqrt(r[i]*e/df)),q=tQ(df);
+ return{n,b,se,r2:1-e/t,est:b[1],lo:b[1]-q*se[1],hi:b[1]+q*se[1],p:tP(b[1]/se[1],df)}}
+function logit(rows,y,xs){const R=full(rows,[y,...xs]),X=R.map(r=>[1,...xs.map(k=>r[k])]),Y=R.map(r=>r[y]);let b=X[0].map(()=>0),I;
+ for(let it=0;it<30;it++){const m=X.map(x=>1/(1+Math.exp(-x.reduce((s,v,j)=>s+v*b[j],0))));I=inv(cross(X,m.map(p=>p*(1-p))));const st=mv(I,XtY(X,Y.map((v,i)=>v-m[i])));b=b.map((v,i)=>v+st[i]);if(Math.max(...st.map(Math.abs))<1e-9)break}
+ const se=I.map((r,i)=>Math.sqrt(r[i]));return{n:R.length,b,se,est:Math.exp(b[1]),lo:Math.exp(b[1]-1.96*se[1]),hi:Math.exp(b[1]+1.96*se[1]),p:zP(b[1]/se[1])}}
+function ttest(a,b){const n=a.length+b.length-2,s2=((a.length-1)*vr(a)+(b.length-1)*vr(b))/n,se=Math.sqrt(s2*(1/a.length+1/b.length)),d=mean(a)-mean(b),q=tQ(n);return{diff:d,se,lo:d-q*se,hi:d+q*se,t:d/se,p:tP(d/se,n),d:d/Math.sqrt(s2)}}
+const corr=(a,b)=>{const x=mean(a),y=mean(b);let u=0,v=0,w=0;a.forEach((p,i)=>{u+=(p-x)*(b[i]-y);v+=(p-x)**2;w+=(b[i]-y)**2});return u/Math.sqrt(v*w)};
+// ── Drawing ──
+const B='#2563eb',A2='#d97706',G='#6b7280';
+const W=el=>Math.max(280,Math.min(900,$(el).clientWidth||560));
+const svg=(el,w,h,s,label)=>{$(el).innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${s}</svg>`};
+const T=(x,y,s,o='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="12" fill="${G}" ${o}>${s}</text>`;
+const L=(a,b,c,d,o='stroke="#9ca3af"')=>`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}" ${o}/>`;
+const R_=(x,y,w,h,o)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" ${o}/>`;
+const C=(x,y,r,o)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" ${o}/>`;
+const ticks=(a,b,n=5)=>{const s=(b-a)/n,p=10**Math.floor(Math.log10(s)),m=[1,2,2.5,5,10].find(k=>k*p>=s-1e-9)*p,o=[];for(let v=Math.ceil(a/m-1e-9)*m;v<=b+1e-9;v+=m)o.push(+v.toFixed(6));return o};
+const xAxis=(sx,a,b,y,w,label,n=5)=>L(sx(a),y,sx(b),y)+ticks(a,b,n).map(v=>L(sx(v),y,sx(v),y+4)+T(sx(v),y+17,String(v).replace('-','−'),'text-anchor="middle"')).join('')+T((sx(a)+sx(b))/2,y+35,label,'text-anchor="middle"');
+const yAxis=(sy,a,b,x,w,label)=>ticks(a,b,4).map(v=>L(x,sy(v),w,sy(v),'stroke="#eef0f3"')+T(x-6,sy(v)+4,v,'text-anchor="end"')).join('')+T(4,13,label);
+const rng=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
+const box=(k,h,t)=>`<div class="interp-box ${k}" style="margin-bottom:0"><div class="interp-verdict">${h}</div><div class="interp-ctx">${t}</div></div>`;
+// ── Terms ──
+const TERMS={demo:['Just like this','Select a dotted word to open its meaning. Select anywhere else to close it.'],gpa:['GPA','Grade point average: course grades averaged on a US scale from 0 to 4, where 4 is the best.'],
+ p:['p-value','If there were truly no difference, how often would chance alone produce one at least this large? Small values make chance a poor explanation. It does not tell you how big or important the difference is.'],
+ ci:['95% interval','A range of plausible values for the true size, given these data. A narrow range means a more certain answer.'],
+ d:["Cohen's d",'The difference measured in standard deviations, so you can compare it across studies. About 0.2 is commonly called small, 0.5 medium and 0.8 large.'],
+ sd:['Standard deviation (SD)','How far values typically are from the average. A larger SD means more spread.'],med0:['Median','The middle value when everyone is lined up in order. Extreme values barely move it.'],mean:['Mean','The ordinary average: add up the values and divide by how many there are.'],
+ half:['Middle half','The range that holds the middle 50% of students. A quarter are below it and a quarter above.'],
+ alpha:["Cronbach's alpha",'How consistently a set of questions goes together, from about 0 to 1. Many researchers look for at least 0.70.'],
+ or:['Odds ratio','Compares the odds of a yes in two groups. 1 means no difference, and above 1 means higher odds.'],eta:['Eta squared','The share of the differences between students that goes with the groups they are in, from 0 to 1.'],
+ F:['F statistic','Compares the differences between groups with the differences inside them. Larger values mean the groups stand further apart.'],chi:['Chi-squared','Measures how far the percentages are from what you would see if the groups were all the same.'],
+ r:['Correlation (r)','How closely two numbers follow a straight line. It runs from −1 through 0 (no line) to 1.'],r2:['r squared','The share of the variation in one variable that a straight line on the other accounts for.'],
+ conf:['Confounder','Something that affects both the thing you are testing and the outcome, so it can create a misleading link.'],med:['Mediator','A step in between: A changes B, and B changes C.'],
+ type:['Variable type','What kind of values a variable holds: yes or no, ordered categories, a number, or just an identifier.'],adj:['Adjusting','Comparing people who are alike on some other variable, so that it cannot explain the difference.']};
+const LT={'p-value':'p','95% interval':'ci',"Cohen's d":'d',SD:'sd',Median:'med0',Mean:'mean','Middle half':'half','Odds ratio':'or','Eta squared':'eta','F statistic':'F','Chi-squared':'chi','Correlation r':'r','r squared':'r2'};
+const tm=(t,k)=>`<button class="term" data-term="${k}">${t}</button>`, lab=l=>LT[l]?tm(l,LT[l]):l;
+const pop=document.createElement('div');pop.id='pop';pop.hidden=true;pop.setAttribute('role','status');document.body.append(pop);
+document.addEventListener('click',e=>{const b=e.target.closest('.term');if(!b){pop.hidden=true;return}e.preventDefault();const t=TERMS[b.dataset.term];pop.innerHTML=`<strong>${t[0]}</strong>${t[1]}`;pop.hidden=false;const q=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;pop.style.left=Math.max(12,Math.min(innerWidth-w-12,q.left))+'px';pop.style.top=scrollY+(q.bottom+h+12>innerHeight&&q.top>h+12?q.top-h-8:q.bottom+8)+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.hidden=true});
+
+// ── Task lists ──
+let prog={};
+const doneT=i=>TASKS[i].s.every(q=>prog[i+q[0]]);
+function task(i){const t=TASKS[i],n=t.s.filter(q=>prog[i+q[0]]).length;$('task'+i).innerHTML=`<div class="panel-header" style="margin-bottom:0"><h3>Your Task: ${t.t}</h3><span class="panel-badge">${n} of ${t.s.length} done</span></div><p class="why">${t.w}</p><ul class="steps">${t.s.map(q=>{const o=prog[i+q[0]];return `<li><button data-to="${q[2]}" class="${o?'ok':''}"><i aria-hidden="true">${o?'✓':''}</i><span>${q[1].replace(/<button[^>]*>|<\/button>/g,'')}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${o?' (done)':''}</span></span></button></li>`}).join('')}</ul>${n===t.s.length&&i===TASKS.length-1?`<div class="take">${box('very-sig','Finished',t.k)}</div>`:''}`;
+ const b=document.querySelectorAll('.tab-btn')[i];if(b)b.textContent=names[i]+(n===t.s.length?' ✓':'');foot(i)}
+function tick(i,k){if(prog[i+k]||!TASKS[i].s.some(q=>q[0]===k))return;prog[i+k]=1;task(i)}
+function foot(i){if(doneT(i)){const n=document.querySelector(`[data-t="${i}"] .next`);if(n){let d=n.previousElementSibling;if(!d||!d.classList.contains('take2')){d=document.createElement('div');d.className='take2';d.style.marginBottom='12px';n.before(d)}d.innerHTML=box('very-sig','Task complete. What to take with you',TASKS[i].k)}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;const c=$(b.dataset.to).closest('.card')||$(b.dataset.to);c.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1600)});
+
+// ── Multiple choice ──
+function mcq(el,q,opts,row,win){const h=$(el);h.innerHTML=`<div class="q">${q}</div><div class="opts${row?' row':''}">${opts.map((o,i)=>`<button data-i="${i}">${o[0]}</button>`).join('')}</div><div class="fb" aria-live="polite"></div>`;
+ h.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=opts[b.dataset.i];h.querySelectorAll('.opts button').forEach(x=>x.classList.remove('wrong','right'));b.classList.add(o[1]?'right':'wrong');h.querySelector('.fb').innerHTML=box(o[1]?'sig':'marginal',o[1]?'Correct':'Not quite',o[2]);if(o[1]&&win)win()}}
+
+
+// ── Tabs ──
+let tab=0;const draw=[];
+function go(i){tab=i;document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==i);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===i);b.setAttribute('aria-current',j===i?'step':'false')});const tb=document.querySelectorAll('.tab-btn')[i];document.querySelector('.concept-row').hidden=i>0;if(PART&&PART.sub){const e=document.querySelector('.intro-subtitle');e.dataset.a=e.dataset.a||e.innerHTML;e.innerHTML=i>=PART.at?PART.sub:e.dataset.a}$('tabs').scrollLeft=tb.offsetLeft-60;draw[i]()}
+function boot(){
+ $('tabs').innerHTML=names.map((n,i)=>(PART&&i===0?'<span class="part-l">Part 1</span>':PART&&i===PART.at?'<span class="part-sep"></span><span class="part-l">Part 2</span>':'')+`<button class="tab-btn${i?'':' active'}" data-go="${i}">${n}</button>`).join('')+'<span class="tab-hint">Select any <span class="dw">dotted word</span> to see what it means.</span>';
+ $('wipe').onclick=()=>{prog={};TASKS.forEach((_,i)=>task(i));document.querySelectorAll('.take2').forEach(d=>d.remove())};
+ TASKS.forEach((_,i)=>task(i));go(0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){go(+b.dataset.go);if(b.classList.contains('next'))$('tabs').scrollIntoView()}});
+[['btnGuide','guideSection'],['btnRef','refCard']].forEach(([b,s])=>$(b).onclick=()=>{const o=$(s).classList.toggle('open');$(b).setAttribute('aria-expanded',o);if(b==='btnGuide')$(b).innerHTML=(o?'▲':'▼')+' Quick-Start Guide';if(o&&b==='btnRef')$(s).scrollIntoView({block:'start'})});
+document.querySelectorAll('[data-sim]').forEach(a=>{const id=a.dataset.sim;a.href=id+'.html';a.onclick=e=>{if(window.parent!==window){e.preventDefault();window.parent.postMessage({type:'statssims-open',id},'*')}}});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>draw[tab](),120)});
+
+// ── Small helpers ──
+const val=id=>+$(id).value, OR='#d97706', RED='#dc2626', GN='#16a34a';
+const rn=(r=Math.random)=>Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());
+function sl(id,fmt,fn){const e=$(id),s=()=>{$(id+'V').textContent=fmt(+e.value)};e.addEventListener('input',()=>{s();if(fn)fn()});s();return s}
+const key=a=>'<div class="key">'+a.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')+'</div>';
+const M=(l,v)=>`<div class="metric"><div class="metric-label">${lab(l)}</div><div class="metric-value">${v}</div></div>`;
+const Ms=a=>`<div class="metric-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${a.map(q=>M(...q)).join('')}</div>`;
+function pick(el,opts,fn,cur=0){const h=$(el);h.classList.add('seg4');h.innerHTML=opts.map((o,i)=>`<button type="button" data-i="${i}" class="${i===cur?'on':''}" aria-pressed="${i===cur}">${o}</button>`).join('');h.onclick=e=>{const b=e.target.closest('button');if(!b)return;set(+b.dataset.i);fn(+b.dataset.i)};const set=i=>h.querySelectorAll('button').forEach((x,j)=>{x.classList.toggle('on',j===i);x.setAttribute('aria-pressed',j===i)});return set}
+const tQa=(df,a)=>{let l=0,h=200;for(let i=0;i<80;i++){const m=(l+h)/2;tP(m,df)>a?l=m:h=m}return l};
+const poly=(p,o)=>`<path d="${p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('')}" fill="none" ${o}/>`;
+const bold='font-weight="700" style="fill:#1f2937"';
+
+const names=['1. The Three Designs', '2. Interrupted Time Series', '3. Regression Discontinuity', '4. Difference-in-Differences', '5. Read the Output', '6. Which Fits?'],PART=null;
+Object.assign(TERMS,{q_cf:['What would have happened','Also called the counterfactual. It is the outcome in a world where the change never came. Nobody can observe it.'],q_bw:['Bandwidth','How far from the cutoff people may be and still count.'],q_ac:['Runs','When one month resembles the next. It is called autocorrelation.']});
+const TASKS=[
+ {t:'See the effect as a gap',w:'Each picture shows real numbers, what would have happened anyway, and the space between them.',s:[['a','Walk through all three steps for interrupted time series.','op'],['b','Do the same for regression discontinuity.','dz'],['c','And for difference-in-differences.','dz'],['q','Answer the question about a before-and-after comparison.','q1']],k:'All three designs do the same job. They build a believable version of what would have happened, then measure the gap.'},
+ {t:'Use the past as a guide',w:'Speed cameras arrive after month 24, and all you have is this one city. Its own past has to stand in for a city without cameras.',s:[['nv','Set both camera effects to 0. Make the plain before-and-after difference at least 5 anyway.','i1'],['sl','Set the change right away to 0, and let the cameras work slowly.','i3'],['sh','Let fuel prices jump in the same month. Can the regression tell the two apart?','is'],['ac','Let good and bad months come in runs, and run 500 studies with cameras that do nothing.','ia'],['q','Answer the question about a new law.','q2']],k:'The design handles a trend, but not another event at the same moment. And months that resemble their neighbors make weak results look strong.'},
+ {t:'Compare people at the line',w:'Students who scored 49 got tutoring, and students who scored 50 did not. They are hardly different, apart from that.',s:[['nv','Tutoring helps by at least 5 points. Find a case where the tutored students still score lower on average.','r1'],['fk','Set the benefit to 0, add a curve, and use a wide band until a false jump appears.','r2'],['nw','Keep that curve, and narrow the band until the interval includes 0.','r3'],['ch','Let some students fail on purpose. Where do they show up?','rs'],['q','Answer the question about top students.','q3']],k:'Close to the line, luck decides who gets help. Stay close enough for a straight line to fit, and check that nobody chose a side.'},
+ {t:'Let another group show the trend',w:'Ten towns make buses free, and ten do not. The second group shows what the times alone would have done.',s:[['bt','Make both simple comparisons wrong by at least 4 trips, while difference-in-differences stays within 2.','d2'],['br','Set the effect to 0, and make the method find one anyway.','d4'],['pl','Keep that setting and test the early years only. Does it give a warning?','dp'],['q','Answer the question about starting levels.','q4']],k:'The groups may start at different levels. They must have been moving in the same way. Look at the years before to see whether that is believable.'},
+ {t:'Find the effect in the output',w:'Software prints four numbers for each design. Only one or two of them are the effect.',s:[['ef','Select the effect in all three equations.','eq'],['rs','Say what seven numbers tell you.','rs2'],['q','Answer the question about an interaction.','q5']],k:'Look for the part that switches on only when the change is in place. The other parts describe how things already were, or where they were heading.'},
+ {t:'Choose, and name the weak spot',w:'Start with what you have. Then ask what would have to be true.',s:[['cs','Match all eight situations to a design.','cs'],['ws','Name the biggest worry in five studies.','ws'],['q','Answer the last question.','q6']],k:'A long past, a cutoff, or a group that was left alone: that tells you the design. Then spend most of your effort on the assumption behind it.'}];
+const mn=s=>String(s).replace('-','−'),sg=(v,d=1)=>{const s=Math.abs(v).toFixed(d);return(+s===0?'':v<0?'−':'+')+s},rg=(a,b)=>`${sg(a)} to ${sg(b)}`,GY='#6b7280',avg=a=>a.reduce((x,y)=>x+y,0)/a.length,clp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const yA=(sy,vs,x0,x1)=>vs.map(v=>L(x0,sy(v),x1,sy(v),'stroke="#e5e7eb"')+T(x0-6,sy(v)+4,mn(v),'text-anchor="end"')).join('');
+const pt_=p=>p<.001?'&lt; .001':p.toFixed(3).slice(1);
+function sorter(el,bd,items,cats,hint,win){const a=items.map(()=>0),d=()=>{const n=a.filter(x=>x).length;$(bd).textContent=`${n} of ${items.length}`;if(n===items.length)win()};
+ $(el).innerHTML=items.map((q,i)=>`<div data-r="${i}"><p>${q[0]}</p><div class="cb">${cats.map((c,j)=>`<button type="button" data-j="${j}">${c}</button>`).join('')}</div><p class="ex" aria-live="polite" hidden></p></div>`).join('');d();
+ $(el).onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const r=b.closest('[data-r]'),i=+r.dataset.r,q=items[i],j=+b.dataset.j,x=r.querySelector('.ex');if(a[i])return;const ok=j===q[1];b.classList.add(ok?'right':'wrong');x.hidden=false;x.innerHTML=ok?'<strong>Correct.</strong> '+q[2]:'<strong>Not quite.</strong> '+((q[3]&&q[3][j])||hint[j]);if(ok){a[i]=1;r.querySelectorAll('.cb button').forEach(z=>z.disabled=z!==b)}d()}}
+// the effect, drawn the same way everywhere
+const eff=(x,y1,y2,s)=>L(x,y1,x,y2,`stroke="${GN}" stroke-width="${s?4:7}"`);
+// least squares with a 95% interval for each coefficient
+function fitL(R,y,xs){const m=ols(R,y,xs),df=R.length-xs.length-1,q=tQa(df,.05);return m.b.map((b,i)=>({b,se:m.se[i],lo:b-q*m.se[i],hi:b+q*m.se[i],p:tP(b/m.se[i],df)}))}
+
+// ── Three designs ──
+const JT=[.5,-1.1,1.4,-.4,.9,-1.5,.2,1.2,-.8,.4,-1.2,1,-.3,.7,-1,1.3,-.6,.1,1.1,-.9,.6,-.2,.8,-1.3];
+const OV=[
+ {n:'Interrupted time series',s:'One city, many months',x:'Months',cap:['One city is measured month after month. A change arrives at a known time.','Continue the old trend past the change. That is what would have happened, if nothing else was going on.','The gap between the real numbers and the dashed line is the effect.'],
+  tb:[['You need','Many measurements before and after, and a date'],['The stand-in','The city\'s own past, continued'],['Must be true','Nothing else changed the outcome at that moment'],['Regression','Time, plus a jump and a new slope after the date'],['About whom?','This city, after this date']]},
+ {n:'Regression discontinuity',s:'One rule, one cutoff',x:'Score on the first test',cap:['A rule gives tutoring to everyone below a cutoff. Each dot is a student.','Extend the line of students without tutoring to the cutoff. It shows how a student right at the line would do without help.','The jump at the cutoff is the effect, for students near the line.'],
+  tb:[['You need','A rule with a cutoff, and everyone\'s score'],['The stand-in','People just across the line'],['Must be true','Nobody can choose a side exactly'],['Regression','The score, plus a jump at the cutoff'],['About whom?','People near the cutoff']]},
+ {n:'Difference-in-differences',s:'Two groups, before and after',x:'Years',cap:['One group of towns gets the change. The other does not. They need not start at the same level.','Give the first group the same change that the second group had. That is what would have happened, if both were moving alike.','What is left over is the effect.'],
+  tb:[['You need','Two groups, both measured before and after'],['The stand-in','The change in the group that was left alone'],['Must be true','Without the change, both would have moved in parallel'],['Regression','Group, time, and the two multiplied'],['About whom?','The group that got the change']]}];
+function ovP(d,w,h,small,st){const l=small?6:16,rt=small?6:14,tp=small?6:16,bt=small?8:44,sx=v=>l+v/100*(w-l-rt),sy=v=>h-bt-v/100*(h-bt-tp),r=small?2.4:4.5,sw=small?2:3.5,dt=(x,y,c)=>C(sx(x),sy(y),r,`fill="${c}" fill-opacity=".75"`),ln=(p,c,o='')=>poly(p.map(q=>[sx(q[0]),sy(q[1])]),`stroke="${c}" stroke-width="${sw}" ${o}`),da=`stroke-dasharray="${small?'4 3':'8 6'}"`,cut=L(sx(50),tp-4,sx(50),h-bt,`stroke="${GY}" stroke-width="${small?1:1.5}" stroke-dasharray="2 4"`);let g=cut;
+ const lb=(x,y,t,c,a='middle')=>small?'':T(sx(x),sy(y),t,`text-anchor="${a}" font-weight="700" style="fill:${c}"`);
+ if(d===0){const a=x=>40+.5*x,b=x=>a(x)-30;for(let i=0;i<24;i++){const x=2+i*4.17,p=x<50;g+=dt(x,(p?a(x):b(x))+JT[i]*4,p?B:OR)}g+=ln([[2,a(2)],[50,a(50)]],B)+ln([[50,b(50)],[98,b(98)]],OR);if(st>0)g+=ln([[50,a(50)],[98,a(98)]],GY,da)+lb(76,a(76)+9,'what would have happened',GY);if(st>1)g+=eff(sx(74),sy(a(74)),sy(b(74)),small)+lb(77,(a(74)+b(74))/2-2,'effect','#166534','start');g+=lb(49,2,'before',B,'end')+lb(51.5,2,'after',"#92400e",'start')}
+ if(d===1){const a=x=>12+.62*x,b=x=>a(x)+22;for(let i=0;i<24;i++){const x=3+i*4.1,p=x<50;g+=dt(x,(p?b(x):a(x))+JT[i]*4.5,p?OR:B)}g+=ln([[2,b(2)],[50,b(50)]],OR)+ln([[50,a(50)],[98,a(98)]],B);if(st>0)g+=ln([[22,a(22)],[50,a(50)]],GY,da)+lb(30,a(30)-15,'without tutoring',GY);if(st>1)g+=eff(sx(50),sy(a(50)),sy(b(50)),small)+lb(52,b(50)+4,'effect at the cutoff','#166534','start');g+=lb(3,2,'tutored','#92400e','start')+lb(98,2,'not tutored',B,'end')}
+ if(d===2){const c=x=>58+.24*x,t=x=>24+.24*x,X=[4,19,34,49,64,79,94];X.forEach((x,i)=>{g+=dt(x,c(x)+JT[i]*2,B)+dt(x,t(x)+(x>50?26*(x>60?1:.5):0)+JT[i+7]*2,OR)});const p=[[4,t(4)],[49,t(49)],[64,t(64)+26],[94,t(94)+26]];g+=ln([[4,c(4)],[94,c(94)]],B)+ln(p,OR);if(st>0)g+=ln([[49,t(49)],[94,t(94)]],GY,da)+lb(72,t(72)-12,'same change as the other group',GY);if(st>1)g+=eff(sx(86),sy(t(86)),sy(t(86)+26),small)+lb(84,t(86)+11,'effect','#166534','end');g+=lb(4,c(4)+8,'left alone',B,'start')+lb(4,t(4)-12,'gets the change','#92400e','start')}
+ return g+L(l,h-bt,w-rt,h-bt,'stroke="#9ca3af"')+(small?'':T(w/2,h-12,OV[d].x,'text-anchor="middle"'))}
+let od=0,os=0;const oS=[new Set([0]),new Set(),new Set()];
+$('dz').innerHTML=OV.map((q,i)=>`<button type="button" data-i="${i}"><svg viewBox="0 0 260 130" aria-hidden="true">${ovP(i,260,130,1,2)}</svg><strong>${q.n}</strong><span>${q.s}</span></button>`).join('');
+function o0(){const q=OV[od],w=W('oc');oS[od].add(os);if(oS[od].size===3)tick(0,'abc'[od]);document.querySelectorAll('#dz button').forEach((b,i)=>{b.classList.toggle('on',i===od);b.setAttribute('aria-pressed',i===od)});$('oh').textContent=q.n;$('ob').textContent=q.s.toLowerCase();svg('oc',w,330,ovP(od,w,330,0,os),q.n+', step '+(os+1));
+ $('ok').innerHTML=key([[B,['Before','Not tutored','Left alone'][od]],[OR,['After','Tutored','Gets the change'][od]],...(os?[[GY,'What would have happened']]:[]),...(os>1?[[GN,'Effect']]:[])]);$('of').innerHTML=box(os>1?'sig':'pending',['The data','What if?','The effect'][os],q.cap[os]);$('ot').innerHTML='<tbody>'+q.tb.map(r=>`<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td></tr>`).join('')+'</tbody>'}
+const oPk=()=>pick('op',['1. The data','2. What if?','3. The effect'],i=>{os=i;o0()},0);oPk();$('dz').onclick=e=>{const b=e.target.closest('button');if(!b)return;od=+b.dataset.i;os=0;oPk();o0()};draw[0]=o0;
+mcq('q1','A shop starts playing music in May. Sales in June are 10% higher than in April. What is missing?',[['Nothing. Sales went up after the music started',0,'They may go up every June, music or not.'],['An idea of what June sales would have been without music',1,'Last year\'s pattern, or a similar shop without music, could supply that.'],['A larger shop',0,'Size does not tell you what would have happened anyway.']],0,()=>tick(0,'q'));
+
+// ── Interrupted time series ──
+const NT=48,T0=24;let iz=[];const zI=()=>iz=Array.from({length:NT},()=>rn());zI();
+const mkI=(z,rho,f)=>{let e=0;const k=Math.sqrt(1-rho*rho);return z.map((v,t)=>{e=t?rho*e+k*v:v;const a=+(t>=T0);return{t,a,s:a*(t-T0),y:f(t,a)+4*e}})};
+function t1(){const b1=val('i1'),b2=val('i2'),b3=val('i3'),sh=$('is').checked?-8:0,rho=$('ia').checked?.6:0,R=mkI(iz,rho,(t,a)=>60+b1*t+a*(b2+sh+b3*(t-T0))),m=fitL(R,'y',['t','a','s']),nv=avg(R.slice(T0).map(r=>r.y))-avg(R.slice(0,T0).map(r=>r.y)),w=W('ic'),H=330,x0=34,lo=Math.min(20,Math.floor((Math.min(...R.map(r=>r.y))-3)/10)*10),hi=Math.max(80,Math.ceil((Math.max(...R.map(r=>r.y))+3)/10)*10),sx=t=>x0+8+t*(w-x0-24)/(NT-1),sy=v=>H-46-(v-lo)/(hi-lo)*(H-64),vs=[];for(let v=lo;v<=hi;v+=20)vs.push(v);
+ const f=t=>m[0].b+m[1].b*t,g=t=>f(t)+m[2].b+m[3].b*(t-T0),ln=(p,c,o='')=>poly(p.map(q=>[sx(q[0]),sy(q[1])]),`stroke="${c}" stroke-width="3.5" ${o}`),E=NT-1,xe=E-1;
+ svg('ic',w,H,yA(sy,vs,x0,w-8)+L(sx(T0-.5),14,sx(T0-.5),H-46,`stroke="${GY}" stroke-width="1.5" stroke-dasharray="2 4"`)+T(sx(T0-.5)+6,22,'cameras',bold)+R.map(r=>C(sx(r.t),sy(r.y),4,`fill="${r.a?OR:B}" fill-opacity=".7"`)).join('')+ln([[0,f(0)],[T0-1,f(T0-1)]],B)+ln([[T0,f(T0)],[E,f(E)]],GY,'stroke-dasharray="8 6"')+ln([[T0,g(T0)],[E,g(E)]],OR)+eff(sx(T0),sy(f(T0)),sy(g(T0)))+eff(sx(xe),sy(f(xe)),sy(g(xe)))+[0,11,23,35,47].map(t=>T(sx(t),H-28,t+1,'text-anchor="middle"')).join('')+T(w/2,H-9,'Month','text-anchor="middle"'),'Crashes per month with fitted lines');
+ $('ik').innerHTML=key([[B,'Before'],[OR,'After'],[GY,'Old trend, continued'],[GN,'Gap: right away and at the end']]);$('ib').textContent=`gap in month 48: ${sg(g(E)-f(E))}`;
+ const L2=m[2],z=b2===0&&b3===0,hit=L2.lo<=b2&&b2<=L2.hi;
+ $('if').innerHTML=sh?box('marginal','The regression sees both events as one',`It finds a change of ${sg(L2.b)} right away. The cameras did ${sg(b2,0)}, and fuel prices did −8. They began in the same month, so nothing in this city can separate them. A city without cameras could.`)
+  :box(hit?'sig':'marginal',`Right away: ${sg(L2.b)} crashes a month (95% interval ${rg(L2.lo,L2.hi)})`,`The truth is ${sg(b2,0)||0}. The plain before-and-after difference is ${sg(nv)}. ${z&&Math.abs(nv)>=5?'The cameras do nothing here. That difference is only the old trend.':b3?`After that, the gap changes by about ${sg(m[3].b,2)} each month. The truth is ${sg(b3)}.`:Math.abs(b1)>.01?'It mixes the old trend with the cameras.':'With no trend, the two are close.'}${rho?' The interval is too short, because it ignores the runs.':''}`);
+ $('it').innerHTML=`<thead><tr><th></th><th>B</th><th>95% interval</th><th>p</th></tr></thead><tbody>${[['Start',0],['Month',1],['After the cameras',2],['Months since the cameras',3]].map(([l,i])=>`<tr class="${i>1?'e':''}"><td>${l}</td><td>${mn(m[i].b.toFixed(2))}</td><td>${mn(m[i].lo.toFixed(2))} to ${mn(m[i].hi.toFixed(2))}</td><td>${pt_(m[i].p)}</td></tr>`).join('')}</tbody>`;
+ if(tab!==1)return;if(z&&!sh&&Math.abs(nv)>=5)tick(1,'nv');if(b2===0&&Math.abs(b3)>=.2)tick(1,'sl');if(sh)tick(1,'sh')}
+const rI=()=>{$('ir').innerHTML='';t1()};['i1','i2','i3'].forEach(i=>sl(i,v=>v===0?'0: none':sg(v,i==='i2'?0:1)+' crashes a month',()=>t1()));$('is').onchange=()=>t1();$('ia').onchange=rI;$('in').onclick=()=>{zI();t1()};
+$('ix').onclick=()=>{const rho=$('ia').checked?.6:0;let k=0;for(let i=0;i<500;i++){const R=mkI(Array.from({length:NT},()=>rn()),rho,()=>60);if(fitL(R,'y',['t','a','s'])[2].p<.05)k++}$('ir').innerHTML=box(k>50?'marginal':'sig',`${k} of 500 studies found a "significant" jump (${(k/5).toFixed(0)}%)`,rho?'The cameras do nothing. A run of bad months looks like a jump, and the ordinary formula does not allow for that. Real analyses need standard errors that do.':'The cameras do nothing, and about 5% are false alarms. That is what a test at .05 promises.');if(rho)tick(1,'ac')};draw[1]=t1;
+mcq('q2','A seat belt law starts in January. Deaths drop sharply that month. In the same month, police checks double. What can the time series show?',[['The effect of the law',0,'The drop could just as well come from the police checks.'],['The effect of both together',1,'They began at the same time. To separate them, you need a place that got only one of the two.'],['Nothing at all',0,'It does show that something changed in January, and by how much.']],0,()=>tick(1,'q'));
+
+// ── Regression discontinuity ──
+const NR=600;let rzz=[];const zR=()=>rzz=Array.from({length:NR},()=>({x:(()=>{let v;do v=52+20*rn();while(v<1||v>99);return v})(),z:rn(),u:Math.random()}));zR();
+function mkR(){const ta=val('r1'),cv=val('r2'),ch_=$('rs').checked;return rzz.map(p=>{const u=(p.x-50)/50;let x=p.x,mv=0;if(ch_&&x>=50&&x<58&&p.z>-.2){x=50-.1-p.u*5;mv=1}const d=+(x<50);return{x,c:x-50,d,i:d*(x-50),y:35+.35*p.x+cv*u**3+ta*d+6*p.z,mv}})}
+const rd=(R,h)=>{const q=R.filter(r=>Math.abs(r.c)<=h);return{q,m:fitL(q,'y',['c','d','i'])}};
+function t2(){const ta=val('r1'),cv=val('r2'),h=val('r3'),ch_=$('rs').checked,R=mkR(),{q,m}=rd(R,h),nv=avg(R.filter(r=>r.d).map(r=>r.y))-avg(R.filter(r=>!r.d).map(r=>r.y)),w=W('rc'),H=340,x0=34,sx=v=>x0+4+v/100*(w-x0-16),sy=v=>H-46-clp(v,0,110)/110*(H-62),J=m[2],f=c=>m[0].b+m[1].b*c,g=c=>f(c)+m[2].b+m[3].b*c,ln=(p,c,o='')=>poly(p.map(z=>[sx(z[0]+50),sy(z[1])]),`stroke="${c}" stroke-width="4" ${o}`);
+ svg('rc',w,H,R_(sx(50-h),12,sx(50+h)-sx(50-h),H-58,'fill="#eff6ff"')+yA(sy,[0,25,50,75,100],x0,w-8)+R.map(r=>{const i=Math.abs(r.c)<=h;return C(sx(r.x),sy(r.y),3.2,`fill="${r.d?OR:B}" fill-opacity="${i?.6:.16}"`)}).join('')+L(sx(50),12,sx(50),H-46,`stroke="${GY}" stroke-width="1.5" stroke-dasharray="2 4"`)+ln([[-h,g(-h)],[0,g(0)]],OR)+ln([[0,f(0)],[h,f(h)]],B)+eff(sx(50),sy(f(0)),sy(g(0)))+xAxis(sx,0,100,H-46,w,'Score on the first test'),'Final exam by first test score');
+ $('rk').innerHTML=key([[OR,'Tutored (below 50)'],[B,'Not tutored'],[GN,'Jump at the cutoff'],['#bfdbfe','Students in your band']]);$('rb').textContent=`${q.length} of ${NR} students used`;
+ const hit=J.lo<=ta&&ta<=J.hi,z0=J.lo<=0&&J.hi>=0;
+ $('rf').innerHTML=box(ch_?'marginal':hit?'sig':'marginal',`Jump at the cutoff: ${sg(J.b)} points (95% interval ${rg(J.lo,J.hi)})`,ch_?`The truth is ${sg(ta,0)||0}. The students who failed on purpose are eager ones who would have done well anyway. Now the two sides are no longer alike, and no bandwidth can repair that.`:hit?`The truth is ${sg(ta,0)||0}, and the interval includes it. ${nv<0&&ta>=5?`Comparing all tutored students with all others gives ${sg(nv)}, as if tutoring did harm. They started out behind.`:`Comparing all tutored students with all others gives ${sg(nv)}.`}`:`The truth is ${sg(ta,0)||0}, and the interval misses it. ${cv&&h>15?'Straight lines do not fit a curve over such a wide band, so they miss at the line.':'Bad luck can do that about 1 time in 20.'}`);
+ $('rm').innerHTML=Ms([['Real benefit',sg(ta,0)||'0'],['Jump at the cutoff',sg(J.b)],['All tutored minus all others',sg(nv)]]);
+ const bw=3,ed=[];for(let e=2;e<98;e+=bw)ed.push(e);const ct=ed.map(e=>R.filter(r=>r.x>=e&&r.x<e+bw).length),H2=190,mx=Math.max(...ct,30),sy2=v=>H2-44-v/mx*(H2-58),L5=R.filter(r=>r.x>=44&&r.x<50).length,R5=R.filter(r=>r.x>=50&&r.x<56).length;
+ svg('rh',w,H2,ed.map((e,i)=>R_(sx(e)+.8,sy2(ct[i]),Math.max(1,sx(e+bw)-sx(e)-1.6),sy2(0)-sy2(ct[i]),`fill="${e<50?OR:B}" fill-opacity=".8"`)).join('')+L(sx(50),8,sx(50),H2-44,`stroke="${GY}" stroke-width="1.5" stroke-dasharray="2 4"`)+xAxis(sx,0,100,H2-44,w,'Score on the first test'),'Number of students at each score');
+ $('rg').innerHTML=box(ch_?'marginal':'sig',`${L5} students just below the line, ${R5} just above it`,ch_?'Few students sit just above 50, and many sit just below. That pattern is the warning sign. In a real study, this may be the only trace of it.':'The counts are similar on both sides, as they should be when nobody can choose a side.');
+ if(tab!==2)return;if(ta>=5&&nv<0&&r2act)tick(2,'nv');if(!ch_&&ta===0&&cv>0&&h>=25&&!z0)tick(2,'fk');if(!ch_&&ta===0&&cv>=10&&h<25&&z0&&prog['2fk'])tick(2,'nw');if(ch_)tick(2,'ch')}
+let r2act=0;const rA=()=>{r2act=1;t2()};sl('r1',v=>v===0?'0: no help':sg(v,0)+' points',rA);sl('r2',v=>v===0?'0: straight':v<=10?'slightly curved':v<=20?'curved':'strongly curved',rA);sl('r3',v=>`${50-v} to ${50+v}`,()=>t2());$('rs').onchange=()=>t2();$('rn').onclick=()=>{zR();t2()};draw[2]=t2;
+mcq('q3','The jump at 50 is 8 points. The principal says, "Then our top students should gain 8 points from tutoring as well." Is that right?',[['Yes, the effect is 8 points',0,'It is 8 points for students near 50. The study never saw a tutored student with a score of 90.'],['Not from this study, because it only shows the effect near the cutoff',1,'Students near 50 may need help that a top student does not. This is the price of the design.'],['No, tutoring harms top students',0,'The study says nothing either way about top students.']],0,()=>tick(2,'q'));
+
+// ── Difference-in-differences ──
+let dz_=[];const zD=()=>dz_=Array.from({length:20},(_,i)=>({g:+(i<10),b:3*rn(),e:Array.from({length:8},()=>2*rn())}));zD();
+const mkD=()=>{const e=val('d1'),g=val('d2'),s=val('d3'),x=val('d4');return dz_.map(t=>({g:t.g,y:t.e.map((n,k)=>40+g*t.g+s*k+x*t.g*k+(t.g&&k>=4?e:0)+t.b+n)}))};
+function dd(D,a,c,z){const pr=t=>avg(t.y.slice(a,c)),po=t=>avg(t.y.slice(c,z)),A=D.filter(t=>t.g),K=D.filter(t=>!t.g),q=ttest(A.map(t=>po(t)-pr(t)),K.map(t=>po(t)-pr(t)));return{q,ap:avg(A.map(pr)),aq:avg(A.map(po)),cp:avg(K.map(pr)),cq:avg(K.map(po))}}
+function t3(){const e=val('d1'),x=val('d4'),pl=$('dp').checked,D=mkD(),r=pl?dd(D,0,2,4):dd(D,0,4,8),q=r.q,n=pl?4:8,cut=pl?1.5:3.5,mA=[...Array(n)].map((_,k)=>avg(D.filter(t=>t.g).map(t=>t.y[k]))),mC=[...Array(n)].map((_,k)=>avg(D.filter(t=>!t.g).map(t=>t.y[k]))),w=W('dc'),H=330,x0=34,al=D.flatMap(t=>t.y.slice(0,n)),lo=Math.floor((Math.min(...al)-2)/10)*10,hi=Math.ceil((Math.max(...al)+2)/10)*10,sx=k=>x0+16+k*(w-x0-44)/(n-1),sy=v=>H-46-(v-lo)/(hi-lo)*(H-64),vs=[];for(let v=lo;v<=hi;v+=(hi-lo>50?20:10))vs.push(v);
+ const c0=Math.ceil(cut),of=r.ap-r.cp,cf=mC.map(v=>v+of),ln=(a,c,o='')=>poly(a.map(z=>[sx(z[0]),sy(z[1])]),`stroke="${c}" stroke-width="4" ${o}`),W_=a=>a.map((v,k)=>[k,v]),k9=n-1;
+ svg('dc',w,H,yA(sy,vs,x0,w-8)+L(sx(cut),14,sx(cut),H-46,`stroke="${GY}" stroke-width="1.5" stroke-dasharray="2 4"`)+T(sx(cut)+6,22,pl?'pretend start':'free buses',bold)+D.map(t=>poly(t.y.slice(0,n).map((v,k)=>[sx(k),sy(v)]),`stroke="${t.g?OR:B}" stroke-width="1" stroke-opacity=".22"`)).join('')+ln(W_(cf).slice(c0-1),GY,'stroke-dasharray="8 6"')+ln(W_(mC),B)+ln(W_(mA),OR)+mC.map((v,k)=>C(sx(k),sy(v),5,`fill="${B}"`)).join('')+mA.map((v,k)=>C(sx(k),sy(v),5,`fill="${OR}"`)).join('')+eff(sx(k9)+7,sy(cf[k9]),sy(mA[k9]))+mA.map((_,k)=>T(sx(k),H-28,k+1,'text-anchor="middle"')).join('')+T(w/2,H-9,'Year','text-anchor="middle"'),'Average trips in two groups of towns');
+ $('dk').innerHTML=key([[OR,'Free-bus towns'],[B,'Other towns'],[GY,'Same change as the other towns'],[GN,'Gap in the last year']]);
+ const est=q.diff,ao=r.aq-r.cq,ba=r.aq-r.ap,sig=q.p<.05;$('db').textContent=pl?'early years only':`estimate: ${sg(est)}`;
+ $('df').innerHTML=pl?box(sig?'marginal':x?'marginal':'sig',`In the early years, the "effect" is ${sg(est)} (95% interval ${rg(q.lo,q.hi)})`,sig?'Buses were not free yet, so this should be about 0. The groups were already moving apart. Do not trust the main result.':x?'The groups really are drifting apart, but this test missed it. A clean early test is reassuring, not proof.':'Buses were not free yet, and the test finds nothing clear. The groups were moving alike.')
+  :box(q.lo<=e&&e<=q.hi&&!x?'sig':'marginal',`Difference-in-differences: ${sg(est)} trips (95% interval ${rg(q.lo,q.hi)})`,x?`The truth is ${sg(e,0)||0}. The free-bus towns were already changing by ${sg(x)} a year more than the others, and the method counts that as an effect.`:`The truth is ${sg(e,0)||0}. Comparing the groups afterward gives ${sg(ao)}. Comparing the free-bus towns with their own past gives ${sg(ba)}. ${Math.abs(ao-e)>=4||Math.abs(ba-e)>=4?'The method removes both the starting gap and the change that everyone had.':'With no starting gap and no shared change, all three are close.'}`);
+ const rw=(l,a,b,c='')=>`<tr class="${c}"><td>${l}</td><td>${a}</td><td>${b}</td><td>${sg(b-a)}</td></tr>`,F=v=>v.toFixed(1);$('dt').innerHTML=`<thead><tr><th></th><th>${pl?'Years 1 and 2':'Before'}</th><th>${pl?'Years 3 and 4':'After'}</th><th>Change</th></tr></thead><tbody>${rw('Free-bus towns',F(r.ap),F(r.aq))}${rw('Other towns',F(r.cp),F(r.cq))}<tr class="e"><td>Difference</td><td>${sg(r.ap-r.cp)}</td><td>${sg(r.aq-r.cq)}</td><td>${sg(est)}</td></tr></tbody>`;
+ if(tab!==3)return;if(!pl&&!x&&Math.abs(ao-e)>=4&&Math.abs(ba-e)>=4&&Math.abs(est-e)<2)tick(3,'bt');if(!pl&&e===0&&x&&sig)tick(3,'br');if(pl&&x)tick(3,'pl')}
+sl('d1',v=>v===0?'0: nothing':sg(v,0)+' trips',()=>t3());sl('d2',v=>v===0?'0: same level':sg(v,0)+' trips',()=>t3());sl('d3',v=>v===0?'0: none':sg(v)+' trips a year',()=>t3());sl('d4',v=>v===0?'0: moving in parallel':sg(v)+' trips a year',()=>t3());$('dn').onclick=()=>{zD();t3()};$('dp').onchange=()=>t3();draw[3]=t3;
+mcq('q4','People in the free-bus towns already took more trips than others before the change. Does that ruin the comparison?',[['Yes, the groups must start at the same level',0,'The method subtracts the starting gap. Levels may differ.'],['No, as long as both groups were changing in the same way',1,'What matters is the change, not the level. Look at the early years to judge whether it was alike.'],['No, because more trips means better buses',0,'The reason for the gap does not matter. What matters is whether the gap would have stayed the same.']],0,()=>tick(3,'q'));
+
+// ── Read the regression ──
+const EQ=[
+ {y:'Crashes',b:[['Start','B','0','Crashes in the first month, before the first step on the time line. Here it is about 40.'],['Month','B','1','The slope before the cameras. It says where things were heading anyway.'],['After','B','2','The jump right when the cameras arrive. This is the effect right away.'],['Months since','B','3','How much the slope changed after the cameras. This is the effect that builds up. If it is 0, the lines run in parallel.']],ef:[2,3]},
+ {y:'Final exam',b:[['Start','B','0','The expected score of a student right at the cutoff without tutoring. The first score is counted from 50, so that is where 0 is.'],['Score − 50','B','1','The slope for students without tutoring. Better first scores go with better finals.'],['Tutored','B','2','The jump at the cutoff. This is the effect for students near the line.'],['Tutored × (Score − 50)','B','3','How much steeper or flatter the line is on the tutored side. It is not the effect at the cutoff. Here the lines are parallel, so it is 0.']],ef:[2]},
+ {y:'Trips',b:[['Start','B','0','The average of the other towns, before.'],['Free-bus town','B','1','The gap between the groups before anything changed.'],['After','B','2','The change that the other towns had, which would have come anyway.'],['Free-bus town × After','B','3','The extra change in the free-bus towns. This is the effect. It is an interaction: the change over time depends on the group.']],ef:[3]}];
+let ed=0,ek=-1;const eS=new Set();
+function eP(w,H){const l=20,rt=16,sx=v=>l+v/100*(w-l-rt),sy=v=>H-36-v/100*(H-54),ln=(p,c,o='',s=3.5)=>poly(p.map(q=>[sx(q[0]),sy(q[1])]),`stroke="${c}" stroke-width="${s}" ${o}`),da='stroke-dasharray="8 6"',h=(p)=>ln(p,GN,'',9),ds=(x,y,c,r=6)=>C(sx(x),sy(y),r,`fill="${c}"`),hd=(x,y)=>C(sx(x),sy(y),11,`fill="${GN}"`),ar=(x,a,b)=>eff(sx(x),sy(a),sy(b));let g=L(l,H-36,w-rt,H-36,'stroke="#9ca3af"');
+ if(ed<2)g+=L(sx(50),10,sx(50),H-36,`stroke="${GY}" stroke-width="1.5" stroke-dasharray="2 4"`);
+ if(ed===0){const a=x=>40+.5*x,b=x=>a(x)-20-.35*(x-50);if(ek===1)g+=h([[2,a(2)],[50,a(50)]]);if(ek===3)g+=`<path d="M${sx(50)} ${sy(b(50))}L${sx(97)} ${sy(b(50)+.5*47)}L${sx(97)} ${sy(b(97))}Z" fill="${GN}" fill-opacity=".3"/>`+ln([[50,b(50)],[97,b(50)+.5*47]],GN,da,2.5);g+=ln([[2,a(2)],[50,a(50)]],B)+ln([[50,a(50)],[97,a(97)]],GY,da)+ln([[50,b(50)],[97,b(97)]],OR);if(ek===0)g+=hd(2,a(2));if(ek===2)g+=ar(50,a(50),b(50));g+=T(sx(25),H-14,'before','text-anchor="middle"')+T(sx(75),H-14,'after','text-anchor="middle"')}
+ if(ed===1){const a=x=>15+.6*x,b=x=>a(x)+20;if(ek===1)g+=h([[50,a(50)],[97,a(97)]]);if(ek===3)g+=h([[3,b(3)],[50,b(50)]]);g+=ln([[3,b(3)],[50,b(50)]],OR)+ln([[50,a(50)],[97,a(97)]],B)+ln([[15,a(15)],[50,a(50)]],GY,da);if(ek===0)g+=hd(50,a(50));if(ek===2)g+=ar(50,a(50),b(50));g+=T(sx(25),H-14,'tutored','text-anchor="middle"')+T(sx(75),H-14,'not tutored','text-anchor="middle"')}
+ if(ed===2){const x1=22,x2=78,c1=55,c2=70,t1_=25,t2_=65,cf=t1_+c2-c1;g+=ln([[x1,c1],[x2,c2]],B)+ln([[x1,t1_],[x2,t2_]],OR)+ln([[x1,t1_],[x2,cf]],GY,da)+ds(x1,c1,B)+ds(x2,c2,B)+ds(x1,t1_,OR)+ds(x2,t2_,OR);if(ek===0)g+=hd(x1,c1);if(ek===1)g+=ar(x1,c1-3,t1_+3);if(ek===2)g+=ln([[x1,c1],[x2,c1]],GN,'stroke-dasharray="3 4"',2)+ar(x2,c1,c2-2);if(ek===3)g+=ar(x2,cf,t2_-2);g+=T(sx(x1),H-14,'before','text-anchor="middle"')+T(sx(x2),H-14,'after','text-anchor="middle"')+T(sx(x1)-10,sy(c1)-20,'other towns',`text-anchor="middle" font-weight="700" style="fill:${B}"`)+T(sx(x1)-6,sy(t1_)+22,'free-bus towns','text-anchor="middle" font-weight="700" style="fill:#92400e"')}
+ return g}
+function t4(){const q=EQ[ed],w=W('ec');$('eq').innerHTML=`<span><em>${q.y}</em> =</span>`+q.b.map((b,i)=>`${i?'<span>+</span>':''}<button type="button" data-k="${i}" class="${i===ek?'on':''}" aria-pressed="${i===ek}"><em>B</em><sub>${b[2]}</sub>${i?' '+b[0]:''}</button>`).join('');svg('ec',w,300,eP(w,300),'Picture of the '+OV[ed].n+' equation');
+ $('ef').innerHTML=ek<0?box('pending','Select a part of the equation','It will light up in green.'):box(q.ef.includes(ek)?'sig':'pending',`<em>B</em><sub>${ek}</sub>: ${ek?q.b[ek][0]:'the starting point'}${q.ef.includes(ek)?' (the effect)':''}`,q.b[ek][3]);if(ek>=0&&q.ef.includes(ek)){eS.add(ed);if(eS.size===3)tick(4,'ef')}}
+pick('ep',OV.map(q=>q.n),i=>{ed=i;ek=-1;t4()});$('eq').onclick=e=>{const b=e.target.closest('button');if(b){ek=+b.dataset.k;t4();$('eq').querySelector(`[data-k="${ek}"]`).focus()}};draw[4]=t4;
+sorter('rs2','rsb',[
+ ['Speed cameras. "Month": <em>B</em> = −0.30',2,'Crashes were already falling by 0.30 a month before the cameras.'],
+ ['Speed cameras. "After": <em>B</em> = −9.00',0,'Crashes dropped by 9 a month as soon as the cameras arrived.'],
+ ['Tutoring. "Score − 50": <em>B</em> = 0.35',1,'Students with better first scores do better on the final anyway.'],
+ ['Tutoring. "Tutored": <em>B</em> = 7.80',0,'It is the jump at the cutoff, for students near 50.'],
+ ['Free buses. "Free-bus town": <em>B</em> = −8.00',1,'These towns had 8 fewer trips per person before anything changed.'],
+ ['Free buses. "After": <em>B</em> = 6.10',2,'The other towns gained 6.10 trips without free buses.'],
+ ['Free buses. "Free-bus town × After": <em>B</em> = 5.90',0,'It is what the free-bus towns gained on top of the change that everyone had.']],
+ ['The effect','A difference that was already there','A change that was coming anyway'],['Would this number exist if nobody had changed anything? Then it is not the effect.','This number is not about how the two sides differed to begin with.','This number is not a trend that would have gone on by itself.'],()=>tick(4,'rs'));
+mcq('q5','In a difference-in-differences output, "After" is 6.1 (<em>p</em> &lt; .001) and the interaction is 0.4 (<em>p</em> = .710). What happened?',[['Free buses raised trips by 6.1',0,'"After" is the change in the towns without free buses.'],['Trips rose everywhere, and the study did not detect anything extra from free buses',1,'The interaction is the effect. It is small here, and it could easily be chance.'],['Free buses lowered trips',0,'The interaction is slightly above 0, not below. It is not significant either.']],0,()=>tick(4,'q'));
+
+// ── Which one fits? ──
+sorter('cs','cb',[
+ ['A state bans smoking in bars. You have ten years of monthly hospital visits, for this state only.',0,'There is a long past and a known date.',{2:'That would be better, but you have no second state here.'}],
+ ['The same ban, but you also have the numbers for a neighboring state without one.',2,'The neighbor shows how things would have changed anyway.',{0:'That would work, but the neighbor also protects you against other events that reach both states.'}],
+ ['A scholarship goes to everyone who scores 80 or more. Does it raise graduation rates?',1,'Students with 79 and 80 are nearly the same, but only some get the money.'],
+ ['Families earning under $30,000 get a housing voucher. Does it reduce moving?',1,'Income has a cutoff. Compare families just below it with families just above it.'],
+ ['Half of a company\'s stores retrain their staff in 2024. You have sales for all stores from 2020 to 2026. Managers picked the stores.',2,'Two groups are measured before and after, and only one changed.',{0:'You could, but the other stores tell you what the times did.',3:'Random assignment would be better, but there is a way to work with what you have.'}],
+ ['A hospital starts a new hand-washing rule in every ward on March 1. You have weekly infections for three years.',0,'Every ward changed at once, so only the past can serve as a guide.',{2:'Every ward changed, so no group was left alone.'}],
+ ['People who bought a fitness app are fitter than people who did not. Both were measured once.',3,'There is no earlier measurement, no cutoff, and no date. People who buy such an app may be fitter to begin with.'],
+ ['Volunteers are assigned at random to a new medicine or a placebo.',3,'It is an experiment. Compare the two groups directly.']],
+ ['Interrupted time series','Regression discontinuity','Difference-in-differences','None of these'],['Is there a long series of measurements before and after a date?','Is there a rule with a cutoff?','Is there a second group that was measured before and after, but not changed?','One of the three does fit. What do you have: a past, a cutoff, or another group?'],()=>tick(5,'cs'));
+sorter('ws','wb',[
+ ['A city adds bike lanes in April and compares rider counts with its own past. A new subway line opens in April as well.',0,'Both events hit the same city in the same month.'],
+ ['Drivers with 12 penalty points lose their license. Drivers with 11 know it, and drive with great care.',1,'People near the line know where it is and act to stay on one side.'],
+ ['Rich towns buy laptops for schools, and poor towns do not. Scores in rich towns were already rising faster.',2,'Then the gap would have grown without the laptops too.'],
+ ['A loan goes to anyone with a credit score of 650. Lenders can add a few points for people they like.',1,'Lenders can lift chosen people over the line, so the two sides are no longer alike.'],
+ ['A country raises its cigarette tax in the same week that it bans cigarette ads.',0,'The time series sees only one change, with two possible reasons.']],
+ ['Something else happened then','People can pick a side of the line','The groups were already drifting apart'],['Nothing else happens at that moment here. Look at who gets the change.','There is no cutoff here that anyone could step across.','Is a second group being compared here?'],()=>tick(5,'ws'));
+mcq('q6','You must convince a doubtful reader that free buses raised the number of trips. What helps most?',[['A smaller <em>p</em>-value',0,'It shows that the gap is not chance. It does not show that free buses are the reason.'],['A picture of the years before, in which both groups move together',1,'It speaks to the assumption that the whole method rests on.'],['A longer equation',0,'More terms do not make the stand-in more believable.']],0,()=>tick(5,'q'));draw[5]=()=>{};
+
+boot();
+</script>
+<script>
+{const IDEAS={"1": ["Find a truth in which the change right away and the later slope cancel out by month 48.", "How large must a real change be before you notice it by eye?", "Which would you rather have: more months, or a second city?"], "2": ["With a strong curve, which bandwidth would you defend, and why?", "How narrow can the band get before the interval is useless?", "Can you see the students who fail on purpose without looking at the bars?"], "3": ["Find a drift so small that the early test misses it. How wrong is the result?", "Hide a real effect completely with a drift.", "Which simple comparison is closer to the truth when all towns are changing?"]},N=names.length,XN=typeof XT==='undefined'?{}:XT,K=[...Object.keys(XN),...Object.keys(IDEAS).filter(k=>!XN[k])].map(Number),QS=['q1','q2','q3','q5','pollQ','wtQ','svQ','missQ','sumQ','exQ'],nm=i=>XN[i]||names[i].replace(/^\d+\. /,'');
+ const host=document.createElement('div');host.className='tab-content';host.dataset.t=N;host.hidden=true;
+ host.innerHTML='<div class="card"><div class="own-h"><h3>Explore on Your Own</h3><span class="panel-badge">no steps, no score</span></div><p class="lead">Pick a tool and change anything you like. Nothing here counts toward your tasks.</p><div class="own-t">'+K.map(i=>`<button type="button" data-tool="${i}">${nm(i)}</button>`).join('')+'</div><div class="own-i" id="ownIdeas"></div></div><div id="ownHost"></div>';
+ const last=document.querySelector(`.tab-content[data-t="${N-1}"]`);last.after(host);
+ const nb=document.createElement('button');nb.className='next';nb.dataset.go=N;nb.style.width='100%';nb.textContent='Explore on your own';last.append(nb);
+ const h=document.querySelector('.tab-hint'),sep=document.createElement('span'),tb=document.createElement('button');sep.className='part-sep';tb.className='tab-btn';tb.dataset.go=N;tb.textContent='Explore on Your Own';h.before(sep,tb);
+ let cur=K[0],moved=[],hid=[];
+ const back=()=>{moved.forEach(([e,m])=>m.replaceWith(e));moved=[];hid.forEach(e=>e.hidden=false);hid=[]};
+ const open=i=>{back();cur=i;const src=document.querySelector(`.tab-content[data-t="${i}"]`);
+  [...src.children].filter(e=>e.matches('.two-panel,.part,p.lead')).forEach(e=>{const m=document.createComment('');e.before(m);moved.push([e,m]);$('ownHost').append(e)});
+  QS.forEach(q=>{const e=$(q);if(!e||!$('ownHost').contains(e))return;const c=e.closest('.card'),t=c.querySelector('input,select,.seg,.btn-primary')?e:c;if(!t.hidden){t.hidden=true;hid.push(t)}});
+  document.querySelectorAll('.own-t button').forEach(b=>{b.classList.toggle('on',+b.dataset.tool===i);b.setAttribute('aria-pressed',+b.dataset.tool===i)});
+  $('ownIdeas').innerHTML='<strong>Ideas, if you want them</strong><ul>'+IDEAS[i].map(x=>`<li>${x}</li>`).join('')+'</ul>';draw[i]()};
+ const t0=tick,g0=go;tick=function(i,k){if(tab!==N)t0(i,k)};
+ go=function(i){if(i===N){tab=N;draw[N]=()=>draw[cur]();document.querySelectorAll('.tab-content').forEach(t=>t.hidden=+t.dataset.t!==N);document.querySelectorAll('.tab-btn').forEach((b,j)=>{b.classList.toggle('active',j===N);b.setAttribute('aria-current',j===N?'step':'false')});document.querySelector('.concept-row').hidden=true;const e=document.querySelector('.intro-subtitle');if(e&&e.dataset.a)e.innerHTML=e.dataset.a;$('tabs').scrollLeft=tb.offsetLeft-60;open(cur)}else{back();g0(i)}};
+ host.addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(b)open(+b.dataset.tool)});}
+</script>
+
+<script>
+/* Every visit starts fresh: nothing is stored, and a page brought back by the Back button reloads. */
+try{Object.keys(localStorage).filter(k=>k.startsWith('statssims-')&&k!=='statssims-editor-draft').forEach(k=>localStorage.removeItem(k))}catch(e){}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+</script>
+<p style="margin:0;padding:4px 16px 18px;text-align:center;font:12px/1.5 Arial,sans-serif;color:#6b7280">&copy; 2026 StatSims. All rights reserved.</p>
+</body>
+</html>
