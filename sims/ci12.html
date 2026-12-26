@@ -796,12 +796,12 @@ function updateInterpretation(total, captures, coverage, avgWidth, mode, conf) {
     design = 'This run is behaving about as expected for the current procedure and sample size. Even a well-calibrated procedure still misses sometimes, that is a feature, not a flaw.';
   } else if (coverage < conf - tol) {
     read   = 'Observed coverage is below the nominal target.';
-    if (smallN && skewed)          design = 'This is the classic stress case: small samples from a skewed population can produce undercoverage because the normal approximation for the sampling distribution is not accurate.';
-    else if (mode === 'estimated-z') design = 'Using the z critical value with an estimated SD undercounts uncertainty at small n. Switching to the t method should improve coverage for this sample size.';
-    else                           design = 'This run is below the target. With more intervals the cumulative rate should move closer to the nominal level if the procedure is correctly specified.';
+    if (smallN && skewed && mode !== 'known-z') design = 'This is the classic stress case: small samples from a skewed population can produce undercoverage because the normal approximation for the sampling distribution is not accurate.';
+    else if (mode === 'estimated-z' && smallN) design = 'Using the z critical value with an estimated SD undercounts uncertainty at small n. Switching to the t method should improve coverage for this sample size.';
+    else                           design = 'One run can fall below the target by luck. Draw more intervals and watch the cumulative rate, which is the fair test of the method.';
   } else {
     read   = 'Observed coverage is above the nominal target.';
-    design = 'This run is more conservative than the nominal level. Wider-than-needed intervals can produce overcoverage, which is safer but less precise than the target procedure would give.';
+    design = 'One run can catch more than the target by luck. Draw more intervals and watch the cumulative rate, which should settle near the target.';
   }
   readVal.textContent    = read;
   designVal.textContent  = design;

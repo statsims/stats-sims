@@ -263,7 +263,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
               <ul>
                 <li>This explorer exists to break the common habit of treating <strong>statistical significance as the only outcome that matters</strong>.</li>
                 <li>A p-value below .05 does not tell you the effect is large, important, or that your design was well-powered.</li>
-                <li>A p-value above .05 does not mean the effect is absent but it may just mean your study was too small to detect it.</li>
+                <li>A p-value above .05 does not mean the effect is absent. Your study may just have been too small to detect it.</li>
                 <li>By letting you see all three concepts simultaneously on the same simulated data, the explorer makes these distinctions concrete and testable rather than abstract.</li>
               </ul>
             </div>
@@ -302,12 +302,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <strong>What to look for:</strong> The overlap between the two distributions.
           Large overlap means small Cohen's d even if the means look separated.
           As you increase <span class="mono">n</span>, the histograms grow denser but the
-          curves stay centered at the same means showing that precision (SE) improves
+          curves stay centered at about the same means, showing that precision (SE) improves
           with sample size, not the underlying effect.
         </p>
         <div class="small" style="margin-bottom:8px;">
           Histogram bars show the raw sample counts (normalized); the smooth curves show the fitted normal shape.
-          Increasing <span class="mono">n</span> extends the same base sample but it does not redraw from a different population.
+          Increasing <span class="mono">n</span> extends the same base sample. It does not draw from a different population.
         </div>
         <div id="plotObserved"></div>
       </div>
@@ -395,7 +395,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <h4>Core Concepts</h4>
           <p><strong>Statistical significance</strong> answers: is this result incompatible with the null value under the chosen decision rule (alpha level and test direction)? It depends on the observed difference, the variability, the sample size, and the null. It says nothing about practical importance.</p>
           <p><strong>Effect size</strong> answers: how large is the difference in meaningful units? Cohen's d expresses the raw difference in pooled standard deviation units. Conventional labels (small ≈ 0.2, medium ≈ 0.5, large ≈ 0.8) are rough guides. Domain context should always inform what counts as practically important.</p>
-          <p><strong>Power</strong> answers: if the true effect is this large, how often would this design produce a statistically significant result? Power depends on n, alpha, SD, and the assumed true effect. Low power means an underpowered study or a real effect will often go undetected.</p>
+          <p><strong>Power</strong> answers: if the true effect is this large, how often would this design produce a statistically significant result? Power depends on n, alpha, SD, and the assumed true effect. Low power means that a real effect will often go undetected.</p>
           <p><strong>MDE (Minimum Detectable Effect)</strong> is the smallest distance between the true difference and the null that reaches .80 power at the current n and alpha. With a null of 0, it is simply the smallest difference. It is useful for planning: if your MDE is larger than the smallest departure you care about, you need more participants.</p>
           <p><strong>Power here is a planning estimate.</strong> It uses a normal curve with a known SD of 4, while the result itself uses Welch's t with estimated SDs. At 8 per group, a planned .80 is really about .73. At 30 per group it is about .79.</p>
           <p><strong>A null other than 0</strong> is a benchmark. Rejecting it shows that the difference is not that benchmark. It does not show that the groups differ, so check whether the interval also leaves out 0.</p>
@@ -428,7 +428,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <div class="help-section">
           <h4>Key Controls Explained</h4>
           <ul>
-            <li><strong>Slide n while holding everything else fixed.</strong> This is the explorer's core demonstration. The means barely move; the CI shrinks and power climbs. A result that was inconclusive at n = 16 may be clearly significant at n = 80 or the same effect, different design.</li>
+            <li><strong>Slide n while holding everything else fixed.</strong> This is the explorer's core demonstration. The means barely move; the CI shrinks and power climbs. A result that was inconclusive at n = 16 may be clearly significant at n = 80: the same effect, a different design.</li>
             <li><strong>Move the null value away from zero</strong> to test against a non-zero benchmark. All z, t, and p statistics update to reflect the new null. The CI is always centered on the observed difference; whether it contains the null depends on where you placed it.</li>
             <li><strong>Adjust the practical threshold</strong> to see how the same interval can shift between "notable" and "trivially small" depending on your domain's standard for what matters.</li>
             <li><strong>Switch to a one-sided test</strong> and watch the power curve. Power increases in the hypothesized direction but falls below alpha, toward zero, on the other side. One-sided tests are not free power.</li>
@@ -538,7 +538,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             <span class="control-title">Null value</span>
             <div class="small" style="margin-bottom:6px;">
               The difference you are testing against. Ordinarily zero (no difference), but set it
-              to a non-zero value to test whether the effect exceeds a specific benchmark e.g.,
+              to a non-zero value to test whether the effect exceeds a specific benchmark, for example
               "Is the improvement greater than 2 points?". All test statistics and p-values
               update to reflect the chosen null.
             </div>
@@ -552,7 +552,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
               Set what counts as "too small to matter" in your subject domain.
               This defines the green band in the decision plot. It is separate from the
               statistical null; a difference can be statistically detectable and still
-              be practically negligible or practically important but statistically inconclusive.
+              be too small to matter, or look important and still be statistically inconclusive.
             </div>
             <input autocomplete=off type="range" id="practicalThreshold" aria-label="Practical significance threshold" min="0" max="6" step="0.1" value="1.0" />
             <div id="practicalThresholdVal" class="small">Differences between −1.0 and +1.0 are treated as practically small</div>

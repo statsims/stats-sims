@@ -1257,8 +1257,12 @@ function updateKmStepMetrics() {
   document.getElementById('kmConvVal').textContent = kmStepShift!==null ? (kmStepShift<0.5 ? 'Yes' : 'Not yet') : '--';
 }
 
+let kmMoved = false; // has an update happened since the last check?
 async function kmGoToStep(s) {
-  if(kmStepAnimating) return;
+  if(kmStepAnimating && s!==0) return;
+  if(s>=2 && (kmStepAssign.length!==sharedPoints.length || kmStepAssign.some(a=>a===null || a===undefined || a>=kmStepCentroids.length))) kmStepAssign = kmAssignPoints(sharedPoints, kmStepCentroids);
+  if(s===3 && !kmMoved) { kmStepAssign = kmAssignPoints(sharedPoints, kmStepCentroids); const n = kmUpdateCentroids(sharedPoints, kmStepAssign, kmStepK, kmStepCentroids); kmStepShift = kmCentroidShift(kmStepCentroids, n); kmStepCentroids = n; kmStepIter++; }
+  kmMoved = s===2;
   kmStepPhase = s;
   updateKmStepButtons(s);
   if(s===0) {
@@ -1279,6 +1283,7 @@ async function kmGoToStep(s) {
       kmDrawStep(interp);
     });
     kmStepAnimating = false;
+    if(oldC!==kmStepCentroids) return; // reset while moving
     kmStepShift = kmCentroidShift(oldC, newC);
     kmStepCentroids = newC;
     kmStepIter++;
@@ -2032,8 +2037,12 @@ function updateGmStepMetrics() {
   document.getElementById('gmLLVal').textContent = ll!==null ? fmt(ll,1) : '--';
 }
 
+let gmMoved = false;
 async function gmGoToStep(s) {
-  if(gmStepAnimating) return;
+  if(gmStepAnimating && s!==0) return;
+  if(s>=2 && (!gmStepResp || gmStepResp.length!==sharedPoints.length || gmStepResp[0].length!==gmStepMeans.length)) gmStepResp = gmmEStep(sharedPoints, gmStepMeans, gmStepCovs, gmStepWeights);
+  if(s===3 && !gmMoved) { gmStepResp = gmmEStep(sharedPoints, gmStepMeans, gmStepCovs, gmStepWeights); const u = gmmMStep(sharedPoints, gmStepResp, gmStepK); gmStepMeans=u.means; gmStepCovs=u.covs; gmStepWeights=u.weights; gmStepIter++; }
+  gmMoved = s===2;
   gmStepPhase = s;
   updateGmStepButtons(s);
   if(s===0) {
@@ -2055,6 +2064,7 @@ async function gmGoToStep(s) {
       gmDrawStep({means:iMeans, covs:iCovs});
     });
     gmStepAnimating = false;
+    if(oldMeans!==gmStepMeans) return; // reset while moving
     gmStepMeans=upd.means; gmStepCovs=upd.covs; gmStepWeights=upd.weights;
     gmStepIter++;
     gmDrawStep();

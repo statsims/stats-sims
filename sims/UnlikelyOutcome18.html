@@ -478,7 +478,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       <div class="help-section">
         <h4>Reading the Null Distribution</h4>
         <ul>
-          <li><strong>Grey bars:</strong> differences from random label shuffles. Centred near zero under the null.</li>
+          <li><strong>Gray bars:</strong> differences from random label shuffles. Centered near zero under the null.</li>
           <li><strong>Red bars:</strong> shuffles as extreme as the observed result. Their fraction is the p-value.</li>
           <li><strong>Black line:</strong> the observed difference. In the tail = unusual. In the gray body = consistent with null.</li>
           <li><strong>Dashed blue lines:</strong> reference percentiles from the shuffle distribution, not formal critical values.</li>
@@ -685,7 +685,9 @@ function goToStep(s) {
   } else if(s===2) {
     tab1CurA = [...tab1ObsA]; tab1CurB = [...tab1ObsB];
     tab1Staged = permute(tab1ObsA, tab1ObsB);
-    animateSwapAsync(tab1CurA, tab1CurB, tab1Staged.A, tab1Staged.B).then(() => {
+    const mine = tab1Staged;
+    animateSwapAsync(tab1CurA, tab1CurB, mine.A, mine.B).then(() => {
+      if(tab1Staged !== mine) { renderAll(); return; } // new data arrived while the cards were moving
       tab1CurA = tab1Staged.A; tab1CurB = tab1Staged.B;
       setMeans(tab1CurA, tab1CurB);
       ghostA.textContent = `obs: ${fmt(obsMA)}`;

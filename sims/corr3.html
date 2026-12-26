@@ -279,7 +279,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       </div>
       <div class="concept-card">
         <div class="concept-label">p-value &amp; n</div>
-        <div class="concept-desc">Significance depends on both r AND n. The same r=0.4 gives p≈.001 at n=60 and p≈.26 at n=10.</div>
+        <div class="concept-desc">Significance depends on both r AND n. The same r=0.4 gives p≈.002 at n=60 and p≈.25 at n=10.</div>
       </div>
       <div class="concept-card">
         <div class="concept-label">Partial correlation</div>
@@ -294,7 +294,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <div class="guide-col">
           <h4>Purpose</h4>
           <ul>
-            <li>This lab is built around one core habit to break: <strong>reading a correlation number without asking what produced it</strong>.</li>
+            <li>This explorer is built around one core habit to break: <strong>reading a correlation number without asking what produced it</strong>.</li>
             <li>Noise, outliers, nonlinear patterns, small samples, and confounding third variables can each create or destroy a correlation independently of whether a real relationship exists.</li>
             <li>By working through the six lessons in order, you build a complete picture of what r does and doesn't measure.</li>
           </ul>
@@ -360,7 +360,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
       <div>
         <div class="ref-section">
           <h4>p-value and Sample Size</h4>
-          <p>The p-value for r is computed via Fisher's z-transformation: z = atanh(r) · √(n−3), then compared to the standard normal. The critical insight is that p depends on <em>both</em> r and n simultaneously. You can achieve p &lt; .001 with a trivial r = 0.10 if n is large enough. Conversely, a strong r = 0.5 will be non-significant at n = 10.</p>
+          <p>The p-value for r comes from a t test: t = r · √((n−2) / (1−r²)), with n − 2 degrees of freedom. The critical insight is that p depends on <em>both</em> r and n simultaneously. You can achieve p &lt; .001 with a trivial r = 0.10 if n is large enough. Conversely, a strong r = 0.5 will be non-significant at n = 10.</p>
           <p>Statistical significance answers "is this different from zero given the design?" It does not answer "is this large enough to matter?"</p>
         </div>
         <div class="ref-section">
@@ -716,7 +716,7 @@ const LESSONS = {
   },
   n: {
     title: 'Lesson 4: n Determines Significance',
-    body: `<strong>Core idea:</strong> Statistical significance (the p-value) depends on both r <em>and</em> the sample size n. An r of 0.40 is significant at n = 60 (p ≈ .001) and not at n = 10 (p ≈ .26). The strength of association is the same, only the amount of evidence differs.<br><br>
+    body: `<strong>Core idea:</strong> Statistical significance (the p-value) depends on both r <em>and</em> the sample size n. An r of 0.40 is significant at n = 60 (p ≈ .002) and not at n = 10 (p ≈ .25). The strength of association is the same, only the amount of evidence differs.<br><br>
 <strong>Try this:</strong> Noise is preset high so that r is moderate. Drag the <em>Sample size</em> slider from 60 down to 10 and back and watch the p-value cell. r wobbles from sampling variation, but p changes by orders of magnitude. A p-value mixes effect size with sample size, so on its own it cannot tell you how large an effect is.<br>Then use <em>Add One Day at a Time</em> below the numbers. r jumps around in the first few days and settles as more come in, which is why a correlation from a small sample deserves caution.`,
     preset:{ n:60, noise:20, curve:false, outlier:false, dir:'positive' },
     showSpearman:false, showPartial:false
@@ -860,8 +860,10 @@ function normalCDF(z) {
 function pValue(r,n) {
   if(n<5) return null;
   const rc=Math.min(Math.max(r,-0.9999),0.9999);
-  const z=Math.atanh(rc)*Math.sqrt(n-3);
-  return 2*(1-normalCDF(Math.abs(z)));
+  // exact two-sided p from the t distribution with n - 2 degrees of freedom
+  const v=n-2,th=Math.atan(Math.abs(rc)/Math.sqrt(1-rc*rc)),c=Math.cos(th),q=Math.sin(th);let s=0,k=v%2?c:1;
+  if(v>1)for(let j=v%2?1:0;j<=v-2;j+=2){s+=k;k*=c*c*(j+1)/(j+2)}
+  return Math.max(0,1-(v%2?2/Math.PI*(th+q*s):q*s));
 }
 
 /* ═══════════════════════════════════
@@ -919,7 +921,7 @@ function updateStatsNormal() {
   document.getElementById('stat4tiptext').textContent='R² = r². The proportion of variance in Y linearly explained by X. Going from r = 0.7 to r = 0.9 raises it from 49% to 81%.';
   if(currentLesson==='n'){
     document.getElementById('stat4name').childNodes[0].textContent='p-value ';
-    document.getElementById('stat4tiptext').textContent='Two-sided p-value for H₀: ρ = 0, from the Fisher z approximation. It depends on both r and n.';
+    document.getElementById('stat4tiptext').textContent='Two-sided p-value for H₀: ρ = 0, from a t test with n − 2 degrees of freedom. It depends on both r and n.';
     document.getElementById('r2Val').textContent = p===null?'n/a':p<0.001?'< .001':p.toFixed(3);
     document.getElementById('r2Val').style.color = p===null?'var(--gray)':p<0.05?'var(--green)':'var(--red)';
     document.getElementById('r2Label').textContent = `at n = ${n} (R² = ${(r2*100).toFixed(0)}%)`;

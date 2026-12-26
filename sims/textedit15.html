@@ -542,6 +542,8 @@
           <div class="menu-static"><span>Syntax</span><span>expr | x=4</span></div>
           <div class="menu-static"><span>Assignment</span><span>x = 4</span></div>
           <div class="menu-static"><span>Notes</span><span>-- or #</span></div>
+          <div class="menu-static"><span>Statistics</span><span>mean sd median sum var</span></div>
+          <div class="menu-static"><span>Rounding</span><span>round(2.567, 2)</span></div>
         </div>
       </div>
 
@@ -1379,8 +1381,21 @@ Main features:
     const CALC_FUNCS = {
       sin:Math.sin, cos:Math.cos, tan:Math.tan, asin:Math.asin, acos:Math.acos, atan:Math.atan,
       sqrt:Math.sqrt, ln:Math.log, log:Math.log10, exp:Math.exp, abs:Math.abs, floor:Math.floor,
-      ceil:Math.ceil, round:Math.round, min:Math.min, max:Math.max, pow:Math.pow
+      ceil:Math.ceil, round:roundTo, min:Math.min, max:Math.max, pow:Math.pow,
+      mean:calcMean, median:calcMedian, sum:(...a) => a.reduce((t, v) => t + v, 0), var:calcVar, sd:(...a) => Math.sqrt(calcVar(...a))
     };
+    // How many numbers each function takes: [fewest, most]. Anything not listed takes exactly one.
+    const CALC_ARGS = { round:[1,2], min:[1,Infinity], max:[1,Infinity], pow:[2,2], mean:[1,Infinity], median:[1,Infinity], sum:[1,Infinity], var:[2,Infinity], sd:[2,Infinity] };
+    function calcMean(...a) { return a.reduce((t, v) => t + v, 0) / a.length; }
+    function calcMedian(...a) { const v = [...a].sort((p, q) => p - q), m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; }
+    function calcVar(...a) { const m = calcMean(...a); return a.reduce((t, v) => t + (v - m) ** 2, 0) / (a.length - 1); }
+    // round(2.567, 2) gives 2.57. Halves go away from zero.
+    function roundTo(x, d = 0) {
+      if (!Number.isInteger(d) || Math.abs(d) > 12) throw new Error('round needs a whole number of decimals');
+      if (!Number.isFinite(x) || Math.abs(x) >= 1e15 && d >= 0) return x;
+      const a = String(Math.abs(x)), n = a.includes('e') || Math.abs(x) >= 1e15 ? Math.round(Math.abs(x) * 10 ** d) / 10 ** d : Number(Math.round(Number(a + 'e' + d)) + 'e' + -d);
+      return x < 0 ? -n : n;
+    }
 
     function evalCalcExpression(exprText, localVars={}) {
       const scope = Object.assign(Object.create(null), { pi:Math.PI, e:Math.E }, persistentVars, localVars);
@@ -1389,7 +1404,7 @@ Main features:
       const tokens = src.match(/\d+\.?\d*(?:[eE][+-]?\d+)?|\.\d+|[A-Za-z_]\w*|[-+*\/%^(),]|\S/g) || [];
       let i = 0;
       const peek = () => tokens[i];
-      const take = t => { if (tokens[i] !== t) throw new Error('Expected ' + t); i++; };
+      const take = t => { if (tokens[i] !== t) throw new Error(i >= tokens.length ? 'missing ' + t : 'cannot read ' + tokens[i]); i++; };
       const isName = t => t !== undefined && /^[A-Za-z_]/.test(t);
       const isNum = t => t !== undefined && /^[\d.]/.test(t);
       function sum() {
@@ -1425,18 +1440,24 @@ Main features:
         if (isName(t)) {
           if (Object.hasOwn(CALC_FUNCS, t) && peek() === '(') {
             i++;
-            const args = [sum()];
+            const args = peek() === ')' ? [] : [sum()];
             while (peek() === ',') { i++; args.push(sum()); }
             take(')');
+            const [lo, hi] = CALC_ARGS[t] || [1, 1];
+            if (args.length < lo || args.length > hi) throw new Error(`${t} takes ${lo === hi ? lo : hi === Infinity ? lo + ' or more' : lo + ' or ' + hi} number${hi === 1 ? '' : 's'}`);
             return CALC_FUNCS[t](...args);
           }
           const key = t in scope ? t : t.toLowerCase() === 'pi' ? 'pi' : null;
           if (key) return scope[key];
         }
-        throw new Error('Unknown: ' + t);
+        if (t === undefined) throw new Error(tokens[tokens.length - 1] === '%' ? '% gives a remainder here, so write 5% as 5/100' : 'something is missing at the end');
+        if (t === 'mod') throw new Error('write 7 % 3 for a remainder');
+        if (isName(t)) throw new Error(peek() === '(' ? t + ' is not a function here' : t + ' has no value yet');
+        throw new Error('cannot read ' + t);
       }
       const result = sum();
-      if (i < tokens.length || typeof result !== 'number' || Number.isNaN(result)) throw new Error('Invalid result');
+      if (i < tokens.length) throw new Error(tokens[i] === ',' ? 'leave commas out of numbers' : tokens[i] === ')' ? 'extra )' : 'cannot read ' + tokens[i]);
+      if (typeof result !== 'number' || Number.isNaN(result)) throw new Error('no real number answers this');
       return result;
     }
 
@@ -1468,6 +1489,7 @@ Main features:
         const line = rawLine.trim();
         if (!line) return;
         if (/^(--|#)/.test(line)) return;
+        if (/^[A-Za-z_]\w*$/.test(line) && Object.hasOwn(persistentVars, line)) { outputs.push(`[${lineNo}] ${line} = ${formatCalcNumber(persistentVars[line])}`); return; }
         if (!lineLooksLikeMath(line)) return;
 
         try {
@@ -1489,8 +1511,8 @@ Main features:
             result = evalCalcExpression(expr, resolvedLocal);
             outputs.push(`[${lineNo}] ${formatCalcNumber(result)}`);
           }
-        } catch {
-          outputs.push(`[${lineNo}] ERROR`);
+        } catch (err) {
+          outputs.push(`[${lineNo}] ERROR: ${err.message}`);
         }
       });
 

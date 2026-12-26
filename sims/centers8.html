@@ -340,7 +340,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
               <h4>Reading the Chart</h4>
               <ul>
                 <li><strong>Blue dashed line:</strong> The mean. Its label updates live.</li>
-                <li><strong>Green solid line:</strong> The median. When it differs from the mean, the data is skewed.</li>
+                <li><strong>Green solid line:</strong> The median. When it sits well away from the mean, the data is often skewed.</li>
                 <li><strong>Shaded box:</strong> The IQR, the middle 50% of the data, from Q1 to Q3.</li>
                 <li><strong>Dashed whiskers:</strong> Extend to the minimum and maximum non-outlier values.</li>
                 <li><strong>Blue dots:</strong> Typical values, stacked vertically when they overlap.</li>
@@ -351,8 +351,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
               <h4>Key Takeaways</h4>
               <ul>
                 <li>When <strong>mean equals median</strong>, the data is usually roughly symmetric and the mean is reliable. Check the shape to be sure.</li>
-                <li>When <strong>mean exceeds median</strong>, a right tail is pulling the average up. Use the median.</li>
-                <li>The <strong>IQR and MAD</strong> are always the right spread measures when outliers are present.</li>
+                <li>When <strong>mean exceeds median</strong>, a right tail is usually pulling the average up, and the median is the safer choice.</li>
+                <li>The <strong>IQR and MAD</strong> are the safer spread measures when outliers are present.</li>
                 <li><strong>No single number</strong> fully describes a bimodal distribution. Always inspect the shape.</li>
                 <li>Standard deviation <strong>squares distances</strong>, so one outlier can inflate it dramatically. MAD does not.</li>
               </ul>
@@ -521,15 +521,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <p><strong>Mean</strong> is the sum of all values divided by n. It is the balance point of the data: the sum of deviations above and below the mean is always exactly zero. It uses every observation, which makes it statistically efficient but sensitive to extreme values.</p>
           <p><strong>Median</strong> is the middle value when data is sorted. It depends only on position, not magnitude, which makes it completely resistant to outliers. When data is skewed, the median is almost always a better summary of center than the mean.</p>
           <p><strong>Mode</strong> is the most frequently occurring value. It is the only measure of center that applies to categorical data. Data can be bimodal or multimodal, and in those cases no single mean or median captures the distribution's shape.</p>
-          <p><strong>Harmonic mean</strong> is defined as n divided by the sum of reciprocals. It is the correct average for rates and ratios (speeds, P/E ratios, efficiencies) where arithmetic averaging overcounts fast values.</p>
+          <p><strong>Harmonic mean</strong> is defined as n divided by the sum of reciprocals. It is the right average for rates when each one covers the same amount, such as speeds over equal distances. If each speed was held for the same time, use the ordinary mean.</p>
           <p style="margin-top:6px"><span class="ref-formula">x-bar = sum(xi) / n</span>  <span class="ref-formula">H = n / sum(1/xi)</span></p>
         </div>
         <div class="help-section">
           <h4>Measures of Spread</h4>
           <p><strong>Range</strong> (max minus min) is the simplest spread measure but is completely determined by the two most extreme values. A single typo can make it meaningless.</p>
-          <p><strong>IQR</strong> (Q3 minus Q1) is the spread of the middle 50% of the data. It is immune to outliers because it never touches the extremes. Tukey's fence rule uses 1.5 times the IQR beyond Q1 and Q3 to flag outliers.</p>
+          <p><strong>IQR</strong> (Q3 minus Q1) is the spread of the middle 50% of the data. A few outliers hardly move it, because it never touches the extremes. Tukey's fence rule uses 1.5 times the IQR beyond Q1 and Q3 to flag outliers.</p>
           <p><strong>Standard deviation</strong> squares the distances from the mean before averaging them (then square-roots the result). Squaring amplifies large deviations, so outliers have a disproportionate effect. Required by most formal tests.</p>
-          <p><strong>MAD</strong> (Median Absolute Deviation) takes the median of all absolute distances from the median. It is the most robust spread measure available. Multiplied by 1.4826, it estimates the standard deviation for normal data.</p>
+          <p><strong>MAD</strong> (Median Absolute Deviation) takes the median of all absolute distances from the median. It is one of the most robust spread measures. Multiplied by 1.4826, it estimates the standard deviation for normal data.</p>
           <p style="margin-top:6px"><span class="ref-formula">s = sqrt(sum((xi - x-bar)^2) / (n - 1))</span>  <span class="ref-formula">MAD = median(|xi - M|)</span></p>
         </div>
         <div class="help-section">
@@ -545,7 +545,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
             </div>
             <div class="case-box">
               <div class="case-label">Skew signal</div>
-              <div class="case-desc">Mean above median means a right tail. Mean below median means a left tail.</div>
+              <div class="case-desc">Mean above median usually means a right tail, and mean below median a left tail.</div>
             </div>
             <div class="case-box">
               <div class="case-label">MAD to sigma</div>
@@ -573,7 +573,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <ul>
             <li><strong>Symmetric, no outliers:</strong> Use the mean and standard deviation. They are most efficient and required for t-tests, ANOVA, and regression.</li>
             <li><strong>Skewed or outlier-prone:</strong> Use the median and IQR. Income, home prices, and reaction times nearly always fall here.</li>
-            <li><strong>Rates and ratios:</strong> Use the harmonic mean. Arithmetic averaging of rates produces incorrect results.</li>
+            <li><strong>Rates and ratios:</strong> Use the harmonic mean when each rate covers the same amount, such as equal distances. Use the ordinary mean when each covers the same time.</li>
             <li><strong>Categorical data:</strong> Use the mode. The median needs ordered values and the mean needs numeric distances; unordered categories have neither.</li>
             <li><strong>Bimodal data:</strong> Report both modes and show the full distribution. A single summary statistic hides the story.</li>
             <li><strong>Spread with outliers present:</strong> Use IQR or MAD. Standard deviation squares deviations, which amplifies outlier influence.</li>
@@ -582,7 +582,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
         <div class="help-section">
           <h4>Common Misunderstandings</h4>
           <ul>
-            <li><strong>"Average" usually means mean in news reports</strong>, even when median would be more appropriate. Real estate, income, and salary statistics should always be reported as medians.</li>
+            <li><strong>"Average" usually means mean in news reports</strong>, even when median would be more appropriate. Real estate, income, and salary statistics are usually clearer as medians.</li>
             <li><strong>A large standard deviation does not mean bad data.</strong> High-variance processes are real; the SD is describing them accurately. The question is whether the spread was expected.</li>
             <li><strong>Removing outliers is not automatically correct.</strong> An outlier may be the most important data point in the dataset. Always investigate before discarding.</li>
             <li><strong>The mode is not always unique.</strong> Bimodal and multimodal data have more than one mode, which itself is useful information about the distribution's structure.</li>
@@ -798,7 +798,7 @@ function isSkewed(a){ return Math.abs(sMean(a)-sMedian(a))/Math.max(sStd(a),1e-9
 function twoPeaks(a){
   const f=new Map();a.forEach(v=>f.set(v,(f.get(v)||0)+1));
   const k=[...f.keys()].sort((x,y)=>x-y),c=k.map(v=>f.get(v));
-  if(k.length<3||k.length>10)return null;
+  if(a.length<12||k.length<3||k.length>10)return null; // too few values to speak of peaks
   const pk=c.map((n,i)=>i).filter(i=>c[i]>=a.length*0.15&&(i===0||c[i]>c[i-1])&&(i===c.length-1||c[i]>c[i+1]));
   for(let i=0;i<pk.length;i++)for(let j=i+1;j<pk.length;j++)
     if(Math.min(...c.slice(pk[i],pk[j]+1))<=Math.min(c[pk[i]],c[pk[j]])/2)return[k[pk[i]],k[pk[j]]];
@@ -829,7 +829,7 @@ function generateInsight(){
   }
   const mo=sMode(data);
   if(mo&&mo.length>=2){
-    return`The data appears bimodal with modes at ${mo.slice(0,2).join(' and ')}. The mean (${fmt(m)}) and median (${fmt(med)}) both land between the two peaks and may not represent any typical value well. Inspect the full distribution.`;
+    return`The data is roughly symmetric. The mean (${fmt(m)}) and median (${fmt(med)}) differ by only ${fmt(Math.abs(diff))}. ${mo.length} values tie for most common (${mo.slice(0,3).join(', ')}${mo.length>3?', and others':''}). In a small set, a tie is usually luck and not two real groups.`;
   }
   return`The data is roughly symmetric. The mean (${fmt(m)}) and median (${fmt(med)}) are close, differing by only ${fmt(Math.abs(diff))}. The mean is a reliable summary of center here. Standard deviation is ${fmt(sd)}.`;
 }
@@ -1308,7 +1308,7 @@ function tabGuide(){
         <tr><td><strong>Symmetric numeric data</strong><br><span style="font-size:.8rem">Heights, IQ scores, measurement error</span></td><td><span class="badge bblue">Mean</span></td><td>Most efficient. Uses all data and powers formal statistical tests.</td></tr>
         <tr><td><strong>Skewed or asymmetric data</strong><br><span style="font-size:.8rem">Income, house prices, reaction times</span></td><td><span class="badge bgreen">Median</span></td><td>A long tail pulls the mean from the typical value. The median stays anchored.</td></tr>
         <tr><td><strong>Categorical (nominal) data</strong><br><span style="font-size:.8rem">Colors, brands, survey options</span></td><td><span class="badge bamber">Mode</span></td><td>Categories have no order or distance. If the values are ordered (such as ratings), the median works too.</td></tr>
-        <tr><td><strong>Rates and ratios</strong><br><span style="font-size:.8rem">Speeds, P/E ratios, conversion rates</span></td><td><span class="badge bblue">Harmonic Mean</span></td><td>Arithmetic averaging of rates produces incorrect results.</td></tr>
+        <tr><td><strong>Rates and ratios</strong><br><span style="font-size:.8rem">Speeds, P/E ratios, conversion rates</span></td><td><span class="badge bblue">Harmonic Mean</span></td><td>Right when each rate covers the same amount, such as equal distances.</td></tr>
         <tr><td><strong>Data with known outliers</strong><br><span style="font-size:.8rem">Financial returns, survey responses</span></td><td><span class="badge bgray">Trimmed or Winsorized Mean</span></td><td>Reduces outlier influence while retaining more information than the median.</td></tr>
         <tr><td><strong>Spread of clean symmetric data</strong></td><td><span class="badge bgray">Std Dev</span></td><td>Required by most tests; natural probabilistic interpretation for normal data.</td></tr>
         <tr><td><strong>Spread of skewed or outlier-prone data</strong></td><td><span class="badge bgray">IQR</span> <span class="badge bgray">MAD</span></td><td>Std Dev squares outliers. IQR and MAD are immune to extreme values.</td></tr>

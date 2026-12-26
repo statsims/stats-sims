@@ -564,7 +564,7 @@ function getInterp(lower,upper,nullVal,conf) {
   const pct=Math.round(conf*100);
   const nStr=nullVal.toFixed(1);
   if(excludes) {
-    if(rel>0.3) return {cls:'very-sig',
+    if((1+rel)*ciRes.crit>Math.max(invT(.995,ciRes.df),1.15*ciRes.crit)) return {cls:'very-sig', // beyond the 99% interval, whatever level is chosen
       friendly:`The observed difference is clearly inconsistent with a null of ${nStr}.`,
       verdict:'Null value lies well outside the interval.',
       ctx:`The null sits ${(rel*100).toFixed(0)}% of the half-width beyond the interval edge. Strong evidence the true difference is not ${nStr}.`};

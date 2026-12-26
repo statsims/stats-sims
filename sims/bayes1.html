@@ -857,7 +857,7 @@ function renderCoin(){
   let obsClass='obs-card green', obsText;
   if(rejectFreq&&believeBiased){
     obsClass='obs-card red';
-    obsText=`<strong>Both agree: strong evidence of bias.</strong><br>The frequentist rejects H₀ (p ${pEq}, α = ${alpha}). The posterior gives ${dirTxt} with posterior mean ${postMean.toFixed(3)}. Agreement is common when evidence is strong and priors aren't too tight.`;
+    obsText=`<strong>Both agree: ${pv<.001?'very strong':pv<.01?'strong':'some'} evidence of bias.</strong><br>The frequentist rejects H₀ (p ${pEq}, α = ${alpha}). The posterior gives ${dirTxt} with posterior mean ${postMean.toFixed(3)}. Agreement is common when evidence is strong and priors aren't too tight.`;
   } else if(rejectFreq&&!believeBiased){
     obsClass='obs-card amber';
     obsText=`<strong>Divergence: frequentist rejects, Bayesian remains uncertain.</strong><br>The p-value (${pTxt}) is below α = ${alpha}, but the prior is tempering the posterior. The posterior mean is ${postMean.toFixed(3)} and ${dirTxt}, short of the matching ${((1-alpha/2)*100).toFixed(1)}% bar. This is classic prior-data tension. Try a flatter prior (Uniform) to see them converge.`;

@@ -1286,6 +1286,7 @@ function pLabel(p) {
   if (p < 0.001) return '< .001';
   return p.toFixed(3);
 }
+function evidenceLabel(p) { return p < .001 ? 'very strong' : p < .01 ? 'strong' : p < .05 ? 'moderate' : p < .1 ? 'weak' : 'little'; }
 function strengthLabel(ts) {
   const a = Math.abs(ts);
   if (a < 1)    return 'less than 1 standard error: very weak evidence';
@@ -1307,7 +1308,7 @@ function updateObsPanel(ts, cvs, pval, reject, dir, alpha) {
   if (currentLesson === 'logic') {
     const pct = (pval * 100).toFixed(1);
     cls = reject ? 'obs-card green' : Math.abs(ts) > 1.5 ? 'obs-card amber' : 'obs-card blue';
-    text = `The test statistic is <strong>${ts.toFixed(3)}</strong>: the sample mean is ${strengthLabel(ts)} from μ₀.
+    text = `The test statistic is <strong>${ts.toFixed(3)}</strong>: the sample mean is ${Math.abs(ts).toFixed(2)} standard errors ${ts<0?'below':'above'} μ₀. That is ${evidenceLabel(pval)} evidence against H₀${dir==='two'?'':` in the direction you chose (${dir}-tailed)`}.
       If H₀ were truly correct, a result this extreme or more extreme would occur <strong>${pct}%</strong> of the time by chance alone.
       That probability, ${pLabel(pval)}, is the p-value. The sampling distribution (the bell curve) is the model of what chance produces when H₀ is true.
       Adjust x̄ toward or away from μ₀ to see how the test statistic and p-value move together.`;
