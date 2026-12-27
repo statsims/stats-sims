@@ -394,6 +394,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <input autocomplete=off type="range" id="nDraws" aria-label="Number of draws" min="5" max="5000" step="5" value="200">
           <div class="val-display" id="nDrawsVal">200</div>
         </div>
+        <div class="control-box" id="centerBox">
+          <span class="control-title">Mean (μ)</span>
+          <input autocomplete=off type="range" id="center" aria-label="Mean of the distribution" min="0" max="100" step="1" value="50">
+          <div class="val-display" id="centerVal">50</div>
+          <div class="param-note show">Moving the mean slides the whole curve. Its shape and spread stay the same.</div>
+        </div>
         <div class="control-box" id="spreadBox">
           <span class="control-title" id="spreadLabel">Standard deviation (σ)</span>
           <input autocomplete=off type="range" id="spread" aria-label="Spread of the distribution" min="1" max="20" step="1" value="8">
@@ -658,7 +664,7 @@ function probit(p){
 const SCENARIOS = [
   {
     id:'normal', label:'Normal', shortDesc:'Bell curve and percentiles',
-    detail:'Picture exam scores that average 50 points. Draws gradually form a bell-shaped pattern. The ECDF tracks the theoretical CDF more closely as n increases. Watch the running mean converge to 50 on the Convergence tab.',
+    detail:'Picture exam scores. The average starts at 50 points, and you can move it. Draws gradually form a bell-shaped pattern. The ECDF tracks the theoretical CDF more closely as n increases. Watch the running mean settle at the true mean on the Convergence tab.',
     dist:'normal', n:500, spread:8, bins:25, showSpread:true, showBins:true,
     spreadLabel:'Standard deviation (σ)', spreadNote:''
   },
@@ -712,12 +718,13 @@ let dirtyTabs = {1:false, 2:false}; // tabs that need redraw on next visit
 // ==========================================================
 function getDist(){ return activeScenario.dist }
 function getSpread(){ return +el('spread').value }
+function getCenter(){ return +el('center').value }
 function getModeGap(){ return +el('modeGap').value }
 function getBinomP(){ return Math.min(0.99,Math.max(0.01,0.35+getSpread()/100)) }
 
 function theorMean(){
   const d=getDist(),s=getSpread(),g=getModeGap(),w1=0.52,w2=0.48;
-  if(d==='normal')  return 50;
+  if(d==='normal')  return getCenter();
   if(d==='uniform') return 50;
   if(d==='skewed')  return 30+Math.exp(1+0.55*0.55/2)*s/2.2;
   if(d==='binomial')return 20*getBinomP();
@@ -746,7 +753,7 @@ function theorSD(){
 // ==========================================================
 function generateOne(){
   const d=getDist(),s=getSpread(),g=getModeGap();
-  if(d==='normal')  return 50+randn()*s;
+  if(d==='normal')  return getCenter()+randn()*s;
   if(d==='uniform') return 50+(Math.random()-.5)*4*s;
   if(d==='skewed')  return 30+Math.exp(1+randn()*0.55)*s/2.2;
   if(d==='binomial'){let c=0;const p=getBinomP();for(let i=0;i<20;i++)if(Math.random()<p)c++;return c;}
@@ -801,7 +808,7 @@ function theorXs(){
 
 function theorPdf(x){
   const d=getDist(),s=getSpread(),g=getModeGap();
-  if(d==='normal')  return normalPdf(x,50,s);
+  if(d==='normal')  return normalPdf(x,getCenter(),s);
   if(d==='uniform') return x>=50-2*s&&x<=50+2*s?1/(4*s):0;
   if(d==='skewed')  return lognormalPdf((x-30)*2.2/s,1,.55)*2.2/s;
   if(d==='binomial')return binomPmf(Math.round(x),20,getBinomP());
@@ -812,7 +819,7 @@ function theorPdf(x){
 
 function theorCdf(x){
   const d=getDist(),s=getSpread(),g=getModeGap();
-  if(d==='normal')  return normalCdf(x,50,s);
+  if(d==='normal')  return normalCdf(x,getCenter(),s);
   if(d==='uniform') return Math.max(0,Math.min(1,(x-(50-2*s))/(4*s)));
   if(d==='skewed')  return lognormalCdf((x-30)*2.2/s,1,.55);
   if(d==='binomial'){let sum=0;for(let k=0;k<=Math.floor(x);k++)sum+=binomPmf(k,20,getBinomP());return Math.max(0,Math.min(1,sum));}
@@ -824,7 +831,7 @@ function theorCdf(x){
 // Inverse CDF for Q-Q plot
 function theorQuantile(p){
   const d=getDist(),s=getSpread(),g=getModeGap();
-  if(d==='normal')  return 50+probit(p)*s;
+  if(d==='normal')  return getCenter()+probit(p)*s;
   if(d==='uniform') return (50-2*s)+p*4*s;
   if(d==='skewed')  return 30+Math.exp(1+0.55*probit(p))*s/2.2;
   if(d==='binomial'){
@@ -1107,7 +1114,7 @@ function updateWTW(){
 // DISTRIBUTION NOTES (Convergence tab)
 // ==========================================================
 const DIST_NOTES = {
-  normal:'Symmetric; mean and median both converge to 50. Skewness stays near zero. The running mean converges quickly because positive and negative deviations cancel symmetrically.',
+  normal:'Symmetric; mean and median both converge to μ. Skewness stays near zero. The running mean converges quickly because positive and negative deviations cancel symmetrically.',
   skewed:'The right-skewed lognormal always has mean above median. Skewness is strongly positive. Occasional large values create jumps in the running mean, so convergence can be slower than for a normal with the same SD.',
   uniform:'No peak, no tails; mean and median both converge to 50. Skewness is near zero. The running mean converges quickly because the support is bounded.',
   binomial:`Counts successes in 20 trials. Success probability p = ${(0.35+8/100).toFixed(2)} (adjustable by slider). Theoretical mean = 20·p, theoretical variance = 20·p·(1−p). Discrete distribution, always non-negative integer values.`,
@@ -1235,6 +1242,9 @@ function applyScenario(id){
   el('spread').value=sc.spread; el('spreadVal').textContent=sc.spread;
   el('binCount').value=sc.bins; el('binCountVal').textContent=sc.bins;
 
+  el('center').value=50; el('centerVal').textContent=50;
+  el('centerBox').style.display=sc.dist==='normal'?'':'none';
+
   // Show or hide spread control
   el('spreadBox').style.display=sc.showSpread?'':'none';
   if(sc.showSpread){
@@ -1298,6 +1308,11 @@ el('nDraws').addEventListener('input',()=>el('nDrawsVal').textContent=el('nDraws
 
 el('spread').addEventListener('input',()=>{
   el('spreadVal').textContent=el('spread').value;
+  if(values.length){values=[];runningMeans=[];generateMany(+el('nDraws').value,true);}
+});
+
+el('center').addEventListener('input',()=>{
+  el('centerVal').textContent=el('center').value;
   if(values.length){values=[];runningMeans=[];generateMany(+el('nDraws').value,true);}
 });
 

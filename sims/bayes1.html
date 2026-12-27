@@ -362,8 +362,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
           <h4>Prior Choices for a Coin</h4>
           <ul>
             <li><strong>Beta(1,1) Uniform:</strong> All values of p equally plausible. No prior information.</li>
-            <li><strong>Beta(5,5):</strong> Weakly believes coin is fair. Equivalent to having seen 5 heads and 5 tails previously.</li>
-            <li><strong>Beta(20,20):</strong> Strongly believes coin is fair. Needs ~40+ flips of strong evidence to shift.</li>
+            <li><strong>Beta(5,5):</strong> Leans weakly toward a fair coin. It is what you get by starting from the flat Beta(1,1) and seeing 4 heads and 4 tails.</li>
+            <li><strong>Beta(20,20):</strong> Concentrated near a fair coin. Every flip moves it a little, but it takes many to move it far. The Skeptic in Lesson 4 uses it. The strong choice in the menu, Beta(30,30), is firmer still.</li>
             <li><strong>Asymmetric priors:</strong> Beta(2,5) favors low p; Beta(5,2) favors high p.</li>
           </ul>
           <p style="margin-top:6px">With n >> α₀ + β₀ (the "prior sample size"), data overwhelms the prior and the posterior converges to the MLE.</p>

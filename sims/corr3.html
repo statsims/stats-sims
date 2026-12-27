@@ -858,7 +858,7 @@ function normalCDF(z) {
 }
 
 function pValue(r,n) {
-  if(n<5) return null;
+  if(n<3) return null;
   const rc=Math.min(Math.max(r,-0.9999),0.9999);
   // exact two-sided p from the t distribution with n - 2 degrees of freedom
   const v=n-2,th=Math.atan(Math.abs(rc)/Math.sqrt(1-rc*rc)),c=Math.cos(th),q=Math.sin(th);let s=0,k=v%2?c:1;
@@ -1141,6 +1141,7 @@ function drawGrow(){
   else{const pv=path[path.length-2],dl=Math.abs(e.y-pv.y);t=`<strong>${gK} days: r = ${f(e.y)}${e.p===null?'':', '+pt(e.p)}.</strong> The newest day ${dl<.005?'barely moved r':`moved r by ${f(dl)}`}. `;
     if(gK>=10){const a=rg(3,10);t+=`Over days 3 to 10, r ran from ${f(a[0])} to ${f(a[1])}. `;if(gK>=20){const b=rg(Math.floor(gK/2)+1,gK);t+=`Over the latest ${gK-Math.floor(gK/2)} days, it ran from ${f(b[0])} to ${f(b[1])}. `}}
     if(flips>1)t+=`The verdict at .05 switched ${flips} times. Checking after every day and stopping at the first p below .05 finds false links far more often than 5% of the time. `;
+    else if(gK>=10)t+=`Stopping at the first p below .05 would still find false links more than 5% of the time. `;
     if(gK===n)t+=`${Math.abs(e.y-L)<.05?'This sample ended close to the long-run value.':`This sample ended ${f(Math.abs(e.y-L))} away from the long-run value.`} New data gives another path.`}
   $c('gTxt').innerHTML=t;$c('gAdd').disabled=gK>=n;$c('gAll').disabled=gK>=n||!!gT;
 }

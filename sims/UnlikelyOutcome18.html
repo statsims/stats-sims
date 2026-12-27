@@ -527,7 +527,7 @@ var LY={$:i=>document.getElementById(i),card:i=>LY.$(i).closest('.card'),
  clamp(p){const b=document.createElement('button');b.type='button';b.className='xmore';const s=p.filter(Boolean);s.forEach(e=>e.classList.add('xc'));b.textContent='Read more';b.setAttribute('aria-expanded','false');b.onclick=()=>{const o=s[0].classList.contains('xc');s.forEach(e=>e.classList.toggle('xc',!o));b.textContent=o?'Show less':'Read more';b.setAttribute('aria-expanded',o)};s[s.length-1].after(b)}
 };
 LY.tryit('Step through one shuffle, then press <strong>Run 10 More</strong>. How often does chance alone match the observed difference?',LY.$('tab1').firstElementChild);LY.quiz('q1',"Why do we shuffle the group labels?",[["To see what differences appear when the labels mean nothing", 1, "If the groups do not really differ, any labeling is as good as another. Shuffling shows how large a difference luck alone can make."], ["To make the two groups more equal", 0, "The goal is not to fix the groups. It is to build a picture of chance."], ["To collect more data", 0, "No new data are collected. The same numbers are dealt again."]],LY.$('tab1'));
-LY.tryit('Press <strong>Shuffle 100</strong> several times and watch the p-value settle.',LY.$('tab2').firstElementChild);LY.quiz('q2',"Out of 1,000 shuffles, 30 gave a difference at least as large as yours. What is the p-value?",[["About 0.03", 1, "It is the share of shuffles at least as extreme as your result: 30 out of 1,000. Counting your own result too gives 31 out of 1,001, which is still about 0.03."], ["About 0.97", 0, "That is the share of shuffles that were less extreme."], ["30", 0, "That is a count. Divide it by the number of shuffles."]],LY.$('tab2'));</script>
+LY.tryit('Press <strong>Shuffle 100</strong> several times and watch the p-value settle.',LY.$('tab2').firstElementChild);LY.quiz('q2',"Picture a different study from the one on screen. Out of 1,000 shuffles, 30 gave a difference at least as large as the real one. What is the p-value?",[["About 0.03", 1, "It is the share of shuffles at least as extreme as the real result: 30 out of 1,000. Counting the real result too gives 31 out of 1,001, which is still about 0.03."], ["About 0.97", 0, "That is the share of shuffles that were less extreme."], ["30", 0, "That is a count. Divide it by the number of shuffles."]],LY.$('tab2'));</script>
 <script>
 // ══════════════════════════════════════════════════════
 // CONSTANTS
@@ -552,6 +552,8 @@ let scenario = SCENARIOS.find(s => s.id === 'small');
 let activeTab = 0;
 let currentStep = 0;
 let isAnimating = false;
+let batch = null; // the Run 10 More that is under way
+const pText = (p,d) => p < 10**-d ? '< '+(10**-d).toFixed(d) : p.toFixed(d);
 let tab1ObsA = [], tab1ObsB = [];
 let tab1CurA = [], tab1CurB = [];
 let tab1Staged = null;
@@ -595,6 +597,7 @@ function switchToTab(i) {
 }
 
 function newData() {
+  if(batch){ batch = null; document.getElementById('btnRun10').textContent = 'Run 10 More'; document.getElementById('btnNext').disabled = false; }
   const eff  = parseFloat(document.getElementById('effectSize').value);
   const dir  = document.getElementById('directionSel').value;
   const n2   = parseInt(document.getElementById('groupSize').value);
@@ -663,7 +666,7 @@ function updateStepButtons(s) {
 }
 
 function goToStep(s) {
-  if(isAnimating) return;
+  if(isAnimating || batch) return;
   currentStep = s;
   updateStepButtons(s);
 
@@ -709,7 +712,7 @@ function goToStep(s) {
 }
 
 function nextStep() {
-  if(isAnimating) return;
+  if(isAnimating || batch) return;
   if(currentStep < 3) { goToStep(currentStep+1); }
   else {
     tab1CurA = [...tab1ObsA]; tab1CurB = [...tab1ObsB]; tab1Staged = null;
@@ -718,7 +721,8 @@ function nextStep() {
 }
 
 async function run10More() {
-  if(isAnimating) return;
+  if(isAnimating || batch) return;
+  const mine = batch = {}, stopped = () => batch !== mine; // new data ends the run
   const btnR = document.getElementById('btnRun10');
   const btnN = document.getElementById('btnNext');
   btnR.disabled = true; btnN.disabled = true;
@@ -735,36 +739,38 @@ async function run10More() {
     ghostA.textContent = ''; ghostB.textContent = '';
     updateStepButtons(0);
     document.getElementById('stepDesc').innerHTML = getStepDesc(0);
-    await sleep(200);
+    await sleep(200); if(stopped()) return;
     // Step 2: pool
     renderCards(tab1CurA, tab1CurB, 'pooled', false);
     document.getElementById('meanA').textContent = 'pooled';
     document.getElementById('meanB').textContent = 'pooled';
     updateStepButtons(1);
     document.getElementById('stepDesc').innerHTML = getStepDesc(1);
-    await sleep(200);
+    await sleep(200); if(stopped()) return;
     // Step 3: reassign
     const staged = permute(tab1ObsA, tab1ObsB);
     tab1Staged = staged;
     updateStepButtons(2);
     await animateSwapAsync(tab1CurA, tab1CurB, staged.A, staged.B);
+    if(stopped()) { renderAll(); return; }
     tab1CurA = staged.A; tab1CurB = staged.B;
     setMeans(tab1CurA, tab1CurB);
     ghostA.textContent = `obs: ${fmt(obsMA)}`;
     ghostB.textContent = `obs: ${fmt(obsMB)}`;
     document.getElementById('stepDesc').innerHTML = getStepDesc(2);
-    await sleep(180);
+    await sleep(180); if(stopped()) return;
     // Step 4: record
     lastAddedDiff = staged.diff;
-    tab1Diffs.push(staged.diff);
+    tab1Diffs.push(staged.diff); staged.recorded = true;
     updateStepButtons(3); btnR.disabled = true; btnR.textContent = `Running: ${i+1} of 10`;
     document.getElementById('stepDesc').innerHTML = getStepDesc(3);
     drawT1Hist(); updateT1Stats();
     // Show distribution button once shuffles exist
     const goBtn = document.getElementById('btnGoToDist');
     if(goBtn) goBtn.style.display = '';
-    await sleep(220);
+    await sleep(220); if(stopped()) return;
   }
+  batch = null;
   currentStep = 3;
   btnR.disabled = false; btnN.disabled = false; btnR.textContent = 'Run 10 More';
 }
@@ -911,7 +917,7 @@ function interpTiers(ext, n) {
     ctx: `${ext ? ext : 'None'} of the ${n} shuffles ${ext===1?'was':'were'} at least as extreme as the observed difference. Run at least ${MIN_SHUFFLES} before you read anything into it. (The p-value counts your own result as one more shuffle, so it is never 0.)`,
   };
   const [lo, hi] = mcRange(ext, n);
-  const how = `p = (${N(ext)} + 1) ÷ (${N(n)} + 1) = ${p.toFixed(4)}. The extra 1 counts the result you observed. With unlimited shuffles, p would probably land between ${lo.toFixed(3)} and ${hi.toFixed(3)}.`;
+  const how = `p = (${N(ext)} + 1) ÷ (${N(n)} + 1) ${p<.0001?'&lt; 0.0001':'= '+p.toFixed(4)}. The extra 1 counts the result you observed. With unlimited shuffles, p would probably land between ${lo.toFixed(3)} and ${hi.toFixed(3)}.`;
   const near = lo < 0.05 && hi >= 0.05 ? ' The range includes 0.05, so more shuffles could change the verdict.' : '';
   if(p < 0.01 && hi < 0.01) return {
     cls: 'very-sig',
@@ -946,7 +952,7 @@ function updateT1Stats() {
   const ext = n ? tab1Diffs.filter(d=>isExtreme(d,obsDiff,tail)).length : 0;
   const pval = n ? mcP(ext,n) : null;
   document.getElementById('t1ObsDiff').textContent = fmt(obsDiff);
-  document.getElementById('t1Pval').textContent = pval!==null ? pval.toFixed(3) : '--';
+  document.getElementById('t1Pval').textContent = pval!==null ? pText(pval,3) : '--';
   document.getElementById('t1NullBadge').textContent = `${n} shuffle${n!==1?'s':''}`;
 
   const box = document.getElementById('t1FriendlyBox');
@@ -983,7 +989,7 @@ function updateT2Stats() {
   document.getElementById('t2ShCount').textContent = n.toLocaleString();
   document.getElementById('t2ExtCount').textContent = ext.toLocaleString();
   document.getElementById('t2NullBadge').textContent = `${n.toLocaleString()} shuffle${n!==1?'s':''}`;
-  document.getElementById('t2Pval').textContent = pval!==null ? pval.toFixed(4) : '--';
+  document.getElementById('t2Pval').textContent = pval!==null ? pText(pval,4) : '--';
 
   const box = document.getElementById('t2InterpBox');
   const friendly = document.getElementById('t2Friendly');
@@ -1054,7 +1060,7 @@ function drawPvalChart() {
   }
 
   const last = pvalHistory[pvalHistory.length-1];
-  if(badge) badge.textContent = `current p ≈ ${last.pval.toFixed(3)}`;
+  if(badge) badge.textContent = `current p ${last.pval<.001?'':'≈ '}${pText(last.pval,3)}`;
 
   const xMax = Math.max(last.n, 100);
   const xPx = n => ML + (n/xMax)*PW;
@@ -1129,11 +1135,11 @@ function drawPvalChart() {
   // Terminal dot + callout
   const lx = xPx(last.n), ly = yPx(last.pval);
   h+=`<circle cx="${lx}" cy="${ly}" r="4" fill="#6366f1"/>`;
-  const pStr = last.pval.toFixed(3);
+  const pStr = last.pval<.001 ? '&lt; .001' : '= '+last.pval.toFixed(3);
   const cAnchor = lx > ML+PW*0.7 ? 'end' : 'start';
   const cx = lx > ML+PW*0.7 ? lx-8 : lx+8;
   const cy = ly < MT+16 ? ly+16 : ly-8;
-  h+=`<text x="${cx}" y="${cy}" text-anchor="${cAnchor}" fill="#6366f1" font-size="11" font-weight="700" font-family="Arial">p = ${pStr}</text>`;
+  h+=`<text x="${cx}" y="${cy}" text-anchor="${cAnchor}" fill="#6366f1" font-size="11" font-weight="700" font-family="Arial">p ${pStr}</text>`;
 
   svg.innerHTML = h;
 }
