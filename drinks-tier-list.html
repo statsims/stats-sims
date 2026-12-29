@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14161b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Drink Tiers">
+<title>Drinks Tier List</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#14161b; --row:#1d2027; --panel:#23262f; --line:#383d49; --control:#30343f;
+  --text:#f3f1ec; --muted:#b0b4bf; --accent:#ffd166;
+  --p1:#7a3328; --p2:#6b4a2f; --p3:#5a7a1c; --p4:#a8406a; --p5:#8f5a00; --p6:#b0481c; --p7:#1f6690; --p0:#565c69;
+  --tw:98px; --th:83px;
+  --cond:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--text);font:16px/1.35 system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+#app{height:100vh;height:100dvh;display:grid;grid-template:auto minmax(0,1fr) auto / minmax(0,1fr);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+
+header{display:flex;gap:8px;align-items:center;padding:8px 10px;position:relative;z-index:5}
+#name{flex:1;min-width:0;height:44px;background:none;border:1px solid transparent;border-radius:6px;padding:0 6px;
+  font:700 22px/1 var(--cond)}
+#name::placeholder{color:var(--muted);opacity:1}
+#name:hover,#name:focus{border-color:var(--line)}
+.btn{height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--control);white-space:nowrap}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#201800;font-weight:600}
+#menu{position:absolute;right:10px;top:58px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px;
+  display:grid;min-width:210px;box-shadow:0 10px 30px #0009}
+#menu button{height:46px;text-align:left;background:none;border:0;border-radius:5px;padding:0 12px}
+#menu button:hover{background:var(--control)}
+
+#board{overflow-y:auto;overscroll-behavior:contain;padding:0 10px 10px;-webkit-overflow-scrolling:touch}
+.tier{display:grid;grid-template-columns:46px minmax(0,1fr);background:var(--row);border-radius:6px;margin-bottom:5px;overflow:hidden}
+.tier h2{margin:0;display:grid;place-items:center;font:800 30px/1 var(--cond)}
+.tier[data-tier=S] h2{background:#ffd166;color:#201800}
+.tier[data-tier=A] h2{background:#d9bd7c;color:#201800}
+.tier[data-tier=B] h2{background:#a99c80;color:#1a1710}
+.tier[data-tier=C] h2{background:#6a665e;color:#fff}
+.tier[data-tier=D] h2{background:#4a4a4c;color:#fff}
+.tier[data-tier=F] h2{background:#33353b;color:#fff}
+.zone{display:flex;flex-wrap:wrap;gap:5px;padding:5px;align-content:flex-start}
+.tier .zone{min-height:calc(var(--th) + 10px)}
+.picking .tier{cursor:pointer;box-shadow:inset 0 0 0 2px #ffd16688}
+.zone.over{background:#ffffff14}
+
+.tile{width:var(--tw);height:var(--th);flex:none;border:0;border-radius:4px;padding:6px 7px 5px;color:#fff;text-align:left;
+  display:flex;flex-direction:column;overflow:hidden;font-family:var(--cond);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.tile .pre{font-size:11px;line-height:1.1;flex:none}
+.tile .ttl{font-size:13.5px;font-weight:700;line-height:1.08;overflow:hidden;overflow-wrap:break-word;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+.tile .pre + .ttl{-webkit-line-clamp:3}
+.tile .meta{margin-top:auto;font-size:11px;line-height:1.1}
+.tile.sel{outline:3px solid var(--accent);outline-offset:0}
+.tile.src{opacity:.25}
+.ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;box-shadow:0 12px 28px #000b;will-change:transform}
+.mark{width:var(--tw);height:var(--th);flex:none;border:2px dashed var(--accent);border-radius:4px}
+.pics{--tw:88px;--th:132px}
+.tier .zone:empty{min-height:62px}
+.tile.pic{position:relative;padding:0;justify-content:flex-end}
+.tile.pic img{position:absolute;inset:0;width:100%;height:calc(100% - 5px);object-fit:cover;pointer-events:none}
+.tile.pic .cap{position:relative;margin-bottom:5px;padding:26px 6px 5px;background:linear-gradient(#0000,#000c 45%,#000e);display:flex;flex-direction:column}
+.tile.pic .pre{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.pic .ttl,.tile.pic .pre + .ttl{font-size:13px;-webkit-line-clamp:3}
+.tile.pic .meta{margin-top:2px}
+#picList{list-style:none;margin:0 0 14px;padding:0;max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:6px}
+#picList li{padding:8px 10px;border-bottom:1px solid var(--line);font-size:14px}
+#picList code{display:block;font-size:13px;color:var(--muted);overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+#picList .ok code{color:#8fd6a0}
+#shotDlg{width:min(720px,calc(100vw - 24px));max-height:94vh;max-height:94dvh}
+#shotImg{display:block;max-width:100%;max-height:60vh;margin:0 auto 12px;border:1px solid var(--line);-webkit-touch-callout:default}
+#shotTip{font-size:14px;margin:0 0 12px}
+#picDlg p{font-size:14px;margin:0 0 12px}
+.dragging,.dragging *{cursor:grabbing!important}
+.p0{background:var(--p0)}.p1{background:var(--p1)}.p2{background:var(--p2)}.p3{background:var(--p3)}
+.p4{background:var(--p4)}.p5{background:var(--p5)}.p6{background:var(--p6)}.p7{background:var(--p7)}
+
+#tray{background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0;max-height:42vh}
+.tools{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px 4px;align-items:center}
+.tools h2{font:700 17px/1 var(--cond);margin:0 4px 0 0;white-space:nowrap}
+#search{flex:1 1 90px;min-width:0;height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 10px}
+#kind{max-width:128px;height:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 6px}
+#phases{display:flex;gap:5px;flex:1 1 100%;align-items:center;font-size:13px;color:var(--muted)}
+#phases button{flex:1 1 auto;min-width:0;height:36px;border:2px solid transparent;border-radius:5px;color:#fff;font-weight:700;padding:0}
+#phases button[aria-pressed=true]{border-color:#fff}
+#phases.on button[aria-pressed=false]{opacity:.45}
+#pool{overflow-y:auto;overscroll-behavior:contain;padding:5px 10px 10px;min-height:calc(var(--th) + 15px);flex:1}
+#pool .note{color:var(--muted);margin:10px 0;align-self:center}
+.present #tray{display:none}
+
+#pick{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(560px,calc(100vw - 16px));
+  background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:10px;box-shadow:0 10px 34px #000c}
+#pick .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#pick strong{flex:1;min-width:0;line-height:1.2}
+#pick .tiers{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#pick .tiers button{height:50px;border:1px solid var(--line);border-radius:6px;background:var(--control);font:800 22px/1 var(--cond)}
+#pick .tiers button[aria-current=true]{background:var(--accent);color:#201800}
+#pick .extra{display:flex;gap:6px;margin-top:6px}
+#pick .extra button{flex:1;padding:0 6px}
+
+#toast{position:fixed;z-index:60;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--text);color:#14161b;
+  padding:10px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .15s;max-width:90vw}
+#toast.show{opacity:1}
+
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:18px;width:min(380px,calc(100vw - 32px))}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 12px;font:700 21px/1.1 var(--cond)}
+dialog label{display:block;margin-bottom:12px;font-size:14px;color:var(--muted)}
+dialog input,dialog select{display:block;width:100%;height:44px;margin-top:4px;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 10px}
+dialog .acts{display:flex;gap:8px;justify-content:flex-end}
+
+/* Phone: tray is one sideways-scrolling strip */
+@media (max-width:639px){
+  .btn{padding:0 9px;font-size:15px}
+  header{gap:6px}
+  #name{font-size:19px}
+  #pool{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;flex:none}
+  #pool .tile{touch-action:pan-x}
+}
+@media (min-width:640px){:root{--tw:122px;--th:84px}.pics{--tw:112px;--th:168px}.tile .ttl{font-size:15px}.tile .pre,.tile .meta{font-size:12px}.tier{grid-template-columns:64px minmax(0,1fr)}.tier h2{font-size:40px}}
+/* Computer and landscape tablet/phone: tray sits at the side */
+@media (min-width:1000px),(orientation:landscape) and (min-width:640px){
+  #app:not(.present){grid-template:auto minmax(0,1fr) / minmax(0,1fr) clamp(286px,29vw,420px)}
+  header{grid-column:1}
+  #pool .tile:not(.pic){width:calc(50% - 3px)}
+  .pics #pool .tile{width:var(--tw)}
+  #tray{grid-area:1/2/3/3;max-height:none;border-top:0;border-left:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <input id="name" maxlength="30" autocomplete="off" spellcheck="false" placeholder="Your name" aria-label="Whose ranking is this?">
+    <button class="btn" id="undo" disabled>Undo</button>
+    <button class="btn" id="present" aria-pressed="false">Hide tray</button>
+    <button class="btn" id="more" aria-expanded="false" aria-controls="menu">More</button>
+    <div id="menu" hidden>
+      <button id="picTog" aria-pressed="false">Show pictures</button>
+      <button id="shot">Save or send as an image</button>
+      <button id="copy">Copy ranking as text</button>
+      <button id="add">Add a drink</button>
+      <button id="picBtn">Use your own pictures</button>
+      <button id="reset">Clear all rankings</button>
+    </div>
+  </header>
+  <main id="board" aria-label="Tiers"></main>
+  <aside id="tray" aria-label="Unranked drinks">
+    <div class="tools">
+      <h2>Unranked <span id="count"></span></h2>
+      <input id="search" type="search" placeholder="Search" aria-label="Search unranked drinks" autocomplete="off">
+      <select id="kind" aria-label="Type"><option value="">All</option><option>Regular</option><option>Low sugar</option><option>Zero sugar</option><option>Unsweetened</option><option>100% juice</option><option>Still water</option><option>Sparkling water</option></select>
+      <div id="phases" role="group" aria-label="Filter by group"></div>
+    </div>
+    <div id="pool" class="zone" data-zone=""></div>
+  </aside>
+</div>
+
+<div id="pick" role="group" aria-label="Move selected drink" hidden>
+  <div class="top"><strong id="pickName"></strong><button class="btn" id="pickCancel">Cancel</button></div>
+  <div class="tiers"></div>
+  <div class="extra">
+    <button class="btn" id="left">Move left</button>
+    <button class="btn" id="right">Move right</button>
+    <button class="btn" id="unrank">Unrank</button>
+    <button class="btn" id="del">Delete</button>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<dialog id="shotDlg">
+  <h2>Your tier list image</h2>
+  <img id="shotImg" alt="Image of your ranked tiers">
+  <p id="shotTip"></p>
+  <div class="acts"><button class="btn" id="shotClose">Close</button><button class="btn" id="shotSave">Download</button><button class="btn primary" id="shotSend">Send</button></div>
+</dialog>
+<dialog id="picDlg">
+  <h2>Your pictures: <span id="picSum"></span></h2>
+  <p>Optional: replace any built-in picture with your own. On the computer hosting this page, make a folder named <b>drinks-pictures</b> next to it. Save each picture there with the name below, then refresh and choose <b>More &gt; Show pictures</b>. JPG, PNG and WebP all work.</p>
+  <ul id="picList" tabindex="0" aria-label="Picture file names"></ul>
+  <div class="acts"><button class="btn primary" id="picClose">Close</button></div>
+</dialog>
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <h2>Add a drink</h2>
+    <label>Name<input id="fT" required maxlength="80" autocomplete="off"></label>
+    <label>Group<select id="fG"><option value="1">Cola</option><option value="2">Spiced</option><option value="3">Citrus</option><option value="4">Fruity</option><option value="5">Tea</option><option value="6">Juice</option><option value="7">Water</option></select></label>
+    <label>Type<select id="fK"><option>Regular</option><option>Low sugar</option><option>Zero sugar</option><option>Unsweetened</option><option>100% juice</option><option>Still water</option><option>Sparkling water</option></select></label>
+    <div class="acts"><button type="button" class="btn" id="fCancel">Cancel</button><button class="btn primary">Add drink</button></div>
+  </form>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+/* To add drinks permanently: add a line [id, name, type, group].
+   IDs must be unique, and must not change once people have saved rankings.
+   Text before ": " in a name is shown small, above the rest. */
+var GROUPS=["","Cola","Spiced","Citrus","Fruity","Tea","Juice","Water"];
+var TITLES=[
+["coke","Coca-Cola","Regular",1],
+["dietcoke","Diet Coke","Zero sugar",1],
+["cokezero","Coke Zero Sugar","Zero sugar",1],
+["cokecherry","Coca-Cola: Cherry","Regular",1],
+["cokevan","Coca-Cola: Vanilla","Regular",1],
+["cokefloat","Coca-Cola: Cherry Float","Regular",1],
+["dietcherry","Diet Cherry Coke","Zero sugar",1],
+["pepsi","Pepsi","Regular",1],
+["dietpepsi","Diet Pepsi","Zero sugar",1],
+["pepsizero","Pepsi Zero Sugar","Zero sugar",1],
+["pepsicherry","Pepsi: Wild Cherry","Regular",1],
+["pepsicream","Pepsi: Wild Cherry & Cream","Regular",1],
+["pepsipre","Pepsi Prebiotic Cola","Low sugar",1],
+["rc","RC Cola","Regular",1],
+["dp","Dr Pepper","Regular",2],
+["dietdp","Diet Dr Pepper","Zero sugar",2],
+["dpzero","Dr Pepper Zero Sugar","Zero sugar",2],
+["dpcherry","Dr Pepper: Cherry","Regular",2],
+["dpcream","Dr Pepper: Cream Soda","Regular",2],
+["dpstraw","Dr Pepper: Strawberries & Cream","Regular",2],
+["dpblack","Dr Pepper: Blackberry","Regular",2],
+["pibb","Mr. Pibb","Regular",2],
+["awroot","A&W Root Beer","Regular",2],
+["barqs","Barq's Root Beer","Regular",2],
+["mug","Mug Root Beer","Regular",2],
+["ibc","IBC Root Beer","Regular",2],
+["awcream","A&W Cream Soda","Regular",2],
+["bigred","Big Red","Regular",2],
+["cheerwine","Cheerwine","Regular",2],
+["cdry","Canada Dry Ginger Ale","Regular",2],
+["schweppes","Schweppes Ginger Ale","Regular",2],
+["vernors","Vernors","Regular",2],
+["sprite","Sprite","Regular",3],
+["spritezero","Sprite Zero Sugar","Zero sugar",3],
+["sevenup","7UP","Regular",3],
+["sevencherry","7UP: Cherry","Regular",3],
+["starry","Starry","Regular",3],
+["dew","Mountain Dew","Regular",3],
+["dietdew","Diet Mountain Dew","Zero sugar",3],
+["dewzero","Mountain Dew Zero Sugar","Zero sugar",3],
+["codered","Mountain Dew: Code Red","Regular",3],
+["voltage","Mountain Dew: Voltage","Regular",3],
+["livewire","Mountain Dew: LiveWire","Regular",3],
+["baja","Mountain Dew: Baja Blast","Regular",3],
+["cabo","Mountain Dew: Baja Cabo Citrus","Regular",3],
+["berrysol","Mountain Dew: Baja Berry Sol","Regular",3],
+["dirtydew","Mountain Dew: Dirty","Regular",3],
+["mello","Mello Yello","Regular",3],
+["sundrop","Sun Drop","Regular",3],
+["squirt","Squirt","Regular",3],
+["fresca","Fresca","Zero sugar",3],
+["fantao","Fanta: Orange","Regular",4],
+["fantag","Fanta: Grape","Regular",4],
+["fantas","Fanta: Strawberry","Regular",4],
+["fantap","Fanta: Pineapple","Regular",4],
+["sunkist","Sunkist: Orange","Regular",4],
+["crusho","Crush: Orange","Regular",4],
+["crushg","Crush: Grape","Regular",4],
+["redpop","Faygo: Redpop","Regular",4],
+["jones","Jones: Berry Lemonade","Regular",4],
+["stewarts","Stewart's: Orange 'n Cream","Regular",4],
+["olipop","Olipop: Strawberry Vanilla","Low sugar",4],
+["poppi","Poppi: Strawberry Lemon","Low sugar",4],
+["azgreen","AriZona: Green Tea","Regular",5],
+["azlemon","AriZona: Lemon Tea","Regular",5],
+["azpeach","AriZona: Peach Tea","Regular",5],
+["azpalmer","AriZona: Arnold Palmer","Regular",5],
+["plsweet","Pure Leaf: Sweet Tea","Regular",5],
+["plunsw","Pure Leaf: Unsweetened","Unsweetened",5],
+["pllemon","Pure Leaf: Lemon","Regular",5],
+["gpsweet","Gold Peak: Sweet Tea","Regular",5],
+["gpzero","Gold Peak: Zero Sugar Sweet Tea","Zero sugar",5],
+["snpeach","Snapple: Peach Tea","Regular",5],
+["snlemon","Snapple: Lemon Tea","Regular",5],
+["snrasp","Snapple: Raspberry Tea","Regular",5],
+["brisk","Brisk: Lemon","Regular",5],
+["liptongreen","Lipton: Green Tea Citrus","Regular",5],
+["peace","Peace Tea","Regular",5],
+["milos","Milo's Sweet Tea","Regular",5],
+["tejava","Tejava","Unsweetened",5],
+["turkeyhill","Turkey Hill Iced Tea","Regular",5],
+["kombucha","GT's Kombucha","Regular",5],
+["oj","Orange Juice","100% juice",6],
+["apple","Apple Juice","100% juice",6],
+["cider","Apple Cider","100% juice",6],
+["grape","Grape Juice","100% juice",6],
+["wgrape","White Grape Juice","100% juice",6],
+["cran","Cranberry Juice","100% juice",6],
+["grapefruit","Grapefruit Juice","100% juice",6],
+["pineapple","Pineapple Juice","100% juice",6],
+["pom","Pomegranate Juice","100% juice",6],
+["tart","Tart Cherry Juice","100% juice",6],
+["prune","Prune Juice","100% juice",6],
+["tomato","Tomato Juice","100% juice",6],
+["veg","Vegetable Juice","100% juice",6],
+["carrot","Carrot Juice","100% juice",6],
+["melon","Watermelon Juice","100% juice",6],
+["coconut","Coconut Water","100% juice",6],
+["poland","Poland Spring","Still water",7],
+["geyser","Crystal Geyser","Still water",7],
+["dasani","Dasani","Still water",7],
+["aquafina","Aquafina","Still water",7],
+["smart","Smartwater","Still water",7],
+["essentia","Essentia","Still water",7],
+["core","Core Hydration","Still water",7],
+["ldeath","Liquid Death","Still water",7],
+["lacroix","LaCroix","Sparkling water",7],
+["bubly","Bubly","Sparkling water",7],
+["polar","Polar Seltzer","Sparkling water",7],
+["waterloo","Waterloo","Sparkling water",7],
+["spindrift","Spindrift","Sparkling water",7],
+["club","Club Soda","Sparkling water",7]
+].map(function(a){return{id:a[0],t:a[1],y:"",k:a[2],p:a[3]}});
+
+var TIERS=["S","A","B","C","D","F"], KEY="drinks-tier-list-v1";
+var $=function(id){return document.getElementById(id)};
+var app=$("app"),board=$("board"),pool=$("pool"),pick=$("pick");
+var blank=function(){var r={};TIERS.forEach(function(t){r[t]=[]});return r};
+var state={name:"",tiers:blank(),custom:[],pics:false},past=[],sel=null,phase=null,saveWarned=false;
+
+/* ---------- saving ---------- */
+function load(){
+  try{
+    var d=JSON.parse(localStorage.getItem(KEY)); if(!d)return;
+    state.name=String(d.name||"");state.pics=d.pics===true;
+    state.custom=(d.custom||[]).filter(function(c){return c&&c.id&&c.t});
+    var ok={},seen={}; all().forEach(function(x){ok[x.id]=1});
+    TIERS.forEach(function(t){state.tiers[t]=((d.tiers||{})[t]||[]).filter(function(i){return ok[i]&&!seen[i]&&(seen[i]=1)})});
+  }catch(e){}
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state))}
+  catch(e){if(!saveWarned){saveWarned=true;toast("This browser won't save rankings. Keep this page open.")}}
+}
+function snap(){return JSON.stringify({tiers:state.tiers,custom:state.custom})}
+function commit(before){
+  if(before!==snap()){past.push(before);if(past.length>100)past.shift();save()}
+  render();
+}
+
+/* ---------- data ---------- */
+function all(){return TITLES.concat(state.custom)}
+function get(id){return all().find(function(x){return x.id===id})}
+function tierOf(id){return TIERS.find(function(t){return state.tiers[t].indexOf(id)>-1})||""}
+function move(id,tier,index){
+  var b=snap();
+  TIERS.forEach(function(t){state.tiers[t]=state.tiers[t].filter(function(x){return x!==id})});
+  if(tier){var a=state.tiers[tier];a.splice(index==null?a.length:index,0,id)}
+  commit(b);
+}
+
+/* ---------- built-in artwork: original scenes, drawn in code. [sky top, sky bottom, drawing] ---------- */
+var ART=(function(){
+  function rnd(s){return function(){s=(s*16807)%2147483647;return s/2147483647}}
+  function f(n){return Math.round(n*10)/10}
+  function C(x,y,r,c,o){return'<circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(r)+'" fill="'+c+'"'+(o?' opacity="'+o+'"':'')+'/>'}
+  function O(x,y,r,c,w,o){return'<circle cx="'+x+'" cy="'+y+'" r="'+f(r)+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"'+(o?' opacity="'+o+'"':'')+'/>'}
+  function E(x,y,a,b,c,t){return'<ellipse cx="'+x+'" cy="'+y+'" rx="'+a+'" ry="'+b+'" fill="'+c+'"'+(t?' transform="rotate('+t+' '+x+' '+y+')"':'')+'/>'}
+  function B(x,y,w,h,c,r){return'<rect x="'+f(x)+'" y="'+f(y)+'" width="'+f(w)+'" height="'+f(h)+'" fill="'+c+'"'+(r?' rx="'+r+'"':'')+'/>'}
+  function P(d,c,o){return'<path d="'+d+'" fill="'+c+'"'+(o?' opacity="'+o+'"':'')+'/>'}
+  function L(d,c,w,o){return'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"'+(o?' opacity="'+o+'"':'')+'/>'}
+  function G(t,s){return'<g transform="'+t+'">'+s+'</g>'}
+  function N(n,g){for(var s="",i=0;i<n;i++)s+=g(i);return s}
+  function sun(x,y,r,c){return C(x,y,r*1.9,c,.13)+C(x,y,r*1.4,c,.22)+C(x,y,r,c)}
+  function stars(n,s,c,h){var q=rnd(s);return N(n,function(){return C(q()*100,q()*(h||95),.35+q()*.7,c||"#fff",.45+q()*.5)})}
+  function hills(y,c,s,a){var q=rnd(s),d="M0 150V"+y,x;for(x=0;x<100;x+=25)d+="Q"+(x+12.5)+" "+f(y-(a||9)*(q()*2-.4))+" "+(x+25)+" "+f(y+q()*4-2);return P(d+"V150Z",c)}
+  function peaks(y,c,s,a){var q=rnd(s),d="M0 150V"+y,x=0;while(x<100){var w=12+q()*12;d+="L"+f(x+w/2)+" "+f(y-a*(.5+q()*.6))+"L"+f(x+w)+" "+f(y-q()*4);x+=w}return P(d+"V150Z",c)}
+  function city(y,c,s,w,a){var q=rnd(s),o="",x=-2;while(x<100){var b=8+q()*8,h=(a||30)*(.35+q()*.8),i,j;o+=B(x,y-h,b+.3,160,c);
+    if(q()>.65)o+=B(x+b/2-.4,y-h-6,.8,7,c);
+    if(w)for(i=x+1.8;i<x+b-1.6;i+=2.8)for(j=y-h+3;j<y+28;j+=4.4)if(q()>.6)o+=B(i,j,1.3,2,w);x+=b}return o}
+  function pine(x,y,h,c){return P("M"+x+" "+(y-h)+"l"+f(h*.16)+" "+f(h*.35)+"h-"+f(h*.07)+"l"+f(h*.14)+" "+f(h*.3)+"h-"+f(h*.08)+"l"+f(h*.15)+" "+f(h*.35)+"H"+f(x-h*.3)+"l"+f(h*.15)+" -"+f(h*.35)+"h-"+f(h*.08)+"l"+f(h*.14)+" -"+f(h*.3)+"h-"+f(h*.07)+"Z",c)}
+  function pines(y,c,s,h){var q=rnd(s);return N(11,function(i){return pine(f(i*10),f(y+q()*5),h*(.7+q()*.6),c)})+B(0,y,100,160-y,c)}
+  function snow(n,s){return stars(n,s,"#fff",120)}
+  function cloud(x,y,k,c,o){return G("translate("+x+" "+y+") scale("+k+")",'<g opacity="'+(o||1)+'">'+C(0,0,9,c)+C(11,-5,12,c)+C(24,-1,9,c)+B(-9,0,42,9,c,4.5)+'</g>')}
+  function bolt(x,y,k,c){return G("translate("+x+" "+y+") scale("+k+")",P("M6 0L-6 24H2L-3 46L14 17H5L13 0Z",c))}
+  function gear(x,y,r,c,n){return N(n,function(i){return G("rotate("+f(i*360/n)+" "+x+" "+y+")",B(x-r*.14,y-r*1.24,r*.28,r*.4,c,.8))})+C(x,y,r,c)}
+  function rays(x,y,n,c,o){return N(n,function(i){var a=i*2*Math.PI/n,b=a+Math.PI/n;return P("M"+x+" "+y+"L"+f(x+160*Math.cos(a))+" "+f(y+160*Math.sin(a))+"L"+f(x+160*Math.cos(b))+" "+f(y+160*Math.sin(b))+"Z",c,o)})}
+  function palm(x,y,h,c){return L("M"+x+" "+y+"q3 -"+h/2+" 0 -"+h,c,1.8)+G("translate("+x+" "+(y-h)+")",L("M0 0q-7 -7 -13 1M0 0q7 -7 13 1M0 0q-9 -1 -11 9M0 0q9 -1 11 9M0 0q-2 -8 -8 -9M0 0q2 -8 8 -9",c,2))}
+  function rain(n,s){var q=rnd(s);return N(n,function(){var x=q()*110,y=q()*120;return L("M"+f(x)+" "+f(y)+"l-2 7","#cfe0ff",.5,.5)})}
+  /* each drink below is: background, glass shape, drink colour, garnish on the rim, garnish at the side, extras */
+  var BGS={amber:["#8a4a1c","#f0c078"],slate:["#4a5a70","#c4d0dc"],plum:["#4a2450","#c890b4"],rose:["#a84060","#f8c8c4"],sand:["#b08a54","#f6e6c0"],teal:["#1c6474","#a4dcd4"],leaf:["#3a6e3c","#cce4a4"],night:["#1c2444","#7c8cb8"]};
+  var LIQ={cola:["#4a2214","#2c120a"],pepper:["#5c1c1c","#380e10"],root:["#4c2a14","#2e180a"],cream:["#e0a040","#b87424"],red:["#e03038","#a81824"],cherryred:["#a01c34","#6c0e20"],ginger:["#ecc870","#cc9c40"],clear:["#e8f6f4","#b8dcd8"],pink:["#f898a8","#dc6880"],dew:["#d4e840","#a4c01c"],dewcream:["#e4ec98","#c0cc5c"],blue:["#4080e0","#2450a8"],orange:["#fc9428","#dc6810"],aqua:["#40d0c4","#1c9c98"],punch:["#f87c6c","#d84c4c"],haze:["#f0ecc8","#d0cc98"],grape:["#7038a0","#481c70"],gold:["#fcd44c","#e0ac20"],creamsicle:["#fcb874","#e88c40"],green:["#ccd070","#a0a840"],tea:["#c87428","#944c14"],darktea:["#94481c","#602c0e"],redtea:["#b84830","#80281c"],palmer:["#e8b850","#c88c2c"],kombucha:["#e8a870","#c47c44"],applej:["#f0bc48","#d09428"],cider:["#c47c30","#8c5018"],wgrape:["#ece89c","#ccc468"],cran:["#c81c3c","#8c0c28"],prunej:["#50281c","#301410"],tomatoj:["#dc3c24","#a82414"],coco:["#f4f4ec","#d4d8cc"],water:["#c4e8f8","#8cc8e8"],fizz:["#dcf0f8","#acd4e8"],blush:["#fcd4c8","#eca898"]};
+  /* glass outlines, with the height the drink starts at */
+  var GL={t:["M30 16H70L64 82Q64 84 62 84H38Q36 84 36 82Z",25],h:["M35 14H65V82Q65 84 63 84H37Q35 84 35 82Z",23],s:["M27 34H73L69 82Q69 84 67 84H33Q31 84 31 82Z",43],
+    c:["M31 15H69Q69 34 62 46Q59 54 62 66Q65 80 60 82H40Q35 80 38 66Q41 54 38 46Q31 34 31 15Z",24],m:["M30 24H64V80Q64 84 60 84H34Q30 84 30 80Z",32],j:["M36 18H64V26Q71 28 71 36V78Q71 84 65 84H35Q29 84 29 78V36Q29 28 36 26Z",32],
+    b:["M45 10H55V28Q56 36 62 42Q65 46 65 52V80Q65 84 61 84H39Q35 84 35 80V52Q35 46 38 42Q44 36 45 28Z",26],w:["M45 14H55V22Q66 27 66 36V46L64 50L66 54V80Q66 84 62 84H38Q34 84 34 80V54L36 50L34 46V36Q34 27 45 22Z",26]};
+  function wheel(x,y,r,rind,pith,flesh){return C(x,y,r,rind)+C(x,y,r*.86,pith)+N(8,function(i){return G("rotate("+i*45+" "+x+" "+y+")",P("M"+x+" "+f(y-r*.1)+"L"+f(x-r*.25)+" "+f(y-r*.7)+"Q"+x+" "+f(y-r*.84)+" "+f(x+r*.25)+" "+f(y-r*.7)+"Z",flesh))})}
+  function lf(x,y,a,k,c){return G("translate("+x+" "+y+") rotate("+a+") scale("+k+")",P("M0 0Q-7 -8 0 -19Q7 -8 0 0Z",c)+L("M0 0V-15","#00000030",.8))}
+  function bunch(c,d,h){return L("M0 -12V-17","#6a5030",1.6)+lf(0,-13,60,.55,"#5a9a3c")+N(10,function(i){var p=[[-7,-8],[0,-9],[7,-8],[-9,-1],[-3,-2],[4,-2],[9,-1],[-4,5],[3,5],[0,11]][i];return C(p[0],p[1],4.3,i%2?c:d)+C(p[0]-1.3,p[1]-1.4,1.1,h)})}
+  function cluster(c,d,h){return lf(0,-8,-60,.5,"#4f8a34")+lf(0,-8,60,.5,"#4f8a34")+N(11,function(i){var p=[[-5,-6],[0,-7],[5,-6],[-7,-1],[-2.500,-2],[2.500,-2],[7,-1],[-4.500,4],[0,3.500],[4.500,4],[0,8]][i];return C(p[0],p[1],3.1,i%2?c:d)+C(p[0]-.9,p[1]-1,.8,h)})}
+  /* garnishes, drawn about 24 units wide around 0,0 */
+  var GAR={
+  lemon:function(){return wheel(0,0,11,"#f0c820","#fff8d0","#fcdc48")},lime:function(){return wheel(0,0,10.500,"#5a9a28","#f0f8d0","#a4d050")},orange:function(){return wheel(0,0,11.500,"#f08818","#fff0d0","#fca83c")},grapefruit:function(){return wheel(0,0,12,"#f0a050","#ffe8dc","#f06c64")},
+  cherry:function(){return L("M-5 3Q-3 -9 4 -14Q6 -6 6 4","#5a7a2c",1.5)+lf(4,-13,70,.55,"#5a9a3c")+C(-5,5,6.300,"#c01c30")+C(6,6,6.300,"#a01426")+C(-7,3,1.700,"#ff94a0")+C(4,4,1.700,"#f07888")},
+  vanilla:function(){return L("M-12 11Q2 6 12 -10M-8 13Q6 9 14 -6","#4a2c18",1.900)+N(5,function(i){return G("rotate("+i*72+")",E(0,-6,3.100,5.500,i%2?"#fffbe8":"#fff4d0"))})+C(0,0,2.600,"#f0c848")},
+  cream:function(){return ""},
+  strawberry:function(){return P("M-9 -4Q-10 -9 0 -9Q10 -9 9 -4Q8 6 0 12Q-8 6 -9 -4Z","#dc2c38")+N(7,function(i){return E([-5,0,5,-3,3,-1,2][i],[-3,-4,-3,1,1,5,8][i],.7,1.100,"#fcd890")})+P("M0 -7L-8 -10L-3 -11L0 -15L3 -11L8 -10Z","#4f9a3c")},
+  raspberry:function(){return cluster("#e03c64","#c02850","#ffb0c4")},blackberry:function(){return cluster("#3c2850","#2a1a3c","#9880b8")},
+  peach:function(){return C(0,1,10.500,"#fca868")+P("M0 -9Q12 -8 10 3Q8 12 0 11.500Q8 2 0 -9Z","#f07858")+L("M0 -9Q-4 0 0 11","#d86848",1)+lf(1,-9,55,.6,"#5a9a3c")},
+  mint:function(){return lf(0,9,-52,.85,"#4fa850")+lf(0,9,52,.85,"#3f9444")+lf(0,9,0,1.050,"#6cc060")},
+  tealeaf:function(){return L("M0 12V0","#5a7a2c",1.400)+lf(0,5,-48,.95,"#3f7f34")+lf(0,5,48,.95,"#4f9440")+lf(0,3,0,.9,"#78b450")},
+  cinnamon:function(){return G("rotate(28)",B(-7,-13,5,26,"#8a4a20",2)+B(-1.500,-13,5,26,"#a85e2c",2)+B(4,-12,4.500,24,"#7a3e18",2)+L("M-4.500 -10V10M1 -10V10M6 -9V9","#5a2c10",.7))},
+  ginger:function(){return P("M-12 4Q-12 -3 -5 -3Q-6 -11 1 -11Q6 -10 5 -4Q13 -5 13 2Q12 8 5 6Q4 12 -2 11Q-6 10 -5 6Q-11 9 -12 4Z","#d8ac68")+L("M-8 0q3 2 3 5M1 -7q2 2 0 5M8 -1q-2 2 0 5","#a87c3c",1.100)+E(9,1.500,2.200,2.800,"#f0d490")},
+  grapes:function(){return bunch("#6c34a0","#542484","#c4a0e8")},greengrapes:function(){return bunch("#b4d058","#98b840","#eef8c0")},
+  pineapple:function(){return lf(0,-5,-30,.7,"#3f8a3c")+lf(0,-5,30,.7,"#3f8a3c")+lf(0,-5,0,.8,"#58a848")+E(0,4,7.500,9.500,"#f0b428")+L("M-6 -1L4 12M-2 -5L7 6M6 -1L-4 12M2 -5L-7 6","#c07c14",1)},
+  apple:function(){return P("M0 -6Q6 -10 10 -5Q13 2 8 9Q4 13 0 10.500Q-4 13 -8 9Q-13 2 -10 -5Q-6 -10 0 -6Z","#d43434")+E(-6,-2,1.900,3.400,"#ff9c94",20)+L("M0 -6Q0 -10 2 -13","#5a3a1c",1.500)+lf(1,-9,65,.5,"#5a9a3c")},
+  cranberry:function(){return lf(0,-5,-50,.55,"#4f8a34")+lf(0,-5,50,.55,"#4f8a34")+C(-6,2,5.200,"#c81c34")+C(6,2,5.200,"#b0142c")+C(0,8,5.200,"#dc2c44")+C(-7.500,.5,1.300,"#ff98a4")+C(4.500,.5,1.300,"#ff98a4")+C(-1.500,6.500,1.300,"#ffa8b0")},
+  pomegranate:function(){return C(0,1,11,"#b82840")+P("M-4 -9L-5 -14L-1.500 -12L0 -15L1.500 -12L5 -14L4 -9Z","#9c1c34")+C(1,2,7.500,"#f8d8b8")+N(7,function(i){return E([1,-3,5,-3.500,5.500,1,1][i],[2,-1,-1,4.500,4.500,-3,7][i],1.700,2,"#d81c3c")})},
+  prune:function(){return E(-3,2,9,7,"#3c2038",-20)+E(6,6,7,5.500,"#50304c",15)+L("M-9 1Q-4 -2 3 0M-7 5Q-2 2 4 4M2 6Q6 4 11 6","#6c4868",1)},
+  tomato:function(){return C(0,2,10.500,"#e0402c")+E(-4,-2,2.600,1.800,"#ffa494",-30)+P("M0 -6L-7 -9L-2 -10L0 -14L2 -10L7 -9Z","#4f8a34")},
+  celery:function(){return G("rotate(12)",B(-3,-14,6,34,"#a4cc60",2)+L("M-1 -12V18M1.200 -12V18","#7cac3c",.8)+lf(-1,-12,-40,.75,"#5a9a3c")+lf(1,-12,40,.75,"#5a9a3c")+lf(0,-13,0,.9,"#78b450"))},
+  carrot:function(){return G("rotate(24)",lf(0,-7,-28,.6,"#4f9a3c")+lf(0,-7,28,.6,"#4f9a3c")+lf(0,-7,0,.7,"#6cb44c")+P("M-5 -7Q0 -10 5 -7Q4 4 0 14Q-4 4 -5 -7Z","#f48424")+L("M-3 -3h4M0 2h3M-2 6h2","#c05c10",.9))},
+  melon:function(){return P("M-13 -5H13A13 13 0 0 1 -13 -5Z","#3f8a34")+P("M-11 -5H11A11 11 0 0 1 -11 -5Z","#eef4c8")+P("M-9.500 -5H9.500A9.500 9.500 0 0 1 -9.500 -5Z","#e8443c")+N(4,function(i){return E([-5,-1.500,2,5][i],[-2,1,-2,-1.500][i],.7,1.200,"#2a1a18")})},
+  coconut:function(){return C(0,1,11.500,"#6b4426")+C(0,1,9.500,"#fffdf4")+C(0,2,6.500,"#dce8e4")+L("M-10 6l-2 2M-7 10l-1 2M10 6l2 2M7 10l1 2","#8a5c34",1.200)}};
+  function drink(spec){
+    var a=spec.split(" "),bg=BGS[a[0]],g=GL[a[1]],c=LIQ[a[2]],x=a[5]||"",y=g[1],has=function(k){return x.indexOf(k)>-1},o="";
+    o+=C(50,48,37,"#fff",.16)+E(50,84,29,4.500,"#00000038");
+    if(a[1]=="m")o+=L("M63 40H70Q77 40 77 48V60Q77 68 70 68H63","#ffffffb0",4.500);
+    if(has("s"))o+=G("rotate(11 54 40)",B(53,1,4,60,"#f4f0e8",1)+N(6,function(i){return P("M53 "+(3+i*8)+"l4 -3v3l-4 3Z","#d8504c")}));
+    o+='<clipPath id="g"><path d="'+g[0]+'"/></clipPath>'+P(g[0],"#ffffff",.3)+'<g clip-path="url(#g)">'+B(20,y,60,70,c[0])+B(52,y,30,70,c[1]).replace("/>",' opacity=".55"/>')+B(20,y,60,1.600,"#ffffff70");
+    if(a[2]=="palmer")o+=B(20,y,60,24,"#a85c1c")+B(20,y+24,60,3,"#c88434");
+    if(has("i"))o+=N(4,function(i){var X=[38,51,41,53][i],Y=y+[3,6,19,23][i];return G("rotate("+[-12,14,20,-10][i]+" "+(X+5)+" "+(Y+5)+")",B(X,Y,10.500,10.500,"#ffffff50",2)+B(X+1.400,Y+1.400,5,1.500,"#ffffff90",.7))});
+    if(has("z")||(!has("-")&&!has("d")&&a[1]!="w"&&a[1]!="j"&&"tea green darktea redtea palmer".indexOf(a[2])<0))o+=N(has("z")?20:11,function(i){return C(36+(i*17)%29,y+8+(i*23)%(74-y),.7+(i%3)*.35,"#ffffffa0")});
+    if(has("f"))o+=B(20,y-5,60,9,"#fff4dc")+N(6,function(i){return C(31+i*6.500,y+4,3.500,"#fff4dc")});
+    o+='</g>';
+    if(has("f"))o+=N(5,function(i){return C(33+i*7,y-6-(i%2)*2,5,"#fffaec")});
+    o+=L(g[0],"#ffffffd0",1.500)+L("M"+(a[1]=="b"||a[1]=="w"?40:a[1]=="s"?34:39)+" "+(y+(a[1]=="c"?4:16))+"v"+(a[1]=="c"?10:22),"#ffffffa0",2);
+    if(a[1]=="j")o+=B(34.500,16,31,3,"#ffffffa0",1.500)+B(35,21,30,1.500,"#ffffff80");
+    if(a[1]=="b")o+=B(43.500,7,13,5,"#d8b04c",1.500)+B(35,54,30,16,"#fff6e0")+B(35,56,30,1.200,"#c8a878")+B(35,67,30,1.200,"#c8a878");
+    if(a[1]=="w")o+=B(43.500,9,13,7,bg[0],1.500)+B(34,57,32,13,"#ffffffd0")+L("M39 63.500q3 -3 6 0t6 0t6 0t5 0",bg[0],1.500);
+    if(has("d"))o+=N(6,function(i){return P("M"+[18,24,80,84,76,16][i]+" "+[34,58,30,56,74,72][i]+"q4 5 0 7q-4 -2 0 -7Z","#e4f6ff",.9)});
+    if(a[3]=="cream")o+=E(50,y-3,20,5,"#fff8e8")+C(42,y-7,7,"#fff8e8")+C(56,y-7,8,"#fffdf6")+C(49,y-12,7,"#fffdf6")+C(50,y-18,3.500,"#c81c30");
+    else if(a[3]!="-")o+=G("translate("+(a[1]=="s"?71:a[1]=="m"?62:67)+" "+(y-(a[3]=="celery"?10:5))+") scale(.95)",GAR[a[3]]());
+    if(a[4]!="-")o+=G("translate(24 73) scale(1.050)",GAR[a[4]]());
+    return[bg[0],bg[1],o];
+  }
+  var T={
+  coke:"amber t cola lemon - i",
+  dietcoke:"slate h cola lime - i",
+  cokezero:"plum c cola - - is",
+  cokecherry:"rose t cola cherry cherry i",
+  cokevan:"sand c cola - vanilla i",
+  cokefloat:"rose c cola cream cherry s",
+  dietcherry:"slate h cola cherry - i",
+  pepsi:"teal t cola lemon - is",
+  dietpepsi:"slate c cola lemon - i",
+  pepsizero:"night h cola - lime i",
+  pepsicherry:"plum t cola - cherry i",
+  pepsicream:"rose h cola cream cherry s",
+  pepsipre:"leaf s cola - mint i",
+  rc:"amber s cola lime - i",
+  dp:"plum t pepper cherry - i",
+  dietdp:"slate h pepper - cherry i",
+  dpzero:"night c pepper - - is",
+  dpcherry:"rose t pepper cherry cherry is",
+  dpcream:"sand c pepper cream vanilla s",
+  dpstraw:"rose c pepper cream strawberry s",
+  dpblack:"night t pepper - blackberry i",
+  pibb:"amber h pepper cherry cinnamon i",
+  awroot:"amber m root - - f",
+  barqs:"slate m root - cinnamon f",
+  mug:"leaf m root - vanilla f",
+  ibc:"sand b root - - n",
+  awcream:"sand m cream - vanilla f",
+  bigred:"rose t red - vanilla i",
+  cheerwine:"plum b cherryred - cherry n",
+  cdry:"leaf t ginger lime ginger i",
+  schweppes:"amber h ginger lemon ginger i",
+  vernors:"teal s ginger - ginger i",
+  sprite:"leaf t clear lime lemon i",
+  spritezero:"slate h clear lime - i",
+  sevenup:"teal c clear lemon lime i",
+  sevencherry:"rose t pink cherry lime i",
+  starry:"night h clear lemon lime i",
+  dew:"leaf t dew lemon - i",
+  dietdew:"slate h dew lime - i",
+  dewzero:"night c dew - lime i",
+  codered:"rose t red - cherry i",
+  voltage:"plum h blue raspberry - i",
+  livewire:"amber c orange orange - i",
+  baja:"sand t aqua lime - is",
+  cabo:"teal h punch orange pineapple i",
+  berrysol:"plum t punch raspberry strawberry i",
+  dirtydew:"leaf c dewcream cream vanilla s",
+  mello:"amber t dew orange - i",
+  sundrop:"teal s dew lemon orange i",
+  squirt:"rose h haze grapefruit - i",
+  fresca:"leaf s clear grapefruit - i",
+  fantao:"teal t orange orange - is",
+  fantag:"leaf h grape - grapes i",
+  fantas:"sand c red strawberry - i",
+  fantap:"rose t gold pineapple - i",
+  sunkist:"amber h orange - orange i",
+  crusho:"night c orange orange orange i",
+  crushg:"plum s grape - grapes i",
+  redpop:"slate b red - strawberry n",
+  jones:"sand b blue - lemon n",
+  stewarts:"teal b creamsicle - orange n",
+  olipop:"leaf h pink strawberry vanilla i",
+  poppi:"rose s pink lemon strawberry i",
+  azgreen:"leaf t green - mint i",
+  azlemon:"teal j tea lemon - i",
+  azpeach:"rose t tea - peach i",
+  azpalmer:"leaf h palmer lemon lemon i",
+  plsweet:"amber j tea - tealeaf i",
+  plunsw:"slate j darktea - tealeaf i",
+  pllemon:"sand h tea lemon tealeaf i",
+  gpsweet:"teal t tea mint - i",
+  gpzero:"night j tea mint - i",
+  snpeach:"sand t tea peach - i",
+  snlemon:"leaf c tea lemon - i",
+  snrasp:"plum t redtea - raspberry i",
+  brisk:"amber s tea lemon - i",
+  liptongreen:"teal h green lemon tealeaf i",
+  peace:"rose j tea - lemon i",
+  milos:"leaf j darktea lemon - i",
+  tejava:"night s darktea - tealeaf i",
+  turkeyhill:"slate m tea lemon - i",
+  kombucha:"plum b kombucha - ginger n",
+  oj:"teal s orange orange orange -",
+  apple:"leaf s applej - apple -",
+  cider:"amber m cider - cinnamon -",
+  grape:"sand s grape - grapes -",
+  wgrape:"plum s wgrape - greengrapes -",
+  cran:"leaf h cran - cranberry -",
+  grapefruit:"teal s punch grapefruit grapefruit -",
+  pineapple:"rose h gold pineapple pineapple -",
+  pom:"slate s cran - pomegranate -",
+  tart:"sand s cherryred - cherry -",
+  prune:"leaf s prunej - prune -",
+  tomato:"teal h tomatoj celery tomato -",
+  veg:"leaf h tomatoj celery carrot -",
+  carrot:"night s orange - carrot -",
+  melon:"leaf s punch - melon -",
+  coconut:"teal s coco - coconut -",
+  poland:"leaf w water - - -",
+  geyser:"slate w water - - d",
+  dasani:"teal w water - - d",
+  aquafina:"night w water - - -",
+  smart:"sand w water - - d",
+  essentia:"rose w water - - -",
+  core:"plum w water - - d",
+  ldeath:"night t water - - i",
+  lacroix:"rose t fizz grapefruit - iz",
+  bubly:"plum c fizz strawberry - iz",
+  polar:"slate h fizz lime - iz",
+  waterloo:"teal t fizz - blackberry iz",
+  spindrift:"sand h blush lemon raspberry iz",
+  club:"leaf s fizz lime - iz"
+  },out={};
+  Object.keys(T).forEach(function(k){out[k]=drink(T[k])});
+  return out;
+})();
+function artUrl(id){var a=ART[id];return a?"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 150" width="300" height="450" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="'+a[0]+'"/><stop offset=".62" stop-color="'+a[1]+'"/></linearGradient></defs><rect width="100" height="150" fill="url(#s)"/>'+a[2]+'</svg>'):""}
+
+/* ---------- optional: your own pictures, from a folder named "drinks-pictures" beside this page ---------- */
+var pics={},own={},EXT=["jpg","png","webp","jpeg"],picTimer;
+function slug(t){return t.toLowerCase().replace(/['’.]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+function twin(x){return all().some(function(o){return o.id!==x.id&&slug(o.t)===slug(x.t)})}
+function picName(x){return slug(x.t)+(x.y&&twin(x)?"-"+x.y:"")}
+function findPic(x,n){
+  if(n>=EXT.length||!slug(x.t))return;
+  var im=new Image(),u="drinks-pictures/"+picName(x)+"."+EXT[n];
+  im.onload=function(){pics[x.id]=u;own[x.id]=1;picsReady()};
+  im.onerror=function(){findPic(x,n+1)};im.src=u;
+}
+var looked=false;
+function lookForPics(){if(looked)return;looked=true;all().forEach(function(x){findPic(x,0)})}
+function showPics(){
+  document.body.classList.toggle("pics",state.pics);
+  $("picTog").textContent=state.pics?"Hide pictures":"Show pictures";$("picTog").setAttribute("aria-pressed",state.pics);
+  if(state.pics)lookForPics();
+  render();
+}
+function picsReady(){clearTimeout(picTimer);picTimer=setTimeout(function(){if(drag||press)picsReady();else{render();if($("picDlg").open)listPics()}},80)}
+function listPics(){
+  $("picSum").textContent=all().filter(function(x){return own[x.id]}).length+" of "+all().length+" added";
+  $("picList").replaceChildren.apply($("picList"),all().map(function(x){
+    var li=document.createElement("li"),c=document.createElement("code");if(own[x.id])li.className="ok";
+    li.textContent=(own[x.id]?"✓ ":"")+x.t+(x.y?" ("+x.y+")":"");c.textContent=own[x.id]?pics[x.id].split("/")[1]:picName(x)+".jpg";li.appendChild(c);return li}));
+}
+
+/* ---------- drawing ---------- */
+TIERS.forEach(function(t){
+  var s=document.createElement("section");s.className="tier";s.dataset.tier=t;s.setAttribute("aria-label",t+" tier");
+  s.innerHTML='<h2>'+t+'</h2><div class="zone" data-zone="'+t+'"></div>';board.appendChild(s);
+  var b=document.createElement("button");b.textContent=t;b.dataset.t=t;b.setAttribute("aria-label","Move to "+t+" tier");
+  b.onclick=function(){place(t)};pick.querySelector(".tiers").appendChild(b);
+});
+[1,2,3,4,5,6,7].forEach(function(n){
+  var b=document.createElement("button");b.className="p"+n;b.dataset.p=n;b.textContent=GROUPS[n];
+  b.onclick=function(){phase=phase===n?null:n;render()};$("phases").appendChild(b);
+});
+
+function span(c,t){var e=document.createElement("span");e.className=c;e.textContent=t;return e}
+var SPLIT={};
+function parts(x){
+  if(SPLIT[x.id])return[SPLIT[x.id],x.t.slice(SPLIT[x.id].length+1)];
+  var c=x.t.indexOf(": ");return c>0?[x.t.slice(0,c),x.t.slice(c+2)]:["",x.t];
+}
+function tile(x){
+  var b=document.createElement("button"),pt=parts(x);
+  b.type="button";b.className="tile p"+(x.p||0)+(sel===x.id?" sel":"");b.dataset.id=x.id;b.title=x.t;
+  b.setAttribute("aria-label",x.t+", "+x.k);b.setAttribute("aria-pressed",sel===x.id);
+  var box=b;
+  if(state.pics&&pics[x.id]){
+    b.classList.add("pic");var im=document.createElement("img");im.src=pics[x.id];im.alt="";im.draggable=false;im.decoding="sync";b.appendChild(im);
+    box=document.createElement("span");box.className="cap";b.appendChild(box);
+  }
+  if(pt[0])box.appendChild(span("pre",pt[0]));
+  box.appendChild(span("ttl",pt[1]));
+  box.appendChild(span("meta",x.k));
+  return b;
+}
+function render(){
+  var f=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.id:null,left=pool.scrollLeft,top=pool.scrollTop;
+  TIERS.forEach(function(t){
+    board.querySelector('[data-zone="'+t+'"]').replaceChildren.apply(board.querySelector('[data-zone="'+t+'"]'),state.tiers[t].map(function(i){return tile(get(i))}));
+  });
+  var un=all().filter(function(x){return !tierOf(x.id)}),q=$("search").value.trim().toLowerCase(),k=$("kind").value;
+  var show=un.filter(function(x){return(!q||(x.t+" "+GROUPS[x.p||0]).toLowerCase().indexOf(q)>-1)&&(!k||x.k===k)&&(phase===null||(x.p||0)===phase)});
+  pool.replaceChildren.apply(pool,show.map(tile));
+  if(!show.length){var n=document.createElement("p");n.className="note";n.textContent=un.length?"No unranked drinks match these filters.":"Everything is ranked.";pool.appendChild(n)}
+  pool.scrollLeft=left;pool.scrollTop=top;
+  $("count").textContent=un.length;
+  $("phases").classList.toggle("on",phase!==null);
+  $("phases").querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",phase===+b.dataset.p)});
+  $("undo").disabled=!past.length;
+  document.body.classList.toggle("picking",!!sel);
+  pick.hidden=!sel;
+  if(sel){
+    var x=get(sel),tr=tierOf(sel),a=tr?state.tiers[tr]:[],ix=a.indexOf(sel);
+    $("pickName").textContent=x.t;
+    pick.querySelectorAll("[data-t]").forEach(function(b){b.setAttribute("aria-current",b.dataset.t===tr)});
+    $("left").hidden=$("right").hidden=$("unrank").hidden=!tr;
+    $("left").disabled=ix<=0;$("right").disabled=ix===a.length-1;
+    $("del").hidden=!state.custom.some(function(c){return c.id===sel});
+  }
+  if(f){var e=document.querySelector('.tile[data-id="'+f+'"]');if(e)e.focus({preventScroll:true})}
+}
+function choose(id){sel=id;render()}
+function place(t){var id=sel;sel=null;if(tierOf(id)===t)render();else move(id,t)}
+function shift(d){var t=tierOf(sel);if(!t)return;var n=state.tiers[t].indexOf(sel)+d;if(n>=0&&n<state.tiers[t].length)move(sel,t,n)}
+
+/* ---------- tapping ---------- */
+var quietUntil=0;
+document.addEventListener("click",function(e){
+  if(Date.now()<quietUntil){e.preventDefault();e.stopPropagation();return}
+  if(!e.target.closest("#menu,#more"))menu(false);
+  var tl=e.target.closest(".tile");
+  if(tl){choose(sel===tl.dataset.id?null:tl.dataset.id);return}
+  var tr=sel&&e.target.closest(".tier");if(tr)place(tr.dataset.tier);
+},true);
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){menu(false);if(drag)endDrag(false);else if(sel)choose(null);return}
+  if(!sel||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT)$/.test(e.target.tagName)||$("dlg").open||$("picDlg").open||$("shotDlg").open)return;
+  var k=e.key.toUpperCase();
+  if(TIERS.indexOf(k)>-1){e.preventDefault();place(k)}
+  else if(k==="U"){e.preventDefault();place("")}
+  else if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();shift(e.key==="ArrowLeft"?-1:1)}
+});
+
+/* ---------- dragging: mouse moves at once, touch holds briefly so swipes still scroll ---------- */
+var press=null,drag=null,strip=matchMedia("(max-width:639px)");
+document.addEventListener("pointerdown",function(e){
+  if(drag||press||e.button||!e.isPrimary)return;
+  var el=e.target.closest(".tile");if(!el)return;
+  press={el:el,id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType!=="mouse"};
+  if(press.touch)press.timer=setTimeout(function(){if(press)startDrag(press.x,press.y)},230);
+});
+document.addEventListener("pointermove",function(e){
+  if(drag){if(e.pointerId===drag.pid){drag.x=e.clientX;drag.y=e.clientY;updateDrag()}return}
+  if(!press||e.pointerId!==press.id)return;
+  var dx=Math.abs(e.clientX-press.x),dy=Math.abs(e.clientY-press.y);
+  if(Math.max(dx,dy)<7)return;
+  if(!press.touch||(strip.matches&&pool.contains(press.el)&&dy>dx))startDrag(e.clientX,e.clientY);
+  else dropPress();
+});
+document.addEventListener("pointerup",function(e){
+  if(drag&&e.pointerId===drag.pid){drag.x=e.clientX;drag.y=e.clientY;updateDrag();endDrag(true)}
+  else if(press&&e.pointerId===press.id)dropPress();
+});
+document.addEventListener("pointercancel",function(){if(drag)endDrag(false);dropPress()});
+window.addEventListener("blur",function(){if(drag)endDrag(false);dropPress()});
+document.addEventListener("touchmove",function(e){if(drag&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener("contextmenu",function(e){if(e.target.closest(".tile"))e.preventDefault()});
+function dropPress(){if(press)clearTimeout(press.timer);press=null}
+
+function startDrag(x,y){
+  var el=press.el,pid=press.id,ox=press.x,oy=press.y;dropPress();
+  if(sel){sel=null;pick.hidden=true;document.body.classList.remove("picking");el.classList.remove("sel")}
+  var r=el.getBoundingClientRect(),g=el.cloneNode(true);
+  g.classList.add("ghost");g.removeAttribute("data-id");document.body.appendChild(g);
+  var m=document.createElement("div");m.className="mark";
+  el.classList.add("src");document.body.classList.add("dragging");
+  drag={el:el,id:el.dataset.id,pid:pid,x:x,y:y,gx:ox-r.left,gy:oy-r.top,ghost:g,mark:m,zone:null,index:0};
+  if(navigator.vibrate)try{navigator.vibrate(10)}catch(e){}
+  updateDrag();drag.raf=requestAnimationFrame(autoScroll);
+}
+function updateDrag(){
+  var d=drag;d.ghost.style.transform="translate("+(d.x-d.gx)+"px,"+(d.y-d.gy)+"px) scale(1.05)";
+  var hit=document.elementFromPoint(d.x,d.y),row=hit&&hit.closest(".tier,#tray");
+  var z=row?(row.id==="tray"?pool:row.querySelector(".zone")):null;
+  if(z!==d.zone){if(d.zone)d.zone.classList.remove("over");if(z)z.classList.add("over");d.zone=z}
+  if(!z||z===pool){d.mark.remove();return}
+  var tiles=[].filter.call(z.querySelectorAll(".tile"),function(t){return t!==d.el});
+  if(!tiles.length){d.index=0;d.mark.remove();return}
+  var i=tiles.findIndex(function(t){var r=t.getBoundingClientRect();return d.y<r.top||(d.y<=r.bottom+3&&d.x<r.left+r.width/2)});
+  if(i<0)i=tiles.length;
+  d.index=i;
+  var ref=tiles[i]||null;
+  if(d.mark.parentNode!==z||d.mark.nextElementSibling!==ref)z.insertBefore(d.mark,ref);
+}
+function autoScroll(){
+  if(!drag)return;
+  var r=board.getBoundingClientRect(),edge=54,v=0;
+  if(drag.x<r.right&&drag.y<r.bottom+4){
+    if(drag.y<r.top+edge)v=-(r.top+edge-drag.y)/5;else if(drag.y>r.bottom-edge)v=(drag.y-r.bottom+edge)/5;
+  }
+  if(!v)drag.edge=0;else if(!drag.edge)drag.edge=Date.now();
+  if(v&&Date.now()-drag.edge>250){var b=board.scrollTop;board.scrollTop+=Math.max(-12,Math.min(12,v));if(board.scrollTop!==b)updateDrag()}
+  drag.raf=requestAnimationFrame(autoScroll);
+}
+function endDrag(ok){
+  var d=drag;drag=null;cancelAnimationFrame(d.raf);
+  d.ghost.remove();d.mark.remove();d.el.classList.remove("src");document.body.classList.remove("dragging");
+  if(d.zone)d.zone.classList.remove("over");
+  quietUntil=Date.now()+80;
+  if(ok&&d.zone)move(d.id,d.zone.dataset.zone,d.index);else render();
+}
+
+/* ---------- controls ---------- */
+function menu(open){$("menu").hidden=!open;$("more").setAttribute("aria-expanded",open)}
+$("more").onclick=function(){menu($("menu").hidden)};
+$("pickCancel").onclick=function(){choose(null)};
+$("left").onclick=function(){shift(-1)};$("right").onclick=function(){shift(1)};
+$("unrank").onclick=function(){place("")};
+$("del").onclick=function(){
+  var b=snap(),id=sel;sel=null;state.custom=state.custom.filter(function(c){return c.id!==id});
+  TIERS.forEach(function(t){state.tiers[t]=state.tiers[t].filter(function(x){return x!==id})});
+  commit(b);toast("Drink deleted. Undo brings it back.");
+};
+$("undo").onclick=function(){if(!past.length)return;var p=JSON.parse(past.pop());state.tiers=p.tiers;state.custom=p.custom;sel=null;save();render()};
+$("present").onclick=function(){
+  var on=app.classList.toggle("present");this.textContent=on?"Show tray":"Hide tray";this.setAttribute("aria-pressed",on);
+};
+$("reset").onclick=function(){
+  menu(false);if(!confirm("Clear all rankings on this device?"))return;
+  var b=snap();sel=null;state.tiers=blank();commit(b);toast("Rankings cleared. Undo brings them back.");
+};
+$("name").oninput=function(){state.name=this.value;save();document.title=(this.value.trim()?this.value.trim()+" – ":"")+"Drinks Tier List"};
+$("name").onkeydown=function(e){if(e.key==="Enter")this.blur()};
+$("search").oninput=$("kind").onchange=render;
+$("add").onclick=function(){menu(false);$("form").reset();$("dlg").showModal();$("fT").focus()};
+$("picTog").onclick=function(){menu(false);state.pics=!state.pics;save();showPics()};
+$("picBtn").onclick=function(){menu(false);lookForPics();listPics();$("picDlg").showModal()};$("picClose").onclick=function(){$("picDlg").close()};
+$("fCancel").onclick=function(){$("dlg").close()};
+$("form").onsubmit=function(e){
+  e.preventDefault();var t=$("fT").value.trim();if(!t)return;var b=snap();
+  var c={id:"c"+Date.now().toString(36),t:t,y:"",k:$("fK").value,p:+$("fG").value};state.custom.push(c);if(looked)findPic(c,0);
+  $("search").value="";$("kind").value="";phase=null;$("dlg").close();commit(b);
+  pool.scrollLeft=pool.scrollWidth;pool.scrollTop=pool.scrollHeight;toast("Drink added to Unranked.");
+};
+$("copy").onclick=function(){
+  menu(false);
+  var s=(state.name.trim()?state.name.trim()+" – ":"")+"Drinks Tier List\n"+TIERS.map(function(t){
+    return t+": "+(state.tiers[t].map(function(i){var x=get(i);return x.t+(x.y&&twin(x)?" ("+x.y+")":"")}).join(", ")||"(none)")}).join("\n");
+  /* The modern clipboard API is blocked on plain http:// addresses, so fall back to the older method. */
+  function old(){
+    var a=document.createElement("textarea");a.value=s;a.readOnly=true;a.style.cssText="position:fixed;top:0;left:0;opacity:0;font-size:16px";
+    document.body.appendChild(a);a.select();a.setSelectionRange(0,s.length);
+    var ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();toast(ok?"Ranking copied.":"This browser blocked copying.");
+  }
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(s).then(function(){toast("Ranking copied.")},old);else old();
+};
+/* ---------- image of the ranked tiers ---------- */
+var shot=null;
+function drawShot(imgs){
+  var css=getComputedStyle(document.documentElement),FONT=css.getPropertyValue("--cond"),v=function(n){return css.getPropertyValue(n).trim()};
+  var W=1200,M=24,LW=84,G=6,PAD=7,cols=8,tw=(W-2*M-LW-2*PAD-(cols-1)*G)/cols,th=Math.round(state.pics?tw*1.5:tw*.86),top=92;
+  var rows=TIERS.map(function(t){return Math.max(1,Math.ceil(state.tiers[t].length/cols))});
+  var hs=rows.map(function(n,i){return state.tiers[TIERS[i]].length?n*th+(n-1)*G+2*PAD:76});
+  var H=top+hs.reduce(function(a,b){return a+b+8},0)+M-8;
+  var k=Math.min(2,Math.sqrt(16e6/(W*H))),cv=document.createElement("canvas"),c=cv.getContext("2d");
+  cv.width=Math.floor(W*k);cv.height=Math.floor(H*k);c.scale(k,k);
+  c.fillStyle=v("--bg");c.fillRect(0,0,W,H);
+  c.fillStyle=v("--text");c.font="700 42px "+FONT;c.textBaseline="alphabetic";
+  c.fillText(state.name.trim()?state.name.trim()+" – drinks tier list":"Drinks tier list",M,60,W-2*M);
+  function lines(t,font,w,max){
+    c.font=font;var out=[],cur="";
+    t.split(" ").forEach(function(word){var n=cur?cur+" "+word:word;if(cur&&c.measureText(n).width>w){out.push(cur);cur=word}else cur=n});
+    out.push(cur);if(out.length>max){out=out.slice(0,max);out[max-1]+="…"}return out;
+  }
+  function tileAt(x,X,Y){
+    var im=imgs[x.id],pt=parts(x),w=tw-16,y;
+    c.save();c.beginPath();c.rect(X,Y,tw,th);c.clip();
+    c.fillStyle=v("--p"+(x.p||0));c.fillRect(X,Y,tw,th);
+    var big="700 19px "+FONT,small="400 14px "+FONT,a=pt[0]?lines(pt[0],small,w,2):[],b=lines(pt[1],big,w,3);
+    if(im){
+      var ih=th-6,s=Math.max(tw/im.naturalWidth,ih/im.naturalHeight),dw=im.naturalWidth*s,dh=im.naturalHeight*s;
+      c.save();c.beginPath();c.rect(X,Y,tw,ih);c.clip();c.drawImage(im,X+(tw-dw)/2,Y+(ih-dh)/2,dw,dh);
+      var tall=a.length*16+b.length*20+24,g=c.createLinearGradient(0,Y+ih-tall-36,0,Y+ih);
+      g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(.42,"rgba(0,0,0,.8)");g.addColorStop(1,"rgba(0,0,0,.93)");
+      c.fillStyle=g;c.fillRect(X,Y+ih-tall-36,tw,tall+36);c.restore();y=Y+ih-tall;
+    }else y=Y+6;
+    c.fillStyle="#fff";
+    c.font=small;a.forEach(function(l){y+=16;c.fillText(l,X+8,y-2,w)});
+    c.font=big;b.forEach(function(l){y+=20;c.fillText(l,X+8,y-1,w)});
+    c.font=small;c.fillText(x.k,X+8,Y+th-(im?14:8),w);
+    c.restore();
+  }
+  var y=top;
+  TIERS.forEach(function(t,i){
+    var h=hs[i],cs=getComputedStyle(board.querySelector('[data-tier="'+t+'"] h2'));
+    c.fillStyle=v("--row");c.fillRect(M,y,W-2*M,h);
+    c.fillStyle=cs.backgroundColor;c.fillRect(M,y,LW,h);
+    c.fillStyle=cs.color;c.font="800 52px "+FONT;c.textAlign="center";c.fillText(t,M+LW/2,y+h/2+18);c.textAlign="left";
+    state.tiers[t].forEach(function(id,j){tileAt(get(id),M+LW+PAD+(j%cols)*(tw+G),y+PAD+Math.floor(j/cols)*(th+G))});
+    y+=h+8;
+  });
+  return cv;
+}
+function makeShot(){
+  var ids=[].concat.apply([],TIERS.map(function(t){return state.tiers[t]})),imgs={};
+  if(!ids.length){toast("Rank at least one drink first.");return}
+  toast("Making your image…");
+  Promise.all(ids.map(function(id){return new Promise(function(ok){
+    if(!state.pics||!pics[id])return ok();
+    var im=new Image();im.onload=function(){imgs[id]=im;ok()};im.onerror=function(){ok()};im.src=pics[id];
+  })})).then(function(){return new Promise(function(ok,no){drawShot(imgs).toBlob(function(b){b?ok(b):no()},"image/png")})}).then(function(b){
+    if(shot)URL.revokeObjectURL(shot.url);
+    var name=(slug(state.name)||"my")+"-drinks-tier-list.png",file=null,can=false;
+    try{file=new File([b],name,{type:"image/png"});can=!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(e){}
+    shot={url:URL.createObjectURL(b),name:name,file:file};
+    $("shotImg").src=shot.url;$("shotSend").hidden=!can;$("shotSave").classList.toggle("primary",!can);
+    $("shotTip").textContent=can?"Unranked drinks are left off.":matchMedia("(pointer:coarse)").matches?
+      "To send it, press and hold the image, then choose Share or Save. Unranked drinks are left off.":
+      "Download it, then attach it to a message, or right-click the image to copy it. Unranked drinks are left off.";
+    $("toast").classList.remove("show");$("shotDlg").showModal();
+  }).catch(function(){toast("The image couldn't be made. Hide pictures and try again.")});
+}
+$("shot").onclick=function(){menu(false);makeShot()};
+$("shotClose").onclick=function(){$("shotDlg").close()};
+$("shotSave").onclick=function(){var a=document.createElement("a");a.href=shot.url;a.download=shot.name;document.body.appendChild(a);a.click();a.remove()};
+$("shotSend").onclick=function(){navigator.share({files:[shot.file]}).catch(function(e){if(e&&e.name!=="AbortError")toast("Sending didn't work here. Use Download instead.")})};
+
+var tt;function toast(m){$("toast").textContent=m;$("toast").classList.add("show");clearTimeout(tt);tt=setTimeout(function(){$("toast").classList.remove("show")},2600)}
+
+load();$("name").value=state.name;if(state.name.trim())document.title=state.name.trim()+" – Drinks Tier List";TITLES.forEach(function(x){var u=artUrl(x.id);if(u)pics[x.id]=u});showPics();
+})();
+</script>
+</body>
+</html>
