@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<!-- (c) 2026 StatSims. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from StatSims. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hypothesis Testing Explorer</title>
+<link rel="stylesheet" href="../lib/theme.css?v=4bb19c8a02">
+<style>
+.lesson.short p{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}.lesson>p:first-child{margin-bottom:10px}.share-bar{display:block;height:7px;margin-top:8px;overflow:hidden;border-radius:999px;background:var(--border)}.share-bar i{display:block;height:100%;background:currentcolor}.methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}#direction,#alpha,#powerAlpha{grid-template-columns:repeat(3,1fr)}#inputMode{margin-bottom:10px}.stage{position:relative;height:280px;margin-bottom:8px;overflow:hidden;border-radius:10px;background:linear-gradient(#dbeafe,#bfdbfe)}.stage.danger{background:linear-gradient(#fee2e2,#fecaca)}.stage.quiet{background:linear-gradient(#e0e7ff,#c7d2fe)}.stage>*{position:absolute;font-size:1.5rem;line-height:1.3;text-align:center}.stage .hill{right:0;bottom:0;left:0;height:52%;border-radius:50% 50% 0 0 / 18% 18% 0 0;background:linear-gradient(#4ade80,#22c55e)}.stage .village{bottom:6%;left:3%;font-size:2.2rem}.stage .farmers{bottom:6%;left:24%}.stage .runners{bottom:14%;left:24%}.stage .doubters{bottom:2%;left:24%}.stage .sheep{bottom:30%;left:36%}.stage .wolf{right:4%;bottom:22%;font-size:2rem}.stage .boy{right:11%;bottom:44%}.stage .boy span{display:block;padding:1px 5px;border-radius:4px;background:#fff;font-size:0.7rem}.stage .alarm{top:9%;right:16%;padding:4px 10px;border:2px solid var(--red);border-radius:10px;background:#fff;color:var(--red);font-size:0.9rem;font-weight:700}.stage .sign{top:14%;right:25%;left:25%;padding:6px 10px;border:1px solid #93c5fd;border-radius:8px;background:#fff;color:#1e3a8a;font-size:0.8rem;font-weight:700}.scene-buttons{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.dots{display:flex}.dots button{width:24px;height:24px;padding:7px;border:0;background:var(--button-border) content-box;border-radius:50%}.dots button[aria-current=true]{background-color:var(--blue)}.outcomes{margin:8px 0 14px}.outcomes th,.outcomes td{text-align:center}.outcomes th{color:var(--muted)}.outcomes .here{background:#fef2f2;color:#991b1b;font-weight:700}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+<div class="intro-header">
+<div class="intro-title">
+<h1>Hypothesis Testing Explorer</h1>
+<p>Six guided lessons on the logic, methods, and limits of statistical hypothesis testing.</p>
+</div>
+<div class="header-buttons">
+<button type="button" class="arrow" data-opens="guide">Quick-Start Guide</button>
+<button type="button" data-opens="referenceCard">📚 Full Reference</button>
+</div>
+</div>
+<div class="concept-row">
+<div class="concept-card"><strong>Null &amp; Alternative</strong>H₀ is the "no effect" claim. H₁ is what you're trying to demonstrate. You never prove H₁. You only decide whether the data are inconsistent with H₀.</div>
+<div class="concept-card"><strong>Test Statistic</strong>A single number summarizing how far the sample is from what H₀ predicts, measured in standard errors. z = (x̄ − μ₀)/(σ/√n), or t with estimated σ.</div>
+<div class="concept-card"><strong>Critical Value Method</strong>Look up the cutoff in a table. If the test statistic exceeds it, reject H₀. The cutoff is set so that only a share α of results crosses it when H₀ is true.</div>
+<div class="concept-card"><strong>p-value Method</strong>Compute the probability of a result this extreme or more extreme, assuming H₀. If p &lt; α, reject. Both methods always give the same decision. They are equivalent.</div>
+<div class="concept-card"><strong>Power &amp; Errors</strong>α = P(reject H₀ | H₀ true), the Type I error rate. β = P(fail to reject | H₀ false), the Type II error rate. Power = 1 − β = probability of detecting a true effect.</div>
+</div>
+<div class="scenario" id="scenario">
+<h2>Scenario</h2>
+<p id="scenarioText"></p>
+</div>
+<div class="guide" id="guide" hidden>
+<div>
+<h3>What This Lab Teaches</h3>
+<ul>
+<li>The <strong>logic</strong> of hypothesis testing: what the sampling distribution represents and why it's the foundation of every test.</li>
+<li>Why the <strong>critical value method</strong> and the <strong>p-value method</strong> are two framings of the same question, and always agree.</li>
+<li>How the <strong>direction of H₁</strong> (left, right, two-tailed) changes the critical value, the p-value, and possibly the decision.</li>
+<li>The <strong>Type I / Type II trade-off</strong> and why increasing sample size improves power without inflating α.</li>
+</ul>
+</div>
+<div>
+<h3>How to Use</h3>
+<ol>
+<li>Click a <strong>lesson tab</strong>. It loads a preset and a plain-language explanation.</li>
+<li>Read the <strong>blue lesson card</strong> and follow its instructions exactly once before touching anything.</li>
+<li>Watch the <strong>four stat cells</strong> below the plot and read the <strong>observation panel</strong> for an interpretation of what you're seeing.</li>
+<li>In <strong>Compute mode</strong>, adjust μ₀, x̄, σ, and n to see how the test statistic is built from raw data inputs.</li>
+<li>In <strong>Direct mode</strong>, drag the test statistic directly to explore what happens at different values.</li>
+<li>In <strong>Lesson 5</strong>, slide the true mean μ₁ and sample size n to see power, α, and β update together.</li>
+</ol>
+</div>
+<div>
+<h3>What You Gain</h3>
+<ul>
+<li>An intuition for the <strong>sampling distribution under H₀</strong>, not just a formula. It is a picture of what "random chance" looks like.</li>
+<li>The insight that <strong>significance ≠ importance</strong>: the same small effect can be p&lt;.001 at n=1000 and p&gt;.10 at n=20.</li>
+<li>A visual understanding of why <strong>one-tailed tests have more power</strong> but require a directional hypothesis stated in advance.</li>
+<li>Confidence using both <strong>tables and p-values</strong>, and why both exist historically and practically.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="card" id="referenceCard" hidden>
+<h2>Full Reference: Hypothesis Testing</h2>
+<div class="reference">
+<div>
+<h3>The Sampling Distribution</h3>
+<p>The entire framework of hypothesis testing rests on one idea: <strong>if H₀ were true, what distribution would our test statistic follow?</strong> For a one-sample z-test, the answer is the standard normal N(0,1). For a t-test, it's Student's t with df = n−1. The test statistic measures how many standard errors the sample is from H₀'s prediction.</p>
+<div class="formula">z = (x̄ − μ₀) / (σ / √n) [known σ]<br/>t = (x̄ − μ₀) / (s / √n) [estimated σ, df = n−1]</div>
+<h3>Critical Value Method: "The Table Method"</h3>
+<p>Before computing anything, look up the <strong>critical value</strong> for your α level, test type, and direction. This is the value that the test statistic must exceed to reject H₀.</p>
+<ul>
+<li><strong>Two-tailed, α=.05:</strong> z* = ±1.960 (z); varies with df (t)</li>
+<li><strong>Right-tailed, α=.05:</strong> z* = 1.645 (z)</li>
+<li><strong>Left-tailed, α=.05:</strong> z* = −1.645 (z)</li>
+</ul>
+<p>Decision rule: <strong>Reject H₀</strong> if the test statistic is in the rejection region (past the critical value). The rejection region is the most extreme part, with area α, of the null distribution.</p>
+<h3>p-value Method</h3>
+<p>The p-value is the probability of observing a test statistic <em>at least as extreme</em> as the one obtained, assuming H₀ is true. It is the area under the null distribution in the tail(s) defined by the observed test statistic.</p>
+<p><strong>Decision rule:</strong> Reject H₀ if p &lt; α. The two methods always agree because they answer the same question with different units: "did we cross the threshold?"</p>
+<div class="formula">Right-tailed: p = P(Z ≥ z_obs)<br/>Left-tailed: p = P(Z ≤ z_obs)<br/>Two-tailed: p = 2 · P(Z ≥ |z_obs|)</div>
+<h3>z-test vs t-test</h3>
+<p>Use a <strong>z-test</strong> when the population standard deviation σ is known (rare in practice). Use a <strong>t-test</strong> when you estimate σ from the sample using s. The t-distribution has heavier tails than the normal. It accounts for the additional uncertainty in estimating σ. As df → ∞, t → z.</p>
+<p>The t-distribution's shape depends on <strong>degrees of freedom (df = n−1)</strong>. At df=5 the tails are visibly heavier; at df=30+ it is nearly indistinguishable from the standard normal.</p>
+</div>
+<div>
+<h3>One-tailed vs Two-tailed Tests</h3>
+<p>The direction of H₁ must be specified <em>before seeing the data</em>. A two-tailed test asks "is the true mean different from μ₀ in either direction?" and spreads α across both tails. A one-tailed test concentrates all of α in one tail, giving more power in that direction.</p>
+<div class="cases">
+<div><strong>Two-tailed</strong>H₁: μ ≠ μ₀. Use when you have no prior directional hypothesis. More conservative: harder to reject H₀.</div>
+<div><strong>One-tailed</strong>H₁: μ &gt; μ₀ or μ &lt; μ₀. Use only when direction is theoretically motivated before data collection.</div>
+</div>
+<p><strong>Important:</strong> Switching from two-tailed to one-tailed after seeing the data to achieve significance is p-hacking: a serious methodological error.</p>
+<h3>Type I and Type II Errors</h3>
+<div class="cases">
+<div><strong class="bad">Type I Error (α)</strong>Reject H₀ when H₀ is actually true. A "false positive." Rate is exactly α when all assumptions hold.</div>
+<div><strong class="caution">Type II Error (β)</strong>Fail to reject H₀ when H₁ is true. A "false negative." Rate depends on effect size, n, and α.</div>
+</div>
+<p><strong>Power = 1 − β.</strong> Increasing n is the most reliable way to increase power without increasing α. Increasing α also increases power but at the cost of more false positives.</p>
+<h3>Common Misconceptions</h3>
+<ul>
+<li><strong>"p &lt; .05 means the result is important."</strong> No: significance depends on n. A trivial effect becomes significant with enough data.</li>
+<li><strong>"p = .06 means the result is false."</strong> No: p-values are continuous. p = .06 and p = .04 are barely distinguishable.</li>
+<li><strong>"Fail to reject means H₀ is true."</strong> No. It means the data are insufficient to reject it. Absence of evidence ≠ evidence of absence.</li>
+<li><strong>"The p-value is the probability H₀ is true."</strong> No. It is P(data this extreme | H₀ is true), not P(H₀ true | data).</li>
+</ul>
+<h3>The Four Decision Outcomes</h3>
+<div class="cases">
+<div><strong class="good">✓ Correct Rejection</strong>Reject H₀ when H₁ is truly correct. Probability = Power = 1 − β.</div>
+<div><strong class="good">✓ Correct Retention</strong>Fail to reject H₀ when H₀ is truly correct. Probability = 1 − α.</div>
+<div><strong class="bad">✗ Type I Error</strong>Reject H₀ when H₀ is truly correct. Probability = α.</div>
+<div><strong class="caution">✗ Type II Error</strong>Fail to reject H₀ when H₁ is truly correct. Probability = β.</div>
+</div>
+</div>
+</div>
+</div>
+<div class="tab-bar" id="tabs"></div>
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<h2 id="lessonTitle"></h2>
+<div class="lesson" id="lessonText">
+<p id="lessonIdea"></p>
+<p class="try-this" id="lessonTask"></p>
+</div>
+<button type="button" class="btn-small" id="readMore" aria-expanded="false">Read more</button>
+</div>
+<div class="card" style="--phone-order: 2" data-lessons="logic critical pvalue tails power">
+<div id="curveChart"></div>
+<div id="results"></div>
+</div>
+<div class="card" style="--phone-order: 2" data-lessons="parable">
+<div class="panel-header"><h2 id="sceneTitle"></h2><span class="pill" id="sceneBadge"></span></div>
+<div class="stage" id="stage" aria-hidden="true"></div>
+<p id="sceneCaption"></p>
+<div class="scene-buttons">
+<button type="button" id="previousScene">← Previous</button>
+<div class="dots" id="sceneDots"></div>
+<button type="button" class="btn-primary" id="nextScene">Next →</button>
+</div>
+</div>
+<div class="card">
+<div id="reading" aria-live="polite"></div>
+<div id="twoMethods" data-lessons="critical pvalue"></div>
+<div id="powerCells" data-lessons="power"></div>
+</div>
+<div class="card"><div id="lessonQuestion"></div></div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 3" data-lessons="logic critical pvalue tails">
+<h2>Hypothesis Setup</h2>
+<div class="control-box">
+<span class="control-title">Test type</span>
+<div id="testType"></div>
+</div>
+<div class="control-box">
+<span class="control-title">Alternative hypothesis H₁</span>
+<div id="direction"></div>
+</div>
+<div class="control-box">
+<span class="control-title">Significance level α</span>
+<div id="alpha"></div>
+</div>
+</div>
+<div class="card" style="--phone-order: 3" data-lessons="logic critical pvalue tails">
+<h2>Parameters</h2>
+<div id="inputMode"></div>
+<div id="fromData">
+<div class="control-box">
+<label class="control-title" for="nullMean">Null mean μ₀</label>
+<p class="note">The value H₀ claims is the true population mean.</p>
+<input autocomplete="off" type="range" id="nullMean" min="40" max="60" step="0.5">
+<div class="control-value" id="nullMeanValue"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="sampleMean">Observed mean x̄</label>
+<p class="note">The sample mean from your data.</p>
+<input autocomplete="off" type="range" id="sampleMean" min="40" max="60" step="0.1">
+<div class="control-value" id="sampleMeanValue"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="sd" id="sdLabel"></label>
+<p class="note" id="sdNote"></p>
+<input autocomplete="off" type="range" id="sd" min="2" max="25" step="0.5">
+<div class="control-value" id="sdValue"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="sampleSize">Sample size n</label>
+<input autocomplete="off" type="range" id="sampleSize" min="5" max="100">
+<div class="control-value" id="sampleSizeValue"></div>
+</div>
+<div class="formula" id="workings"></div>
+</div>
+<div id="direct">
+<div class="control-box">
+<label class="control-title" for="statistic">Test statistic</label>
+<p class="note">Drag to explore what happens at different values of z (or t).</p>
+<input autocomplete="off" type="range" id="statistic" min="-4" max="4" step="0.05">
+<div class="control-value" id="statisticValue"></div>
+</div>
+<div class="control-box" id="dfBox">
+<label class="control-title" for="df">Degrees of freedom</label>
+<input autocomplete="off" type="range" id="df" min="2" max="100">
+<div class="control-value" id="dfValue"></div>
+</div>
+</div>
+</div>
+<div class="card" style="--phone-order: 3" data-lessons="power">
+<h2>Power Analysis</h2>
+<div class="control-box">
+<label class="control-title" for="trueMean">True mean μ₁</label>
+<p class="note">The actual population mean if H₁ is true. Its distance from μ₀, divided by σ, is the effect size d.</p>
+<input autocomplete="off" type="range" id="trueMean" min="50" max="60" step="0.5">
+<div class="control-value" id="trueMeanValue"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="powerSD">Population SD σ</label>
+<input autocomplete="off" type="range" id="powerSD" min="2" max="20" step="0.5">
+<div class="control-value" id="powerSDValue"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="powerSize">Sample size n</label>
+<p class="note">The fastest way to increase power is to increase n.</p>
+<input autocomplete="off" type="range" id="powerSize" min="5" max="150">
+<div class="control-value" id="powerSizeValue"></div>
+</div>
+<div class="control-box">
+<span class="control-title">Significance level α</span>
+<div id="powerAlpha"></div>
+</div>
+<div class="formula" id="signal"></div>
+</div>
+<div class="card" style="--phone-order: 3" data-lessons="parable">
+<h2>The Decision Table</h2>
+<p class="note">Every hypothesis test produces one of four outcomes. The highlighted cell shows where the current scene falls in that table.</p>
+<table class="outcomes">
+<thead>
+<tr><td></td><th scope="col">H₀ true<br>(no wolf)</th><th scope="col">H₁ true<br>(wolf!)</th></tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">Reject H₀<br>(believe alarm)</th>
+<td id="typeOne">✗ Type I<br>Error (α)</td>
+<td>✓ Correct<br>Detection</td>
+</tr>
+<tr>
+<th scope="row">Fail to Reject<br>(ignore alarm)</th>
+<td>✓ Correct<br>Retention</td>
+<td id="typeTwo">✗ Type II<br>Error (β)</td>
+</tr>
+</tbody>
+</table>
+<h3>The core constraint</h3>
+<p class="note">You cannot independently minimize both α and β at a fixed n. The parable shows what happens when repeated Type I errors informally raise the villagers' threshold: driving β toward 1. The only true fixes are <strong>larger samples</strong>, <strong>pre-registration</strong>, and <strong>replication</strong>.</p>
+</div>
+<div class="card" style="--phone-order: 3" data-lessons="parable">
+<h2>Current Scene: State</h2>
+<div id="sceneFacts"></div>
+</div>
+</div>
+</div>
+</div>
+<script src="../lib/stats.js?v=958d929db6"></script>
+<script src="../lib/chart.js?v=f42a289b82"></script>
+<script src="../lib/page.js?v=e7c771c894"></script>
+<script>
+const CONTENT={lessons:{logic:{name:"The Logic",title:"Lesson 1: The Logic of Hypothesis Testing",idea:'<strong>Core idea:</strong> Every hypothesis test rests on one question: <em>"If H₀ were true, how often would chance alone produce a result at least this extreme?"</em> The sampling distribution (the curve) answers this. It shows all possible values of the test statistic when H₀ is correct. The test statistic marks where your actual sample landed.',task:"<strong>Try this:</strong> Use <em>Compute mode</em> to adjust x̄ (the observed mean). As you move it away from μ₀ = 50, the test statistic moves farther into the tail. The shaded area (p-value) shrinks. This is the core mechanic: more unusual results under H₀ produce smaller p-values. Notice how n and σ both affect how extreme a given x̄ appears.",scenario:"On a national reading test, the average is 50 points and the standard deviation is 10. A school tries a new reading program with 25 students, and they average 52. <strong>Did the program change anything, or could 25 ordinary students do that by luck?</strong>",question:{ask:"What does the curve under H₀ show?",options:[{text:"The results that chance alone would produce if H₀ were true",right:true,why:"You compare your result with this picture. If it lands far out in the tail, chance is a poor explanation."},{text:"The results you actually got",why:"Your result is the single line on the chart. The curve is what you compare it with."},{text:"How likely H₀ is to be true",why:"The curve starts by assuming that H₀ is true, so it cannot tell you how likely that is."}]}},critical:{name:"Critical Values",title:"Lesson 2: The Critical Value Method (Table Method)",idea:'<strong>Core idea:</strong> Before computing anything, you look up a critical value from a table: the test statistic threshold that separates "reject" from "fail to reject." If your test statistic crosses that line, you reject H₀. The critical value is chosen so that only a share α of results crosses it by chance when H₀ is true.',task:"<strong>Try this:</strong> The red dashed lines mark the critical values (±1.96 for α=.05, two-tailed). Drag x̄ and watch the purple line approach, cross, and retreat from the critical value. Change α to 0.01 and see the critical values move outward. It becomes harder to reject. The comparison below shows both methods reaching the same verdict.",scenario:"On a national reading test, the average is 50 points and the standard deviation is 10. A school tries a new reading program with 25 students, and they average 54. How far from 50 would the average have to be before you stop blaming luck?",question:{ask:"You change α from 0.05 to 0.01. What happens to the critical values?",options:[{text:"They move outward, so it is harder to reject",right:true,why:"A stricter standard asks for a more extreme result."},{text:"They move inward, so it is easier to reject",why:"That is what happens when α gets larger."},{text:"Nothing, because the data are the same",why:"The test statistic stays the same. The cutoff depends on α."}]}},pvalue:{name:"p-values",title:"Lesson 3: The p-value Method",idea:"<strong>Core idea:</strong> Instead of comparing the test statistic to a fixed cutoff, the p-value method computes the area under the curve in the tail(s) beyond the test statistic. That area is the probability of getting a result this extreme or more extreme, assuming H₀. If that probability is less than α, you reject.",task:"<strong>Try this:</strong> The orange shading is the p-value area. As x̄ moves farther from μ₀, the orange area shrinks. Once the purple line moves past the red critical value, the orange area becomes smaller than α, and the decision flips. The comparison below confirms that both methods always agree. Change α and watch both methods update simultaneously.",scenario:"On a national reading test, the average is 50 points and the standard deviation is 10. A school tries a new reading program with 25 students, and they average 53.5. If the program did nothing, how often would 25 students land at least this far from 50?",question:{ask:"A test gives p = 0.03. Which statement is right?",options:[{text:"There is a 3% chance that H₀ is true",why:"The p-value is calculated as if H₀ were true, so it cannot give the chance of that."},{text:"If H₀ were true, results at least this extreme would occur about 3% of the time",right:true,why:"It describes how surprising the data are, not how likely H₀ is."},{text:"There is a 97% chance that the effect is real",why:"This is the first mistake turned around."}]}},tails:{name:"One vs Two-Tailed",title:"Lesson 4: One-tailed vs Two-tailed Tests",idea:"<strong>Core idea:</strong> A two-tailed test spreads α across both tails. It can detect effects in either direction but is harder to reject for any given effect. A one-tailed test concentrates all of α in one tail: more powerful if you have a theoretically justified directional hypothesis, but it can only detect an effect in that direction. The tail choice must be made <em>before</em> seeing the data.",task:"<strong>Try this:</strong> With the test statistic at ~1.75 and α=.05: switch H₁ between Left, Two-tailed, and Right. Watch the p-value and decision change. Right-tailed rejects; two-tailed does not. This is the same data, same α, different conclusions: solely due to the hypothesis stated in advance.",scenario:"On a national reading test, the average is 50 points and the standard deviation is 10. A school tries a new reading program with 25 students, and they average 53.5. Did you want to know whether the program <em>changes</em> scores, or only whether it <em>raises</em> them? You have to choose before you see the data.",question:{ask:"A researcher expected an increase, saw a decrease, and then ran a one-tailed test for a decrease. What is wrong?",options:[{text:"The direction was chosen after seeing the data",right:true,why:"Picking the tail that fits the result gives chance two tries. At α = 0.05, the real false alarm rate is close to 10%."},{text:"Nothing. The test matches the data",why:"That is the problem. The hypothesis has to come first."},{text:"One-tailed tests are never allowed",why:"They are fine when the direction is set in advance for a good reason."}]}},power:{name:"Power &amp; Errors",title:"Lesson 5: Power, Type I &amp; Type II Errors",idea:"<strong>Core idea:</strong> The plot shows <em>two</em> distributions simultaneously: H₀ (blue, centered at 0) and H₁ (green, centered at the true effect size). The red region is where we reject H₀. Its area is α. The orange region is where H₁ falls but we fail to reject. Its area is β. The green region is where we correctly reject. Its area is Power = 1 − β.",task:"<strong>Try this:</strong> Slide <em>True mean μ₁</em> away from 50 (increasing the effect) and watch power rise. Then slide <em>n</em> upward: power rises again with no change to α. For a given test there are four levers: a larger n, a larger true effect, a larger α, or less noise (a smaller σ, for example from better measurement). Try the σ slider too.",scenario:"The national average on a reading test is 50 points, with a standard deviation of 10. Suppose that a new program really does raise the average, to 53. You test 25 students. <strong>How often would your study notice?</strong>",question:{ask:"A study with 20% power finds p = 0.30. Does that show there is no effect?",options:[{text:"Yes, the result is not significant",why:"A weak study usually finds nothing, whether or not there is something to find."},{text:"No. It would miss a real effect of that size 80% of the time",right:true,why:'With power this low, "not significant" says very little.'},{text:"Yes, but only at α = 0.05",why:"Changing α does not solve the problem. The study was too small to tell."}]}},parable:{name:"Boy Who Cried Wolf",title:"Lesson 6: The Boy Who Cried Wolf",idea:'The parable lines up well with the four outcomes of hypothesis testing, though not perfectly: the villagers lose trust as they go, while a real test keeps the α that you set in advance. Each time the boy cries wolf without one, the villagers <strong>reject H₀</strong> ("no wolf") when H₀ is actually true: a <strong>Type I Error</strong>. When the real wolf finally arrives, the villagers <strong>fail to reject H₀</strong> when H₁ is true: a <strong>Type II Error</strong>.',task:"But there is a deeper lesson: the repeated Type I errors did not just waste effort. They <em>caused</em> the Type II error. By eroding trust, they raised the villagers' effective threshold so high that a genuine signal could no longer pass it. Step through the scenes and watch the error table highlight each outcome.",question:{ask:"The villagers decide to come only when they are extremely sure there is a wolf. What happens?",options:[{text:"Fewer false alarms, but more missed wolves",right:true,why:"Lowering α reduces Type I errors and raises Type II errors, unless you also collect better evidence."},{text:"Fewer mistakes of both kinds",why:"With the same evidence, reducing one kind of error raises the other."},{text:"More false alarms",why:"Being harder to convince means that they respond to fewer alarms, false ones included."}]}}},scenes:[{title:"The Setup: Stating the Hypotheses",badge:"📋 Setup",badgeTone:"blue",caption:"A peaceful day. The boy watches the sheep. The villagers trust that if he sounds the alarm, danger is real.",outcome:"",facts:[["Ground truth","H₀ true","No wolf is here","good"],["Villagers' threshold","Normal α","Trust intact: will respond to a credible alarm","blue"],["β risk","Low","Low chance of missing a real signal","good"],["Decision","None yet","No alarm yet: no decision to make",""]],tone:"pending",read:['<strong>H₀: "No wolf is approaching."</strong> This is the null hypothesis: the default belief the villagers hold until evidence forces a change.',`<strong>H₁: "A wolf is approaching."</strong> This is what the boy's alarm would claim. The villagers will reject H₀ if the signal is convincing enough.`,"They have an implicit <strong>significance level α</strong>: a threshold above which they'll respond. Right now, trust is intact. Both error rates are at their designed levels: α is controlled, and β (the chance of missing a real wolf) is acceptably low."],mood:"",picture:[["farmers","👨‍🌾 👩‍🌾 🧑‍🌾"],["sheep","🐑 🐑 🐑"],["boy","🧒<span>watching...</span>"]]},{title:"First Alarm: A Type I Error (False Positive)",badge:"✗ Type I Error",badgeTone:"bad",caption:"The boy cries wolf, but there is no wolf. The alarm passes the threshold. The villagers all run up the hill.",outcome:"typeOne",facts:[["Ground truth","H₀ true","No wolf: alarm was false","good"],["Decision","Reject H₀","Villagers respond: ran up the hill","bad"],["Error type","Type I","Probability = α: the designed false-alarm rate","bad"],["Trust level","Reduced","Villagers are now mildly skeptical","caution"]],tone:"bad",read:["The boy's alarm was convincing. The villagers <strong>rejected H₀</strong> and ran up the hill, but H₀ was true. There was no wolf.","This is a <strong>Type I Error</strong>: a false positive. It happens with probability α whenever H₀ is true and a test is run. The direct cost is wasted effort and mild embarrassment.","But there is a <strong>hidden cost</strong>: trust has eroded. The villagers' effective threshold, the signal strength they'll now require before responding, has shifted informally upward. Their de facto α has decreased. This means their <strong>β has increased</strong>: the probability of missing a real wolf is now higher than it was before."],mood:"",picture:[["sheep","🐑 🐑 🐑"],["boy","🧒"],["alarm","🐺 WOLF!"],["runners","🏃‍♂️ 🏃‍♀️ 🏃‍♂️"]]},{title:"Second Alarm: Trust Is Eroding",badge:"✗ Type I Error (again)",badgeTone:"bad",caption:"The boy cries wolf again. Still no wolf. Only one villager responds now. Others have stopped trusting the alarm.",outcome:"typeOne",facts:[["Ground truth","H₀ true","Second false alarm in a row","good"],["Decision","Mixed","Some respond; others ignore: thresholds diverge","caution"],["Error type","Type I again","Procedure accumulating false positives","bad"],["Trust level","Critical ↓","Effective threshold has shifted sharply upward","bad"]],tone:"caution",read:["Another false alarm. Another <strong>Type I Error</strong>. The hidden cost is now visible: only one villager responds. Others shrug. The procedure is breaking down.","In statistical terms, the villagers have <strong>informally raised their threshold</strong>: their effective α is now much lower than the designed level. But this is not free. Because α and β are linked at any fixed n, <strong>β has risen sharply</strong>. They are now far more likely to miss a real threat than they were at the start.","This is the fundamental trade-off: you cannot independently minimize both errors. With no way to increase n (no more observations), the only options are to accept higher β or to restore the credibility of the testing procedure through structural reform."],mood:"",picture:[["sheep","🐑 🐑 🐑"],["boy","🧒"],["alarm","🐺 WOLF!"],["runners","🏃‍♂️"],["doubters","🤷‍♂️ 🙄"]]},{title:"The Wolf Arrives: A Type II Error (False Negative)",badge:"✗ Type II Error",badgeTone:"caution",caption:"A real wolf! The boy cries wolf desperately. The villagers don't come. The wolf reaches the sheep.",outcome:"typeTwo",facts:[["Ground truth","H₁ TRUE","Wolf is actually present: real signal","bad"],["Decision","FTR H₀","Villagers stay home: do not respond","bad"],["Error type","Type II","False negative: probability = β","caution"],["Power = 1−β","≈ 0%","Procedure has lost nearly all power to detect","bad"]],tone:"bad",read:["The wolf is real. The boy cries wolf. H₁ is true, but the villagers <strong>fail to reject H₀</strong>. They stay home. This is a <strong>Type II Error</strong>.","The signal may have been strong enough to exceed the <em>original</em> threshold, but the villagers' effective threshold, eroded by repeated false positives, is now so high that the alarm cannot pass it. The procedure's <strong>power has collapsed to near zero</strong>.","<strong>The repeated Type I errors directly caused this Type II error</strong>: not by changing reality, but by changing the decision threshold. A genuine signal was present; the damaged testing framework could not detect it. This is exactly why multiple testing corrections, pre-registration, and replication matter in science."],mood:"danger",picture:[["doubters","🙅‍♂️ 🙅‍♀️"],["sheep","😱🐑 🐑"],["wolf","🐺"],["boy","🧒😰"],["alarm","🐺 WOLF!! 🐺"]]},{title:"The Moral: What Statistics Teaches",badge:"📚 The Lesson",badgeTone:"blue",caption:"The village counts the cost. α and β are not independent. The only structural fixes: increase n, pre-register, and replicate.",outcome:"",facts:[["Core trade-off","α ↔ β","Lowering one raises the other at fixed n","blue"],["Fix 1","↑ n","Larger samples lower β without raising α","good"],["Fix 2","Pre-register","Specify H₁ and α before collecting data","blue"],["Fix 3","Replicate","Independent tests restore and sustain trust","good"]],tone:"pending",read:["<strong>Three lessons from the parable:</strong>","<strong>1. α and β are linked.</strong> The villagers could not independently set their false-positive rate and their false-negative rate. Reducing one (requiring stronger evidence to respond) increased the other (becoming more likely to miss a real threat). The only escape is more observations: a larger n.","<strong>2. Repeated false positives erode a testing procedure's power.</strong> This mirrors the replication crisis in science: when studies routinely report false positives without replication, researchers and readers lose trust in findings, including genuine ones. The effective threshold shifts upward across the field.","<strong>3. The fix is structural, not reactive.</strong> Pre-registration (committing to H₁ and α before collecting data), adequate sample sizes planned for target power (typically 80%), and independent replication are the equivalents of the village establishing a formal protocol, not just hoping the boy changes his behavior."],mood:"quiet",picture:[["farmers","😔 👨‍🌾 👩‍🌾"],["sheep","🐑 🐑"],["sign","α ↔ β<br>Linked at fixed n<br>Fix: ↑ n, pre-register, replicate"],["boy","🧒😢"]]}],terms:{statistic:["Test statistic","Measures how many standard errors the sample is from what H₀ predicts. Larger absolute value = more evidence against H₀."],critical:["Critical value","The threshold from the table. Reject H₀ if |test stat| exceeds |critical value|. Set by α, direction, and test type."],pvalue:["p-value","P(result this extreme or more extreme | H₀ true). Not the probability H₀ is true. Reject H₀ if p &lt; α."]}};
+</script>
+<script>
+(()=>{"use strict";const POWER_NULL=50;const GOAL=.8;const ALPHAS=[.01,.05,.1];const TESTS=["z","t"];const DIRECTIONS=["left","two","right"];const MODES=["data","direct"];const COMMON={test:"z",direction:"two",alpha:.05,mode:"data",nullMean:50,sampleMean:52,sd:10,sampleSize:25,statistic:1,df:24,trueMean:53,powerSD:10,powerSize:25};const LESSONS={logic:{},critical:{sampleMean:54,statistic:2},pvalue:{sampleMean:53.5,statistic:1.75},tails:{direction:"right",mode:"direct",sampleMean:53.5,statistic:1.75},power:{},parable:{}};const LESSON_IDS=Object.keys(LESSONS);let lesson="logic";let choice={...COMMON};const{valueOf,number}=Page;const isT=()=>choice.test==="t";const degreesOfFreedom=()=>choice.mode==="direct"?valueOf("df"):valueOf("sampleSize")-1;function nullCurve(){const df=degreesOfFreedom();return isT()?{name:`t-distribution (df = ${df})`,axis:`t (df=${df})`,density:x=>Stats.tDensity(x,df),below:x=>Stats.tBelow(x,df),critical:outside=>Stats.tCritical(outside,df)}:{name:"Standard normal: N(0,1)",axis:"z",density:x=>Stats.normalDensity(x,0,1),below:Stats.normalBelow,critical:outside=>Stats.normalQuantile(1-outside/2)}}const standardError=()=>valueOf("sd")/Math.sqrt(valueOf("sampleSize"));const testStatistic=()=>choice.mode==="direct"?valueOf("statistic"):(valueOf("sampleMean")-valueOf("nullMean"))/standardError();function pValueFor(direction,statistic,curve){if(direction==="left")return curve.below(statistic);if(direction==="right")return curve.below(-statistic);return 2*curve.below(-Math.abs(statistic))}function runTest(){const{direction,alpha}=choice;const curve=nullCurve();const statistic=testStatistic();const cutoff=curve.critical(direction==="two"?alpha:2*alpha);const rejects={left:statistic<-cutoff,right:statistic>cutoff,two:Math.abs(statistic)>cutoff}[direction];const pValue=pValueFor(direction,statistic,curve);return{curve,statistic,cutoff,rejects,pValue,direction,alpha}}const three=value=>number(value,3);const pText=p=>p<.001?"&lt; .001":three(p);const oftenText=p=>p<5e-4?"less than 0.1%":Page.percent(p);const cutoffText=({direction,cutoff})=>({two:`±${three(cutoff)}`,left:three(-cutoff),right:three(cutoff)})[direction];const{COLORS}=Chart;const HEADROOM=1.18;const curveChart=Chart.create("curveChart",{height:400,save:{name:"hypothesis-test",handler:Page.saveFile}});function trace(density,from,to){const STEPS=200;return Array.from({length:STEPS+1},(_,i)=>{const x=from+(to-from)*i/STEPS;return[x,density(x)]})}const shade=(density,from,to,options)=>Chart.area(trace(density,from,to).map(([x,y])=>[x,0,y]),{opacity:.22,...options});function drawTest(test){const{curve,statistic,cutoff,direction}=test;const edge=Math.max(4.2,Math.abs(statistic)+.8,cutoff+.6);const peak=curve.density(0);const inLeft=direction!=="right";const inRight=direction!=="left";const farOut=direction==="two"?Math.abs(statistic):statistic;const tails=(leftEnd2,rightEnd,color,label)=>[inLeft&&shade(curve.density,-edge,leftEnd2,{color,label}),inRight&&shade(curve.density,rightEnd,edge,{color,label:inLeft?"":label})].filter(Boolean);const leftEnd=direction==="two"?-farOut:farOut;const cutoffs=[inLeft&&-cutoff,inRight&&cutoff].filter(value=>value!==false);curveChart.update({x:{label:curve.axis,min:-edge,max:edge},y:{label:"Probability density",min:0,max:peak*HEADROOM},marks:[...tails(-cutoff,cutoff,COLORS.red,"Rejection region"),...tails(leftEnd,farOut,COLORS.orange,"p-value area"),Chart.line(trace(curve.density,-edge,edge),{width:2.5,label:curve.name}),...cutoffs.map(value=>Chart.stem(value,curve.density(value)+.02,{color:COLORS.red,style:"dash",label:`Critical value (${three(value)})`})),Chart.stem(statistic,Math.min(peak*1.08,curve.density(statistic)+.04),{color:COLORS.purple,width:3,text:number(statistic),label:`Test statistic (${three(statistic)})`})],describe:()=>`${curve.name}. The test statistic is ${three(statistic)}, the critical value is ${cutoffText(test)}, and the p-value is ${three(test.pValue)}.`})}const withTerm=(text,key)=>Page.term(text,key);function showResults(test){const{statistic,pValue,rejects,direction,alpha}=test;const size=Math.abs(statistic);Page.show("results",Page.metrics([[withTerm(`${choice.test}-statistic`,"statistic"),three(statistic),`${number(size)} standard errors from μ₀`,size<1?"":size<1.96?"caution":"blue"],[withTerm("Critical value","critical"),cutoffText(test),`α = ${alpha}, ${direction}-tailed`,"bad"],[withTerm("p-value","pvalue"),pText(pValue),pValue<alpha?`p &lt; α (${alpha})`:`p ≥ α (${alpha})`,pValue<alpha?"good":pValue<.1?"caution":"bad"],["Decision",rejects?"Reject H₀":"Fail to Reject H₀",rejects?"Result is statistically significant":"Insufficient evidence to reject H₀"]]))}const evidenceWord=p=>p<.001?"very strong":p<.01?"strong":p<.05?"moderate":p<.1?"weak":"little";const READINGS={logic:({statistic,pValue,rejects,direction})=>[rejects?"good":Math.abs(statistic)>1.5?"caution":"pending",`The test statistic is <strong>${three(statistic)}</strong>: the sample mean is ${number(Math.abs(statistic))} standard errors ${statistic<0?"below":"above"} μ₀. That is ${evidenceWord(pValue)} evidence against H₀${direction==="two"?"":` in the direction you chose (${direction}-tailed)`}. If H₀ were truly correct, a result this extreme or more extreme would occur <strong>${oftenText(pValue)}</strong> of the time by chance alone. That probability, ${pText(pValue)}, is the p-value. The sampling distribution (the bell curve) is the model of what chance produces when H₀ is true. Adjust x̄ toward or away from μ₀ to see how the test statistic and p-value move together.`],critical:test=>test.rejects?["good",`Your test statistic (${three(test.statistic)}) <strong>crosses the critical value</strong> of ${cutoffText(test)}. It falls inside the red rejection region. Both methods agree: <strong>Reject H₀</strong>. The result is statistically significant at α = ${test.alpha}.`]:["caution",`Your test statistic (${three(test.statistic)}) <strong>does not reach the critical value</strong> of ${cutoffText(test)}. It remains inside the "fail to reject" zone. Both methods agree: <strong>Fail to Reject H₀</strong>. Try moving x̄ farther from μ₀, or increase n or α.`],pvalue:({pValue,rejects,alpha})=>rejects?["good",`The p-value is <strong>${pText(pValue)}</strong>, which is less than α = ${alpha}. The orange shaded area is smaller than the red threshold region. In words: if H₀ were true, a result this extreme would occur only ${oftenText(pValue)} of the time: rare enough to reject H₀. Both methods agree: <strong>Reject H₀</strong>.`]:["caution",`The p-value is <strong>${pText(pValue)}</strong>, which exceeds α = ${alpha}. The orange area is larger than the red rejection region. In words: a result this extreme occurs ${oftenText(pValue)} of the time by chance, not rare enough to confidently reject H₀. Both methods agree: <strong>Fail to Reject H₀</strong>.`],tails:({curve,statistic,alpha,direction})=>{const row=(key,name,claim)=>{const p=pValueFor(key,statistic,curve);return`<li><strong>${name}</strong> (H₁: ${claim}): p = ${pText(p)} → <strong>${p<alpha?"✓ Reject":"✗ FTR"} H₀</strong></li>`};return["pending",`With test statistic = <strong>${three(statistic)}</strong> and α = ${alpha}:<ul>${row("right","Right-tailed","μ &gt; μ₀")}${row("two","Two-tailed","μ ≠ μ₀")}${row("left","Left-tailed","μ &lt; μ₀")}</ul>The current selection is <em>${direction}-tailed</em>. The direction of H₁ must be stated <em>before</em> seeing the data: switching after the fact to get significance is p-hacking.`]}};function showTwoMethods({statistic,cutoff,pValue,rejects,direction,alpha}){const shown=three(statistic);const rule={two:`|${shown}| ${rejects?"&gt;":"≤"} ${three(cutoff)}`,right:`${shown} ${rejects?"&gt;":"≤"} ${three(cutoff)}`,left:`${shown} ${rejects?"&lt;":"≥"} ${three(-cutoff)}`}[direction];const tone=rejects?"good":"caution";const verdict=`<strong>→ ${rejects?"Reject H₀":"Fail to Reject H₀"}</strong>`;const box=(title,lines)=>Page.feedback(tone,title,[...lines,verdict].join("<br>"));Page.show("twoMethods",`<div class="methods">${box("Critical Value Method",[`Test statistic: <strong>${shown}</strong>`,`Critical value: <strong>${cutoffText({direction,cutoff})}</strong>`,rule])}${box("p-value Method",[`p-value: <strong>${pText(pValue)}</strong>`,`α: <strong>${alpha}</strong>`,`p ${rejects?"&lt;":"≥"} α`])}</div>`+Page.feedback("good","","✓ Both methods reach the same decision. They are mathematically equivalent framings of the same question."))}function showWorkings({statistic}){const se=three(standardError());const sd=isT()?"s":"σ";const[mean,nullMean]=[valueOf("sampleMean"),valueOf("nullMean")];Page.show("workings",`SE = ${sd}/√n = ${number(valueOf("sd"),1)} / √${valueOf("sampleSize")} = ${se}<br>${choice.test} = (x̄ − μ₀) / SE = (${number(mean,1)} − ${number(nullMean,1)}) / ${se}<br><strong>${choice.test} = ${three(statistic)}</strong>`)}function studyPower(){const gap=valueOf("trueMean")-POWER_NULL;const sd=valueOf("powerSD");const n=valueOf("powerSize");const cutoff=Stats.normalQuantile(1-choice.alpha);const signal=gap/(sd/Math.sqrt(n));const power=Stats.normalBelow(signal-cutoff);const nForGoal=Math.ceil(((cutoff+Stats.normalQuantile(GOAL))*sd/gap)**2);return{gap,sd,n,cutoff,signal,power,nForGoal,alpha:choice.alpha}}function drawPower({cutoff,signal,power}){const underNull=x=>Stats.normalDensity(x,0,1);const underTrue=x=>Stats.normalDensity(x,signal,1);const low=-4.2;const high=Math.max(4.2,signal+3.5);curveChart.update({x:{label:"Test statistic (standard errors)",min:low,max:high},y:{label:"Probability density",min:0,max:underNull(0)*HEADROOM},marks:[shade(underTrue,low,cutoff,{color:COLORS.orange,label:"β: Type II error"}),shade(underTrue,cutoff,high,{color:COLORS.green,label:"Power: correct detection"}),shade(underNull,cutoff,high,{color:COLORS.red,label:"α: Type I error"}),Chart.line(trace(underNull,low,high),{width:2.5,label:"H₀ distribution (μ = μ₀)"}),Chart.line(trace(underTrue,low,high),{width:2.5,color:COLORS.green,label:`H₁ distribution (δ = ${number(signal)} SE)`}),Chart.vline(cutoff,{color:COLORS.red,label:`Critical value (z* = ${three(cutoff)})`})],describe:()=>`Two bell curves, ${number(signal)} standard errors apart. ${Page.percent(power)} of the second curve lies beyond the critical value of ${three(cutoff)}.`})}function showPowerResults({signal,power,alpha}){const beta=1-power;const tone=power>=GOAL?"good":power>=.5?"caution":"bad";Page.show("results",Page.metrics([["Signal (δ)",three(signal),"in standard error units","good"],["α (Type I Error)",Page.percent(alpha,0),"Reject H₀ when H₀ is true","bad"],["β (Type II Error)",Page.percent(beta),"Miss a true effect","caution"],["Power = 1 − β",Page.percent(power),power>=GOAL?"Adequate power (≥ 80%)":"Underpowered. Increase n",tone]]));const bar=share=>`<span class="share-bar"><i style="width: ${100*share}%"></i></span>`;Page.show("powerCells",Page.metrics([["α: Type I Error Rate",Page.percent(alpha,0)+bar(alpha),"Probability of rejecting H₀ when H₀ is true. Set by the researcher.","bad"],["β: Type II Error Rate",Page.percent(beta)+bar(beta),"Probability of failing to detect a true effect. Decreases as n or effect size grows.","caution"],["Power = 1 − β",Page.percent(power)+bar(power),"Probability of correctly detecting the true effect. Aim for ≥ 0.80 in study design.","good"]]))}function readPower({gap,sd,n,signal,power,nForGoal,alpha}){const advice=gap===0?'With μ₁ = μ₀ there is no effect to detect, so "power" is just α at every n.':power<GOAL?`⚠ Power is below the conventional 80% target. To achieve 80% power for this effect size, you would need approximately <strong>n ≈ ${nForGoal}</strong>.`:"✓ Power exceeds 80%. This design is adequately powered to detect an effect of this magnitude.";return[power>=GOAL?"good":power>=.5?"caution":"bad",`The true mean μ₁ = ${valueOf("trueMean")} is <strong>${number(signal)} standard errors</strong> from μ₀ = ${POWER_NULL} (SE = ${number(sd/Math.sqrt(n))}). At n = ${n} with α = ${alpha} (right-tailed): <strong>Power = ${Page.percent(power)}</strong>: the probability of correctly detecting this effect. <strong>β = ${Page.percent(1-power)}</strong>: the probability of missing it (Type II error). ${advice} Power rises with a larger n, a larger (μ₁ − μ₀), a larger α, or a smaller σ.`]}function showSignal({gap,sd,signal}){Page.show("signal",`Effect size d = (μ₁ − μ₀)/σ = <strong>${number(gap/sd)}</strong><br>Signal in standard errors (grows with n):<br>δ = (μ₁ − μ₀) / (σ/√n) = <strong>${number(signal)}</strong>`)}const{scenes}=CONTENT;let scene=0;function showScene(position){scene=position;const{title,badge,badgeTone,caption,outcome,facts,tone,read,mood,picture}=scenes[scene];Page.byId("sceneTitle").textContent=title;Page.byId("sceneBadge").textContent=badge;Page.byId("sceneBadge").className=`pill ${badgeTone}`;Page.byId("sceneCaption").textContent=caption;Page.byId("stage").className=`stage ${mood}`;Page.show("stage",'<div class="hill"></div><div class="village">🏘️</div>'+picture.map(([place,what])=>`<div class="${place}">${what}</div>`).join(""));Page.show("sceneFacts",Page.metrics(facts));Page.show("reading",Page.feedback(tone,"",read.join("<br><br>")));["typeOne","typeTwo"].forEach(id=>Page.byId(id).classList.toggle("here",id===outcome));[...Page.byId("sceneDots").children].forEach((dot,i)=>dot.setAttribute("aria-current",i===scene));Page.byId("previousScene").disabled=scene===0;Page.byId("nextScene").textContent=scene===scenes.length-1?"↺ Restart":"Next →"}Page.show("sceneDots",scenes.map((_,i)=>`<button type="button" aria-label="Scene ${i+1}"></button>`).join(""));[...Page.byId("sceneDots").children].forEach((dot,i)=>dot.addEventListener("click",()=>showScene(i)));Page.onClick("previousScene",()=>showScene(scene-1));Page.onClick("nextScene",()=>showScene((scene+1)%scenes.length));function refresh(){if(lesson==="parable")return;if(lesson==="power"){const study=studyPower();drawPower(study);showPowerResults(study);showSignal(study);Page.show("reading",Page.feedback(...addTitle(readPower(study))));return}const test=runTest();drawTest(test);showResults(test);showWorkings(test);showTwoMethods(test);Page.show("reading",Page.feedback(...addTitle(READINGS[lesson](test))))}const addTitle=([tone,text])=>[tone,"",text];function fitControls(){Page.byId("fromData").hidden=choice.mode!=="data";Page.byId("direct").hidden=choice.mode!=="direct";Page.byId("dfBox").hidden=!isT();Page.byId("sdLabel").textContent=isT()?"Sample SD s":"Population SD σ";Page.byId("sdNote").textContent=isT()?"Estimated from the sample. df = n − 1 will be used.":"Known σ used for z-test."}const chooser=(id,key,options,labels)=>{const mark=Page.choices(id,labels,position=>{choice[key]=options[position];fitControls();refresh()});return()=>mark(options.indexOf(choice[key]))};const alphaLabels=ALPHAS.map(alpha=>alpha.toFixed(2));const markChoices=[chooser("testType","test",TESTS,["z-test (σ known)","t-test (s estimated)"]),chooser("direction","direction",DIRECTIONS,["← Left","↔ Two-tailed","Right →"]),chooser("alpha","alpha",ALPHAS,alphaLabels),chooser("powerAlpha","alpha",ALPHAS,alphaLabels),chooser("inputMode","mode",MODES,["Compute from data","Direct test stat"])];const one=value=>number(value,1);const SLIDERS={nullMean:one,sampleMean:one,sd:one,sampleSize:String,statistic:value=>number(value),df:String,trueMean:one,powerSD:one,powerSize:String};Object.entries(SLIDERS).forEach(([id,describe])=>Page.slider(id,describe,refresh));function shortenLesson(isShort){Page.byId("lessonText").classList.toggle("short",isShort);Page.byId("readMore").textContent=isShort?"Read more":"Show less";Page.byId("readMore").setAttribute("aria-expanded",!isShort)}Page.onClick("readMore",()=>shortenLesson(!Page.byId("lessonText").classList.contains("short")));function openLesson(id){lesson=id;choice={...COMMON,...LESSONS[id]};const{title,idea,task,scenario,question}=CONTENT.lessons[id];Page.show("lessonTitle",title);Page.show("lessonIdea",idea);Page.show("lessonTask",task);shortenLesson(true);Page.byId("scenario").hidden=!scenario;Page.show("scenarioText",scenario||"");document.querySelectorAll("[data-lessons]").forEach(element=>{element.hidden=!element.dataset.lessons.split(" ").includes(id)});Object.keys(SLIDERS).forEach(slider=>Page.setSlider(slider,choice[slider]));markChoices.forEach(mark=>mark());fitControls();Page.quiz("lessonQuestion",question);if(id==="parable")showScene(0);else refresh()}Page.addTerms(CONTENT.terms);Page.onTabChange(position=>openLesson(LESSON_IDS[position]));Page.startTabs(LESSON_IDS.map((id,i)=>`${i+1}. ${CONTENT.lessons[id].name}`))})();
+</script>
+</body>
+</html>

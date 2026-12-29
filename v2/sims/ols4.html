@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<!-- (c) 2026 StatSims. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from StatSims. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OLS Regression Explorer</title>
+<link rel="stylesheet" href="../lib/theme.css?v=4bb19c8a02">
+</head>
+<body>
+<div class="container">
+<div class="card">
+<div class="intro-header">
+<div class="intro-title">
+<h1>OLS Regression Explorer</h1>
+<p>Draw your own line through the data by choosing two points. Then see how it compares with the line that ordinary least squares would choose, and what "best" means.</p>
+</div>
+<div class="header-buttons">
+<button type="button" class="arrow" data-opens="guide">Quick-Start Guide</button>
+<button type="button" data-opens="referenceCard">📚 Full Reference</button>
+</div>
+</div>
+<div class="concept-row">
+<div class="concept-card"><strong>Residual</strong>The vertical distance from a point to the line: the actual value minus the predicted one.</div>
+<div class="concept-card"><strong>SSE</strong>Square every residual and add them up. A smaller total means a closer fit.</div>
+<div class="concept-card"><strong>OLS</strong>The one line with the smallest possible SSE. No other line can beat it.</div>
+</div>
+<div class="scenario">
+<h2>Scenario</h2>
+<p>Each dot is one day at a small café. X is the outdoor temperature in °C, read from a slightly inaccurate thermometer. Y is how many more or fewer cups of one drink were sold than on a freezing day. With <strong>New data</strong> the drink may be iced tea, which sells better as it gets warmer, or hot chocolate, which sells worse.</p>
+</div>
+<div class="guide" id="guide" hidden>
+<div>
+<h3>Start Here</h3>
+<ol>
+<li>Select two points on the chart. The line through them is your model.</li>
+<li>Read your vertical SSE in the summary.</li>
+<li>Turn on the <strong>OLS model</strong> and compare the two.</li>
+</ol>
+</div>
+<div>
+<h3>Things to Try</h3>
+<ul>
+<li>Pick other points and see how close you can get to the OLS score.</li>
+<li>Turn on the <strong>mean-of-y model</strong>. It ignores x, so it shows how much x helps.</li>
+<li>Turn on the <strong>orthogonal-fit model</strong> and see how it differs from OLS.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="card" id="referenceCard" hidden>
+<h2>Full Reference</h2>
+<div class="reference">
+<div>
+<h3>Why Squares?</h3>
+<ul>
+<li>Positive and negative errors would cancel out if you only added them.</li>
+<li>Squaring also counts large misses more heavily, so one unusual point can pull the line.</li>
+</ul>
+<h3>OLS and Orthogonal Fit</h3>
+<ul>
+<li>OLS measures distance straight up and down, because it predicts y from x.</li>
+<li>Orthogonal fit measures the shortest distance to the line and treats x and y alike. It suits cases where both are measured with error.</li>
+</ul>
+<h3>R²</h3>
+<ul>
+<li>One minus the OLS SSE divided by the SSE of the mean-of-y model.</li>
+<li>It is the share of variation in y that the line accounts for. It does not show that x causes y.</li>
+</ul>
+</div>
+<div>
+<h3>Error in X</h3>
+<ul>
+<li>Here x is measured with some error, so the OLS line tends to be a little too flat.</li>
+<li>The orthogonal line assumes that errors in x and y are the same size. Here the y errors are twice as large, so it tends to be too steep.</li>
+<li>The true line usually lies between the two.</li>
+</ul>
+<h3>Units Matter for the Orthogonal Line</h3>
+<ul>
+<li>Switch the thermometer from °C to °F and the orthogonal fit becomes a different line with different predictions, because distances sideways now count differently.</li>
+<li>The OLS slope changes its number, but its predictions stay the same.</li>
+<li>So use an orthogonal fit only when x and y share a scale, or after you put them on one.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="app-grid">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<h2>Observed Data and Competing Models</h2>
+<p class="try-this"><strong>Try this:</strong> Select two points and note your SSE. Then turn on the <strong>OLS model</strong>. How close did you get?</p>
+<div id="lineChart"></div>
+<p class="note">Click two data points to define your own line, or let the button pick two. Residuals for your chosen model are shown as vertical distances.</p>
+</div>
+<div class="card" style="--phone-order: 4"><div id="lineQuestion"></div></div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<h2>Controls</h2>
+<div class="control-box">
+<span class="control-title">Actions</span>
+<div class="button-row">
+<button type="button" id="newData">New data</button>
+<button type="button" id="resetSelection">Reset selection</button>
+<button type="button" id="pickTwo">Pick two points for me</button>
+</div>
+</div>
+<div class="control-box">
+<span class="control-title">Display</span>
+<label class="check"><input autocomplete="off" type="checkbox" id="showMean">Show mean-of-y model</label>
+<label class="check"><input autocomplete="off" type="checkbox" id="showOLS">Show OLS model</label>
+<label class="check"><input autocomplete="off" type="checkbox" id="showOrthogonal">Show orthogonal-fit model</label>
+</div>
+</div>
+<div class="card" style="--phone-order: 3">
+<h2>Summary</h2>
+<div id="summary" aria-live="polite"></div>
+</div>
+</div>
+</div>
+</div>
+<script src="../lib/stats.js?v=958d929db6"></script>
+<script src="../lib/chart.js?v=f42a289b82"></script>
+<script src="../lib/page.js?v=e7c771c894"></script>
+<script>
+const CONTENT={lineQuestion:{ask:"With a different dataset, your line has an SSE of 120, and the OLS line has 85. Could another straight line get 80?",options:[{text:"No. OLS has the smallest SSE of any straight line",right:true,why:"That is the definition of least squares. A curve could do better, but no straight line can."},{text:"Yes, if you choose better points",why:"Better points get you closer to 85, never below it."},{text:"Yes, the orthogonal fit",why:"It makes a different distance as small as possible. Its vertical SSE is never lower than the OLS one."}]}};
+</script>
+<script>
+(()=>{"use strict";const DAYS=25;const X_ERROR=4;const Y_ERROR=8;const{COLORS}=Chart;let days=[];let chosen=[];const between=(low,high)=>low+Stats.random()*(high-low);const isOn=id=>Page.byId(id).checked;function makeData(){const direction=Stats.random()<.5?-1:1;const slope=direction*between(.8,2.2);const intercept=between(-2,4);days=Array.from({length:DAYS},(_,i)=>{const temperature=i+1;const reading=temperature+between(-X_ERROR,X_ERROR);return[reading,slope*temperature+intercept+between(-Y_ERROR,Y_ERROR)]});chosen=[]}const xs=()=>days.map(day=>day[0]);const ys=()=>days.map(day=>day[1]);const heightAt=({slope,intercept},x)=>slope*x+intercept;const verticalSSE=line=>Stats.sum(days.map(([x,y])=>(y-heightAt(line,x))**2));const orthogonalSSE=line=>verticalSSE(line)/(1+line.slope**2);function orthogonalFit(){const{slope:olsSlope,spreadX,meanX,meanY}=Stats.fitLine(xs(),ys());const shared=olsSlope*spreadX;const extra=Stats.variance(ys())*(DAYS-1)-spreadX;const slope=(extra+Math.hypot(extra,2*shared))/(2*shared);return{slope,intercept:meanY-slope*meanX}}function readersLine(){if(chosen.length<2)return null;const[[x1,y1],[x2,y2]]=chosen.map(i=>days[i]);if(Math.abs(x1-x2)<1e-10)return null;const slope=(y2-y1)/(x2-x1);return{slope,intercept:y1-slope*x1}}const describeDay=([x,y])=>`${Page.number(x)} °C, ${Page.number(y)} cups`;const chart=Chart.create("lineChart",{height:450,x:{label:"X: temperature, °C"},y:{label:"Y: cups sold, compared with a freezing day"},selectReach:18,onSelect:({key})=>{if(key!==void 0)choose(key)},describe:()=>`${DAYS} days at a café. Cups sold ${Stats.correlation(xs(),ys())>0?"rise":"fall"} with the temperature. ${chosen.length} of 2 points chosen.`,save:{name:"regression-lines",handler:Page.saveFile}});function rangeOf(values){const[low,high]=[Math.min(...values),Math.max(...values)];const room=(high-low)/10;return{min:low-room,max:high+room}}function drawnLine(line,frame,options){const[low,high]=[Math.min(...xs()),Math.max(...xs())];const crossings=[frame.min,frame.max].map(y=>(y-line.intercept)/line.slope);const[left,right]=crossings.sort((a,b)=>a-b);const ends=line.slope===0?[low,high]:[Math.max(low,left),Math.min(high,right)];return Chart.line(ends.map(x=>[x,heightAt(line,x)]),options)}const residuals=(line,frame,style)=>Chart.segments(days.map(([x,y])=>{const end=Math.max(frame.min,Math.min(frame.max,heightAt(line,x)));return{x0:x,y0:y,x1:x,y1:end,style}}),{color:COLORS.axis,width:1});function drawChart(){const frame=rangeOf(ys());const mine=readersLine();const marks=[];if(isOn("showMean")){const mean={slope:0,intercept:Stats.mean(ys())};marks.push(residuals(mean,frame,"dot"),drawnLine(mean,frame,{color:COLORS.gray,width:2,style:"dot",label:"Mean of y"}))}if(mine)marks.push(residuals(mine,frame));if(isOn("showOLS")){marks.push(drawnLine(Stats.fitLine(xs(),ys()),frame,{style:"dash",label:"OLS model"}))}if(isOn("showOrthogonal")){marks.push(drawnLine(orthogonalFit(),frame,{color:COLORS.green,label:"Orthogonal-fit model"}))}if(mine)marks.push(drawnLine(mine,frame,{color:COLORS.ink,width:4,label:"Your model"}));marks.push(Chart.points(days,{color:COLORS.red,label:"Data",keyOf:(day,i)=>i,read:describeDay}),Chart.points(chosen.map(i=>days[i]),{color:COLORS.red,radius:9,hollow:true}));chart.update({x:{label:"X: temperature, °C",...rangeOf(xs())},marks,y:{label:"Y: cups sold, compared with a freezing day",...frame}})}function equation({slope,intercept}){const sign=intercept>=0?"+":"−";return`y = ${Page.number(slope,3)}x ${sign} ${Page.number(Math.abs(intercept),3)}`}function describeChoice(){if(!chosen.length)return"Click two points to define a model.";const places=chosen.map(i=>`(${days[i].map(value=>Page.number(value)).join(", ")})`);return`${Page.plural(chosen.length,"point")} selected: ${places.join(" and ")}`}function comparisons(mine,ols,orthogonal){const rows=[];if(isOn("showOLS")){rows.push(["Yours vs OLS (vertical)",Page.signed(verticalSSE(mine)-verticalSSE(ols),3)])}if(isOn("showOrthogonal")){const extra=orthogonalSSE(mine)-orthogonalSSE(orthogonal);rows.push(["Yours vs orthogonal (perpendicular)",Page.signed(extra,3)])}return rows.length?rows:[["Comparison","Show a fit to compare","","words"]]}function showSummary(){const mine=readersLine();const ols=Stats.fitLine(xs(),ys());const orthogonal=orthogonalFit();const mean=Stats.mean(ys());const total=Page.number(verticalSSE({slope:0,intercept:mean}),3);const rows=[["Selected points",describeChoice(),"","words"],["Mean of y",Page.number(mean,3)]];if(mine){rows.push(["Your model",equation(mine)],["Your vertical SSE",Page.number(verticalSSE(mine),3)])}if(isOn("showOLS")){rows.push(["OLS model",equation(ols)],["OLS vertical SSE",Page.number(verticalSSE(ols),3)])}if(isOn("showOrthogonal")){rows.push(["Orthogonal-fit model",equation(orthogonal)],["Orthogonal SSE",Page.number(orthogonalSSE(orthogonal),3)])}if(isOn("showMean")){rows.push(["Mean-of-y model / TSS",`${total} (around ȳ = ${Page.number(mean,3)})`])}if(mine)rows.push(...comparisons(mine,ols,orthogonal));Page.show("summary",Page.metrics(rows))}function draw(){drawChart();showSummary()}function choose(position){if(chosen.includes(position))chosen=chosen.filter(i=>i!==position);else chosen=[...chosen.slice(-1),position];draw()}function pickTwo(){const anyDay=()=>Math.floor(Stats.random()*DAYS);const first=anyDay();let second=first;while(Math.abs(second-first)<3)second=anyDay();chosen=[first,second];draw()}Page.quiz("lineQuestion",CONTENT.lineQuestion);Page.onClick("newData",()=>{makeData();draw()});Page.onClick("resetSelection",()=>{chosen=[];draw()});Page.onClick("pickTwo",pickTwo);["showMean","showOLS","showOrthogonal"].forEach(id=>Page.onChange(id,draw));makeData();draw()})();
+</script>
+</body>
+</html>

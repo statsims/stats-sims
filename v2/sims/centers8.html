@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<!-- (c) 2026 StatSims. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from StatSims. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Descriptive Statistics Explorer</title>
+<link rel="stylesheet" href="../lib/theme.css?v=4bb19c8a02">
+<style>
+.tab-content h2{margin:14px 0 6px}.tab-content h3{margin:16px 0 8px;font-size:0.92rem}.tab-content .cases{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:14px}.cases h3{margin:0 0 6px;color:var(--text)}.cases p{margin-bottom:8px}.cases p strong{display:inline}.cases p.good{color:#15803d}.cases p.bad{color:#b91c1c}.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 10px}#tabs{flex-wrap:wrap}.gap-meter{height:8px;margin:8px 0;overflow:hidden;border-radius:4px;background:var(--border)}.gap-meter div{height:100%;background:#f59e0b}#dataChart{cursor:crosshair}textarea{width:100%;padding:8px 10px;border:1px solid var(--button-border);border-radius:8px;color:var(--text);font:0.88rem Arial,sans-serif}.problem{margin:6px 0;color:#b91c1c;font-size:0.84rem}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+<div class="intro-header">
+<div class="intro-title">
+<h1>Descriptive Statistics Explorer</h1>
+<p>An interactive exploration of center, spread, and distribution shape. Choose a preset or paste your own data. Use the concept tabs to connect live numbers to the underlying ideas.</p>
+</div>
+<div class="header-buttons">
+<button type="button" class="arrow" data-opens="guide">Quick-Start Guide</button>
+<button type="button" data-opens="referenceCard" data-scroll>📚 Full Reference</button>
+</div>
+</div>
+<div class="guide" id="guide" hidden>
+<div>
+<h3>Getting Started</h3>
+<ol>
+<li><strong>Choose a preset dataset</strong> from the right panel. Each illustrates a different statistical story.</li>
+<li><strong>Click the chart</strong> to add your own values. Click any dot to remove a value.</li>
+<li>Use the <strong>concept tabs</strong> below the chart to explore each idea in depth with live formulas.</li>
+<li><strong>Paste your own data</strong> in the custom data box to analyze any comma-separated numbers.</li>
+<li>Open the <strong>Degrees of Freedom tab</strong> to find out why the standard deviation divides by n − 1.</li>
+<li>Try the <strong>Outliers &amp; Robust Measures tab</strong> to add extreme values and watch the mean get pulled while the median holds steady.</li>
+</ol>
+</div>
+<div>
+<h3>Reading the Chart</h3>
+<ul>
+<li><strong>Blue dashed line:</strong> The mean. Its label below the chart updates live.</li>
+<li><strong>Green solid line:</strong> The median. When it sits well away from the mean, the data is often skewed.</li>
+<li><strong>Shaded box:</strong> The IQR, the middle 50% of the data, from Q1 to Q3.</li>
+<li><strong>Whiskers:</strong> Extend to the minimum and maximum non-outlier values.</li>
+<li><strong>Blue dots:</strong> Typical values, stacked vertically when they overlap.</li>
+<li><strong>Red dots:</strong> Statistical outliers, more than 1.5 times the IQR beyond the box.</li>
+</ul>
+</div>
+<div>
+<h3>Key Takeaways</h3>
+<ul>
+<li>When <strong>mean equals median</strong>, the data is usually roughly symmetric and the mean is reliable. Check the shape to be sure.</li>
+<li>When <strong>mean exceeds median</strong>, a right tail is usually pulling the average up, and the median is the safer choice.</li>
+<li>The <strong>IQR and MAD</strong> are the safer spread measures when outliers are present.</li>
+<li><strong>No single number</strong> fully describes a bimodal distribution. Always inspect the shape.</li>
+<li>Standard deviation <strong>squares distances</strong>, so one outlier can inflate it dramatically. MAD does not.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h2>Your Data</h2><span class="badge">n = <b data-value="count"></b> | sum = <b data-value="sum"></b></span></div>
+<div id="dataChart"></div>
+<p class="note">Click the chart to add a value. Click any dot to remove it.</p>
+<div class="feedback neutral" aria-live="polite"><strong>Insight:</strong> <span id="insight"></span></div>
+</div>
+<div class="card">
+<div class="tab-bar" id="tabs"></div>
+<section class="tab-content">
+<p class="try-this"><strong>Try this:</strong> Select the chart far to the right to add one extreme value. How far does the mean move?</p>
+<h2>What is the Mean?</h2>
+<p class="note">The mean (arithmetic average) is what you get if you spread all values out equally across every observation. It is also the <strong>balance point</strong> of the data: values above pull right, values below pull left, and they cancel out exactly. This is why the sum of all deviations from the mean is always zero.</p>
+<div class="formula">x̄ = (x₁ + x₂ + ... + xₙ) / n = <b data-value="sum"></b> / <b data-value="count"></b> = <b data-value="mean"></b></div>
+<h3>Equal Shares: what if every value was the same?</h3>
+<button type="button" class="btn-small" id="level" aria-pressed="false">Level to the Mean</button>
+<div id="sharesChart"></div>
+<p class="note" id="sharesNote"></p>
+<h3>Deviations from the Mean: they always sum to zero</h3>
+<div id="deviationsChart"></div>
+<p class="note">Sum of all deviations: <b data-value="deviationSum"></b></p>
+<div class="cases">
+<div>
+<h3>Equal Shares</h3>
+<p>If you added up all <b data-value="count"></b> values and split the total equally, each would receive <b data-value="mean"></b>. That is exactly what the mean represents: the share each observation would get if all were equal.</p>
+</div>
+<div>
+<h3>The Balance Point</h3>
+<p>The mean is the fulcrum where a number-line seesaw balances. Every value above pulls right, every value below pulls left. They cancel out exactly, which is why the sum of deviations is always zero regardless of the dataset.</p>
+</div>
+<div>
+<h3>When It Works Best</h3>
+<p>The mean is most informative when data is roughly symmetric with no extreme outliers. It uses every data point, making it statistically efficient, and it is required by most formal tests: t-test, ANOVA, and regression all depend on it.</p>
+</div>
+<div>
+<h3>When It Misleads</h3>
+<p>One extreme value can make the mean completely unrepresentative. A billionaire walks into a room with 99 other people, and the mean wealth in the room jumps to at least $10 million, while the median barely moves.</p>
+</div>
+</div>
+<div id="meanQuestion"></div>
+</section>
+<section class="tab-content">
+<p class="try-this"><strong>Try this:</strong> Add a very large value to the chart, then check the median. How much does it move?</p>
+<h2>Median and Percentiles</h2>
+<p class="note">The median is the middle value when data is sorted. Half the values lie below it, half above. Percentiles generalize this idea: the 25th percentile has 25% of values below it, the 75th has 75% below, and so on. Together they let you place any value within the full distribution.</p>
+<h3>Sorted Data: drag the slider to explore any percentile</h3>
+<div id="sortedChart"></div>
+<div class="control-box">
+<label class="control-title" for="percentile">Percentile</label>
+<input autocomplete="off" type="range" id="percentile" min="1" max="99" value="50">
+<div class="control-value" id="percentileValue"></div>
+</div>
+<div class="cases">
+<div>
+<h3>Finding the Median</h3>
+<p>Sort all <b data-value="count"></b> values. If n is odd, take the middle. If n is even, average the two middle values. Current median: <b data-value="median"></b>. Exactly <b data-value="below"></b> values lie below and <b data-value="above"></b> lie above.</p>
+</div>
+<div>
+<h3>Quartiles and the Box</h3>
+<p>Q1 (P25) = <b data-value="q1"></b><br> Q2 (P50) = <b data-value="median"></b> (the median)<br> Q3 (P75) = <b data-value="q3"></b><br> IQR = Q3 minus Q1 = <b data-value="iqr"></b></p>
+</div>
+<div>
+<h3>Real-World Percentiles</h3>
+<p>Standardized test scores are reported as percentiles. Scoring at P85 means you outperformed 85% of test-takers. Children's growth charts, blood pressure norms, and income brackets all use the same principle.</p>
+</div>
+<div>
+<h3>Why the Median is Robust</h3>
+<p>The median only cares about position, not magnitude. Change the highest value in this dataset to 10,000,000 and the median stays at <b data-value="median"></b>. The mean would jump enormously.</p>
+</div>
+</div>
+<div id="medianQuestion"></div>
+</section>
+<section class="tab-content">
+<p class="try-this"><strong>Try this:</strong> Add one extreme value. Compare how much the range, the standard deviation and the IQR change.</p>
+<h2>Measuring Spread</h2>
+<p class="note">Two datasets can have identical means but look completely different. One tightly clustered, the other wildly dispersed. Spread measures tell us how much variability exists around the center, and each measure has its own strengths and blind spots.</p>
+<h3>The SD band and IQR box on your current data</h3>
+<div id="spreadChart"></div>
+<div class="cases">
+<div>
+<h3>Range = <b data-value="range"></b></h3>
+<p>Max minus Min. Immediate and intuitive, but determined by exactly two values. A single data entry error can destroy it.</p>
+<div class="formula"><b data-value="highest"></b> − <b data-value="lowest"></b> = <b data-value="range"></b></div>
+<p>Best for: quick sanity checks and data validation.</p>
+</div>
+<div>
+<h3>IQR = <b data-value="iqr"></b></h3>
+<p>Q3 minus Q1. The spread of the middle 50% of data. Completely ignores the extremes, making it resistant to outliers. The box in a box plot represents the IQR.</p>
+<div class="formula">IQR = <b data-value="q3"></b> − <b data-value="q1"></b> = <b data-value="iqr"></b></div>
+<p>Best for: skewed data and outlier detection.</p>
+</div>
+<div>
+<h3>Std Dev = <b data-value="sd"></b></h3>
+<p>Add up the squared distances from the mean, divide by n − 1, and take the square root. The Degrees of Freedom tab shows why it is n − 1. Squaring penalizes outliers disproportionately. Required by most formal statistical tests.</p>
+<div class="formula">s = √(∑(xᵢ − x̄)² / (n − 1)) = <b data-value="sd"></b></div>
+<p>Best for: symmetric data and formal inference.</p>
+</div>
+<div>
+<h3>MAD = <b data-value="mad"></b></h3>
+<p>Median of all absolute distances from the median. Far more resistant to outliers than standard deviation because it never squares anything.</p>
+<div class="formula">MAD = median(|xᵢ − M|) = <b data-value="mad"></b></div>
+<p>Best for: outlier-prone or skewed data.</p>
+</div>
+<div>
+<h3>The 68-95-99.7 Rule (for normal data)</h3>
+<p>For a bell-shaped distribution, about <strong>68%</strong> of values fall within plus or minus one SD, <strong>95%</strong> within two, and <strong>99.7%</strong> within three. For this dataset, plus or minus one SD covers <b data-value="bandLow"></b> to <b data-value="bandHigh"></b>, containing <b data-value="inBand"></b> of <b data-value="count"></b> values (<b data-value="inBandPercent"></b>%).</p>
+</div>
+</div>
+<div id="spreadQuestion"></div>
+</section>
+<section class="tab-content">
+<h2>What Are Degrees of Freedom?</h2>
+<p class="note">Degrees of freedom count how many values are still free to vary once you know something about all of them. This tab uses its own numbers, not the dataset above.</p>
+<h3>Five friends: set the average and four of the ages</h3>
+<div class="sliders">
+<div class="control-box">
+<label class="control-title" for="averageAge">Average age of all five</label>
+<input autocomplete="off" type="range" id="averageAge" min="20" max="40" value="30">
+<div class="control-value" id="averageAgeValue"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="age1">Person 1</label>
+<input autocomplete="off" type="range" id="age1" min="0" max="60" value="20">
+<div class="control-value" id="age1Value"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="age2">Person 2</label>
+<input autocomplete="off" type="range" id="age2" min="0" max="60" value="25">
+<div class="control-value" id="age2Value"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="age3">Person 3</label>
+<input autocomplete="off" type="range" id="age3" min="0" max="60" value="30">
+<div class="control-value" id="age3Value"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="age4">Person 4</label>
+<input autocomplete="off" type="range" id="age4" min="0" max="60" value="35">
+<div class="control-value" id="age4Value"></div>
+</div>
+</div>
+<div id="agesChart"></div>
+<p class="note" id="agesNote" aria-live="polite"></p>
+<h3>Why divide by n − 1? Try both ways on 5,000 samples</h3>
+<p class="note">Each sample comes from a population whose true variance is 100. For every sample, we compute the variance twice: once dividing by n and once by n − 1.</p>
+<div class="control-box">
+<label class="control-title" for="sampleSize">People in each sample</label>
+<input autocomplete="off" type="range" id="sampleSize" min="2" max="30" value="5">
+<div class="control-value" id="sampleSizeValue"></div>
+</div>
+<button type="button" class="btn-primary" id="drawSamples">Draw 5,000 new samples</button>
+<div id="variancesChart"></div>
+<p class="note" id="variancesNote" aria-live="polite"></p>
+<div class="cases">
+<div>
+<h3>The Link Between the Two</h3>
+<p>Distances from the sample mean always add up to zero. Once you know all but one, the last is fixed, just like the fifth age. So n distances carry only n − 1 free pieces of information.</p>
+</div>
+<div>
+<h3>Why n Comes Out Too Small</h3>
+<p>The sample mean sits in the middle of its own sample, so the values look closer to it than they are to the true mean. Dividing by n − 1 makes up for that exactly, on average.</p>
+</div>
+</div>
+<div id="freedomQuestion"></div>
+</section>
+<section class="tab-content">
+<p class="try-this"><strong>Try this:</strong> Add a high outlier. Compare the mean, the trimmed mean and the median.</p>
+<h2>Outliers and Their Effects</h2>
+<p class="note">Outliers are values that sit far from the rest of the data. They can be real extremes, measurement errors, or data entry mistakes. Different statistics respond to them very differently. Use the buttons below to add outliers and watch the before/after readout update.</p>
+<div class="button-row">
+<button type="button" id="addHigh">Add High Outlier</button>
+<button type="button" id="addLow">Add Low Outlier</button>
+<button type="button" id="resetData">Reset Scenario</button>
+</div>
+<p class="note" id="outlierCount" aria-live="polite"></p>
+<div class="scroll"><table id="beforeAfter"></table></div>
+<div class="cases">
+<div>
+<h3>Mean vs. Median Right Now</h3>
+<p>Mean: <b data-value="mean"></b><br> Median: <b data-value="median"></b><br> Gap: <b data-value="gap"></b></p>
+<p id="gapNote"></p>
+</div>
+<div>
+<h3>The 1.5 × IQR Rule</h3>
+<p>Tukey's rule: a value is flagged as an outlier if it falls more than 1.5 times the IQR beyond Q1 or Q3. The whiskers of the box plot stop at the last values inside these fences.</p>
+<div class="formula">Lower fence: <b data-value="lowFence"></b><br>Upper fence: <b data-value="highFence"></b></div>
+<p>Red dots on the chart exceed these fences.</p>
+</div>
+<div>
+<h3>What Outliers Affect</h3>
+<p><strong>Heavily affected:</strong> Mean, Standard Deviation, Range</p>
+<p><strong>Resistant to outliers:</strong> Median, IQR, MAD, Mode (extreme percentiles such as P99 are not)</p>
+</div>
+<div>
+<h3>Should You Remove Them?</h3>
+<p>Not automatically. Outliers might be legitimate extremes (a CEO's salary), data errors (a typo), or important signals (an unexpected drug response). Always investigate first and report what you did and why.</p>
+</div>
+</div>
+<h2>Robust and Specialized Measures</h2>
+<p class="note">When the standard mean fails due to outliers or skewness, statisticians reach for robust alternatives. Each one trades some information for resistance to extremes. The comparison bars below show how much the measures diverge on your current dataset.</p>
+<h3>How measures compare on this dataset</h3>
+<div id="measuresChart"></div>
+<div class="cases">
+<div>
+<h3>Trimmed Mean</h3>
+<p>Remove the top and bottom p% of values, then average the rest. Olympic judging has used this for decades: drop the highest and lowest scores to prevent any single judge from dominating.</p>
+<div class="formula">10% trim (drop <b data-value="drop10"></b> each end): <b data-value="trimmed10"></b><br>20% trim (drop <b data-value="drop20"></b> each end): <b data-value="trimmed20"></b></div>
+<p>Regular mean: <b data-value="mean"></b></p>
+</div>
+<div>
+<h3>Winsorized Mean</h3>
+<p>Replace extremes with the nearest non-extreme value, then average. Preserves the same sample size while limiting distortion. Sometimes preferred over trimming when n is small.</p>
+<div class="formula">10% winsor: <b data-value="winsorized10"></b><br>20% winsor: <b data-value="winsorized20"></b></div>
+</div>
+<div>
+<h3>Harmonic Mean</h3>
+<p>For rates averaged over equal amounts of work or distance. Driving one mile at 60 mph and the next mile at 40 mph gives an average speed of 48 mph, not 50, because you spend longer at the slower speed. (Equal <em>times</em> at each speed would average to 50.)</p>
+<div class="formula" id="harmonic"></div>
+<p>Use for: speeds, P/E ratios, efficiency rates.</p>
+</div>
+<div>
+<h3>Weighted Average</h3>
+<p>Some observations count more than others. GPA, portfolio returns, and polls all weight observations differently.</p>
+<div class="formula">x̄ (weighted) = ∑wᵢxᵢ / ∑wᵢ</div>
+<p>Example: Exam 90 (70%) + HW 70 (30%) = 84.0<br>vs plain mean: 80.0</p>
+</div>
+<div>
+<h3>MAD = <b data-value="mad"></b></h3>
+<p>Median Absolute Deviation. Like standard deviation but uses the median and absolute values instead of squaring. Dramatically more resistant to outliers.</p>
+<div class="formula">MAD = median(|xᵢ − M|) = <b data-value="mad"></b></div>
+</div>
+<div>
+<h3>IQR = <b data-value="iqr"></b></h3>
+<p>The robust version of the range. Spread of the middle 50%, unaffected by the top and bottom 25%. Foundation of Tukey's outlier detection rule.</p>
+<div class="formula">IQR = Q3 − Q1 = <b data-value="q3"></b> − <b data-value="q1"></b> = <b data-value="iqr"></b></div>
+</div>
+</div>
+<div id="outliersQuestion"></div>
+</section>
+<section class="tab-content">
+<p class="try-this"><strong>Try this:</strong> Switch between <strong>Incomes</strong> and <strong>Normal Distribution</strong>. Does the advice below change?</p>
+<h2>When to Use Which Measure</h2>
+<p class="note">Picking the right summary statistic depends on the shape of your data, your audience, and the question you are actually answering. Here is a practical decision guide applied to your current dataset.</p>
+<div class="feedback neutral"><strong>Your current data:</strong> Mean = <b data-value="mean"></b>, Median = <b data-value="median"></b>, Gap = <b data-value="gap"></b>. <span id="advice"></span></div>
+<div class="scroll">
+<table>
+<thead><tr><th scope="col">Situation</th><th scope="col">Use</th><th scope="col">Because</th></tr></thead>
+<tbody>
+<tr><td><strong>Symmetric numeric data</strong><br>Heights, IQ scores, measurement error</td><td><strong>Mean</strong></td><td>Most efficient. Uses all data and powers formal statistical tests.</td></tr>
+<tr><td><strong>Skewed or asymmetric data</strong><br>Income, house prices, reaction times</td><td><strong>Median</strong></td><td>A long tail pulls the mean from the typical value. The median stays anchored.</td></tr>
+<tr><td><strong>Categorical (nominal) data</strong><br>Colors, brands, survey options</td><td><strong>Mode</strong></td><td>Categories have no order or distance. If the values are ordered (such as ratings), the median works too.</td></tr>
+<tr><td><strong>Rates and ratios</strong><br>Speeds, P/E ratios, conversion rates</td><td><strong>Harmonic Mean</strong></td><td>Right when each rate covers the same amount, such as equal distances.</td></tr>
+<tr><td><strong>Data with known outliers</strong><br>Financial returns, survey responses</td><td><strong>Trimmed or Winsorized Mean</strong></td><td>Reduces outlier influence while retaining more information than the median.</td></tr>
+<tr><td><strong>Spread of clean symmetric data</strong></td><td><strong>Std Dev</strong></td><td>Required by most tests; natural probabilistic interpretation for normal data.</td></tr>
+<tr><td><strong>Spread of skewed or outlier-prone data</strong></td><td><strong>IQR, MAD</strong></td><td>Std Dev squares outliers. A few extreme values hardly move the IQR or the MAD.</td></tr>
+<tr><td><strong>Bimodal or multimodal data</strong><br>Polarizing products, mixed groups</td><td><strong>Modes + Shape</strong></td><td>No single number captures two distinct groups. Show the full distribution.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="cases">
+<div>
+<h3>The Sensitivity Spectrum</h3>
+<p>From most to least sensitive to outliers:<br><br> <strong>Range:</strong> most sensitive. One value changes everything.<br> <strong>Mean and Std Dev:</strong> strongly affected, the SD even more because it squares distances.<br> <strong>Trimmed and Winsorized Mean:</strong> moderately affected.<br> <strong>IQR and MAD:</strong> resistant by construction.<br> <strong>Median and Mode:</strong> most resistant of all.</p>
+</div>
+<div>
+<h3>What the News Gets Wrong</h3>
+<p>Headlines saying "average salary rose 5%" often use the mean, which is easily inflated by executive pay increases. "Median household income" is the standard in economic reporting precisely because it resists that distortion.</p>
+<p>Whenever you read a summary statistic, ask: is this the mean or the median, and does the difference matter here?</p>
+</div>
+</div>
+<div id="guideQuestion"></div>
+</section>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<h2>Choose a Dataset</h2>
+<p class="note">Each preset illustrates a different statistical story. Notice how center and spread behave differently across distribution shapes.</p>
+<div id="dataChoice"></div>
+<p class="note" id="dataNote"></p>
+<label class="field" for="ownData">Your Own Data</label>
+<p class="note" id="ownDataHelp">Paste comma-separated numbers, then click Load.</p>
+<textarea autocomplete="off" id="ownData" rows="3" aria-describedby="ownDataHelp" placeholder="e.g. 12, 45, 67, 23, 89, 34, 56 ..."></textarea>
+<p class="problem" id="ownDataProblem" role="alert" hidden>Could not parse that input. Use comma-separated numbers.</p>
+<button type="button" class="btn-primary" id="loadOwnData">Load Custom Data</button>
+</div>
+<div class="card">
+<h2>Live Statistics</h2>
+<h3>Center</h3>
+<div id="centerNumbers"></div>
+<h3>Spread</h3>
+<div id="spreadNumbers"></div>
+<h3>Shape</h3>
+<div id="shape"></div>
+<div class="gap-meter" title="Mean-median gap as a share of spread"><div id="gapMeter"></div></div>
+<p class="note">gap: <b data-value="gap"></b></p>
+</div>
+</div>
+</div>
+<div class="card" id="referenceCard" hidden>
+<h2>Full Reference</h2>
+<div class="reference">
+<div>
+<h3>Measures of Center</h3>
+<p><strong>Mean</strong> is the sum of all values divided by n. It is the balance point of the data: the sum of deviations above and below the mean is always exactly zero. It uses every observation, which makes it statistically efficient but sensitive to extreme values.</p>
+<p><strong>Median</strong> is the middle value when data is sorted. It depends only on position, not magnitude, which makes it completely resistant to outliers. When data is skewed, the median is almost always a better summary of center than the mean.</p>
+<p><strong>Mode</strong> is the most frequently occurring value. It is the only measure of center that applies to categories without an order. Data can be bimodal or multimodal, and in those cases no single mean or median captures the distribution's shape.</p>
+<p><strong>Harmonic mean</strong> is defined as n divided by the sum of reciprocals. It is the right average for rates when each one covers the same amount, such as speeds over equal distances. If each speed was held for the same time, use the ordinary mean.</p>
+<div class="formula">x̄ = ∑xᵢ / n</div>
+<div class="formula">H = n / ∑(1/xᵢ)</div>
+<h3>Measures of Spread</h3>
+<p><strong>Range</strong> (max minus min) is the simplest spread measure but is completely determined by the two most extreme values. A single typo can make it meaningless.</p>
+<p><strong>IQR</strong> (Q3 minus Q1) is the spread of the middle 50% of the data. A few outliers hardly move it, because it never touches the extremes. Tukey's fence rule uses 1.5 times the IQR beyond Q1 and Q3 to flag outliers.</p>
+<p><strong>Standard deviation</strong> squares the distances from the mean before averaging them (then square-roots the result). Squaring amplifies large deviations, so outliers have a disproportionate effect. Required by most formal tests.</p>
+<p><strong>MAD</strong> (Median Absolute Deviation) takes the median of all absolute distances from the median. It is one of the most robust spread measures. Multiplied by 1.4826, it estimates the standard deviation for normal data.</p>
+<div class="formula">s = √(∑(xᵢ − x̄)² / (n − 1))</div>
+<div class="formula">MAD = median(|xᵢ − M|)</div>
+<h3>Key Rules and Thresholds</h3>
+<div class="cases">
+<div><strong>Outlier fences</strong>Below Q1 minus 1.5 × IQR or above Q3 plus 1.5 × IQR. Red dots on the chart.</div>
+<div><strong>Normal distribution rule</strong>68% within ±1s, 95% within ±2s, 99.7% within ±3s of the mean.</div>
+<div><strong>Skew signal</strong>Mean above median usually means a right tail, and mean below median a left tail.</div>
+<div><strong>MAD to sigma</strong>For normally distributed data: sigma is approximately 1.4826 times the MAD.</div>
+</div>
+</div>
+<div>
+<h3>How These Numbers Are Calculated</h3>
+<p><strong>Percentiles:</strong> programs use slightly different rules. This one lines up the values and reads between two neighbors when a percentile falls between them, as Excel's PERCENTILE.INC and R do by default. A textbook that takes the median of each half can give slightly different quartiles.</p>
+<p><strong>Mode:</strong> when no value repeats, no mode is reported, because every value would tie.</p>
+<h3>Robust Alternatives to the Mean</h3>
+<p><strong>Trimmed mean:</strong> Remove the top and bottom p% of values, then take the arithmetic mean of what remains. Olympic judges have used this for decades: drop the highest and lowest scores to reduce the influence of any single judge's extreme rating.</p>
+<p><strong>Winsorized mean:</strong> Instead of removing the extremes, replace them with the value at the trim boundary, then average. This preserves the sample size while limiting distortion. Sometimes preferred over trimming when n is small.</p>
+<p><strong>Weighted mean:</strong> Assign each observation a weight reflecting its importance, then divide the weighted sum by the total weight. Used in GPA calculations, portfolio returns, opinion polls, and any situation where some observations count more than others.</p>
+<div class="formula">x̄ (weighted) = ∑wᵢxᵢ / ∑wᵢ</div>
+<h3>Choosing the Right Measure</h3>
+<ul>
+<li><strong>Symmetric, no outliers:</strong> Use the mean and standard deviation. They are most efficient and required for t-tests, ANOVA, and regression.</li>
+<li><strong>Skewed or outlier-prone:</strong> Use the median and IQR. Income, home prices, and reaction times nearly always fall here.</li>
+<li><strong>Rates and ratios:</strong> Use the harmonic mean when each rate covers the same amount, such as equal distances. Use the ordinary mean when each covers the same time.</li>
+<li><strong>Categorical data:</strong> Use the mode. The median needs ordered values and the mean needs numeric distances; unordered categories have neither.</li>
+<li><strong>Bimodal data:</strong> Report both modes and show the full distribution. A single summary statistic hides the story.</li>
+<li><strong>Spread with outliers present:</strong> Use IQR or MAD. Standard deviation squares deviations, which amplifies outlier influence.</li>
+</ul>
+<h3>Common Misunderstandings</h3>
+<ul>
+<li><strong>"Average" usually means mean in news reports</strong>, even when median would be more appropriate. Real estate, income, and salary statistics are usually clearer as medians.</li>
+<li><strong>A large standard deviation does not mean bad data.</strong> High-variance processes are real; the SD is describing them accurately. The question is whether the spread was expected.</li>
+<li><strong>Removing outliers is not automatically correct.</strong> An outlier may be the most important data point in the dataset. Always investigate before discarding.</li>
+<li><strong>The mode is not always unique.</strong> Bimodal and multimodal data have more than one mode, which itself is useful information about the distribution's structure.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<script src="../lib/stats.js?v=958d929db6"></script>
+<script src="../lib/chart.js?v=f42a289b82"></script>
+<script src="../lib/page.js?v=e7c771c894"></script>
+<script>
+const CONTENT={tabs:["The Mean","Median &amp; Percentiles","Spread","Degrees of Freedom","Outliers &amp; Robust Measures","When to Use"],dataSets:[{name:"Test Scores",about:"Scores of 20 students on a 100-point test. Roughly symmetric.",values:[62,68,71,72,74,75,76,77,78,78,79,80,81,82,83,84,85,87,91,95]},{name:"House Prices",about:"Sale prices of 20 homes, in thousands of dollars. Right-skewed, with one luxury home.",values:[185,195,210,220,225,230,240,245,250,255,260,270,280,295,310,320,350,420,580,1200]},{name:"Incomes",about:"Yearly incomes of 20 people, in thousands of dollars. Extreme right skew.",values:[32,38,42,45,48,50,52,55,58,60,62,65,70,75,80,90,110,145,220,850]},{name:"Product Ratings",about:"Star ratings from 20 customers, 1 to 5. Two peaks: most love it, some hate it.",values:[1,1,1,1,2,2,3,4,5,5,5,5,5,5,5,5,5,5,5,5]},{name:"Normal Distribution",about:"Twenty test scores in a bell shape. Mean, median, and mode agree.",values:[56,60,63,65,67,69,70,72,73,74,74,75,76,78,79,81,83,85,88,92]},{name:"Outlier Effect",about:"Twenty test scores, one of them mistyped as 200. Watch the mean get dragged.",values:[70,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,90,200]}],meanQuestion:{ask:"Nine people earn $40,000 and one earns $1,000,000. What is the mean income?",options:[{text:"$40,000",why:"That is the median, and what most of them earn."},{text:"$136,000",right:true,why:"The total is $1,360,000, shared among ten. One income pulled the mean far above what the other nine earn."},{text:"$520,000",why:"That is halfway between the two incomes. The mean counts all ten people."}]},medianQuestion:{ask:"In a city, the median home price is $300,000 and the mean is $450,000. What does this suggest?",options:[{text:"A few very expensive homes pull the mean up",right:true,why:"Half of the homes cost $300,000 or less. The mean is higher because it counts how expensive the top homes are."},{text:"Most homes cost about $450,000",why:"Half of them cost $300,000 or less."},{text:"One of the numbers must be wrong",why:"They measure different things, and they often differ in skewed data."}]},spreadQuestion:{ask:"Every score in a class goes up by 5 points. What happens to the standard deviation?",options:[{text:"It stays the same",right:true,why:"Every score and the mean move together, so the distances between them do not change."},{text:"It goes up by 5",why:"The mean goes up by 5. Spread is about distances, and those have not changed."},{text:"It goes up a little",why:"Nothing about the distances between scores has changed."}]},freedomQuestion:{ask:"You know the average of 12 test scores and 11 of the scores. How many scores are still free to vary?",options:[{text:"One, because one score is missing",why:"You have not seen it, but it is not free. The average and the other 11 scores already fix it."},{text:"None",right:true,why:"The average fixes the total, so the last score is whatever is left over. Knowing only the average, 11 scores are free, which is n − 1."},{text:"Eleven",why:"Eleven were free before you learned them. Now that you know them and the average, nothing is left to choose."}]},outliersQuestion:{ask:"You find a score of 980 on a test marked out of 100. What should you do first?",options:[{text:"Check the original record",right:true,why:"It may be 98.0 with a missing point. Fix it if you can, and say what you did."},{text:"Delete it",why:"You may be able to recover the real score. Check before you delete."},{text:"Keep it and report the mean",why:"The value is impossible, and it would distort the mean."}]},guideQuestion:{ask:"Which pair best summarizes strongly skewed data, such as house prices?",options:[{text:"Mean and standard deviation",why:"Both are pulled by the long tail."},{text:"Median and IQR",right:true,why:"Neither depends on how extreme the largest values are."},{text:"Mode and range",why:"The range depends on only two values, and the mode may describe very few homes."}]}};
+</script>
+<script>
+(()=>{"use strict";const{COLORS}=Chart;const TEAL="#0891b2";const one=value=>Page.number(value,1);const brief=value=>Page.number(value,Number.isInteger(Number(value.toFixed(1)))?0:1);let chosen=0;let values=[...CONTENT.dataSets[0].values];let before=null;let isLevel=false;function load(newValues,position){values=[...newValues];chosen=position;before=null;isLevel=false;update()}function modes(){const counts=new Map;values.forEach(value=>counts.set(value,(counts.get(value)||0)+1));const most=Math.max(...counts.values());if(most===1)return[];return[...counts.keys()].filter(value=>counts.get(value)===most).sort((a,b)=>a-b)}function robustMean(share,{drop}){const sorted2=[...values].sort((a,b)=>a-b);const cut=Math.floor(sorted2.length*share);const kept=sorted2.slice(cut,sorted2.length-cut);if(drop)return Stats.mean(kept);const[low,high]=[kept[0],kept[kept.length-1]];return Stats.mean(sorted2.map(value=>Math.min(high,Math.max(low,value))))}function describe(){const[mean,median,sd]=[Stats.mean(values),Stats.median(values),Stats.standardDeviation(values)];const[q1,q3]=[Stats.quantile(values,.25),Stats.quantile(values,.75)];const[lowest,highest]=[Math.min(...values),Math.max(...values)];const iqr=q3-q1;const fences=[q1-1.5*iqr,q3+1.5*iqr];const isOutlier=value=>value<fences[0]||value>fences[1];return{count:values.length,sum:Stats.sum(values),mean,median,modes:modes(),sd,q1,q3,iqr,lowest,highest,range:highest-lowest,mad:Stats.median(values.map(value=>Math.abs(value-median))),fences,isOutlier,outliers:values.filter(isOutlier),gap:mean-median,isSkewed:Math.abs(mean-median)/Math.max(sd,1e-9)>.15,peaks:findTwoPeaks(),harmonic:lowest>0?values.length/Stats.sum(values.map(value=>1/value)):null}}function findTwoPeaks(){const places=[...new Set(values)].sort((a,b)=>a-b);if(values.length<12||places.length<3||places.length>10)return null;const counts=places.map(place=>values.filter(value=>value===place).length);const isPeak=(count,i)=>count>=.15*values.length&&count>(counts[i-1]??-1)&&count>(counts[i+1]??-1);const peaks=places.map((_,i)=>i).filter(i=>isPeak(counts[i],i));for(const first of peaks){for(const second of peaks.filter(i=>i>first)){const valley=Math.min(...counts.slice(first,second+1));if(valley<=Math.min(counts[first],counts[second])/2){return[places[first],places[second]]}}}return null}function insight(d){const[mean,median,gap]=[one(d.mean),one(d.median),one(Math.abs(d.gap))];const side=d.gap>0?"above":"below";if(d.peaks){return`Two separate peaks, at ${d.peaks[0]} and ${d.peaks[1]}. The mean (${mean}) falls between them and the median (${median}) reports only one side, so neither describes this data on its own. Report the shape.`}if(d.outliers.length){const many=d.outliers.length>1;const others=Stats.mean(values.filter(value=>!d.isOutlier(value)));return`${d.outliers.length} statistical ${many?"outliers are":"outlier is"} present. The mean (${mean}) sits ${gap} ${side} the median (${median}), pulled by the extreme ${many?"values":"value"}. Without the ${many?"outliers":"outlier"}, the mean would be approximately ${one(others)}. The median barely moves.`}if(d.isSkewed){const[direction,tail]=d.gap>0?["right","upper"]:["left","lower"];return`The data is ${direction}-skewed. The mean (${mean}) is ${gap} ${side} the median (${median}), pulled by the longer ${tail} tail. The median is the better summary of a typical value here.`}if(d.modes.length>=2){const list=d.modes.slice(0,3).join(", ")+(d.modes.length>3?", and others":"");return`The data is roughly symmetric. The mean (${mean}) and median (${median}) differ by only ${gap}. ${d.modes.length} values tie for most common (${list}). In a small set, a tie is usually luck and not two real groups.`}return`The data is roughly symmetric. The mean (${mean}) and median (${median}) are close, differing by only ${gap}. The mean is a reliable summary of center here. Standard deviation is ${one(d.sd)}.`}const shapeName=d=>!d.isSkewed?"symmetric":d.gap>0?"right-skewed":"left-skewed";function drawNumbers(d){const inBand=values.filter(value=>Math.abs(value-d.mean)<=d.sd).length;const deviationSum=Math.abs(Stats.sum(values.map(value=>value-d.mean)));const numbers={count:d.count,sum:brief(d.sum),mean:one(d.mean),median:one(d.median),gap:one(Math.abs(d.gap)),deviationSum:Page.number(deviationSum,2),below:values.filter(value=>value<d.median).length,above:values.filter(value=>value>d.median).length,q1:one(d.q1),q3:one(d.q3),iqr:one(d.iqr),mad:one(d.mad),sd:one(d.sd),range:brief(d.range),lowest:brief(d.lowest),highest:brief(d.highest),bandLow:one(d.mean-d.sd),bandHigh:one(d.mean+d.sd),inBand,inBandPercent:Math.round(100*inBand/d.count),lowFence:one(d.fences[0]),highFence:one(d.fences[1]),drop10:Math.floor(.1*d.count),drop20:Math.floor(.2*d.count),trimmed10:one(robustMean(.1,{drop:true})),trimmed20:one(robustMean(.2,{drop:true})),winsorized10:one(robustMean(.1,{drop:false})),winsorized20:one(robustMean(.2,{drop:false}))};document.querySelectorAll("[data-value]").forEach(place=>{place.textContent=numbers[place.dataset.value]});const modeText=d.modes.length?d.modes.slice(0,3).join(", ")+(d.modes.length>3?"...":""):"none";Page.show("centerNumbers",Page.metrics([["Mean (x̄)",numbers.mean,"arithmetic average","blue"],["Median",numbers.median,"middle value (P50)","good"],["Mode",modeText,"most frequent","caution"]]));Page.show("spreadNumbers",Page.metrics([["Std Dev",numbers.sd,"typical distance from mean"],["IQR",numbers.iqr,"Q3 minus Q1"],["Range",numbers.range,`${numbers.highest} minus ${numbers.lowest}`]]));Page.show("shape",Page.pills([d.peaks?["caution","two peaks"]:[d.isSkewed?"caution":"good",shapeName(d)]]));const gapInSDs=Math.abs(d.gap)/Math.max(d.sd,.01);Page.byId("gapMeter").style.width=`${Math.min(100,100*gapInSDs/3)}%`;Page.byId("insight").textContent=insight(d)}function dataAxis(d){const room=Math.max(.13*d.range,10);return{min:d.lowest-room,max:d.highest+room}}const dotColor=d=>value=>d.isOutlier(value)?COLORS.red:COLORS.blue;function boxAcross(d,bottom,top){const inside=values.filter(value=>!d.isOutlier(value));const middle=(bottom+top)/2;const whisker=(from,to)=>Chart.line([[from,middle],[to,middle]],{color:COLORS.lightBlue,width:2});return[whisker(Math.min(...inside),d.q1),whisker(d.q3,Math.max(...inside)),Chart.polygon([[d.q1,bottom],[d.q3,bottom],[d.q3,top],[d.q1,top]],{color:"#dbeafe",outline:COLORS.lightBlue,label:"Middle half (IQR box)"}),Chart.line([[d.median,bottom],[d.median,top]],{color:COLORS.green,width:3})]}const DOTS_AND_BOX={hidden:true,min:-1,max:4};const dataChart=Chart.create("dataChart",{height:270,describe:()=>`${values.length} values as dots, with their mean, median and box plot.`,onSelect:({key,value})=>{if(key!==void 0){if(values.length>2)values.splice(key,1)}else{const{min,max}=dataAxis(describe());if(value<min+2||value>max-2)return;values.push(Math.round(value*10)/10)}update()}});function drawData(d){dataChart.update({x:{...dataAxis(d),label:"Value"},y:DOTS_AND_BOX,marks:[...boxAcross(d,-.8,-.3),Chart.vline(d.mean,{color:COLORS.blue,label:`Mean ${one(d.mean)}`}),Chart.vline(d.median,{color:COLORS.green,style:"solid",label:`Median ${one(d.median)}`}),Chart.dotPlot(values,{colorOf:dotColor(d),read:value=>`${value}${d.isOutlier(value)?", an outlier":""}. Select to remove.`}),...d.outliers.length?[Chart.legendOnly("Outlier",COLORS.red)]:[]]})}const sorted=()=>[...values].sort((a,b)=>a-b);const sharesChart=Chart.create("sharesChart",{height:130,describe:()=>isLevel?"Bars of equal height, all at the mean.":"One bar for each value, from the lowest to the highest, with a line at the mean."});const deviationsChart=Chart.create("deviationsChart",{describe:()=>"A line from the mean to each value. Lines to the left and to the right have the same total length."});const sortedChart=Chart.create("sortedChart",{height:120,describe:()=>"The values in order, with a line at the chosen percentile."});function drawMeanTab(d){sharesChart.update({x:{hidden:true,min:-.5,max:d.count-.5},y:{min:0,max:1.08*Math.max(d.highest,0)||1},marks:[Chart.bars(sorted().map((value,i)=>({low:i-.45,high:i+.45,height:isLevel?d.mean:value,text:isLevel?`Equal share: ${one(d.mean)}`:`Value: ${value}`})),{color:COLORS.blue,opacity:isLevel?.6:.35}),Chart.hline(d.mean,{color:COLORS.blue})]});Page.byId("level").textContent=isLevel?"Show Original Values":"Level to the Mean";Page.byId("level").setAttribute("aria-pressed",String(isLevel));Page.byId("sharesNote").textContent=isLevel?`All ${d.count} values leveled to the mean ${one(d.mean)}. The total is preserved and distributed equally.`:`Each bar is one data value. The dashed line marks the mean ${one(d.mean)}.`;const deviations=(list,color,label)=>list.map(([value,row],i)=>Chart.line([[d.mean,row],[value,row]],{color,width:2,label:i?void 0:label}));const rows=sorted().map((value,row)=>[value,row]);const isAbove=([value])=>value>=d.mean;const above=rows.filter(isAbove);const below=rows.filter(row=>!isAbove(row));const ends=(list,color)=>Chart.points(list,{color,radius:3.5,read:([value])=>`${value}: ${one(value-d.mean)} from the mean`});deviationsChart.update({height:70+Math.min(260,8*d.count),x:dataAxis(d),y:{hidden:true,min:-1,max:d.count},marks:[...deviations(above,COLORS.blue,"Above the mean"),...deviations(below,COLORS.red,"Below the mean"),ends(above,COLORS.blue),ends(below,COLORS.red),Chart.vline(d.mean,{style:"solid",label:`Mean ${one(d.mean)}`})]})}function drawMedianTab(d){const percentile=Page.valueOf("percentile");const value=Stats.quantile(values,percentile/100);Page.setSlider("percentile",percentile);const color=percentile===50?COLORS.green:COLORS.orange;sortedChart.update({x:{hidden:true,min:-.5,max:d.count-.5},y:{hidden:true,min:0,max:1.3},marks:[Chart.bars(sorted().map((item,i)=>({low:i-.46,high:i+.46,height:1,text:`Value ${i+1} of ${d.count}: ${item}`,color:item===d.median?"#86efac":"#dbeafe",note:d.count<=24?Math.round(item):void 0})),{outline:COLORS.lightBlue}),Chart.vline(percentile/100*(d.count-1),{color,width:3,style:"solid",label:`P${percentile} = ${one(value)}`})]})}const spreadChart=Chart.create("spreadChart",{height:230,describe:()=>"The values as dots, a band of one standard deviation on each side of the mean, and a box over the middle half."});function drawSpreadTab(d){spreadChart.update({x:dataAxis(d),y:DOTS_AND_BOX,marks:[Chart.band(d.mean-d.sd,d.mean+d.sd,{color:COLORS.orange,label:"One standard deviation on each side of the mean"}),...boxAcross(d,-.8,-.3),Chart.vline(d.mean,{color:COLORS.blue,label:"Mean"}),Chart.dotPlot(values,{read:value=>String(value)})]})}const AGE_SLIDERS=["age1","age2","age3","age4"];const OLDEST=110;const SAMPLES=5e3;const TRUE_VARIANCE=100;let averages=null;const agesChart=Chart.create("agesChart",{height:230,describe:()=>"Five ages and their average. The first four are free to vary, and the fifth is already decided."});const variancesChart=Chart.create("variancesChart",{height:260,describe:()=>`Dividing by n gives ${one(averages[0])} on average, and dividing by n − 1 gives ${one(averages[1])}. The true variance is ${TRUE_VARIANCE}.`});function drawAges(){const average=Page.valueOf("averageAge");const ages=AGE_SLIDERS.map(Page.valueOf);const total=Stats.sum(ages);const last=5*average-total;const isPossible=last>=0&&last<=OLDEST;const lastColor=isPossible?COLORS.orange:COLORS.red;agesChart.update({x:{categories:[1,2,3,4,5].map(person=>`Person ${person}`)},y:{label:"Age",min:0,max:1.15*Math.max(70,...ages,last)},marks:[Chart.bars([...ages,last].map((age,i)=>({low:i-.33,high:i+.33,height:age,note:Page.number(age,0),color:i===4?lastColor:COLORS.blue,text:`Person ${i+1}: ${Page.number(age,0)}`}))),Chart.legendOnly("Free to vary",COLORS.blue),Chart.legendOnly("Already decided",lastColor),Chart.hline(average,{label:`Average ${average}`})]});Page.show("agesNote",isPossible?`Five ages that average ${average} must add up to ${5*average}. The first four add up to ${total}, so Person 5 has to be <strong>${last}</strong>. You chose four ages freely and had no say in the fifth: <strong>4 degrees of freedom</strong>.`:`Person 5 would have to be <strong>${Page.number(last,0)}</strong>, which is impossible. These four ages and an average of ${average} cannot all be true. The fifth age has no room to adjust.`)}function drawSamples(){const size=Page.valueOf("sampleSize");const variances=Array.from({length:SAMPLES},()=>Stats.variance(Array.from({length:size},()=>Math.sqrt(TRUE_VARIANCE)*Stats.randomNormal())));const byLess=Stats.mean(variances);averages=[byLess*(size-1)/size,byLess];variancesChart.update({x:{categories:["Divide by n","Divide by n − 1"]},y:{label:"Average variance",min:0,max:130},marks:[Chart.bars(averages.map((average,i)=>({low:i-.3,high:i+.3,height:average,note:one(average),color:[COLORS.orange,COLORS.blue][i]}))),Chart.hline(TRUE_VARIANCE,{color:COLORS.green,width:3,style:"solid",label:`True variance, ${TRUE_VARIANCE}`})]});Page.byId("variancesNote").textContent=`Dividing by n gives ${one(averages[0])} on average, about ${Math.round(100/size)}% too low. Dividing by n − 1 lands close to 100. `+(size>=20?"With samples this large, the choice hardly matters.":"The smaller the sample, the more it matters.")}const measuresChart=Chart.create("measuresChart",{height:210,describe:()=>"Several kinds of average for the same data, side by side."});function addOutlier(direction){before||=describe();values.push(Math.round(Stats.mean(values)+direction*4*Stats.standardDeviation(values)));update()}function drawOutliersTab(d){Page.byId("outlierCount").textContent=d.outliers.length?`${Page.plural(d.outliers.length,"outlier")} detected (beyond 1.5 × IQR fences)`:"No statistical outliers in current data";drawBeforeAfter(d);const isLargeGap=Math.abs(d.gap)>.25*d.sd;Page.byId("gapNote").textContent=isLargeGap?`Large gap. The mean is being pulled ${d.gap>0?"upward by large":"downward by small"} values.`:"Mean and median are close. No strong outlier effect is present.";Page.byId("gapNote").className=isLargeGap?"bad":"good";Page.byId("harmonic").textContent=d.harmonic===null?"Undefined (data has zeros or negative values)":`H = n / ∑(1/xᵢ) = ${one(d.harmonic)}`;const measures=[["Mean",d.mean,COLORS.blue],["Median",d.median,COLORS.green],["Trim 10%",robustMean(.1,{drop:true}),COLORS.purple],["Winsor 10%",robustMean(.1,{drop:false}),COLORS.orange],...d.harmonic===null?[]:[["Harmonic",d.harmonic,TEAL]]];measuresChart.update({x:{pad:.12},y:{categories:measures.map(([name])=>name)},marks:[Chart.estimates(measures.map(([name,value,color],row)=>({row,low:value,middle:value,high:value,color,note:one(value),text:`${name}: ${one(value)}`})),{radius:7})]})}function drawBeforeAfter(d){Page.byId("beforeAfter").hidden=false;if(!before){Page.show("beforeAfter",'<tbody><tr><td>Click "Add High Outlier" or "Add Low Outlier" to see a before/after comparison.</td></tr></tbody>');return}const change=(now,then)=>{const difference=Number((now-then).toFixed(1));return difference?` (${difference>0?"+":""}${one(difference)})`:""};const row=(name,key,format)=>[name,format(before[key]),format(d[key])+change(d[key],before[key])];Page.show("beforeAfter",Page.table(["Statistic","Before Outlier(s)","After Outlier(s)"],[row("Mean","mean",one),row("Median","median",one),row("Std Dev","sd",one),row("Range","range",brief)]))}function update(){const d=describe();drawNumbers(d);drawData(d);drawMeanTab(d);drawMedianTab(d);drawSpreadTab(d);drawOutliersTab(d);Page.show("advice",`Your data appears <strong>${shapeName(d)}</strong>, so the `+(d.isSkewed?"<strong>median</strong> is the better summary of center.":"<strong>mean</strong> works well."));if(chosen===null)chooseData(-1);Page.byId("dataNote").textContent=chosen===null?"":CONTENT.dataSets[chosen].about}function loadOwnData(){const numbers=Page.byId("ownData").value.split(/[\s,]+/).filter(Boolean).map(Number);const isUsable=numbers.length>=3&&numbers.every(Number.isFinite);Page.byId("ownDataProblem").hidden=isUsable;if(isUsable)load(numbers,null)}Page.startTabs(CONTENT.tabs);const chooseData=Page.choices("dataChoice",CONTENT.dataSets.map(({name})=>name),position=>load(CONTENT.dataSets[position].values,position));Page.onClick("loadOwnData",loadOwnData);Page.onClick("level",()=>{isLevel=!isLevel;drawMeanTab(describe())});Page.slider("percentile",percentile=>`P${percentile} = ${one(Stats.quantile(values,percentile/100))}`,()=>drawMedianTab(describe()));Page.slider("averageAge",age=>`${age} years`,drawAges);AGE_SLIDERS.forEach(id=>Page.slider(id,age=>`${age} years`,drawAges));Page.slider("sampleSize",size=>`${size} people`,drawSamples);Page.onClick("drawSamples",drawSamples);Page.onClick("addHigh",()=>addOutlier(1));Page.onClick("addLow",()=>addOutlier(-1));Page.onClick("resetData",()=>{if(chosen!==null)load(CONTENT.dataSets[chosen].values,chosen)});["mean","median","spread","freedom","outliers","guide"].forEach(name=>Page.quiz(`${name}Question`,CONTENT[`${name}Question`]));update();drawAges();drawSamples()})();
+</script>
+</body>
+</html>

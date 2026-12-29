@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<!-- (c) 2026 StatSims. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from StatSims. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confidence Interval Explorer</title>
+<link rel="stylesheet" href="../lib/theme.css?v=4bb19c8a02">
+</head>
+<body>
+<div class="container app-grid">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="intro-header">
+<div class="intro-title">
+<h1>Confidence Interval Explorer</h1>
+<p>Explore confidence intervals as repeated-sampling procedures. The app emphasizes long-run coverage, interval width, and how assumptions shape performance.</p>
+</div>
+<div class="header-buttons">
+<button type="button" class="arrow" data-opens="guide">Quick-Start Guide</button>
+<button type="button" data-opens="referenceCard" data-scroll>📚 Full Reference</button>
+</div>
+</div>
+<div class="concept-row">
+<div class="concept-card"><strong>Coverage</strong>A confidence procedure is judged by how often intervals capture the true mean across repeated samples, not by any single interval.</div>
+<div class="concept-card"><strong>Precision</strong>Wider intervals are safer but less precise. Sample size and confidence level directly determine how wide each interval must be.</div>
+<div class="concept-card"><strong>Assumptions</strong>Skewed populations and small samples can move observed coverage away from the nominal target. The z and t methods make different demands.</div>
+</div>
+<div class="scenario">
+<h2>Scenario</h2>
+<p>A school has 800 students, and their true average on a test is about 50 points. A researcher who cannot test everyone draws a sample and reports an interval for the average. Each line in the chart is <strong>one researcher with one sample from the same school</strong>. You know the true average. They do not.</p>
+</div>
+<div class="guide" id="guide" hidden>
+<div>
+<h3>Purpose</h3>
+<ul>
+<li>A confidence interval is a <strong>procedure</strong>, not a probability statement about one fixed result. The question is whether the procedure captures the true mean at the advertised rate over many repeated samples.</li>
+<li>This app makes that abstract idea concrete by letting you watch many intervals being built, colored by whether they capture the true mean.</li>
+<li>The main point is that <strong>the true mean is fixed</strong>; the interval varies from sample to sample. Approximately the right fraction should be green.</li>
+</ul>
+</div>
+<div>
+<h3>How to Use</h3>
+<ol>
+<li><strong>Load a preset</strong> to start from a canonical teaching case.</li>
+<li>Click <strong>Draw new intervals</strong> several times. Watch coverage fluctuate around the nominal level. Cumulative coverage stabilizes as runs accumulate.</li>
+<li><strong>Increase n</strong> to see intervals narrow without changing the coverage rate much.</li>
+<li><strong>Increase the confidence level</strong> to see intervals widen. The coverage rate rises toward the new nominal level.</li>
+<li>Switch to a <strong>skewed population with small n</strong> to see why the normal approximation assumption matters for coverage.</li>
+<li>Compare the <strong>sample SD with z</strong> method against the <strong>sample SD with t</strong> method at small n to see where z undercounts uncertainty.</li>
+</ol>
+</div>
+<div>
+<h3>What You Gain</h3>
+<ul>
+<li>A clear intuition that confidence <strong>refers to the procedure</strong>, not to your belief about where the true mean lies after seeing one interval.</li>
+<li>An understanding that <strong>wider intervals are not a failure</strong>, they reflect honest uncertainty, and the right width depends on the design, not the data alone.</li>
+<li>A feel for <strong>when the t method matters</strong>: at large n the z and t results converge, but at small n the t method gives more conservative and more accurate coverage.</li>
+<li>The ability to <strong>diagnose undercoverage</strong>: small n and skewed populations are the main stress cases for the standard interval formula.</li>
+<li>An intuition for <strong>cumulative vs. single-run coverage</strong>: any one run may look off-target, but the long-run rate stabilizes near the nominal level for a well-specified procedure.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="card" style="--phone-order: 3">
+<div class="panel-header">
+<h2>Confidence Intervals <button type="button" class="info" data-opens="aboutIntervals" aria-label="More about Confidence Intervals">i</button></h2>
+<span class="badge">Panel 1</span>
+</div>
+<p class="look-for"><strong>Look for:</strong> green intervals capture the true mean; red intervals miss it. The goal is not perfection in one run but long-run performance near the nominal level. With the sample-SD methods, missed intervals tend to be shorter: they underestimated the spread in that particular sample.</p>
+<p class="note" id="aboutIntervals" hidden>Each horizontal segment is one confidence interval from one repeated sample. The black vertical line marks the true mean. Use the cumulative coverage row in the summary panel to track the long-run rate across multiple draws.</p>
+<p class="try-this"><strong>Try this:</strong> Press <strong>Draw new intervals</strong> ten times. Does every set of 25 have the same number of red lines?</p>
+<div id="intervalChart"></div>
+</div>
+<div class="card">
+<div class="panel-header">
+<h2>Population <button type="button" class="info" data-opens="aboutPopulation" aria-label="More about Population">i</button></h2>
+<span class="badge">Panel 2</span>
+</div>
+<p class="look-for"><strong>Look for:</strong> where the true mean sits inside the population shape. The skewed distribution has a longer right tail; its mean is pulled to the right of where most of the scores are. Changing spread and shape changes the sampling problem the interval procedure faces.</p>
+<p class="note" id="aboutPopulation" hidden>This panel shows the full population (800 points) you are sampling from. The dashed vertical line marks the true population mean. All three populations are centered at 50 so comparisons across shapes are fair.</p>
+<div id="populationChart"></div>
+</div>
+<div class="card">
+<div class="panel-header"><h2>Design Read and Interpretation</h2><span class="badge">Panel 3</span></div>
+<p class="look-for"><strong>Look for:</strong> whether this design is trading precision for coverage appropriately. Small n and skewed populations are the main stress tests. The cumulative read is more reliable than any single run.</p>
+<p class="note">This panel turns the visual pattern above into a plain-language design read. It reflects the current run only; click Draw new intervals several times to see how the message changes with sampling variation.</p>
+<div id="designRead" aria-live="polite"></div>
+</div>
+<div class="card"><div id="confidenceQuestion"></div></div>
+<div class="card" id="referenceCard" hidden>
+<h2>Full Reference</h2>
+<div class="reference">
+<div>
+<h3>Core idea</h3>
+<p>A confidence interval is a procedure, not a probability statement about one fixed result. Before the sample is drawn, there is a 95% probability (under a 95% procedure) that the resulting interval will capture the true mean. After the interval is computed, the true mean is either inside it or not, probability no longer applies to that specific interval.</p>
+<p>The app visualizes this by drawing many intervals and coloring them by outcome. Roughly the right fraction should be green across a large number of runs.</p>
+<h3>Four coverage scenarios</h3>
+<div class="cases">
+<div><strong class="good">Near-nominal coverage</strong>Observed rate is close to the nominal level. The procedure is working as advertised. Some misses are expected and normal.</div>
+<div><strong class="bad">Undercoverage</strong>Observed rate is meaningfully below nominal. Common causes: sample SD with z critical at small n, or skewed population where the normal approximation breaks down.</div>
+<div><strong class="caution">Overcoverage</strong>Observed rate is above nominal. Wider-than-necessary intervals (e.g., using a t critical value when the population SD is known) produce conservative coverage at the cost of precision. In a single batch it is usually just luck.</div>
+<div><strong>Sampling variation</strong>Any single run can deviate from the nominal level by chance. Cumulative coverage across many runs reveals the true long-run rate of the procedure.</div>
+</div>
+<h3>How to use this app</h3>
+<ul>
+<li>Fix a population and click Draw new intervals repeatedly to see coverage fluctuate around the nominal level.</li>
+<li>Increase n to see intervals narrow. The coverage rate should stay near nominal; only the width changes.</li>
+<li>Increase the confidence level to see intervals widen. A 99% interval is wider than a 95% interval for the same data.</li>
+<li>Use a skewed population with small n to see why assumptions matter. The sample SD with z method will often show undercoverage here.</li>
+<li>Compare sample SD with z vs sample SD with t at small n to see where the extra uncertainty in estimating the SD should be accounted for.</li>
+</ul>
+</div>
+<div>
+<h3>The three interval methods</h3>
+<ul>
+<li><strong>Sample SD with t critical (recommended):</strong> Estimates the SD from the sample and uses a t critical value that accounts for the extra uncertainty in that estimate. This is the textbook correct method for unknown population SD. The t critical value is larger than z at small n and converges to z as n grows.</li>
+<li><strong>Sample SD with z critical:</strong> Estimates the SD from the sample but uses the z critical value as if the SD were known. This undercounts uncertainty and produces intervals that are too narrow, leading to undercoverage at small n. Useful for demonstrating what goes wrong when the t adjustment is ignored.</li>
+<li><strong>Population SD with z critical (known sigma):</strong> Uses the actual population SD rather than an estimate. This is the theoretically ideal case, intervals are centered correctly and have the right width, but it is rarely achievable in practice since the population SD is unknown.</li>
+</ul>
+<h3>Cumulative coverage</h3>
+<p>Any single batch of 25 intervals has high sampling variability in its coverage rate. With 25 intervals at 95% nominal, the standard deviation of the observed coverage rate is about 4.4 percentage points, so values from 86% to 100% are all plausible by chance alone. The cumulative coverage row accumulates across all Draw new intervals clicks for the current population and gives a more reliable estimate of the true long-run rate. It resets when you generate a new population, load a preset, or change n, the confidence level or the method.</p>
+<h3>Interpreting misses</h3>
+<ul>
+<li>Missed intervals are not errors in reasoning, they are expected outcomes of the procedure.</li>
+<li>With the sample-SD methods, misses tend to be shorter than captures because they came from samples that underestimated the spread. With known sigma every interval has the same width.</li>
+<li>If the miss rate is consistently higher than expected across many cumulative runs, check whether the method assumptions are violated for the current population and sample size.</li>
+</ul>
+<h3>Interpretation reminders</h3>
+<ul>
+<li>Nominal coverage is the target; observed coverage varies from run to run and approaches nominal only in the long run.</li>
+<li>Wider intervals often improve coverage but reduce precision. Neither goal dominates, the right balance depends on the research context.</li>
+<li>Changing display options does not change the underlying procedure or the intervals already computed.</li>
+<li>The coverage tolerance shown in the interpretation panel scales with the number of intervals drawn so that the verdict is not misleadingly strict for small batches.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<h2>Teaching Presets <button type="button" class="info" data-opens="aboutPresets" aria-label="More about Teaching Presets">i</button></h2>
+<p class="note" id="aboutPresets" hidden>Each preset sets up a common confidence-interval lesson. Load one, then change n, confidence level, or method to see how coverage and width respond.</p>
+<div class="preset">
+<button type="button" data-preset="balanced">Nominal coverage</button>
+<button type="button" class="info" data-opens="aboutBalanced" aria-label="More about Nominal coverage">i</button>
+<p class="note" id="aboutBalanced" hidden>A stable starting point with moderate spread, a normal population, and the correct t method. Useful for seeing the standard relationship between interval width and nominal coverage.</p>
+</div>
+<div class="preset">
+<button type="button" data-preset="smallSkewed">Small n with skew</button>
+<button type="button" class="info" data-opens="aboutSmallSkewed" aria-label="More about Small n with skew">i</button>
+<p class="note" id="aboutSmallSkewed" hidden>A small sample from a right-skewed population using the z method. This is the best case for showing that coverage drifts below the nominal level when assumptions are strained. Compare against the t method at the same settings.</p>
+</div>
+<div class="preset">
+<button type="button" data-preset="wide">Wider intervals</button>
+<button type="button" class="info" data-opens="aboutWide" aria-label="More about Wider intervals">i</button>
+<p class="note" id="aboutWide" hidden>A 99% confidence level that produces noticeably wider intervals. Good for illustrating the tradeoff between precision and long-run capture rate.</p>
+</div>
+</div>
+<div class="card" style="--phone-order: 4">
+<h2>Controls</h2>
+<div class="control-box">
+<span class="control-title">Actions <button type="button" class="info" data-opens="aboutActions" aria-label="More about Actions">i</button></span>
+<p class="note" id="aboutActions" hidden>Draw a fresh set of intervals from the same population to focus on sampling variation, or generate a new population to change the underlying distribution. Cumulative coverage accumulates across draws and resets when you change the population, n, confidence level, or method.</p>
+<div class="button-stack">
+<button type="button" id="drawIntervals">Draw new intervals</button>
+<button type="button" id="newPopulation">New population</button>
+</div>
+</div>
+<div class="control-box">
+<span class="control-title">Inference settings <button type="button" class="info" data-opens="aboutInference" aria-label="More about Inference settings">i</button></span>
+<p class="note" id="aboutInference" hidden>These change the interval procedure itself. Use them to compare nominal coverage, width, and method assumptions without changing the current population.</p>
+<label class="field" for="confidence">Confidence level</label>
+<select autocomplete="off" id="confidence">
+<option value="0.90">90%</option>
+<option value="0.95" selected>95%</option>
+<option value="0.99">99%</option>
+</select>
+<label class="field" for="intervalCount">Number of intervals per draw</label>
+<select autocomplete="off" id="intervalCount">
+<option value="25" selected>25</option>
+<option value="100">100</option>
+<option value="500">500</option>
+</select>
+<fieldset>
+<legend class="field">Interval method</legend>
+<label class="check"><input autocomplete="off" type="radio" name="method" value="estimatedT" checked> Sample SD, t critical (recommended)</label>
+<label class="check"><input autocomplete="off" type="radio" name="method" value="estimatedZ"> Sample SD, z critical (undercounts uncertainty)</label>
+<label class="check"><input autocomplete="off" type="radio" name="method" value="knownZ"> Population SD, z critical (known sigma)</label>
+</fieldset>
+</div>
+<div class="control-box">
+<span class="control-title">Population and sample design <button type="button" class="info" data-opens="aboutDesign" aria-label="More about Population and sample design">i</button></span>
+<div id="aboutDesign" hidden>
+<p class="note">These control what kind of population you sample from and how much information each sample contains. They drive the main tradeoff between stability, width, and coverage.</p>
+<p class="note">Sliding n is the most instructive action. Intervals narrow as n grows, but the coverage rate should stay near nominal, only precision changes.</p>
+</div>
+<label class="field" for="sampleSize">Sample size (n)</label>
+<input autocomplete="off" type="range" id="sampleSize" min="2" max="100" value="20">
+<div class="control-value" id="sampleSizeValue"></div>
+<label class="field" for="spread">Population spread (SD scale)</label>
+<input autocomplete="off" type="range" id="spread" min="1" max="20" value="8">
+<div class="control-value" id="spreadValue"></div>
+<label class="field" for="shape">Population shape</label>
+<select autocomplete="off" id="shape">
+<option value="normal">Normal</option>
+<option value="skewed">Right skewed</option>
+<option value="uniform">Uniform</option>
+</select>
+</div>
+<div class="control-box">
+<span class="control-title">Display options <button type="button" class="info" data-opens="aboutDisplay" aria-label="More about Display options">i</button></span>
+<p class="note" id="aboutDisplay" hidden>These change only how results are shown. They do not alter the interval procedure or the underlying sampling.</p>
+<label class="check"><input autocomplete="off" type="checkbox" id="missesOnly"> Show misses only</label>
+<label class="check"><input autocomplete="off" type="checkbox" id="sortByMean"> Sort intervals by sample mean</label>
+</div>
+</div>
+<div class="card" style="--phone-order: 5">
+<h2>Numerical Summary <button type="button" class="info" data-opens="aboutSummary" aria-label="More about Numerical Summary">i</button></h2>
+<p class="note" id="aboutSummary" hidden>Key diagnostics for the current batch and the cumulative record. Cumulative coverage resets when the population, n, confidence level, or method changes.</p>
+<div id="summary"></div>
+<details class="more">
+<summary>More numbers</summary>
+<div id="moreSummary"></div>
+</details>
+</div>
+</div>
+</div>
+<script src="../lib/stats.js?v=958d929db6"></script>
+<script src="../lib/chart.js?v=f42a289b82"></script>
+<script src="../lib/page.js?v=e7c771c894"></script>
+<script>
+const CONTENT={confidenceQuestion:{ask:"You switch from 95% to 99% confidence. What happens to the intervals?",options:[{text:"They get wider and miss less often",right:true,why:"More confidence has a price. To catch the true mean more often, each interval must cover more ground."},{text:"They get narrower and miss less often",why:"You cannot have both without more data. A larger sample is what makes intervals narrower."},{text:"They get wider and miss more often",why:"Wider intervals catch the true mean more often, not less."}]},methods:{estimatedT:"Sample SD, t critical",estimatedZ:"Sample SD, z critical",knownZ:"Population SD, z critical"},noMisses:"No interval in this draw missed the true mean.",reads:{onTarget:{title:"Observed coverage is close to the nominal target.",text:"This run is behaving about as expected for the current procedure and sample size. Even a well-calibrated procedure still misses sometimes, that is a feature, not a flaw."},below:{title:"Observed coverage is below the nominal target.",skewed:"This is the classic stress case: small samples from a skewed population can produce undercoverage because the normal approximation for the sampling distribution is not accurate.",wrongCritical:"Using the z critical value with an estimated SD undercounts uncertainty at small n. Switching to the t method should improve coverage for this sample size.",luck:"One run can fall below the target by luck. Draw more intervals and watch the cumulative rate, which is the fair test of the method."},above:{title:"Observed coverage is above the nominal target.",text:"One run can catch more than the target by luck. Draw more intervals and watch the cumulative rate, which should settle near the target."}}};
+</script>
+<script>
+(()=>{"use strict";const POPULATION_SIZE=800;const CENTER=50;const SMALL_SAMPLE=30;const PRESETS={balanced:{sampleSize:20,shape:"normal",confidence:"0.95",method:"estimatedT"},smallSkewed:{sampleSize:8,shape:"skewed",confidence:"0.95",method:"estimatedZ"},wide:{sampleSize:20,shape:"normal",confidence:"0.99",method:"estimatedT"}};let population=[];let trueMean=0;let trueSD=0;let intervals=[];let record={total:0,captured:0};const sampleSize=()=>Page.valueOf("sampleSize");const confidence=()=>Page.valueOf("confidence");const method=()=>document.querySelector('input[name="method"]:checked').value;function makePopulation(){const shape=Page.byId("shape").value;const spread=Page.valueOf("spread");population=Array.from({length:POPULATION_SIZE},()=>Stats.randomFromShape(shape,CENTER,spread));trueMean=Stats.mean(population);trueSD=Stats.populationSD(population)}function criticalValue(){return method()==="estimatedT"?Stats.tCritical(1-confidence(),sampleSize()-1):Stats.normalQuantile((1+confidence())/2)}function buildInterval(critical){const sample=Stats.sampleWithReplacement(population,sampleSize());const middle=Stats.mean(sample);const sd=method()==="knownZ"?trueSD:Stats.standardDeviation(sample);const reach=critical*sd/Math.sqrt(sampleSize());const low=middle-reach;const high=middle+reach;return{low,middle,high,width:high-low,captures:low<=trueMean&&trueMean<=high}}const countCaptured=()=>intervals.filter(interval=>interval.captures).length;function drawNewIntervals(){const critical=criticalValue();intervals=Array.from({length:Page.valueOf("intervalCount")},()=>buildInterval(critical));record.total+=intervals.length;record.captured+=countCaptured()}const clearRecord=()=>{record={total:0,captured:0}};const{COLORS}=Chart;function meanMarks(style){const halfWidth=Math.max(trueSD*.03,.35);return[Chart.band(trueMean-halfWidth,trueMean+halfWidth),Chart.vline(trueMean,{width:3,style,label:"True population mean"})]}const populationChart=Chart.create("populationChart",{height:210,x:{label:"Test score"},y:{label:"Frequency",zero:true},describe:()=>`Histogram of ${POPULATION_SIZE} test scores with a true mean of ${Page.number(trueMean,1)}.`,save:{name:"population",handler:Page.saveFile}});const intervalChart=Chart.create("intervalChart",{height:600,y:{hidden:true},empty:CONTENT.noMisses,describe:()=>`${intervals.length} confidence intervals. ${countCaptured()} catch the true mean of ${Page.number(trueMean,1)} and ${intervals.length-countCaptured()} miss it.`,save:{name:"confidence-intervals",handler:Page.saveFile}});function drawPopulation(){populationChart.update({marks:[Chart.histogram(population,{unit:"students"}),...meanMarks("dash")]})}function drawIntervals(){let shown=[...intervals];if(Page.byId("missesOnly").checked)shown=shown.filter(interval=>!interval.captures);if(Page.byId("sortByMean").checked)shown.sort((a,b)=>a.middle-b.middle);if(!shown.length){intervalChart.update({marks:[]});return}const rows=shown.map(interval=>({...interval,color:interval.captures?COLORS.green:COLORS.red,standsOut:!interval.captures,text:`${Page.number(interval.low)} to ${Page.number(interval.high)}, mean ${Page.number(interval.middle)}: ${interval.captures?"catches":"misses"} the true mean`}));const reach=Math.max(trueSD*3.5,8);const names=[["Catches the true mean",COLORS.green],["Misses it (diamond)",COLORS.red]].map(([label,color])=>Chart.legendOnly(label,color));intervalChart.update({x:{label:"Confidence interval for the average score",min:trueMean-reach,max:trueMean+reach},marks:[...meanMarks("solid"),Chart.intervals(rows),...names]})}function judgeCoverage(share){const target=confidence();const margin=1.5*Math.sqrt(target*(1-target)/intervals.length);if(share<target-margin)return"below";return share>target+margin?"above":"onTarget"}function explain(verdict){if(verdict!=="below")return CONTENT.reads[verdict].text;const{skewed,wrongCritical,luck}=CONTENT.reads.below;const isSmall=sampleSize()<SMALL_SAMPLE;if(isSmall&&Page.byId("shape").value==="skewed"&&method()!=="knownZ")return skewed;return isSmall&&method()==="estimatedZ"?wrongCritical:luck}function showDesignRead(share,averageWidth){const verdict=judgeCoverage(share);const isSmall=sampleSize()<SMALL_SAMPLE;const isSkewed=Page.byId("shape").value==="skewed";const pills=[[{onTarget:"good",below:"bad",above:"caution"}[verdict],`Observed ${Page.percent(share)} vs nominal ${Page.percent(confidence(),0)}`],["",CONTENT.methods[method()]],[isSmall?"caution":"good",`n = ${sampleSize()}${isSmall?" (small sample)":""}`],[isSkewed?"caution":"good",isSkewed?"Skewed population":"Symmetric-friendly shape"],["",`Avg width = ${Page.number(averageWidth)}`]];Page.show("designRead",Page.feedback("pending",CONTENT.reads[verdict].title,Page.pills(pills)+explain(verdict)))}function showSummary(){const captured=countCaptured();const share=captured/intervals.length;const widths=intervals.map(interval=>interval.width);const averageWidth=Stats.mean(widths);const latest=intervals[intervals.length-1];Page.show("summary",Page.metrics([["Observed coverage (this draw)",Page.percent(share)],["Cumulative coverage",`${Page.percent(record.captured/record.total)} (${record.total} total)`],["Missed this draw",intervals.length-captured],["Average interval width",Page.number(averageWidth,3)]]));Page.show("moreSummary",Page.metrics([["Nominal level",Page.percent(confidence())],["Captured this draw",captured],["Intervals in this draw",intervals.length],["Width range (min / max)",`${Page.number(Math.min(...widths))} / ${Page.number(Math.max(...widths))}`],["Latest interval",`[${Page.number(latest.low,3)}, ${Page.number(latest.high,3)}]`],["Method in use",CONTENT.methods[method()]]]));showDesignRead(share,averageWidth)}function draw(){drawNewIntervals();drawIntervals();showSummary()}function startNewProcedure(){clearRecord();draw()}function startNewPopulation(){clearRecord();makePopulation();drawPopulation();draw()}function applyPreset(name){const preset=PRESETS[name];Page.setSlider("sampleSize",preset.sampleSize);Page.setSlider("spread",8);Page.byId("shape").value=preset.shape;Page.byId("confidence").value=preset.confidence;Page.byId("intervalCount").value="25";document.querySelector(`input[name="method"][value="${preset.method}"]`).checked=true;startNewPopulation()}Page.slider("sampleSize",String,startNewProcedure);Page.slider("spread",String);Page.onChange("spread",startNewPopulation);Page.onChange("shape",startNewPopulation);Page.onChange("confidence",startNewProcedure);Page.onChange("intervalCount",draw);Page.onChange("missesOnly",drawIntervals);Page.onChange("sortByMean",drawIntervals);Page.onClick("drawIntervals",draw);Page.onClick("newPopulation",startNewPopulation);document.querySelectorAll('input[name="method"]').forEach(input=>input.addEventListener("change",startNewProcedure));document.querySelectorAll("[data-preset]").forEach(button=>button.addEventListener("click",()=>applyPreset(button.dataset.preset)));Page.quiz("confidenceQuestion",CONTENT.confidenceQuestion);startNewPopulation()})();
+</script>
+</body>
+</html>

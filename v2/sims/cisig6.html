@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<!-- (c) 2026 StatSims. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from StatSims. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confidence Intervals &amp; Significance</title>
+<link rel="stylesheet" href="../lib/theme.css?v=4bb19c8a02">
+<style>
+#nullValueValue{margin-bottom:8px;color:var(--text);font-weight:700}#scenarioText{margin:10px 0 0}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+<div class="intro-header">
+<div class="intro-title">
+<h1>Confidence Intervals &amp; Significance</h1>
+<p>A confidence interval contains all null values the data cannot rule out at the matching level. When the null falls outside the interval, the result is "significant", not because of a threshold, but because the data are incompatible with that null. This app makes that link visual and movable.</p>
+</div>
+<div class="header-buttons">
+<button type="button" class="arrow" data-opens="guide">Quick-Start Guide</button>
+<button type="button" data-opens="referenceCard">📚 Full Reference</button>
+</div>
+</div>
+<div class="concept-row">
+<div class="concept-card"><strong>The Core Link</strong>A null value outside the CI → "significant" at the matching α. A null inside → consistent with the data. Same logic, different framing.</div>
+<div class="concept-card"><strong>Width Depends On n and Confidence</strong>Larger samples narrow the interval (more precision). Higher confidence level widens it (more coverage). Both are independent of the true effect.</div>
+<div class="concept-card"><strong>The Null Slider</strong>Moving the null value doesn't change the data or the interval, only what you compare it to. The boundary of the interval is the exact significance threshold.</div>
+</div>
+<div class="scenario">
+<h2>Scenario</h2>
+<p>Students take either the usual course (Group A) or a new one (Group B). Each value is the number of <strong>points a student gained</strong> between a test before the course and a test after it. Group A gains about 10 points on average. A student can also lose points, so values below 0 are possible.</p>
+</div>
+<div class="guide" id="guide" hidden>
+<div>
+<h3>Start Here</h3>
+<ul>
+<li>Load a preset under <strong>Teaching Scenarios</strong>. Each one sets up a classic situation.</li>
+<li>Compare both plots with the interpretation under <strong>Null Value</strong>.</li>
+<li>Drag the <strong>Null Value</strong> slider. Watch the CI plot change color as the null crosses the interval boundary.</li>
+</ul>
+</div>
+<div>
+<h3>Reading the Plots</h3>
+<ul>
+<li><strong>First plot:</strong> raw data for both groups. More spread inside the groups → wider CI. Separation between the groups moves the CI; it does not change its width.</li>
+<li><strong>Second plot:</strong> the interval for the difference in means. Green = excludes null, red = includes null.</li>
+<li><strong>The dot</strong> is the observed difference. The end caps are the interval bounds.</li>
+<li>The <strong>dashed vertical line</strong> is your null value (default: 0).</li>
+</ul>
+</div>
+<div>
+<h3>The Main Idea</h3>
+<ul>
+<li>The <strong>two boundaries of the interval</strong> are the exact null values at which significance flips.</li>
+<li>Drag the null to the interval boundary. That is the <em>p</em> = α point.</li>
+<li>Increase n and the interval <strong>narrows</strong>. The same effect becomes "significant."</li>
+<li>Significance is about the null's position relative to the interval, not about the effect's size or importance.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="card" id="referenceCard" hidden>
+<h2>Full Reference</h2>
+<div class="reference">
+<div>
+<h3>What a Confidence Interval Is</h3>
+<p>A <strong>confidence interval</strong> is a range of parameter values that are consistent with the data at the chosen confidence level. Specifically: if you repeated the study many times and computed a 95% CI each time, approximately 95% of those intervals would contain the true parameter value.</p>
+<p>A single CI either contains the true value or it does not. But a procedure with 95% coverage is correct 95% of the time across the long run.</p>
+<h3>The Significance Link</h3>
+<p>A two-sided <em>α</em>-level test rejects the null when the null value falls outside the 1−α confidence interval. This is not a coincidence. They are algebraically equivalent. The CI boundary is the exact null value at which the test statistic equals the critical value.</p>
+<div class="formula">CI: x̄_diff ± t* · SE<br>Reject H₀ when: null &lt; lower OR null &gt; upper<br>Equivalent to: |t| &gt; t*  where α = 1 − confidence level</div>
+<p><strong>Moving the null slider</strong> to an interval boundary shows you the exact significance threshold for your data, not a number from a table, but derived from what you observed.</p>
+<h3>Welch vs Pooled Interval</h3>
+<p><strong>Welch (default):</strong> allows unequal variances between groups. The degrees of freedom are approximated by the Welch-Satterthwaite formula and are typically not an integer. This is the safer default when variances may differ.</p>
+<p><strong>Pooled:</strong> assumes both groups have the same population variance and uses df = n_A + n_B − 2. More powerful when the assumption holds; misleading when it does not.</p>
+</div>
+<div>
+<h3>What Makes the Interval Wide or Narrow</h3>
+<ul>
+<li><strong>Sample size n:</strong> Two-sample SE = √(s²_A/n_A + s²_B/n_B). When n_A = n_B = n, this simplifies to ~s√(2/n). Doubling both group sizes shrinks SE by roughly √2 and narrows the interval.</li>
+<li><strong>Noise / spread:</strong> Higher variability → larger SE → wider interval.</li>
+<li><strong>Confidence level:</strong> 99% CI is wider than 95% CI for the same data: more coverage requires more width.</li>
+<li><strong>Effect size does not change width</strong>. It only shifts the interval's location. A larger true difference does not make the interval narrower.</li>
+</ul>
+<h3>Five Teaching Scenarios</h3>
+<ul>
+<li><strong>Clear signal:</strong> Large effect, ample n. CI sits well away from zero.</li>
+<li><strong>Borderline:</strong> Real but small effect. Whether the CI excludes zero depends on the sample: a genuinely ambiguous result.</li>
+<li><strong>No effect:</strong> True difference is zero. CI spans zero comfortably.</li>
+<li><strong>Small n, wide CI:</strong> Genuine effect but tiny sample. The interval is usually wide enough to span zero.</li>
+<li><strong>Large n, tiny effect:</strong> A trivial difference usually becomes "significant" with enough observations. Significance without practical importance.</li>
+</ul>
+<h3>Common Misinterpretations</h3>
+<ul>
+<li><strong>Not</strong> "95% probability the true value is in this interval". That is a Bayesian credible interval statement.</li>
+<li><strong>Not</strong> "contains 95% of the data": the CI is about the parameter, not individual observations.</li>
+<li><strong>Not</strong> evidence of a large or important effect, only evidence the data are inconsistent with the null value. A very narrow CI around 0.001 is significant and trivial simultaneously.</li>
+<li>Two overlapping 95% CIs (one per group) do <strong>not</strong> imply p &gt; 0.05. Non-overlap does imply p &lt; 0.05, but it is a stricter criterion than the test, so check the CI for the <em>difference</em> instead.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="app-grid">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<h2>Teaching Scenarios</h2>
+<p class="lead">Each scenario sets up a classic situation. Load one, then try adjusting Group size. Watch the interval narrow without the true effect changing.</p>
+<div id="scenarios"></div>
+<p class="note" id="scenarioText" aria-live="polite"></p>
+</div>
+<div class="two-panel even" style="--phone-order: 2">
+<div class="card">
+<div class="panel-header"><h3>Observed Groups</h3><span class="badge" id="sizeBadge"></span></div>
+<p class="look-for"><strong>What to look for:</strong> the spread inside each group and the gap between them. More spread → larger SE → wider CI. A bigger gap shifts the CI away from zero without narrowing it. The mean markers show the observed difference the CI is built from.</p>
+<div id="groupsChart"></div>
+</div>
+<div class="card">
+<div class="panel-header"><h3>Confidence Interval for the Difference in Means (B − A)</h3><span class="badge" id="levelBadge"></span></div>
+<p class="look-for"><strong>What to look for:</strong> does the dashed null line cross the interval? Move the null slider: the exact moment it crosses the boundary is where significance flips. The interval itself never moves when you drag the null.</p>
+<p class="try-this"><strong>Try this:</strong> Drag the null value slowly toward the edge of the interval. Watch the moment the verdict changes.</p>
+<div id="intervalChart"></div>
+</div>
+</div>
+<div class="card" style="--phone-order: 5"><div id="numbers"></div></div>
+<div class="card" style="--phone-order: 6"><div id="intervalQuestion"></div></div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 3">
+<h2>Null Value</h2>
+<div class="control-box">
+<label class="control-title" for="nullValue">Null value (hypothesized difference)</label>
+<input autocomplete="off" type="range" id="nullValue" min="-20" max="20" step="0.1" value="0">
+<div class="control-value" id="nullValueValue"></div>
+<div class="button-row">
+<button type="button" id="nullZero">0 (no difference)</button>
+<button type="button" id="nullObserved">Set to observed diff</button>
+</div>
+</div>
+<div id="reading" aria-live="polite"></div>
+</div>
+<div class="card" style="--phone-order: 4">
+<h2>Controls</h2>
+<div class="control-box">
+<label class="control-title" for="size">Group size</label>
+<input autocomplete="off" type="range" id="size" min="5" max="114" step="1" value="30">
+<div class="control-value" id="sizeValue"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="noise">Noise / spread</label>
+<input autocomplete="off" type="range" id="noise" min="0.5" max="15" step="0.1" value="4">
+<div class="control-value" id="noiseValue"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="effect">True separation</label>
+<input autocomplete="off" type="range" id="effect" min="0" max="15" step="0.1" value="6">
+<div class="control-value" id="effectValue"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="direction">Direction</label>
+<select autocomplete="off" id="direction">
+<option value="1">Group B higher than Group A</option>
+<option value="-1">Group A higher than Group B</option>
+</select>
+</div>
+<div class="control-box">
+<label class="control-title" for="level">Confidence level</label>
+<select autocomplete="off" id="level">
+<option value="0.90">90%</option>
+<option value="0.95" selected>95%</option>
+<option value="0.99">99%</option>
+</select>
+</div>
+<div class="control-box">
+<label class="control-title" for="method">Method</label>
+<select autocomplete="off" id="method">
+<option value="welch" selected>Welch (unequal variances)</option>
+<option value="pooled">Pooled variance</option>
+</select>
+</div>
+<button type="button" class="btn-primary" id="newData">New Observed Data</button>
+</div>
+</div>
+</div>
+</div>
+<script src="../lib/stats.js?v=958d929db6"></script>
+<script src="../lib/chart.js?v=f42a289b82"></script>
+<script src="../lib/page.js?v=e7c771c894"></script>
+<script>
+const CONTENT={scenarios:{clear:{name:"Clear signal",text:"Large effect, ample n. The CI sits well away from zero: a straightforward result."},borderline:{name:"Borderline",text:"Small effect, moderate n. Whether the CI excludes zero varies with the draw: genuine ambiguity."},none:{name:"No effect",text:"True difference is zero. The CI will typically span zero comfortably: consistent with the null."},small:{name:"Small n, wide CI",text:"A genuine effect, but with so few observations the interval is usually wide enough to include zero."},large:{name:"Large n, tiny effect",text:"A trivial difference usually becomes statistically detectable at large n. Significance without practical importance."}},readings:{farOutside:({nullText,distance})=>({tone:"good",title:`The observed difference is clearly inconsistent with a null of ${nullText}.`,verdict:"Null value lies well outside the interval.",text:`The null sits ${distance}% of the half-width beyond the interval edge. Strong evidence the true difference is not ${nullText}.`}),outside:({nullText,level})=>({tone:"good",title:`The observed difference is inconsistent with a null of ${nullText} at the ${level}% level.`,verdict:"Null value lies outside the interval.",text:`The null just falls outside the ${level}% CI. The data are inconsistent with a difference of ${nullText} at this confidence level.`}),edge:({nullText,distance})=>({tone:"caution",title:`Borderline result: the null (${nullText}) sits very close to the interval edge.`,verdict:"Null value is inside but near the boundary.",text:`Only ${distance}% of the half-width separates the null from the boundary. A slightly larger sample or effect could flip this result.`}),inside:({nullText,level})=>({tone:"neutral",title:`The data are consistent with a null of ${nullText} at the ${level}% level.`,verdict:"Null value lies inside the interval.",text:`The null sits comfortably within the ${level}% CI. No significant evidence against a difference of ${nullText}.`})},intervalQuestion:{ask:"A 95% interval for a difference runs from 0.5 to 6.0. Is the difference significant at the 0.05 level?",options:[{text:"Yes, because 0 is outside the interval",right:true,why:"The interval holds every null value that the data do not reject. Zero is not among them."},{text:"No, because 0.5 is close to 0",why:"Close does not matter for the test. It does matter for how strong a claim you make: the true difference may be small."},{text:"You need the p-value to say",why:"The interval already tells you. If 0 is outside a 95% interval, p is below 0.05."}]}};
+</script>
+<script>
+(()=>{"use strict";const USUAL_GAIN=10;const{COLORS}=Chart;const SCENARIOS={clear:{size:30,noise:4,effect:6},borderline:{size:14,noise:4,effect:2.2},none:{size:25,noise:5,effect:0},small:{size:6,noise:5,effect:4},large:{size:114,noise:3,effect:.5}};const SCENARIO_IDS=Object.keys(SCENARIOS);let groups={a:[],b:[]};let result=null;const peopleAt=place=>place<=100?place:100+50*(place-100);function makeGroup(average){return Array.from({length:peopleAt(Page.valueOf("size"))},()=>({value:average+Page.valueOf("noise")*Stats.randomNormal(),shift:2*(Stats.random()-.5)}))}function drawGroups(){const difference=Page.byId("direction").value*Page.valueOf("effect");groups={a:makeGroup(USUAL_GAIN),b:makeGroup(USUAL_GAIN+difference)}}const valuesOf=group=>group.map(person=>person.value);function makeInterval(){const[a,b]=[valuesOf(groups.a),valuesOf(groups.b)];const size=a.length;const level=Number(Page.byId("level").value);const[errorA,errorB]=[Stats.variance(a)/size,Stats.variance(b)/size];const error=Math.sqrt(errorA+errorB);const df=Page.byId("method").value==="pooled"?2*size-2:(size-1)*(errorA+errorB)**2/(errorA**2+errorB**2);const critical=Stats.tCritical(1-level,df);const difference=Stats.mean(b)-Stats.mean(a);result={level,size,meanA:Stats.mean(a),meanB:Stats.mean(b),difference,error,df,critical,low:difference-critical*error,high:difference+critical*error}}const nullValue=()=>Page.valueOf("nullValue");const isExcluded=()=>nullValue()<result.low||nullValue()>result.high;const levelText=()=>Math.round(100*result.level);const two=value=>Page.number(value,2);const one=value=>Page.number(value,1);const groupsChart=Chart.create("groupsChart",{height:290,y:{categories:["A","B"]},describe:()=>`Points gained by ${result.size} students in each group. The averages are ${one(result.meanA)} in Group A and ${one(result.meanB)} in Group B.`,save:{name:"observed-groups",handler:Page.saveFile}});function violin(row,center,spread,low,high){const HALF=.4;const side=sign=>Array.from({length:81},(_,i)=>{const x=low+(high-low)*i/80;return[x,row+sign*HALF*Math.exp(-.5*((x-center)/spread)**2)]});return[...side(-1),...side(1).reverse()]}function showGroups(){const everyone=[...valuesOf(groups.a),...valuesOf(groups.b)];const[least,most]=[Math.min(...everyone),Math.max(...everyone)];const room=Math.max(.14*(most-least),1.5);const[low,high]=[least-room,most+room];const rows=[{row:0,group:groups.a,mean:result.meanA,color:COLORS.blue,fill:"#eaf1fe"},{row:1,group:groups.b,mean:result.meanB,color:COLORS.red,fill:"#fdecec"}];const radius=result.size>100?2.5:4;groupsChart.update({x:{label:"Points gained",min:low,max:high},marks:rows.flatMap(({row,group,mean,color,fill})=>[Chart.polygon(violin(row,mean,Stats.standardDeviation(valuesOf(group)),low,high),{color:fill,outline:color,width:.6}),Chart.points(group.map(({value,shift})=>[value,row+.34*shift]),{color,radius,opacity:result.size>100?.35:.6,read:result.size>100?void 0:([value])=>`${one(value)} points`}),Chart.segments([{x0:mean,x1:mean,y0:row-.42,y1:row+.42}],{color,width:2.5}),Chart.words([{x:mean,y:row-.4,text:`x̄ = ${one(mean)}`,color}])])});Page.byId("sizeBadge").textContent=`n = ${result.size} per group`}const intervalChart=Chart.create("intervalChart",{height:210,y:{hidden:true,min:-1,max:1},describe:()=>`The interval runs from ${two(result.low)} to ${two(result.high)} around an observed difference of ${two(result.difference)}. It ${isExcluded()?"excludes":"includes"} the null of ${one(nullValue())}.`,save:{name:"confidence-interval",handler:Page.saveFile}});function showInterval(){const{low,high,difference}=result;const color=isExcluded()?COLORS.green:COLORS.red;const reach=.7*Math.max(high-low,2*Math.abs(nullValue()-difference)+1)+1;const cap=x=>({x0:x,x1:x,y0:-.18,y1:.18,width:2.5});const bound=x=>({x,y:-.2,text:two(x),side:"below",color});intervalChart.update({x:{label:"Difference in means (B − A)",min:Math.min(difference-reach,nullValue())-.8,max:Math.max(difference+reach,nullValue())+.8},marks:[Chart.band(low,high,{color,opacity:.07}),Chart.vline(nullValue(),{label:`Null = ${one(nullValue())}`}),Chart.segments([{x0:low,x1:high,y0:0,y1:0,width:4},cap(low),cap(high)],{color,label:`Interval ${isExcluded()?"EXCLUDES the null ✓":"INCLUDES the null"}`}),Chart.points([[difference,0]],{color,radius:6.5,read:()=>`Observed difference = ${two(difference)}, interval ${two(low)} to ${two(high)}`}),Chart.words([bound(low),bound(high),{x:difference,y:.15,text:two(difference),side:"above",color}])]});Page.byId("levelBadge").textContent=`${levelText()}% CI`}function chooseReading(){const{low,high,difference,error,df,critical}=result;const fromEdge=Math.min(Math.abs(low-nullValue()),Math.abs(high-nullValue()));const share=fromEdge/((high-low)/2);const words={nullText:one(nullValue()),level:levelText(),distance:(100*share).toFixed(0)};const{readings}=CONTENT;if(!isExcluded())return(share<.15?readings.edge:readings.inside)(words);const t=Math.abs(difference-nullValue())/error;const isFar=t>Math.max(Stats.tCritical(.01,df),1.15*critical);return(isFar?readings.farOutside:readings.outside)(words)}function showReading(){const{tone,title,verdict,text}=chooseReading();const place=isExcluded()?"The null lies OUTSIDE the interval: inconsistent with the data":"The null lies INSIDE the interval: consistent with the data";Page.show("reading",`<p class="note">${place}</p>`+Page.feedback(tone,title,`<strong>${verdict}</strong><br>${text}`));const three=value=>Page.number(value,3);Page.show("numbers",Page.metrics([["Group A mean",two(result.meanA)],["Group B mean",two(result.meanB)],["Observed diff (B−A)",two(result.difference)],["Standard error",three(result.error)],["df",one(result.df)],["t-critical",three(result.critical)],["Confidence interval",`[${three(result.low)}, ${three(result.high)}]`],["Null value",one(nullValue())],["Excludes null?",isExcluded()?"Yes":"No","",isExcluded()?"good":""]]))}function compareWithNull(){showInterval();showReading()}function refresh(){makeInterval();showGroups();compareWithNull()}function newData(){drawGroups();refresh()}function setNull(value){Page.setSlider("nullValue",value);compareWithNull()}function useScenario(id){const{size,noise,effect}=SCENARIOS[id];Page.show("scenarioText",CONTENT.scenarios[id].text);Page.setSlider("size",size);Page.setSlider("noise",noise);Page.setSlider("effect",effect);Page.setSlider("nullValue",0);Page.byId("direction").value="1";Page.byId("level").value="0.95";newData()}Page.slider("size",place=>`${peopleAt(place)} per group`,newData);Page.slider("noise",value=>value.toFixed(1),newData);Page.slider("effect",value=>value.toFixed(1),newData);Page.slider("nullValue",one,compareWithNull);Page.onChange("direction",newData);["level","method"].forEach(id=>Page.onChange(id,refresh));Page.onClick("nullZero",()=>setNull(0));Page.onClick("nullObserved",()=>setNull(result.difference.toFixed(1)));Page.quiz("intervalQuestion",CONTENT.intervalQuestion);Page.onClick("newData",newData);Page.choices("scenarios",SCENARIO_IDS.map(id=>CONTENT.scenarios[id].name),position=>useScenario(SCENARIO_IDS[position]));useScenario(SCENARIO_IDS[0])})();
+</script>
+</body>
+</html>

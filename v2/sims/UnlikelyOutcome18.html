@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<!-- (c) 2026 StatSims. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from StatSims. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Permutation Test Explorer: Numeric Cards</title>
+<link rel="stylesheet" href="../lib/theme.css?v=4bb19c8a02">
+<style>
+.group-header{margin:14px 0 8px;font-size:0.9rem}.group-a{color:var(--blue)}.group-b{color:#dc2626}.was{color:var(--muted)}.value-cards{display:flex;flex-wrap:wrap;gap:6px}.value-card{display:flex;flex-direction:column;align-items:center;justify-content:center;width:50px;height:56px;border:2px solid #d1d5db;border-radius:8px;background:var(--soft);font-family:ui-monospace,monospace;font-size:0.9rem;font-weight:700}.value-card.a{border-color:#2563eb;background:#dbeafe}.value-card.b{border-color:#dc2626;background:#fee2e2}.value-card i{width:7px;height:7px;margin-top:4px;border-radius:50%;background:#2563eb}.value-card i.b{background:#dc2626}#originNote{margin-top:8px}#stepText,#stepText+.button-row{margin-top:12px}@media(max-width:500px){.value-cards{gap:4px}.value-card{width:40px;height:46px;font-size:0.8rem}}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+<div class="intro-header">
+<div class="intro-title">
+<h1>Permutation Test Explorer: Numeric Cards</h1>
+<p>An interactive tool for understanding how a shuffle test builds a null world from the observed data, and what it means for an outcome to be unusual under that world.</p>
+</div>
+<div class="header-buttons">
+<button type="button" class="arrow" data-opens="guide">Quick-Start Guide</button>
+<button type="button" data-opens="referenceCard">📚 Full Reference</button>
+</div>
+</div>
+<div class="scenario">
+<h2>Scenario</h2>
+<p>Students were assigned <strong>at random</strong> to the usual lessons (Group A) or to new ones (Group B). The number on each card is how many points that student gained on a test. One group gained more on average. Did the lessons matter, or could dealing the same cards out at random produce a gap that large?</p>
+</div>
+<div class="guide" id="guide" hidden>
+<div>
+<h3>Start Here</h3>
+<ul>
+<li>Go to <strong>Scenarios &amp; Controls</strong> and load a preset. Each one sets up a classic situation to explore.</li>
+<li>Then open <strong>Tab 1</strong> to step through exactly what one shuffle does to the data cards.</li>
+<li>Use <strong>Run 10 More</strong> to accumulate shuffles, then go to <strong>Tab 2</strong> to run a full test on a sample of any size.</li>
+</ul>
+</div>
+<div>
+<h3>Tab 1: One Shuffle</h3>
+<ul>
+<li><strong>Step 1:</strong> Observed groups with their means.</li>
+<li><strong>Step 2:</strong> Labels removed, all cards go gray.</li>
+<li><strong>Step 3:</strong> Labels re-assigned. Cards animate to new groups. Values never change.</li>
+<li><strong>Step 4:</strong> New difference recorded in the histogram on the right.</li>
+<li>Click <strong>Run 10 More</strong> to watch repeated shuffles accumulate.</li>
+</ul>
+</div>
+<div>
+<h3>The Core Idea</h3>
+<ul>
+<li>A card's <strong>value never changes</strong>. Only its group label does.</li>
+<li>The p-value is the <strong>fraction of the histogram</strong> beyond the observed line, nothing more.</li>
+<li>Small samples produce a wide null distribution, making even real effects hard to confirm.</li>
+<li>Significance does not mean importance. A tiny effect can be unusual at large n.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="card" id="referenceCard" hidden>
+<h2>Full Reference</h2>
+<div class="reference">
+<div>
+<h3>Core Concepts</h3>
+<p><strong>Permutation test</strong> (shuffle test, randomization test) asks whether the observed difference between groups is unusual under a null world where labels are arbitrary. It builds its reference distribution from the actual data, making it distribution-free.</p>
+<p><strong>Null hypothesis:</strong> the group label carries no information. Any assignment of values to groups is equally plausible, which justifies random reshuffling.</p>
+<p><strong>Fixed values, changing labels.</strong> Values never move. On each shuffle only the group assignment changes. This is why cards keep their face values in every step.</p>
+<p><strong>p-value approximation:</strong> count the shuffles at least as extreme as the observed result, add 1, and divide by the number of shuffles plus 1. The observed arrangement is itself one possible shuffle, so it counts, and p can never be exactly 0. With enough shuffles this settles at the exact permutation p-value.</p>
+<h3>The Five Teaching Scenarios</h3>
+<div class="cases">
+<div><strong>Null is true</strong>Zero true separation. Over many studies, p spreads about evenly from 0 to 1. In small groups it moves in steps, because only so many shuffles are possible.</div>
+<div><strong>Small but real</strong>Genuine but uncertain separation. p often lands anywhere from 0.03 to 0.40.</div>
+<div><strong>Clear separation</strong>Large separation, far tail, unambiguous small p.</div>
+<div><strong>Underpowered</strong>Real effect, tiny sample. The wide distribution often hides it.</div>
+<div><strong>Large n, tiny effect</strong>A trivial difference usually becomes statistically unusual. Significance without importance.</div>
+</div>
+<h3>Tail Rules</h3>
+<p><strong>Two-sided:</strong> counts shuffles where |diff| is at least as large as |observed|. Use when no directional hypothesis was committed in advance.</p>
+<p><strong>One-sided (greater):</strong> counts shuffles where diff is at least as large as observed. Requires pre-commitment. Fails if the true direction is opposite.</p>
+<p><strong>One-sided (less):</strong> the symmetric counterpart for the other direction.</p>
+</div>
+<div>
+<h3>Reading the Null Distribution</h3>
+<ul>
+<li><strong>Gray bars:</strong> differences from random label shuffles. Centered near zero under the null.</li>
+<li><strong>Red bars:</strong> shuffles as extreme as the observed result. Their fraction is the p-value.</li>
+<li><strong>Black line:</strong> the observed difference. In the tail = unusual. In the gray body = consistent with null.</li>
+<li><strong>Dashed blue lines:</strong> reference percentiles from the shuffle distribution, not formal critical values.</li>
+</ul>
+<h3>When the Test Can Mislead</h3>
+<ul>
+<li><strong>Non-exchangeability:</strong> if groups differ in variance or data have dependencies, the null (any assignment is equally likely) fails.</li>
+<li><strong>Small samples:</strong> only so many arrangements exist, so p can take only certain values. With 4 in each group there are 70 ways to split the cards, and the smallest exact two-sided p is 2 in 70, or 0.029.</li>
+<li><strong>Stopping at a good moment:</strong> choose the number of shuffles before you start. Stopping as soon as p looks small makes the result misleading.</li>
+<li><strong>Significance without importance:</strong> at large n, trivially small differences become unusual. Always assess practical magnitude.</li>
+<li><strong>Multiple testing:</strong> running many comparisons inflates the chance of at least one false positive. This test is not immune.</li>
+</ul>
+<h3>Shuffle or Bootstrap?</h3>
+<ul>
+<li><strong>Shuffling labels</strong> (this explorer) puts nothing back. It asks whether chance alone could explain the difference, and it gives a p-value. The results pile up around 0.</li>
+<li><strong>The bootstrap</strong> draws from each group with replacement and keeps the labels. It asks how big the difference is, give or take, and it gives an interval. The results pile up around the difference you observed. The Bootstrap Lab shows how.</li>
+</ul>
+<h3>Why 0.05 Is a Convention, Not a Law</h3>
+<p>Results at p = 0.049 and p = 0.051 carry virtually identical information. The threshold became a default through convention, not mathematical necessity. The real question is always: how unusual is this result, and how large and practically meaningful is the effect?</p>
+</div>
+</div>
+</div>
+<div class="tab-bar" id="tabs"></div>
+<div class="app-grid">
+<div class="column">
+<section class="tab-content" style="--phone-order: 1">
+<div class="card">
+<h2>Teaching Scenarios</h2>
+<p class="lead">Each scenario illustrates a different classic situation. Loading one resets both tabs so you start fresh. Step through Tab 1 to see the mechanism on a small sample, then use Tab 2 to run a full test on a separate sample of the size you choose. Try adjusting Group size to see how n changes the verdict without changing the true separation.</p>
+<div class="scenario-grid" id="scenarios"></div>
+</div>
+</section>
+<section class="tab-content" style="--phone-order: 1">
+<div class="card">
+<div class="panel-header"><h2>Shuffle Step-Through</h2><span class="badge" id="stepBadge"></span></div>
+<p class="look-for"><strong>What to look for:</strong> each card keeps its exact value in every step. Only its group label changes. That is the whole mechanism of a permutation test.</p>
+<p class="try-this"><strong>Try this:</strong> Step through one shuffle, then press <strong>Run 10 More</strong>. How often does chance alone match the observed difference?</p>
+<div id="steps"></div>
+<div class="group-header"><strong class="group-a">Group A</strong> <span id="meanA"></span> <span class="was" id="observedA"></span></div>
+<div class="value-cards" id="cardsA"></div>
+<div class="group-header"><strong class="group-b">Group B</strong> <span id="meanB"></span> <span class="was" id="observedB"></span></div>
+<div class="value-cards" id="cardsB"></div>
+<p class="note" id="originNote" hidden>The small dot on a card shows the group it came from.</p>
+<div id="stepText" aria-live="polite"></div>
+<div class="button-row">
+<button type="button" class="btn-primary" id="nextStep">Next Step</button>
+<button type="button" id="runTen">Run 10 More</button>
+<button type="button" id="seeDistribution">→ See Distribution</button>
+<button type="button" id="resetSteps">Reset Steps</button>
+<button type="button" id="newCards">New Data</button>
+</div>
+</div>
+</section>
+<section class="tab-content" style="--phone-order: 2">
+<div class="card">
+<div class="panel-header"><h2>Null Distribution from Label Shuffling</h2><span class="badge" id="fullBadge"></span></div>
+<p class="look-for"><strong>What to look for:</strong> the black line is the observed difference. Red bars mark shuffles as extreme as the observed result. Their fraction is the p-value approximation.</p>
+<div id="fullChart"></div>
+<p class="note">Dashed blue lines mark reference percentiles (2.5th/97.5th for two-sided, 5th/95th for one-sided). Run at least 1,000 shuffles for a steady p-value, and more if it lands close to 0.05.</p>
+</div>
+<div class="card">
+<div class="panel-header"><h2>Convergence of the p-Value</h2><span class="badge" id="convergenceBadge"></span></div>
+<p class="look-for"><strong>What to look for:</strong> the line bounces wildly with few shuffles, then narrows and flattens as more accumulate. The point where it stops meaningfully moving is when your p-value estimate is stable. Green bands mark the conventional 0.05 and 0.01 thresholds.</p>
+<div id="convergenceChart"></div>
+</div>
+</section>
+</div>
+<div class="column">
+<div class="card" data-tabs="1" style="--phone-order: 2">
+<div class="panel-header"><h2>Null Distribution</h2><span class="badge" id="cardsBadge"></span></div>
+<p class="look-for"><strong>Each shuffle adds one result here.</strong> The black line is the observed difference. Red marks shuffles at least as extreme as observed.</p>
+<div id="cardsChart"></div>
+<div id="cardsNumbers"></div>
+<div id="cardsReading" aria-live="polite"></div>
+</div>
+<div class="card" data-tabs="2" style="--phone-order: 1">
+<h2>Build the Null Distribution</h2>
+<p class="lead">Run many shuffles to build the reference distribution. The p-value is rough at first and settles as you add more. Near 0.05, even 1,000 shuffles leave it uncertain by about 0.014 either way.</p>
+<p class="try-this"><strong>Try this:</strong> Press <strong>Shuffle 100</strong> several times and watch the p-value settle.</p>
+<div class="button-row">
+<button type="button" class="btn-primary" data-shuffles="100">Shuffle 100</button>
+<button type="button" data-shuffles="1000">Shuffle 1,000</button>
+<button type="button" id="resetNull">Reset null</button>
+</div>
+<div id="fullReading" aria-live="polite"></div>
+<div id="fullNumbers"></div>
+</div>
+<div class="card" data-tabs="0 2" style="--phone-order: 3">
+<h2>Controls</h2>
+<div class="control-box">
+<label class="control-title" for="size">Group size (Tab 2 only)</label>
+<input autocomplete="off" type="range" id="size" min="4" max="600" step="1" value="25">
+<div class="control-value" id="sizeValue"></div>
+<p class="note">Tab 1 always uses its own 16 per group for animation clarity, so the two tabs analyze different samples.</p>
+</div>
+<div class="control-box">
+<label class="control-title" for="effect">True separation</label>
+<input autocomplete="off" type="range" id="effect" min="0" max="12" step="0.1" value="2.5">
+<div class="control-value" id="effectValue"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="direction">Direction</label>
+<select autocomplete="off" id="direction">
+<option value="1">Group B higher than Group A</option>
+<option value="-1">Group A higher than Group B</option>
+</select>
+</div>
+<div class="control-box">
+<label class="control-title" for="tail">Tail rule</label>
+<select autocomplete="off" id="tail">
+<option value="two-sided">Two-sided</option>
+<option value="greater">One-sided (greater)</option>
+<option value="less">One-sided (less)</option>
+</select>
+</div>
+<button type="button" class="btn-primary" id="newData">New Observed Data</button>
+</div>
+<div class="card" data-tabs="1" style="--phone-order: 4"><div id="whyQuestion"></div></div>
+<div class="card" data-tabs="2" style="--phone-order: 4"><div id="shareQuestion"></div></div>
+</div>
+</div>
+</div>
+<script src="../lib/stats.js?v=958d929db6"></script>
+<script src="../lib/chart.js?v=f42a289b82"></script>
+<script src="../lib/page.js?v=e7c771c894"></script>
+<script>
+const CONTENT={tabs:["Scenarios &amp; Controls","1. One Shuffle","2. Build the Distribution"],tabHint:"New here? Pick a scenario, then step through Tab 1.",scenarios:{none:{name:"Null is true",text:'Zero separation, moderate noise. The p-value can land almost anywhere from 0 to 1. About 1 draw in 20 will look "significant" by luck: click New Observed Data and see.'},small:{name:"Small but real",text:"Small group size, genuine separation. The p-value varies a lot run to run, sometimes clearly significant, sometimes not. This is what true ambiguity looks like."},clear:{name:"Clear separation",text:"Large separation relative to noise. The observed line falls firmly in the far tail, producing a very small p-value."},under:{name:"Underpowered",text:"Small group size, moderate separation. The effect exists, but with few observations the null distribution is wide and ambiguous."},large:{name:"Large n, tiny effect",text:"600 per group and a true separation of only 0.2 standard deviations. A small difference usually becomes statistically unusual: significance without importance. (Tab 2 only.)"}},steps:["1 · Observed","2 · Pool","3 · Reassign","4 · Record"],stepTexts:[({observed})=>`<strong>Step 1: Observed:</strong> These are the two groups as observed. Each card shows a data value. Blue cards belong to Group A, red cards to Group B. The observed difference in means is <strong>${observed}</strong>.`,()=>"<strong>Step 2: Pool:</strong> Under the null hypothesis, group labels carry no information. All labels are removed and every value is treated as part of a shared pool. Nothing moved, only the labels disappeared.",({size})=>`<strong>Step 3: Reassign:</strong> Labels are re-assigned at random, with exactly ${size} going to each group. Cards that changed group slide to their new row. Every card keeps its exact value, only its group membership changed.`,({observed,shuffled,isExtreme})=>`<strong>Step 4: Record:</strong> The shuffled difference is <strong>${shuffled}</strong> vs the observed <strong>${observed}</strong>. This value is added to the histogram. `+(isExtreme?"<strong>This shuffle is as extreme as the observed result</strong>. It counts toward the p-value.":"This shuffle is <em>less</em> extreme than the observed result. It does not count.")],waiting:["pending","Run shuffles to see an interpretation.","Use the buttons above to build the null distribution."],tooFew:({extreme,shuffles,least})=>["pending","Too few shuffles to judge. Keep going.",`${extreme||"None"} of the ${shuffles} shuffles ${extreme===1?"was":"were"} at least as extreme as the observed difference. Run at least ${least} before you read anything into it. (The p-value counts your own result as one more shuffle, so it is never 0.)`],how:({extreme,shuffles,p,low,high})=>`p = (${extreme} + 1) ÷ (${shuffles} + 1) ${p}. The extra 1 counts the result you observed. With unlimited shuffles, p would probably land between ${low} and ${high}.`,isNear:" The range includes 0.05, so more shuffles could change the verdict.",verdicts:{strong:{tone:"good",title:"A difference this large would be very unusual if the labels did not matter.",verdict:"Very unusual under the null.",text:"Strong evidence against the null hypothesis."},clear:{tone:"good",title:"A difference this large would be unusual if the labels did not matter.",verdict:"Fairly unusual under the null.",text:"Below the conventional 0.05 threshold."},unclear:{tone:"caution",title:"The observed result is somewhat uncommon, but not strongly unusual.",verdict:"Moderately uncommon under the null.",text:"Ambiguous: new data could point either way."},usual:{tone:"neutral",title:"Shuffled labels often produce a difference this large.",verdict:"Consistent with the null.",text:"No clear evidence against the null hypothesis."}},whyQuestion:{ask:"Why do we shuffle the group labels?",options:[{text:"To see what differences appear when the labels mean nothing",right:true,why:"If the groups do not really differ, any labeling is as good as another. Shuffling shows how large a difference luck alone can make."},{text:"To make the two groups more equal",why:"The goal is not to fix the groups. It is to build a picture of chance."},{text:"To collect more data",why:"No new data are collected. The same numbers are dealt again."}]},shareQuestion:{ask:"Picture a different study from the one on screen. Out of 1,000 shuffles, 30 gave a difference at least as large as the real one. What is the p-value?",options:[{text:"About 0.03",right:true,why:"It is the share of shuffles at least as extreme as the real result: 30 out of 1,000. Counting the real result too gives 31 out of 1,001, which is still about 0.03."},{text:"About 0.97",why:"That is the share of shuffles that were less extreme."},{text:"30",why:"That is a count. Divide it by the number of shuffles."}]}};
+</script>
+<script>
+(()=>{"use strict";const NOISE=4;const USUAL_GAIN=10;const CARDS=16;const LEAST_SHUFFLES=100;const{COLORS}=Chart;const SCENARIOS={none:{size:25,effect:0},small:{size:12,effect:2.5},clear:{size:25,effect:8},under:{size:6,effect:3.5},large:{size:600,effect:.8}};const SCENARIO_IDS=Object.keys(SCENARIOS);let cards=null;let full=null;function makeStudy(size){const group=average=>Array.from({length:size},()=>Math.round(10*(average+NOISE*Stats.randomNormal()))/10);const a=group(USUAL_GAIN);const b=group(USUAL_GAIN+Page.byId("direction").value*Page.valueOf("effect"));return{a,b,observed:Stats.mean(b)-Stats.mean(a),shuffled:[]}}function dealPositions(size){const order2=Array.from({length:2*size},(_,i)=>i);for(let i=order2.length-1;i>0;i--){const j=Math.floor(Stats.random()*(i+1));[order2[i],order2[j]]=[order2[j],order2[i]]}return order2}function differenceOf({a,b},order2){const pool=[...a,...b];let[sumA,sumB]=[0,0];order2.forEach((position,i)=>{if(i<a.length)sumA+=pool[position];else sumB+=pool[position]});return(sumB-sumA)/a.length}function isExtreme(difference,observed){const ROUNDING=1e-9;const rule=Page.byId("tail").value;if(rule==="greater")return difference>=observed-ROUNDING;if(rule==="less")return difference<=observed+ROUNDING;return Math.abs(difference)>=Math.abs(observed)-ROUNDING}const pValue=(extreme,shuffles)=>(extreme+1)/(shuffles+1);function summarize({observed,shuffled}){const extreme=shuffled.filter(difference=>isExtreme(difference,observed)).length;return{extreme,shuffles:shuffled.length,p:pValue(extreme,shuffled.length)}}const smallest=decimals=>(10**-decimals).toFixed(decimals);const shortP=(p,decimals)=>p<10**-decimals?`< ${smallest(decimals)}`:p.toFixed(decimals);function interpret({extreme,shuffles,p}){if(shuffles<LEAST_SHUFFLES)return CONTENT.tooFew({extreme,shuffles,least:LEAST_SHUFFLES});const{low,high}=Stats.shareInterval(extreme,shuffles);let kind="usual";if(p<.01&&high<.01)kind="strong";else if(p<.05)kind="clear";else if(p<=.2)kind="unclear";const{tone,title,verdict,text}=CONTENT.verdicts[kind];const how=CONTENT.how({extreme:Page.count(extreme),shuffles:Page.count(shuffles),p:p<1e-4?shortP(p,4):`= ${p.toFixed(4)}`,low:Math.max(0,low).toFixed(3),high:Math.min(1,high).toFixed(3)});const near=kind!=="strong"&&low<.05&&high>=.05?CONTENT.isNear:"";return[tone,title,`<strong>${verdict}</strong><br>${how} ${text}${near}`]}const two=value=>Page.number(value,2);const chartOptions=(name,study)=>({x:{label:"Shuffled difference in means, points"},y:{label:"Shuffles"},describe:()=>{const{extreme,shuffles}=summarize(study());return`The observed difference is ${two(study().observed)}. ${extreme} of ${shuffles} shuffles are at least as extreme.`},save:{name,handler:Page.saveFile}});const cardsChart=Chart.create("cardsChart",{...chartOptions("one-shuffle",()=>cards),height:270});const fullChart=Chart.create("fullChart",{...chartOptions("null-distribution",()=>full),height:330});function barWidth(observed,range,shuffles){let bars=35;if(shuffles<300)bars=shuffles<50?15:25;const width=range/bars;const steps=Math.round(Math.abs(observed)/width);return steps?Math.abs(observed)/steps:width}function percentileLines(shuffled){const[shares,label]={"two-sided":[[.025,.975],"2.5th and 97.5th percentiles"],greater:[[.95],"95th percentile"],less:[[.05],"5th percentile"]}[Page.byId("tail").value];return shares.map((share,i)=>Chart.vline(Stats.quantile(shuffled,share),{color:COLORS.blue,width:1.5,label:i?"":label}))}function offTheEdge(difference){const rule=Page.byId("tail").value;return rule==="less"||rule==="two-sided"&&difference<0?difference-1e-6:difference}function showHistogram(chart,{observed,shuffled},newest){const reach=Math.max(2*Math.abs(observed),3)+1;const low=Math.min(-reach,...shuffled)-.2;const high=Math.max(reach,...shuffled)+.2;const observedLine=Chart.vline(observed,{style:"solid",width:2.5,label:`Observed (${two(observed)})`});if(!shuffled.length){chart.update({x:{label:"Shuffled difference in means, points",min:low,max:high},y:{hidden:true,min:0,max:1},marks:[observedLine],notes:(x,y,box,drawText)=>["Run shuffles to build","the null distribution"].map((words,i)=>drawText(observed>0?box.left:box.right,box.top+14+16*i,words,{anchor:observed>0?"start":"end"})).join("")});return}const width=barWidth(observed,high-low,shuffled.length);const extreme=shuffled.filter(difference=>isExtreme(difference,observed));const marks=[Chart.histogram(shuffled.map(offTheEdge),{width,color:COLORS.lightGray,label:"Shuffles",unit:"shuffles"})];if(extreme.length){marks.push(Chart.histogram(extreme.map(offTheEdge),{width,color:COLORS.red,label:"At least as extreme as observed",unit:"extreme shuffles"}))}marks.push(...percentileLines(shuffled),observedLine);if(newest!==void 0){marks.push(Chart.vline(newest,{color:COLORS.orange,style:"dot",label:"Newest shuffle"}))}chart.update({x:{label:"Shuffled difference in means, points",min:low,max:high},y:{label:"Shuffles",zero:true},marks,notes:void 0})}const MOVE_TIME=520;const inOrder=()=>Array.from({length:2*CARDS},(_,i)=>i);let order=inOrder();const wait=time=>new Promise(resolve=>{setTimeout(resolve,time)});function showCards({isPooled=false,showsOrigin=false}={}){const pool=[...cards.a,...cards.b];const cardFor=group=>position=>`<div class="value-card ${isPooled?"":group}" data-card="${position}">`+Page.number(pool[position],1)+(showsOrigin?`<i class="${position<CARDS?"a":"b"}"></i>`:"")+"</div>";const rows={A:order.slice(0,CARDS),B:order.slice(CARDS)};for(const[name,positions]of Object.entries(rows)){Page.show(`cards${name}`,positions.map(cardFor(name.toLowerCase())).join(""));const mean=Stats.mean(positions.map(position=>pool[position]));Page.byId(`mean${name}`).textContent=isPooled?"pooled":`mean = ${two(mean)}`;const observed=Stats.mean(cards[name.toLowerCase()]);Page.byId(`observed${name}`).textContent=showsOrigin?`obs: ${two(observed)}`:""}Page.byId("originNote").hidden=!showsOrigin}async function dealCards(newOrder){const places=()=>new Map([...document.querySelectorAll(".value-card")].map(card=>[card.dataset.card,card.getBoundingClientRect()]));const before=places();const wasInA=new Set(order.slice(0,CARDS));order=newOrder;showCards({showsOrigin:true});if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const moving=order.filter((position,i)=>wasInA.has(position)!==i<CARDS);moving.forEach((position,i)=>{const card=document.querySelector(`.value-card[data-card="${position}"]`);const[from,to]=[before.get(String(position)),card.getBoundingClientRect()];card.style.zIndex=1;const start=`translate(${from.left-to.left}px, ${from.top-to.top}px)`;card.animate([{transform:start},{transform:"none"}],{duration:MOVE_TIME,delay:70*i/moving.length,easing:"ease-in-out",fill:"backwards"})});await wait(MOVE_TIME+100)}const[OBSERVED,POOL,REASSIGN,RECORD]=[0,1,2,3];let step=OBSERVED;let deal=null;let job=0;const chooseStep=Page.choices("steps",CONTENT.steps,goToStep);function newDeal(){const positions=dealPositions(CARDS);deal={order:positions,difference:differenceOf(cards,positions),isRecorded:false}}function setBusy(isBusy){document.querySelectorAll("#steps button, #nextStep, #resetSteps").forEach(button=>{button.disabled=isBusy});Page.byId("runTen").disabled=isBusy||step<RECORD}function showStep(){chooseStep(step);Page.byId("stepBadge").textContent=`Step ${step+1} of 4`;Page.byId("nextStep").textContent=step<RECORD?"Next Step":"Next Shuffle";Page.show("stepText",Page.feedback("neutral","",CONTENT.stepTexts[step]({size:CARDS,observed:two(cards.observed),shuffled:deal&&two(deal.difference),isExtreme:deal&&isExtreme(deal.difference,cards.observed)})));Page.byId("seeDistribution").hidden=!cards.shuffled.length}async function perform(next){step=next;if(step<=POOL){deal=null;order=inOrder();showCards({isPooled:step===POOL})}if(step===REASSIGN){order=inOrder();showCards({isPooled:true});newDeal();showStep();await dealCards(deal.order);return}if(step===RECORD){if(!deal){newDeal();order=deal.order;showCards({showsOrigin:true})}if(!deal.isRecorded)cards.shuffled.push(deal.difference);deal.isRecorded=true;showCardsResult()}showStep()}async function goToStep(next){const mine=job;setBusy(true);await perform(next);if(mine===job)setBusy(false)}async function runTen(){const TOTAL=10;const PAUSES=[200,200,180,220];const mine=job;setBusy(true);for(let round=1;round<=TOTAL;round++){Page.byId("runTen").textContent=`Running: ${round} of ${TOTAL}`;for(const next of[OBSERVED,POOL,REASSIGN,RECORD]){await perform(next);if(mine!==job)return;await wait(PAUSES[next]);if(mine!==job)return}}Page.byId("runTen").textContent="Run 10 More";setBusy(false)}function showCardsResult(){const{shuffled,observed}=cards;const summary=summarize(cards);Page.byId("cardsBadge").textContent=Page.plural(shuffled.length,"shuffle");showHistogram(cardsChart,cards,shuffled[shuffled.length-1]);Page.show("cardsNumbers",Page.metrics([["Observed diff",two(observed)],["p-value (approx)",shuffled.length?shortP(summary.p,3):"--"]]));Page.show("cardsReading",shuffled.length<5?"":Page.feedback(...interpret(summary)))}const HISTORY_STEP=10;const convergenceChart=Chart.create("convergenceChart",{height:210,empty:"Run shuffles on this tab to see p-value convergence",describe:()=>`The p-value after every ${HISTORY_STEP} shuffles. ${Page.byId("convergenceBadge").textContent}.`,save:{name:"p-value-convergence",handler:Page.saveFile}});function historyOf({observed,shuffled}){let extreme=0;const history=[];shuffled.forEach((difference,i)=>{if(isExtreme(difference,observed))extreme++;if((i+1)%HISTORY_STEP===0)history.push([i+1,pValue(extreme,i+1)])});return history}function showConvergence(){const history=historyOf(full);const badge=Page.byId("convergenceBadge");if(!history.length){badge.textContent="waiting for shuffles";convergenceChart.update({marks:[]});return}const[last,p]=history[history.length-1];badge.textContent=`current p ${p<.001?"":"≈ "}${shortP(p,3)}`;const top=Math.min(1,Math.max(1.15*Math.max(...history.map(point=>point[1])),.08));const below=(limit,color)=>Chart.polygon([[0,0],[last,0],[last,limit],[0,limit]],{color,outline:"none"});const line=(limit,style)=>Chart.hline(limit,{color:COLORS.green,width:1.2,style,label:`p = ${limit}`});convergenceChart.update({x:{label:"Number of shuffles",min:0,max:last},y:{label:"p-value",min:0,max:top},marks:[below(.05,"#f0fdf4"),below(.01,"#dcfce7"),line(.05,"dash"),line(.01,"dot"),Chart.line(history,{color:COLORS.purple,width:2,every:Math.ceil(history.length/100),read:([shuffles,value])=>`After ${Page.count(shuffles)} shuffles: p ${value<.001?"":"= "}`+shortP(value,3)}),Chart.points([[last,p]],{color:COLORS.purple,radius:4})]})}function showFull(){const{shuffled,observed,a,b}=full;const summary=summarize(full);showHistogram(fullChart,full);showConvergence();Page.byId("fullBadge").textContent=Page.plural(shuffled.length,"shuffle");Page.show("fullReading",Page.feedback(...shuffled.length?interpret(summary):CONTENT.waiting));Page.show("fullNumbers",Page.metrics([["Observed diff",two(observed)],["p-value (approx)",shuffled.length?shortP(summary.p,4):"--"],["Total shuffles",Page.count(shuffled.length)],["Extreme shuffles",Page.count(summary.extreme)],["Group A mean",two(Stats.mean(a))],["Group B mean",two(Stats.mean(b))]]))}function shuffleFull(times){for(let i=0;i<times;i++){full.shuffled.push(differenceOf(full,dealPositions(full.a.length)))}showFull()}let openPosition=0;function newData(){job++;cards=makeStudy(CARDS);full=makeStudy(Page.valueOf("size"));Page.byId("runTen").textContent="Run 10 More";goToStep(OBSERVED);showCardsResult();showFull()}Page.slider("size",value=>`${value} per group`);Page.slider("effect",value=>value.toFixed(1));["size","effect","direction"].forEach(id=>Page.onChange(id,newData));Page.onChange("tail",()=>{showStep();showCardsResult();showFull()});Page.onTabChange(position=>{openPosition=position;document.querySelectorAll("[data-tabs]").forEach(element=>{element.hidden=!element.dataset.tabs.split(" ").includes(String(position))})});const openTab=Page.startTabs(CONTENT.tabs,CONTENT.tabHint);Page.onClick("nextStep",()=>goToStep((step+1)%4));Page.onClick("resetSteps",()=>goToStep(OBSERVED));Page.onClick("runTen",runTen);Page.onClick("seeDistribution",()=>openTab(2));Page.onClick("newCards",newData);Page.onClick("newData",()=>{newData();if(openPosition===0)openTab(1)});document.querySelectorAll("[data-shuffles]").forEach(button=>button.addEventListener("click",()=>shuffleFull(Number(button.dataset.shuffles))));Page.onClick("resetNull",()=>{full.shuffled=[];showFull()});Page.quiz("whyQuestion",CONTENT.whyQuestion);Page.quiz("shareQuestion",CONTENT.shareQuestion);function useScenario(id){Page.setSlider("size",SCENARIOS[id].size);Page.setSlider("effect",SCENARIOS[id].effect);Page.byId("direction").value="1";Page.byId("tail").value="two-sided";newData()}const chooseScenario=Page.choices("scenarios",SCENARIO_IDS.map(id=>CONTENT.scenarios[id]).map(({name,text})=>`<strong>${name}</strong><span>${text}</span>`),position=>{useScenario(SCENARIO_IDS[position]);openTab(1)});chooseScenario(SCENARIO_IDS.indexOf("small"));useScenario("small")})();
+</script>
+</body>
+</html>

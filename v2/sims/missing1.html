@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<!-- (c) 2026 StatSims. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from StatSims. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Missing Data Lab</title>
+<link rel="stylesheet" href="../lib/theme.css?v=4bb19c8a02">
+<style>
+#studyTable strong.good{color:#15803d}#studyTable strong.bad{color:#b91c1c}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+<div class="intro-header">
+<div class="intro-title">
+<h1>Missing Data Lab</h1>
+<p>You ask 200 workers what they earn, and some will not say. What you do about the blanks can matter more than which test you run. Find out <strong>why</strong> answers go missing and what you can fix.</p>
+</div>
+<div class="header-buttons">
+<button type="button" class="arrow" data-opens="guide">Quick-Start Guide</button>
+<button type="button" data-opens="referenceCard" data-scroll>📚 Full Reference</button>
+</div>
+</div>
+<div class="concept-row">
+<div class="concept-card"><strong>The Question</strong>What is the average income, and how much does it rise with each year of experience? You know everyone's experience, but some incomes are blank.</div>
+<div class="concept-card"><strong>The Key Point</strong>The fix depends on the reason for the blanks. The data alone cannot tell you the reason, so you have to <button class="term" data-term="reasons" type="button">think about how it happened</button>.</div>
+</div>
+<div class="guide" id="guide" hidden>
+<div>
+<h3>Start Here</h3>
+<ul>
+<li>Follow the task list at the top of each tab. Select a step to jump to it.</li>
+<li>You can move between tabs at any time.</li>
+<li>The last tab, <strong>Explore on Your Own</strong>, has no steps. Use it to test your own ideas.</li>
+<li>Select any word with a <button class="term" data-term="demo" type="button">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</li>
+<li>Nothing is scored or sent anywhere. Nothing is saved: refresh or close the page and you start fresh. <button type="button" class="btn-small" id="clearTicks">Clear my ticks</button></li>
+</ul>
+</div>
+<div>
+<h3>What You Will Do</h3>
+<ul>
+<li><strong>Look</strong> at who is missing under three different reasons.</li>
+<li><strong>Fill</strong> the gaps in four ways and compare.</li>
+<li><strong>Test</strong> each fix over 300 repeated studies.</li>
+</ul>
+</div>
+<div>
+<h3>Keep in Mind</h3>
+<ul>
+<li>In real life you never see the missing values. This lab shows them so that you can learn from them.</li>
+<li>No method can fix everything. Some gaps can only be admitted.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="tab-bar" id="tabs"></div>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>Income by Years of Experience</h3><span class="badge" id="missingCount"></span></div>
+<p class="look-for"><strong>What to look for:</strong> hollow dots did not report their income. Are they spread evenly, or do they gather in one place?</p>
+<div id="incomeChart"></div>
+<div id="incomeFeedback" aria-live="polite"></div>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Settings</h3></div>
+<div class="control-box">
+<span class="control-title">Why are answers missing?</span>
+<div id="reasonChoice"></div>
+</div>
+<p class="lead" id="reasonNote"></p>
+<div id="reasonWarning" aria-live="polite" hidden></div>
+<div class="control-box">
+<label class="control-title" for="missingShare">Share of incomes missing</label>
+<input autocomplete="off" id="missingShare" min="5" max="60" step="5" value="35" type="range">
+<div class="control-value" id="missingShareValue"></div>
+</div>
+<button type="button" class="btn-primary" id="newWorkers">New group of workers</button>
+<label class="check"><input autocomplete="off" id="showMissing" type="checkbox" checked> Show the missing incomes</label>
+<div id="incomeNumbers"></div>
+</div>
+<div class="card"><div id="reasonQuestion"></div></div>
+</div>
+</div>
+</section>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>Your Data After the Fix</h3><span class="badge" id="fixName"></span></div>
+<p class="look-for"><strong>What to look for:</strong> do the filled-in values look like real people? Watch whether they spread out or line up.</p>
+<div id="fixedChart"></div>
+</div>
+<div class="card">
+<div class="panel-header"><h3>Average Income: Your Answer and the Truth</h3></div>
+<div id="averagesChart"></div>
+<div id="fixFeedback"></div>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Choose a Fix</h3></div>
+<div class="control-box">
+<span class="control-title">Method</span>
+<div id="fixChoice"></div>
+</div>
+<p class="lead" id="fixNote"></p>
+<div class="control-box">
+<span class="control-title">Why are answers missing?</span>
+<div id="fixReasonChoice"></div>
+</div>
+<div id="fixReasonWarning" aria-live="polite" hidden></div>
+<div class="scroll">
+<table id="fixTable"></table>
+</div>
+</div>
+<div class="card"><div id="averageQuestion"></div></div>
+</div>
+</div>
+</section>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>300 Studies for Each Combination</h3><span class="badge" id="studyGoal"></span></div>
+<p class="look-for"><strong>What to look for:</strong> a good method is close to the truth on average, and its 95% intervals include the truth about 95% of the time. Green is good and red is not.</p>
+<div class="scroll">
+<table id="studyTable"></table>
+</div>
+<div id="studyFeedback"></div>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Settings</h3></div>
+<div class="control-box">
+<span class="control-title">What do you want to know?</span>
+<div id="goalChoice"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="studyShare">Share of incomes missing</label>
+<input autocomplete="off" id="studyShare" min="10" max="60" step="10" value="40" type="range">
+<div class="control-value" id="studyShareValue"></div>
+</div>
+<button type="button" class="btn-primary" id="runStudies">Run the studies</button>
+</div>
+<div class="card">
+<div id="limitQuestion"></div>
+<p class="see-also">Practice the idea: <a data-sim="sampling1">Sampling & Bias Lab</a>, <a data-sim="explore1">Data Exploration Lab</a></p>
+</div>
+</div>
+</div>
+</section>
+<div class="card" id="referenceCard" hidden>
+<h2>Full Reference</h2>
+<div class="reference">
+<div>
+<h3>Three Reasons</h3>
+<ul>
+<li><strong>By chance</strong> (missing completely at random): a page was lost. Those missing are like everyone else.</li>
+<li><strong>Related to something you know</strong> (missing at random): experienced workers skip the question more, and you know their experience.</li>
+<li><strong>Related to the answer itself</strong> (missing not at random): high earners do not want to say. You cannot see this in the data.</li>
+</ul>
+<h3>Four Fixes</h3>
+<ul>
+<li><strong>Drop:</strong> use complete cases only. Simple, and fine when gaps are by chance.</li>
+<li><strong>Fill with the average:</strong> makes the data look more certain than they are, and flattens relationships. Avoid it.</li>
+<li><strong>Predict once:</strong> fill with the value predicted from experience. Better averages, but still too certain.</li>
+<li><strong>Predict many times</strong> (multiple imputation): fill with plausible values, repeat, and combine. The uncertainty is included.</li>
+</ul>
+</div>
+<div>
+<h3>A Useful Exception</h3>
+<ul>
+<li>When the gaps depend only on experience, dropping cases still gives a fair <em>slope</em> for income on experience. It is the <em>average</em> that goes wrong.</li>
+</ul>
+<h3>What to Report</h3>
+<ul>
+<li>How much is missing, for which questions.</li>
+<li>Who is missing, compared with who is not.</li>
+<li>What you did about it, and whether another reasonable choice changes the answer.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<script src="../lib/stats.js?v=958d929db6"></script>
+<script src="../lib/chart.js?v=f42a289b82"></script>
+<script src="../lib/page.js?v=e7c771c894"></script>
+<script>
+const CONTENT={terms:{reasons:["Why data are missing","By chance, for a reason you measured, or because of the missing answer itself. Each calls for a different response."]},tabs:[{name:"Who Is Missing?",task:{title:"See why the reason matters",why:"The same number of blanks can be harmless or damaging. Compare three reasons for a missing income.",steps:[{id:"chance",text:"Look at gaps that happen by chance. How far off is the average?",goTo:"reasonChoice"},{id:"known",text:"Switch to gaps related to experience.",goTo:"reasonChoice"},{id:"answer",text:"Switch to gaps related to income itself.",goTo:"reasonChoice"},{id:"question",text:"Answer the question about how to tell the reasons apart.",goTo:"reasonQuestion"}],takeaway:"Gaps by chance cost you precision. The other two shift the answer, and only one of those can be repaired with the data you have."},ideas:["Make the reported average wrong by $10k.","Lose 60% of the incomes and still get the average about right.","Which reasons leave a visible clue in years of experience?"]},{name:"Fill the Gaps",task:{title:"Try to repair the data",why:`Under Settings, keep the reason on "Related to experience" at first. You know everyone's experience. Compare what each fix does to the picture.`,steps:[{id:"average",text:"Fill with the average. What happens to the shape of the data?",goTo:"fixChoice"},{id:"once",text:"Predict once from experience. Why do the filled dots look too neat?",goTo:"fixChoice"},{id:"many",text:"Predict many times. How does the interval change?",goTo:"fixChoice"},{id:"question",text:"Answer the question about filling with the average.",goTo:"averageQuestion"}],takeaway:"A filled-in value is a guess. An honest method keeps track of how uncertain the guess is."},ideas:["Which fix gives the narrowest interval? Would you trust it?","Which fixes keep the spread close to the truth?","Switch the reason to income. How much of the error can the best fix remove?"]},{name:"Put Them to the Test",task:{title:"Compare the fixes fairly",why:"One dataset can flatter a bad method. Repeat each combination 300 times and see which ones you can rely on.",steps:[{id:"average",text:"Run the studies for average income.",goTo:"runStudies"},{id:"slope",text:"Now look at the slope. Which method does better than before?",goTo:"goalChoice"},{id:"question",text:"Answer the question about what no method can fix.",goTo:"limitQuestion"}],takeaway:"Multiple imputation works when you have measured what drives the gaps. When the answer itself drives them, say so and show how much it could matter."},ideas:["Raise the share missing to 60%. Which method holds up?","Find a combination where dropping cases is good enough.","Can any method handle the last column?"]}],reasonQuestion:{ask:"In real data, the missing workers have more experience than the others. What does that prove?",options:[{text:"The gaps are related to experience only, so you can repair them",why:"They are related to experience. But income itself may also play a part, and you cannot check that without the missing incomes."},{text:"The gaps did not happen purely by chance",right:true,why:"That much you can see. Whether income also matters is a judgment about how people behave."},{text:"The data are useless",why:"You know something useful: comparing workers with similar experience will help."}]},averageQuestion:{ask:'A colleague fills every blank with the average, "so that we keep all 200 people." What is the problem?',options:[{text:"None. The sample stays large",why:"The computer now believes it has 200 real answers. Your interval will be too narrow."},{text:"It invents certainty and flattens relationships",right:true,why:"Every filled person earns exactly the average whatever their experience. The spread and the slope both shrink."},{text:"It changes the average",why:"It leaves the average of the reported values exactly as it was, including any error in it."}]},limitQuestion:{ask:"You suspect that high earners refused to answer. You use multiple imputation based on experience. What should you say in your report?",options:[{text:"That the missing data problem is solved",why:"The method assumes that experience explains the gaps. You suspect that it does not."},{text:"That the average may still be too low, and by how much it could be off",right:true,why:'Try a few assumptions, such as "missing workers earn 10% more than predicted," and show how the answer changes.'},{text:"Nothing. Readers would only be confused",why:"Readers need to know what your answer depends on."}]},reasons:[{name:"By chance",note:"Every income has the same chance of being blank."},{name:"Related to experience",note:"More experienced workers skip the question more often. You know everyone's experience."},{name:"Related to income",note:"High earners skip the question more often, even among workers with the same experience."}],fixes:[{name:"Drop",note:"Leave out anyone with a blank."},{name:"Fill with the average",note:"Give every blank the average of the reported incomes."},{name:"Predict once",note:"Fill each blank with the income you would expect from that person's experience."},{name:"Predict many times",note:"Fill each blank with a plausible income, luck included. Do it 20 times and combine the results."}],results:[["neutral","Fewer people, and maybe the wrong ones","The interval is wider because you lost data. If the gaps are not by chance, it may also be centered on the wrong value."],["caution","This makes the data look better than they are","The filled dots form a flat line. The spread shrinks, the relationship weakens, and the interval becomes too narrow. The average does not move at all."],["neutral","Closer, but too confident","The average uses what you know about experience. But the filled values sit exactly on a line, as if you knew them. You do not."],["good","Guesses that admit they are guesses","The filled dots scatter like real workers, and the interval includes the uncertainty of guessing."]],hiddenReason:"The filled dots look realistic, and the average improves. It can still be off, because the reason for the gaps is income itself.",goals:["The average income","The gain per year of experience"],goalResults:[["Read the columns one at a time","By chance: dropping is fine. Related to experience: predicting many times recovers both the average and an honest interval. Related to income: nothing here is fully right."],["For the slope, dropping cases does better than you might expect","When the gaps depend only on experience, the workers who remain still show the right gain per year. Filling with the average is the one to avoid."]]};
+</script>
+<script>
+(()=>{"use strict";const{COLORS}=Chart;const{number,signed}=Page;const inThousands=value=>`$${number(value,1)}k`;const WORKERS=200;const MOST_YEARS=40;const START=30;const TRUE_GAIN=.8;const INCOME_SPREAD=11;const TRUE_AVERAGE=START+TRUE_GAIN*MOST_YEARS/2;const[BY_CHANCE,BY_EXPERIENCE,BY_INCOME]=[0,1,2];const hireWorkers=()=>Array.from({length:WORKERS},()=>{const years=MOST_YEARS*Stats.random();return{years,income:START+TRUE_GAIN*years+INCOME_SPREAD*Stats.randomNormal(),luck:Stats.random()}});const PULLS=[()=>0,({years})=>1.7*(years-20)/11.55,({income})=>1.9*(income-TRUE_AVERAGE)/14.4];function makeGaps(workers,reason2,share){const pulls=workers.map(PULLS[reason2]);const chances=base=>pulls.map(pull=>1/(1+Math.exp(-base-pull)));let[low,high]=[-12,12];for(let i=0;i<40;i++){const middle=(low+high)/2;if(Stats.mean(chances(middle))<share)low=middle;else high=middle}return chances(low).map((chance,i)=>workers[i].luck<chance)}const incomesOf=workers=>workers.map(({income})=>income);const yearsOf=workers=>workers.map(({years})=>years);const criticalValues=new Map;function criticalFor(df){const whole=Math.max(3,Math.round(df));if(!criticalValues.has(whole))criticalValues.set(whole,Stats.tCritical(.05,whole));return criticalValues.get(whole)}function withInterval(value,variance,df){const reach=criticalFor(df)*Math.sqrt(variance);return{value,low:value-reach,high:value+reach}}function analyze(years,incomes){const line=Stats.fitLine(years,incomes);return{average:line.meanY,averageVariance:Stats.variance(incomes)/incomes.length,slope:line.slope,slopeVariance:line.slopeError**2,count:incomes.length}}const reportOnce=({average,averageVariance,slope,slopeVariance,count},filled)=>({average:withInterval(average,averageVariance,count-1),slope:withInterval(slope,slopeVariance,count-2),filled});function combine(values,variances,completeDf){const versions=values.length;const between=(1+1/versions)*Stats.variance(values);const total=Stats.mean(variances)+between;const share=between/total;const dfFromVersions=(versions-1)/share**2;const dfFromData=(completeDf+1)/(completeDf+3)*completeDf*(1-share);return withInterval(Stats.mean(values),total,1/(1/dfFromVersions+1/dfFromData))}function imputeManyTimes(workers,gaps,line,versions){const{df,unexplained,spreadX,meanX,meanY,slope}=line;const years=yearsOf(workers);let filled=null;const results=Array.from({length:versions},()=>{const chiSquared=df*(1-2/(9*df)+Stats.randomNormal()*Math.sqrt(2/(9*df)))**3;const spread=Math.sqrt(unexplained/chiSquared);const newSlope=slope+spread*Stats.randomNormal()/Math.sqrt(spreadX);const height=meanY+spread*Stats.randomNormal()/Math.sqrt(df+2);const incomes=workers.map((worker,i)=>gaps[i]?height+newSlope*(worker.years-meanX)+spread*Stats.randomNormal():worker.income);filled=filled||incomes;return analyze(years,incomes)});const all=key=>results.map(result=>result[key]);return{average:combine(all("average"),all("averageVariance"),WORKERS-1),slope:combine(all("slope"),all("slopeVariance"),WORKERS-1),filled}}const[DROP,USE_AVERAGE,,PREDICT_MANY]=[0,1,2,3];function repair(workers,gaps,fix2,versions=20){const answered=workers.filter((_,i)=>!gaps[i]);if(fix2===DROP)return reportOnce(analyze(yearsOf(answered),incomesOf(answered)),null);const line=Stats.fitLine(yearsOf(answered),incomesOf(answered));if(fix2===PREDICT_MANY)return imputeManyTimes(workers,gaps,line,versions);const guess=fix2===USE_AVERAGE?()=>line.meanY:({years})=>line.meanY+line.slope*(years-line.meanX);const filled=workers.map((worker,i)=>gaps[i]?guess(worker):worker.income);return reportOnce(analyze(yearsOf(workers),filled),filled)}const HIGHEST_SHOWN=110;const onGraph=income=>Math.max(0,Math.min(HIGHEST_SHOWN,income));const AXES={x:{label:"Years of experience",min:0,max:MOST_YEARS},y:{label:"Income, $1,000s",min:0,max:HIGHEST_SHOWN}};const readWorker=([years,income])=>`${number(years,0)} years of experience, income ${inThousands(income)}`;let surveyed=hireWorkers();let reason=BY_CHANCE;const incomeChart=Chart.create("incomeChart",{...AXES,height:330,describe:()=>`Income by years of experience for 200 workers. ${Page.byId("missingCount").textContent}. ${CONTENT.reasons[reason].note}`,save:{name:"missing-incomes",handler:Page.saveFile}});function drawMissing(){const gaps=makeGaps(surveyed,reason,Page.valueOf("missingShare")/100);const answered=surveyed.filter((_,i)=>!gaps[i]);const silent=surveyed.filter((_,i)=>gaps[i]);const placesOf=workers=>workers.map(({years,income})=>[years,onGraph(income)]);const everyone=Stats.mean(incomesOf(surveyed));const reported=Stats.mean(incomesOf(answered));incomeChart.update({marks:[Chart.points(placesOf(answered),{radius:4.5,opacity:.6,label:"Reported",read:readWorker}),Page.byId("showMissing").checked?Chart.points(placesOf(silent),{radius:4.5,color:COLORS.red,hollow:true,label:"Missing (hollow)",read:readWorker}):Chart.rug(yearsOf(silent),{label:"Missing (marks at the bottom)"}),Chart.hline(reported,{color:COLORS.blue,style:"solid",label:"Average reported"}),Chart.hline(everyone,{label:"Average of everyone (dashed)"})]});Page.byId("missingCount").textContent=`${silent.length} of ${WORKERS} missing`;Page.byId("reasonNote").textContent=CONTENT.reasons[reason].note;const gapInYears=Stats.mean(yearsOf(silent))-Stats.mean(yearsOf(answered));Page.show("incomeNumbers",Page.metrics([["Average, those who answered",inThousands(reported)],["Average, everyone",inThousands(everyone)],["Experience gap, missing vs. answered",`${signed(gapInYears,1)} years`]]));showMissingResult(everyone-reported)}function showMissingResult(shortfall){const size=inThousands(Math.abs(shortfall));if(reason===BY_CHANCE){Page.show("incomeFeedback",Page.feedback("good",`Off by ${size}, by luck`,"The people who answered are like the people who did not. You lose some precision, but the result does not lean one way."));return}Page.show("incomeFeedback",Page.feedback("caution",shortfall>=0?`Too low by ${size}`:`Too high by ${size} this time, by luck`,reason===BY_EXPERIENCE?"Experienced workers earn more and answered less, so the average drops. You can see the gap in experience, which gives you a way to fix it.":"High earners answered less. Missing workers also have more experience, so part of the problem is visible. The rest is hidden inside the answers you never got."))}const FIX_SHARE=.4;const toRepair=hireWorkers();let fix=DROP;let fixReason=BY_EXPERIENCE;const fixedChart=Chart.create("fixedChart",{...AXES,height:310,describe:()=>`Income by years of experience after this fix: ${CONTENT.fixes[fix].note}`,save:{name:"filled-gaps",handler:Page.saveFile}});const averagesChart=Chart.create("averagesChart",{height:250,x:{label:"Average income, $1,000s",pad:.04},y:{categories:CONTENT.fixes.map(({name})=>name)},describe:()=>"The average income and its 95% interval after each fix, beside the average of all 200 workers.",save:{name:"averages",handler:Page.saveFile}});function drawRepair(){const gaps=makeGaps(toRepair,fixReason,FIX_SHARE);const results=CONTENT.fixes.map((_,i)=>repair(toRepair,gaps,i));const{filled}=results[fix];const truth=Stats.mean(incomesOf(toRepair));const place=(incomes,isGap)=>toRepair.flatMap(({years},i)=>gaps[i]===isGap?[[years,onGraph(incomes[i])]]:[]);fixedChart.update({marks:[Chart.points(place(incomesOf(toRepair),false),{radius:4,opacity:.5,label:"Reported",read:readWorker}),...filled?[Chart.points(place(filled,true),{radius:4.5,color:COLORS.orange,opacity:.85,read:readWorker,label:fix===PREDICT_MANY?"Filled in (one of 20 versions)":"Filled in"})]:[]]});averagesChart.update({marks:[Chart.vline(truth,{color:COLORS.green,width:3,style:"solid",label:"Average of all 200 workers"}),Chart.estimates(results.map(({average},row)=>({row,low:average.low,middle:average.value,high:average.high,color:row===fix?COLORS.blue:COLORS.axis,text:`${CONTENT.fixes[row].name}: ${inThousands(average.value)}, interval ${inThousands(average.low)} to ${inThousands(average.high)}`})))]});Page.byId("fixName").textContent=CONTENT.fixes[fix].name;Page.byId("fixNote").textContent=CONTENT.fixes[fix].note;showRepairTable(results[fix],gaps,truth);const[tone,title,text]=CONTENT.results[fix];Page.show("fixFeedback",fix===PREDICT_MANY&&fixReason===BY_INCOME?Page.feedback("caution",title,CONTENT.hiddenReason):Page.feedback(tone,title,text))}function showRepairTable({average,slope,filled},gaps,truth){const incomes=incomesOf(toRepair);const spread=Stats.standardDeviation(incomes);const newSpread=Stats.standardDeviation(filled||incomes.filter((_,i)=>!gaps[i]));const fullWidth=2*criticalFor(WORKERS-2)*spread/Math.sqrt(WORKERS);Page.show("fixTable",Page.table(["","After the fix","Everyone"],[["Average, $1,000s",number(average.value,1),number(truth,1)],[`Spread (${Page.term("SD","sd")})`,number(newSpread,1),number(spread,1)],["Gain per year, $1,000s",number(slope.value),number(Stats.fitLine(yearsOf(toRepair),incomes).slope)],["Width of 95% interval for the average",number(average.high-average.low,1),number(fullWidth,1)]]))}const STUDIES=300;const TEST_VERSIONS=10;const ENOUGH_COVERAGE=.915;const GOALS=[{key:"average",truth:TRUE_AVERAGE,small:.8,decimals:1,badge:"average income"},{key:"slope",truth:TRUE_GAIN,small:.06,decimals:2,badge:"gain per year"}];let goal=0;let tested=null;function runStudies(){const share=Page.valueOf("studyShare")/100;tested=CONTENT.reasons.map((_,why)=>{const studies=Array.from({length:STUDIES},()=>{const workers=hireWorkers();const gaps=makeGaps(workers,why,share);return CONTENT.fixes.map((__,i)=>repair(workers,gaps,i,TEST_VERSIONS))});return CONTENT.fixes.map((__,i)=>Object.fromEntries(GOALS.map(({key,truth})=>{const results=studies.map(study=>study[i][key]);return[key,{bias:Stats.mean(results.map(({value})=>value))-truth,coverage:results.filter(({low,high})=>low<=truth&&truth<=high).length/STUDIES}]})))})}function drawStudies(){if(!tested)runStudies();const{key,small,decimals,badge}=GOALS[goal];Page.byId("studyGoal").textContent=badge;const cell=({bias,coverage})=>{const biasTone=Math.abs(bias)<small?"good":"bad";return{tone:coverage>=ENOUGH_COVERAGE?"good":"bad",text:`<strong class="${biasTone}">${signed(bias,decimals)}</strong> off<br>${Math.round(100*coverage)}% of intervals right`}};Page.show("studyTable",Page.table(["Method",...CONTENT.reasons.map(({name})=>name)],CONTENT.fixes.map(({name},i)=>[`<strong>${name}</strong>`,...tested.map(byFix=>cell(byFix[i][key]))])));Page.show("studyFeedback",Page.feedback("neutral",...CONTENT.goalResults[goal]))}Page.startLab(CONTENT);const reasonNames=CONTENT.reasons.map(({name})=>name);const asPercent=value=>`${value}%`;function noteUnfinished(noteId,{tab,steps,from,goBack}){const open=Page.openSteps(tab).filter(({id})=>steps.includes(id));const note=Page.byId(noteId);note.hidden=!open.length||Page.isExploring();if(note.hidden)return;const{name}=CONTENT.reasons[from];note.innerHTML=Page.feedback("caution",`You left "${name}" with a step still to do`,`${open[0].text} <button type="button" class="btn-small">Go back to ${name}</button>`);note.querySelector("button").addEventListener("click",goBack)}const REASON_STEPS=["chance","known","answer"];const chooseReason=Page.choices("reasonChoice",reasonNames,setReason);function setReason(position){const from=reason;reason=position;Page.completeStep(0,REASON_STEPS[reason]);drawMissing();if(from===reason)return;noteUnfinished("reasonWarning",{tab:0,steps:[REASON_STEPS[from]],from,goBack:()=>{chooseReason(from);setReason(from)}})}Page.slider("missingShare",asPercent,drawMissing);Page.onClick("newWorkers",()=>{surveyed=hireWorkers();if(reason===BY_CHANCE)Page.completeStep(0,"chance");drawMissing()});Page.onChange("showMissing",drawMissing);Page.quiz("reasonQuestion",CONTENT.reasonQuestion,{onRight:()=>Page.completeStep(0,"question")});const FIX_STEPS=[null,"average","once","many"];Page.choices("fixChoice",CONTENT.fixes.map(({name})=>name),position=>{fix=position;if(FIX_STEPS[fix])Page.completeStep(1,FIX_STEPS[fix]);drawRepair();noteFixReason()});const chooseFixReason=Page.choices("fixReasonChoice",reasonNames,setFixReason);chooseFixReason(fixReason);function setFixReason(position){fixReason=position;drawRepair();noteFixReason()}const noteFixReason=()=>noteUnfinished("fixReasonWarning",{tab:1,steps:fixReason===BY_EXPERIENCE?[]:FIX_STEPS,from:BY_EXPERIENCE,goBack:()=>{chooseFixReason(BY_EXPERIENCE);setFixReason(BY_EXPERIENCE)}});Page.quiz("averageQuestion",CONTENT.averageQuestion,{onRight:()=>Page.completeStep(1,"question")});Page.choices("goalChoice",CONTENT.goals,position=>{goal=position;if(goal===1)Page.completeStep(2,"slope");drawStudies()});Page.slider("studyShare",asPercent);Page.onClick("runStudies",()=>{runStudies();if(goal===0)Page.completeStep(2,"average");drawStudies()});Page.quiz("limitQuestion",CONTENT.limitQuestion,{onRight:()=>Page.completeStep(2,"question")});drawMissing();drawRepair();Page.onTabChange(position=>{if(!tested&&(position===2||Page.isExploring()))drawStudies()})})();
+</script>
+</body>
+</html>

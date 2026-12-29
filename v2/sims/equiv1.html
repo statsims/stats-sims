@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<!-- (c) 2026 StatSims. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from StatSims. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Equivalence Testing Lab</title>
+<link rel="stylesheet" href="../lib/theme.css?v=4bb19c8a02">
+<style>
+.results{display:grid;grid-template-columns:1fr 1fr;gap:8px}.results div{padding:9px 11px;border:2px solid var(--border);border-radius:8px;color:var(--muted);font-size:0.8rem}.results strong{display:block;color:var(--text);font-size:0.86rem}.results .on{border-color:var(--blue);background:var(--blue-soft)}.own-numbers{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px 10px;align-items:center;margin-bottom:10px;font-size:0.86rem}.own-numbers input{width:100%;min-width:0;padding:7px 8px;border:1px solid var(--button-border);border-radius:8px;font:inherit}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+<div class="intro-header">
+<div class="intro-title">
+<h1>Equivalence Testing Lab</h1>
+<p>A cheaper battery did not test significantly worse than the famous brand. Does that mean it is just as good? <strong>Not yet.</strong> Learn what it takes to show that two things are close enough to be treated as the same.</p>
+</div>
+<div class="header-buttons">
+<button type="button" class="arrow" data-opens="guide">Quick-Start Guide</button>
+<button type="button" data-opens="referenceCard" data-scroll>📚 Full Reference</button>
+</div>
+</div>
+<div class="concept-row">
+<div class="concept-card"><strong>The Question</strong>A shop wants to swap a famous battery for a cheaper one. Nobody would mind a few minutes less. How can the shop show that the difference is too small to matter?</div>
+<div class="concept-card"><strong>The Key Point</strong>Not finding a difference is not the same as finding that there is none. First decide <button class="term" data-term="margin" type="button">how small is small enough</button>. Then ask whether the whole interval fits inside.</div>
+</div>
+<div class="guide" id="guide" hidden>
+<div>
+<h3>Start Here</h3>
+<ul>
+<li>Follow the task list at the top of each tab. Select a step to jump to it.</li>
+<li>You can move between tabs at any time.</li>
+<li>The last tab, <strong>Explore on Your Own</strong>, has no steps. Use it to test your own ideas.</li>
+<li>Select any word with a <button class="term" data-term="demo" type="button">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</li>
+<li>Nothing is scored or sent anywhere. Nothing is saved: refresh or close the page and you start fresh. <button type="button" class="btn-small" id="clearTicks">Clear my ticks</button></li>
+</ul>
+</div>
+<div>
+<h3>What You Will Do</h3>
+<ul>
+<li><strong>Miss</strong> a real difference with a study that is too small.</li>
+<li><strong>Set</strong> a margin and find all four possible results.</li>
+<li><strong>Ask</strong> the easier question: is it at least not worse?</li>
+<li><strong>Plan</strong> a study that is large enough.</li>
+</ul>
+</div>
+<div>
+<h3>Keep in Mind</h3>
+<ul>
+<li>The difference is always the cheaper battery minus the brand, in hours. Below zero means that the cheaper one runs out sooner.</li>
+<li>Batteries of either kind vary by about 3 hours (the standard deviation) from one to the next.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="tab-bar" id="tabs"></div>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>Your Last 12 Studies</h3><span class="badge" id="studyCount"></span></div>
+<p class="look-for"><strong>What to look for:</strong> an interval that includes 0 is "not significant." How much else does it include?</p>
+<div id="studiesChart"></div>
+<div id="studiesFeedback" aria-live="polite"></div>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Settings</h3></div>
+<div class="control-box">
+<label class="control-title" for="realDifference">Real difference (cheaper minus brand)</label>
+<input autocomplete="off" id="realDifference" min="-3" max="3" step="0.5" value="-1.5" type="range">
+<div class="control-value" id="realDifferenceValue"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="studySize">Batteries tested of each kind</label>
+<input autocomplete="off" id="studySize" min="5" max="300" step="5" value="10" type="range">
+<div class="control-value" id="studySizeValue"></div>
+</div>
+<button type="button" class="btn-primary" id="runStudy">Run a new study</button>
+<div id="studyNumbers"></div>
+</div>
+<div class="card"><div id="claimQuestion"></div></div>
+</div>
+</div>
+</section>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>Where Does the Interval Sit?</h3><span class="badge" id="resultName"></span></div>
+<p class="look-for"><strong>What to look for:</strong> to show equivalence, the whole thick bar must fit inside the green zone.</p>
+<div id="marginChart"></div>
+<div id="marginFeedback" aria-live="polite"></div>
+</div>
+<div class="card">
+<div class="panel-header"><h3>The Four Possible Results</h3></div>
+<div class="results" id="fourResults"></div>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Settings</h3></div>
+<div class="control-box">
+<label class="control-title" for="observed">Difference you observed</label>
+<input autocomplete="off" id="observed" min="-3" max="3" step="0.1" value="-0.4" type="range">
+<div class="control-value" id="observedValue"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="observedSize">Batteries tested of each kind</label>
+<input autocomplete="off" id="observedSize" min="10" max="500" step="10" value="40" type="range">
+<div class="control-value" id="observedSizeValue"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="margin">Margin: a difference smaller than this does not matter</label>
+<input autocomplete="off" id="margin" min="0.25" max="2.5" step="0.25" value="1" type="range">
+<div class="control-value" id="marginValue"></div>
+</div>
+<div class="scroll">
+<table id="marginTable"></table>
+</div>
+</div>
+<div class="card"><div id="testQuestion"></div></div>
+</div>
+</div>
+</section>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>Only One Side Matters</h3><span class="badge" id="worseResult"></span></div>
+<p class="look-for"><strong>What to look for:</strong> nobody complains if the cheaper battery lasts longer. So only the left end of the interval has to clear the margin.</p>
+<div id="worseChart"></div>
+<div id="worseFeedback" aria-live="polite"></div>
+</div>
+<div class="card">
+<div class="panel-header"><h3>Three Questions, One Study</h3></div>
+<div class="scroll">
+<table id="questionTable"></table>
+</div>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Settings</h3></div>
+<div class="control-box">
+<label class="control-title" for="worseObserved">Difference you observed</label>
+<input autocomplete="off" id="worseObserved" min="-3" max="3" step="0.1" value="0.2" type="range">
+<div class="control-value" id="worseObservedValue"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="worseSize">Batteries tested of each kind</label>
+<input autocomplete="off" id="worseSize" min="10" max="500" step="10" value="40" type="range">
+<div class="control-value" id="worseSizeValue"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="worseMargin">Margin: how much worse is still acceptable</label>
+<input autocomplete="off" id="worseMargin" min="0.25" max="2.5" step="0.25" value="1" type="range">
+<div class="control-value" id="worseMarginValue"></div>
+</div>
+</div>
+<div class="card"><div id="exampleQuestion"></div></div>
+<div class="card"><div id="worseQuestion"></div></div>
+</div>
+</div>
+</section>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>Chance of Showing Equivalence</h3><span class="badge" id="powerNow"></span></div>
+<p class="look-for"><strong>What to look for:</strong> where does the curve cross the dashed 80% line, the usual target?</p>
+<div id="powerChart"></div>
+<div id="powerFeedback" aria-live="polite"></div>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Settings</h3></div>
+<div class="control-box">
+<label class="control-title" for="planSize">Batteries tested of each kind</label>
+<input autocomplete="off" id="planSize" min="5" max="800" step="5" value="60" type="range">
+<div class="control-value" id="planSizeValue"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="planMargin">Margin</label>
+<input autocomplete="off" id="planMargin" min="0.25" max="2.5" step="0.25" value="1" type="range">
+<div class="control-value" id="planMarginValue"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="planDifference">Real difference</label>
+<input autocomplete="off" id="planDifference" min="0" max="2.5" step="0.25" value="0" type="range">
+<div class="control-value" id="planDifferenceValue"></div>
+</div>
+<button type="button" class="btn-primary" id="simulatePlan">Run 1,000 studies like this</button>
+<div id="planNumbers"></div>
+</div>
+<div class="card">
+<div id="planQuestion"></div>
+<p class="see-also">Practice the idea: <a data-sim="effect12">Effect Size, Significance & Power Explorer</a>, <a data-sim="boot1">Bootstrap Lab</a>, <a data-sim="cisig6">Confidence Intervals & Significance</a></p>
+</div>
+</div>
+</div>
+</section>
+<section class="extra-tool" hidden>
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>Where Does the Interval Sit?</h3></div>
+<div id="ownChart"></div>
+<div id="ownFeedback" aria-live="polite"></div>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Your Two Groups</h3></div>
+<p class="lead">Type the summary numbers from any study that compares two averages.</p>
+<div class="own-numbers">
+<span></span>
+<b>Group 1</b>
+<b>Group 2</b>
+<span>Average</span>
+<input autocomplete="off" id="average1" step="any" value="72.4" type="number" aria-label="Average, group 1">
+<input autocomplete="off" id="average2" step="any" value="71.8" type="number" aria-label="Average, group 2">
+<span>SD</span>
+<input autocomplete="off" id="spread1" step="any" value="10.2" type="number" aria-label="Standard deviation, group 1">
+<input autocomplete="off" id="spread2" step="any" value="9.6" type="number" aria-label="Standard deviation, group 2">
+<span>People</span>
+<input autocomplete="off" id="count1" step="any" value="180" type="number" aria-label="People in group 1">
+<input autocomplete="off" id="count2" step="any" value="175" type="number" aria-label="People in group 2">
+<span>Margin</span>
+<input autocomplete="off" id="ownMargin" step="any" value="3" type="number" aria-label="Margin">
+</div>
+<div class="scroll">
+<table id="ownTable"></table>
+</div>
+<p class="lead">The difference is group 1 minus group 2. This tool uses Welch's <em>t</em>, which allows different spreads. Nothing is sent or saved.</p>
+</div>
+</div>
+</div>
+</section>
+<div class="card" id="referenceCard" hidden>
+<h2>Full Reference</h2>
+<div class="reference">
+<div>
+<h3>Two Different Questions</h3>
+<ul>
+<li>An ordinary test asks: do the data rule out a difference of exactly 0?</li>
+<li>An equivalence test asks: do the data rule out every difference large enough to matter?</li>
+<li>A small study usually cannot do either.</li>
+</ul>
+<h3>How the Test Works</h3>
+<ul>
+<li>Set a margin, such as 1 hour either way.</li>
+<li>Run two one-sided tests: is the difference clearly above −1, and clearly below +1? This is called <strong>TOST</strong>, for two one-sided tests.</li>
+<li>Report the larger of the two <em>p</em>-values. If it is below 0.05, both tests passed.</li>
+<li>It is the same as asking whether the <strong>90% interval</strong> fits inside the margin. It is 90% because each side gets its own 5% test.</li>
+</ul>
+<h3>The Four Results</h3>
+<ul>
+<li><strong>Equivalent:</strong> inside the margin, and includes 0.</li>
+<li><strong>Different, but too small to matter:</strong> inside the margin, and leaves out 0.</li>
+<li><strong>Different:</strong> leaves out 0, and is not inside the margin.</li>
+<li><strong>Cannot tell:</strong> includes 0, and reaches past the margin. This is a result about the study, not about the batteries.</li>
+</ul>
+<h3>Choosing the Margin</h3>
+<ul>
+<li>Choose it before you see the data. Otherwise you can always draw it wide enough.</li>
+<li>Base it on what matters to people: the smallest difference that would change a decision.</li>
+<li>Do not base it on what your sample size can manage. Say why you chose it.</li>
+</ul>
+</div>
+<div>
+<h3>Not Worse</h3>
+<ul>
+<li>A noninferiority test checks one side only. Use it when being better is welcome, for example when something is cheaper, faster, or easier.</li>
+<li>This lab uses a 5% test on that side. Some fields, such as medicine, usually ask for 2.5%.</li>
+<li>Not worse does not mean equal, and it does not mean better.</li>
+</ul>
+<h3>How Many Do You Need?</h3>
+<ul>
+<li>Halving the margin takes about four times as many.</li>
+<li>If the real difference is close to the margin, no realistic sample will be enough.</li>
+<li>The calculations here are exact for bell-shaped data with equal spreads.</li>
+</ul>
+<h3>What to Say</h3>
+<ul>
+<li>Not "there was no difference" but "the difference was smaller than 1 hour either way (90% interval −0.6 to 0.4)."</li>
+<li>If you cannot tell, say so, and give the interval.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<script src="../lib/stats.js?v=958d929db6"></script>
+<script src="../lib/chart.js?v=f42a289b82"></script>
+<script src="../lib/page.js?v=e7c771c894"></script>
+<script>
+const CONTENT={terms:{ci:["95% interval","A range of plausible values for the true size, given these data. A narrow range means a more certain answer."],margin:["Margin","The largest difference that you would still treat as no real difference. You choose it before you look at the data."],twoTests:["Two one-sided tests","One test asks whether the difference is clearly above the lower limit, the other whether it is clearly below the upper limit. Both must pass."],notWorse:["Not worse","Also called noninferiority. The new option may be a little worse, but by less than the margin."]},tabs:[{name:"Not Significant Is Not the Same",task:{title:'See what "not significant" can hide',why:"The cheaper battery really does run 1.5 hours shorter. Test 10 of each kind and see whether you notice.",steps:[{id:"miss",text:'Run studies until one comes out "not significant," although the difference is real.',goTo:"runStudy"},{id:"large",text:"Raise the sample to at least 150 of each kind and run another. What changes?",goTo:"studySize"},{id:"same",text:"Set the real difference to 0 and run one. Does the interval ever shrink to exactly 0?",goTo:"realDifference"},{id:"question",text:"Answer the question about a <em>p</em>-value of 0.40.",goTo:"claimQuestion"}],takeaway:'"Not significant" only says that 0 is still possible. In a small study, so is a lot else. No study can show a difference of exactly 0, so you need to say how close is close enough.'},ideas:["Find the smallest real difference that 300 batteries of each kind nearly always detect.","With no real difference, how many studies does it take to get a false alarm?","Use 5 batteries of each kind. How large a difference can hide in one interval?"]},{name:"Set the Margin",task:{title:"Decide how small is small enough",why:"No random studies in this tab: you decide what a study found. Suppose that customers would not notice a difference of less than 1 hour. Move the sliders and find each of the four results.",steps:[{id:"equivalent",text:"Find a result that shows the batteries are equivalent.",goTo:"observed"},{id:"harmless",text:"Find a difference that is real but too small to matter.",goTo:"observedSize"},{id:"different",text:"Find a difference that is real and not inside the margin.",goTo:"observed"},{id:"unknown",text:"Find a result that cannot tell.",goTo:"observedSize"},{id:"question",text:"Answer the question about when to choose the margin.",goTo:"testQuestion"}],takeaway:'Two questions, two answers. "Is it different from 0?" and "Is it small enough to ignore?" can both be yes, both be no, or anything in between.'},ideas:["Set the observed difference to 0. How few batteries are enough to show equivalence?","Find a setting where the 90% interval fits and the 95% interval does not.","What margin would you choose for your own phone battery?"]},{name:"Good Enough?",task:{title:"Ask only what you need to know",why:'If the cheaper battery lasted longer, the shop would be delighted. So it only has to rule out "clearly worse." Again, you decide what the study found.',steps:[{id:"notWorse",text:"Find a result that is not worse, although equivalence fails.",goTo:"worseObserved"},{id:"worse",text:"Find a battery that is significantly worse and still good enough.",goTo:"worseSize"},{id:"example",text:"Match the question to a story.",goTo:"exampleQuestion"},{id:"question",text:'Answer the question about what "not worse" means.',goTo:"worseQuestion"}],takeaway:"A one-sided question needs a smaller study, but it answers less. Choose the question before you see the data."},ideas:["Find a result that answers no to all three questions.","Find a result that answers yes to all three.","How much worse could a free app be before you would rather pay?"]},{name:"Plan the Study",task:{title:"Make the study large enough",why:"Showing that something is small takes more data than most people expect. Find out how much more.",steps:[{id:"enough",text:"With a margin of 1 hour and no real difference, find the smallest sample that reaches 80%.",goTo:"planSize"},{id:"half",text:"Cut the margin to half an hour. How many do you need now?",goTo:"planMargin"},{id:"edge",text:"Set the real difference equal to the margin and run 1,000 studies. How often are you fooled?",goTo:"planDifference"},{id:"question",text:"Answer the question about an old study.",goTo:"planQuestion"}],takeaway:'A tight margin costs a lot of data. When the real difference sits right at the margin, the test wrongly says "equivalent" about 5% of the time at most, which is exactly what it promises.'},ideas:["How many do you need if the real difference is half the margin?","Find the margin that 100 batteries of each kind can handle.","Why does the curve sit at 0 for very small studies?"]}],extraTool:{name:"Your Own Study",ideas:['Type in a study that claimed "no difference." Could it have shown equivalence?',"Double both group sizes. Which numbers change, and which stay the same?","Find the smallest margin at which this study shows equivalence."]},claimQuestion:{ask:'A study of 12 batteries of each kind gives <em>p</em> = 0.40. The report says: "The two batteries last equally long." What is wrong?',options:[{text:"Nothing. A large <em>p</em>-value shows that there is no difference",why:"A large <em>p</em>-value means that 0 is compatible with the data. In a small study, so are differences of several hours."},{text:'The study cannot tell "no difference" from "not enough data"',right:true,why:'Look at the interval. If it still includes differences that matter, the honest answer is "we do not know yet."'},{text:"The <em>p</em>-value should have been close to 1",why:"Even a <em>p</em>-value near 1 only says that the observed difference was near 0. The interval could still be wide."}]},testQuestion:{ask:"A team finds a 90% interval of −1.4 to +0.6 hours. Their margin was 1 hour. They now propose a margin of 1.5 hours. What do you say?",options:[{text:"Fine, 1.5 hours is still quite small",why:"Maybe it is. But they chose it because it makes the result fit. With that freedom, every study could show equivalence."},{text:"The margin has to be set before seeing the data",right:true,why:"A margin chosen afterward says something about the result, not about what matters to customers. Report that equivalence was not shown."},{text:"They should use a 95% interval instead",why:"That interval would be wider and would fit even less. The problem is moving the margin."}]},exampleQuestion:{ask:"A school wants to replace a costly reading program with a free one. It will switch unless pupils read clearly less well. Which question should it ask?",options:[{text:"Are the two programs different?",why:"A tiny difference in a large study would answer yes, and a big one in a small study could be missed. Neither helps the school decide."},{text:"Are the two programs equivalent?",why:"That would also count against the free program if pupils read <em>better</em> with it. The school would welcome that."},{text:"Is the free program not worse?",right:true,why:"Only one direction matters here. The school still has to say how much worse would be too much."}]},worseQuestion:{ask:'The cheaper battery passes the "not worse" test with a margin of 1 hour. Which sentence is right?',options:[{text:'"The cheaper battery lasts just as long"',why:"It may last up to 1 hour less. The test allows for that."},{text:'"Any loss is smaller than 1 hour"',right:true,why:"That is all the test shows. Give the margin whenever you report the result."},{text:'"The cheaper battery is better"',why:"Not worse is not the same as better. For that, the interval would have to lie above 0."}]},planQuestion:{ask:"An old study tested 15 batteries of each kind and found nothing significant. Can it show that the batteries are equivalent within 1 hour?",options:[{text:"Yes, because it found no difference",why:"That was the mistake in the first tab. Set the sliders to 15 and a margin of 1 hour and read the chance."},{text:"Almost certainly not. The study is far too small",right:true,why:"Its interval is wider than the margin allows. You need more than 150 of each kind to have a good chance."},{text:"Only if the <em>p</em>-value was above 0.50",why:"The size of that <em>p</em>-value does not help. What counts is whether the interval fits inside the margin."}]},results:[{name:"Equivalent",text:"Inside the margin, and 0 is possible."},{name:"Different, but too small to matter",text:"Inside the margin, and 0 is ruled out."},{name:"Different",text:"0 is ruled out, and it may be large enough to matter."},{name:"Cannot tell",text:"0 is possible, and so is a difference that matters."}],ownResults:["Every plausible difference is smaller than {margin} either way.","The difference is real, and every plausible value is smaller than {margin} either way.","The 95% interval leaves out 0, so there is a difference. The 90% interval is not inside your margin, so it may be large enough to matter.","The 95% interval includes 0, so a difference was not shown. The 90% interval reaches past your margin, so equivalence was not shown either."]};
+</script>
+<script>
+(()=>{"use strict";const{COLORS}=Chart;const{number,signedOrZero,percent,pValue,term}=Page;const SPREAD=3;const DARK_GREEN="#166534";const DIFFERENCE="Cheaper minus brand, hours";const inHours=(value,decimals=2)=>`${signedOrZero(value,decimals)} h`;const range=({low,high},decimals=2)=>`${signedOrZero(low,decimals)} to ${signedOrZero(high,decimals)}`;const hoursOf=value=>`${value} ${value===1?"hour":"hours"}`;const[EQUIVALENT,HARMLESS,DIFFERENT,UNKNOWN]=[0,1,2,3];function judge(difference,error,df,margin){const interval=outside=>{const reach=Stats.tCritical(outside,df)*error;return{low:difference-reach,high:difference+reach}};const pAbove=t=>1-Stats.tBelow(t,df);const pAboveLower=pAbove((difference+margin)/error);const pBelowUpper=pAbove((margin-difference)/error);const p=Stats.tTwoSided(difference/error,df);const pEquivalent=Math.max(pAboveLower,pBelowUpper);const isEquivalent=pEquivalent<.05;const isDifferent=p<.05;let result=isDifferent?DIFFERENT:UNKNOWN;if(isEquivalent)result=isDifferent?HARMLESS:EQUIVALENT;return{difference,error,df,margin,p,pAboveLower,pBelowUpper,pEquivalent,result,isEquivalent,isDifferent,isNotWorse:pAboveLower<.05,interval90:interval(.1),interval95:interval(.05)}}const judgeStudy=(difference,size,margin)=>judge(difference,SPREAD*Math.sqrt(2/size),2*size-2,margin);const intervalChart=(id,xLabel,name)=>Chart.create(id,{height:175,x:{label:xLabel},y:{hidden:true,min:0,max:1},describe:()=>"The interval for the difference, and the margin around 0.",save:{name,handler:Page.saveFile}});function drawInterval(chart,judged,{xLabel,oneSided=false,decimals=1}){const{difference,margin,interval90,interval95,isEquivalent,isNotWorse}=judged;const places=[interval95.low,interval95.high,-margin,margin,0];const room=.1*(Math.max(...places)-Math.min(...places));const[min,max]=[Math.min(...places)-room,Math.max(...places)+room];const color=(oneSided?isNotWorse:isEquivalent)?DARK_GREEN:COLORS.blue;const HEIGHT=.55;const level=({low,high},width)=>({x0:low,x1:high,y0:HEIGHT,y1:HEIGHT,color,width});const end=(x,half,width)=>({x0:x,x1:x,y0:HEIGHT-half,y1:HEIGHT+half,color,width});const bars=oneSided?[level({low:interval90.low,high:max},9),end(interval90.low,.1,3)]:[level(interval95,2.5),end(interval95.low,.06,2.5),end(interval95.high,.06,2.5),level(interval90,11)];chart.update({x:{label:xLabel,min,max},marks:[Chart.band(-margin,oneSided?max:margin,{color:COLORS.green,label:oneSided?"Good enough":"Too small to matter"}),...[-margin,...oneSided?[]:[margin]].map(limit=>Chart.vline(limit,{color:COLORS.green,style:"solid"})),Chart.vline(0,{color:COLORS.gray,label:"No difference"}),Chart.segments(bars),Chart.legendOnly(oneSided?"One-sided 95% interval: the left end is what counts":"90% interval (thick) and 95% interval (thin)",color,"solid"),Chart.points([[difference,HEIGHT]],{color:COLORS.ink,radius:7,read:()=>`90% interval ${range(interval90)}, 95% interval ${range(interval95)}`}),Chart.words([{x:difference,y:HEIGHT-.12,side:"below",text:`observed ${signedOrZero(difference,decimals)}`}])]})}const answer=(isYes,yes="Yes",no="Not shown")=>`<span class="${isYes?"yes":"no"}">${isYes?yes:no}</span>`;const MOST_SHOWN=12;const BRAND_LIFE=20;let studies=[];let studyCount=0;const studiesChart=Chart.create("studiesChart",{height:320,x:{label:DIFFERENCE},y:{hidden:true,min:MOST_SHOWN,max:-1},empty:"Run a study to begin.",describe:()=>`Intervals from the last ${studies.length} studies. ${Page.byId("studiesFeedback").textContent}`,save:{name:"studies",handler:Page.saveFile}});function runStudy(){const size=Page.valueOf("studySize");const truth=Page.valueOf("realDifference");const test=average=>Array.from({length:size},()=>average+SPREAD*Stats.randomNormal());const cheaper=test(BRAND_LIFE+truth);const study={...Stats.compareMeans(cheaper,test(BRAND_LIFE)),truth};studies=[...studies,study].slice(-MOST_SHOWN);studyCount++;if(truth!==0&&study.p>=.05)Page.completeStep(0,"miss");if(size>=150)Page.completeStep(0,"large");if(truth===0)Page.completeStep(0,"same")}function drawStudies(){Page.byId("studyCount").textContent=studyCount===1?"1 study":`${studyCount.toLocaleString("en-US")} studies`;showLatestStudy(studies[studies.length-1]);if(!studies.length){studiesChart.update({marks:[]});return}const layer=(isSignificant,color,label)=>{const list=studies.map((study,row)=>({...study,row,isLast:row===studies.length-1})).filter(study=>study.p<.05===isSignificant);if(!list.length)return[];return[Chart.segments(list.map(({row,low,high,isLast})=>({x0:low,x1:high,y0:row,y1:row,width:isLast?6:3.5,opacity:isLast?1:.55})),{color,label}),Chart.points(list.map(study=>[study.difference,study.row,study]),{color,radius:([,,{isLast}])=>isLast?6:4,read:([,,study])=>`${signedOrZero(study.difference,1)}, interval ${range(study,1)}`})]};const truths=studies.flatMap(({truth},row)=>truth===0?[]:[{x0:truth,x1:truth,y0:row-.38,y1:row+.38,color:COLORS.green}]);studiesChart.update({x:{label:DIFFERENCE,min:Math.min(-3,...studies.map(({low})=>low))-.3,max:Math.max(3,...studies.map(({high})=>high))+.3},marks:[Chart.vline(0,{color:COLORS.gray,label:"No difference"}),...layer(true,COLORS.blue,"Significant"),...layer(false,COLORS.orange,"Not significant"),...truths.length?[Chart.segments(truths,{color:COLORS.green,label:"Real difference"})]:[]]})}function showLatestStudy(study){if(!study){Page.show("studiesFeedback",Page.feedback("pending","No study yet","Each study tests the batteries and gives a 95% interval for the difference."));Page.show("studyNumbers","");return}Page.show("studyNumbers",Page.metrics([["Observed difference",inHours(study.difference,1)],["p-value",pValue(study.p)],[term("95% interval","ci"),range(study,1)]]));Page.show("studiesFeedback",Page.feedback(...describeStudy(study)))}function describeStudy({low,high,p,truth}){const interval=`${range({low,high},1)} hours`;const isSignificant=p<.05;if(truth===0&&isSignificant){return["caution","A false alarm","There is no real difference, but this study says there is one. That happens about 1 time in 20."]}if(truth===0){return["neutral","Not significant, and this time there is nothing to find",`Still, the interval runs from ${interval}. The data cannot single out 0 from everything else in that range.`]}if(isSignificant){return["good","This study noticed the difference",`The interval, ${interval}, leaves out 0.`]}const isInside=low<=truth&&truth<=high;return["caution",'"Not significant," but the difference is real',`The interval, ${interval}, includes 0${isInside?`. It also includes ${inHours(truth,1)}, which is the truth.`:`, but the real difference is ${inHours(truth,1)}.`} Calling the batteries equal would be a mistake.`]}const marginChart=intervalChart("marginChart",DIFFERENCE,"margin");function drawMargin(){const judged=judgeStudy(...["observed","observedSize","margin"].map(Page.valueOf));const{result,margin,interval90}=judged;drawInterval(marginChart,judged,{xLabel:DIFFERENCE});Page.byId("resultName").textContent=CONTENT.results[result].name.toLowerCase();Page.show("fourResults",CONTENT.results.map(({name,text},i)=>`<div class="${i===result?"on":""}"><strong>${name}</strong>${text}</div>`).join(""));const row=(question,p)=>[question,pValue(p),answer(p<.05)];Page.show("marginTable",Page.table(["Question","<em>p</em>","Answer"],[row("Different from 0?",judged.p),row(`Above ${signedOrZero(-margin)}?`,judged.pAboveLower),row(`Below ${signedOrZero(margin)}?`,judged.pBelowUpper),row(`<strong>${term("Equivalent?","twoTests")}</strong>`,judged.pEquivalent),["90% interval",`${range(interval90)} h`,""]]));const limit=hoursOf(margin);const isOutside=interval90.low>margin||interval90.high<-margin;Page.show("marginFeedback",Page.feedback(...{[EQUIVALENT]:["good","Close enough to treat as the same",`Every plausible difference is smaller than ${limit} either way. The shop can switch.`],[HARMLESS]:["good","A real difference, but a harmless one",`The data rule out 0, and they also rule out anything as large as ${limit}. Significant does not mean important.`],[DIFFERENT]:["caution","The batteries differ",isOutside?"The whole interval lies outside the margin, so the difference is large enough to matter.":"The interval leaves out 0 and reaches past the margin. The difference is real, and it may be large enough to matter."],[UNKNOWN]:["caution","The study cannot tell","The interval includes 0, so no difference has been shown. It also reaches past the margin, so equivalence has not been shown either. Collect more data."]}[result]));return result}const worseChart=intervalChart("worseChart",DIFFERENCE,"good-enough");function drawWorse(){const judged=judgeStudy(...["worseObserved","worseSize","worseMargin"].map(Page.valueOf));const{difference,margin,isDifferent,isEquivalent,isNotWorse}=judged;drawInterval(worseChart,judged,{xLabel:DIFFERENCE,oneSided:true});Page.byId("worseResult").textContent=isNotWorse?"not worse":"not shown";Page.show("questionTable",Page.table(["Question","What has to happen","This study"],[["<strong>Different?</strong>","The 95% interval leaves out 0",answer(isDifferent,difference<0?"Yes, worse":"Yes, better")],["<strong>Equivalent?</strong>","The 90% interval fits inside the margin on both sides",answer(isEquivalent)],[`<strong>${term("Not worse?","notWorse")}</strong>`,`The left end of the 90% interval is above ${signedOrZero(-margin)}`,answer(isNotWorse)]]));Page.show("worseFeedback",Page.feedback(...describeWorse(judged)));return judged}function describeWorse(judged){const{difference,margin,isDifferent,isEquivalent,isNotWorse,interval90}=judged;const worst=number(Math.abs(interval90.low));if(!isNotWorse){return["caution","Not good enough yet",`The cheaper battery could be worse by as much as ${worst} hours, which is ${interval90.low<=-margin?"past":"near"} your limit of ${margin}. `+(interval90.high<-margin?"It is clearly too much worse.":"A larger study might settle it.")]}if(isDifferent&&difference<0){return["good","Worse, but good enough",`The cheaper battery really does run out sooner. But the loss is at most about ${worst} hours, and you decided that up to ${margin} is acceptable.`]}return["good",isDifferent?"Better, and so certainly not worse":"Not worse than the margin allows",`The data rule out a loss of ${hoursOf(margin)} or more. ${isEquivalent?"It is also equivalent.":"Equivalence is not shown, because the battery may be better by more than the margin. Nobody will mind."}`]}const TARGET=.8;const LARGEST_PLAN=800;const knownPower=new Map;function powerOf(size,difference,margin){const key=[size,difference,margin].join();if(knownPower.has(key))return knownPower.get(key);const df=2*size-2;const error=SPREAD*Math.sqrt(2/size);const critical=Stats.tCritical(.1,df);const most=margin/(critical*error);const usual=8/Math.sqrt(2*df);const[from,to]=[Math.max(1e-6,1-usual),Math.min(most,1+usual)];const logScale=Math.log(2)+df/2*Math.log(df/2)-Stats.logGamma(df/2);const density=sd=>Math.exp(logScale+(df-1)*Math.log(sd)-df*sd*sd/2);const chance=sd=>Math.max(0,Stats.normalBelow((margin-difference)/error-critical*sd)-Stats.normalBelow((-margin-difference)/error+critical*sd));const STEPS=80;let total=0;for(let i=0;from<to&&i<=STEPS;i++){const sd=from+(to-from)*i/STEPS;const inside=i%2?4:2;total+=(i===0||i===STEPS?1:inside)*density(sd)*chance(sd)}const power=Math.min(1,total*(to-from)/STEPS/3);knownPower.set(key,Math.max(0,power));return knownPower.get(key)}function sizeNeeded(difference,margin){if(difference>=margin)return null;const isEnough=size=>powerOf(size,difference,margin)>=TARGET;let[low,high]=[3,4];while(!isEnough(high)){[low,high]=[high,2*high];if(high>2e5)return null}while(high-low>1){const middle=Math.floor((low+high)/2);if(isEnough(middle))high=middle;else low=middle}return high}function simulatePower(size,difference,margin){const STUDIES=1e3;const critical=Stats.tCritical(.1,2*size-2);let shown=0;for(let i=0;i<STUDIES;i++){const cheaper=[];const brand=[];for(let j=0;j<size;j++){cheaper.push(difference+SPREAD*Stats.randomNormal());brand.push(SPREAD*Stats.randomNormal())}const variance=(Stats.variance(cheaper)+Stats.variance(brand))/2;const reach=critical*Math.sqrt(variance*2/size);shown+=Math.abs(Stats.mean(cheaper)-Stats.mean(brand))+reach<margin}return shown/STUDIES}let simulated=null;const powerChart=Chart.create("powerChart",{height:320,x:{label:"Batteries tested of each kind",min:0,max:LARGEST_PLAN},y:{min:0,max:100,ticks:[0,25,50,75,100],format:value=>`${value}%`},describe:()=>"The chance of showing equivalence by the size of the study. "+Page.byId("powerFeedback").textContent,save:{name:"chance-of-equivalence",handler:Page.saveFile}});const readPlan=()=>({size:Page.valueOf("planSize"),margin:Page.valueOf("planMargin"),difference:Page.valueOf("planDifference")});function drawPlan(){const{size,margin,difference}=readPlan();const power=powerOf(size,difference,margin);const needed=sizeNeeded(difference,margin);const curve=[];for(let n=5;n<=LARGEST_PLAN;n+=n<100?5:15){curve.push([n,100*powerOf(n,difference,margin)])}const isOnGraph=needed&&needed<=LARGEST_PLAN;powerChart.update({marks:[Chart.hline(100*TARGET,{width:1.5,label:"The 80% target"}),Chart.line(curve,{label:"Calculated",read:([n,share])=>`${n} of each: ${number(share,1)}%`}),...isOnGraph?[Chart.segments([{x0:needed,x1:needed,y0:0,y1:100*TARGET}],{color:COLORS.green,width:2.5,label:"80% reached"}),Chart.words([{x:needed,y:4,text:`${needed} needed`,color:DARK_GREEN,side:needed>600?"left":"right"}])]:[],...simulated===null?[]:[Chart.points([[size,100*simulated]],{color:COLORS.orange,radius:7,hollow:true,label:"1,000 simulated studies"})],Chart.points([[size,100*power]],{color:COLORS.ink,radius:6,label:"Your study"})]});const inThousands=count=>count.toLocaleString("en-US");Page.byId("powerNow").textContent=`${percent(power)} at ${size} of each`;Page.show("planNumbers",Page.metrics([["Chance of showing equivalence",percent(power)],["1,000 simulated studies",simulated===null?"–":percent(simulated)],["Needed for 80%",needed?`${inThousands(needed)} of each`:"–"]]));Page.show("powerFeedback",Page.feedback(...describePlan({power,margin,difference,needed})))}function describePlan({power,margin,difference,needed}){if(difference>=margin){return["caution","This would be a false claim",`The real difference is ${difference===margin?"exactly at":"past"} the margin, so "equivalent" is the wrong answer. The test gives it ${power<.001?"less than 0.1%":percent(power)} of the time. It never goes above 5%.`]}if(needed===null){return["caution","Out of reach","No realistic study would be large enough here."]}const isHopeless=power<.005;const isEnough=power>=TARGET;const count=size=>size.toLocaleString("en-US");return[isEnough?"good":"caution",isEnough?"Large enough":["Too small","Almost no chance"][Number(isHopeless)],`${isHopeless?"The interval will almost always be too wide for the margin. ":""}You need ${count(needed)} of each kind for an 80% chance of showing equivalence. ${difference>0?`If there were no difference at all, ${count(sizeNeeded(0,margin))} would do.`:""}`]}function notePlan(){const{size,margin,difference}=readPlan();if(difference!==0)return;const STEP=5;if(margin===1&&powerOf(size,0,1)>=TARGET&&powerOf(Math.max(5,size-STEP),0,1)<TARGET)Page.completeStep(3,"enough");if(margin===.5)Page.completeStep(3,"half")}const OWN_BOXES=["average1","average2","spread1","spread2","count1","count2","ownMargin"];const OWN_LABEL="Group 1 minus group 2";const ownChart=intervalChart("ownChart",OWN_LABEL,"own-study");function findProblem(values){const[,,spread1,spread2,count1,count2,margin]=values;if(!values.every(Number.isFinite))return"Fill in every box with a number.";if(spread1<=0||spread2<=0)return"Both standard deviations must be above 0.";if([count1,count2].some(count=>count<2||count%1)){return"Each group needs a whole number of at least 2 people."}return margin<=0?"The margin must be above 0.":""}function drawOwn(){const values=OWN_BOXES.map(id=>{const text=Page.byId(id).value.trim();return text===""?NaN:Number(text)});const problem=findProblem(values);if(problem){ownChart.update({marks:[],empty:problem});Page.show("ownFeedback","");Page.show("ownTable","");return}const[average1,average2,spread1,spread2,count1,count2,margin]=values;const[part1,part2]=[spread1**2/count1,spread2**2/count2];const error=Math.sqrt(part1+part2);const df=(part1+part2)**2/(part1**2/(count1-1)+part2**2/(count2-1));const judged=judge(average1-average2,error,df,margin);drawInterval(ownChart,judged,{xLabel:OWN_LABEL,decimals:2});const{name}=CONTENT.results[judged.result];Page.show("ownFeedback",Page.feedback(judged.isEquivalent?"good":"caution",name,CONTENT.ownResults[judged.result].replace("{margin}",margin)));let decimals=error<20?1:0;if(error<1)decimals=2;if(Math.max(error,margin)<.1)decimals=4;Page.show("ownTable",Page.table(["What","Result"],[["Difference",signedOrZero(judged.difference,decimals)],["Standard error",number(error,decimals+1)],["90% interval",range(judged.interval90,decimals)],["95% interval",range(judged.interval95,decimals)],["Degrees of freedom",number(df,1)],["<em>p</em>, different from 0",pValue(judged.p)],["<em>p</em>, equivalent (larger of two)",pValue(judged.pEquivalent)],[`<em>p</em>, not worse (group 1 above group 2 minus ${margin})`,pValue(judged.pAboveLower)]]))}Page.startLab(CONTENT);const ofEach=count=>`${count} of each`;const describeDifference=value=>inHours(value,1);Page.slider("realDifference",value=>value===0?"0: exactly the same":inHours(value,1),()=>{studies=[];drawStudies()});Page.slider("studySize",ofEach);Page.onClick("runStudy",()=>{runStudy();drawStudies()});const RESULT_STEPS=["equivalent","harmless","different","unknown"];const showMargin=()=>Page.completeStep(1,RESULT_STEPS[drawMargin()]);Page.slider("observed",describeDifference,showMargin);Page.slider("observedSize",ofEach,showMargin);Page.slider("margin",value=>`${hoursOf(value)} either way`,showMargin);function showWorse(){const{isNotWorse,isEquivalent,isDifferent,difference}=drawWorse();if(isNotWorse&&!isEquivalent)Page.completeStep(2,"notWorse");if(isNotWorse&&isDifferent&&difference<0)Page.completeStep(2,"worse")}Page.slider("worseObserved",describeDifference,showWorse);Page.slider("worseSize",ofEach,showWorse);Page.slider("worseMargin",value=>`up to ${hoursOf(value)} less is acceptable`,showWorse);function showPlan(){drawPlan();notePlan()}const changePlan=()=>{simulated=null;showPlan()};Page.slider("planSize",ofEach,changePlan);Page.slider("planMargin",value=>`${hoursOf(value)} either way`,changePlan);Page.slider("planDifference",value=>value===0?"0: exactly the same":hoursOf(value),changePlan);Page.onClick("simulatePlan",()=>{const{size,margin,difference}=readPlan();simulated=simulatePower(size,difference,margin);if(difference===margin)Page.completeStep(3,"edge");showPlan()});OWN_BOXES.forEach(id=>Page.byId(id).addEventListener("input",drawOwn));[["claimQuestion",0],["testQuestion",1],["worseQuestion",2],["planQuestion",3]].forEach(([id,tab])=>Page.quiz(id,CONTENT[id],{onRight:()=>Page.completeStep(tab,"question")}));Page.quiz("exampleQuestion",CONTENT.exampleQuestion,{onRight:()=>Page.completeStep(2,"example")});drawStudies();drawMargin();drawWorse();drawPlan();drawOwn();Page.onTabChange(position=>[null,showMargin,showWorse,showPlan][position]?.())})();
+</script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<!-- (c) 2026 StatSims. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from StatSims. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Categorical Data Lab</title>
+<link rel="stylesheet" href="../lib/theme.css?v=4bb19c8a02">
+<style>
+.count-table td{font-size:0.95rem;text-align:center}.count-table thead th{text-align:center}.count-table small{display:block;color:var(--muted);font-size:0.74rem;font-weight:400}.count-table button{width:100%;padding:12px 6px;font-size:1.1rem;font-weight:700}.count-table button.on{border-color:var(--blue);background:var(--blue-soft);color:#1e40af}.count-table .total{background:var(--soft);color:var(--muted)}.count-table .divisor{background:#dbeafe;color:#1e3a8a;font-weight:700}.count-table .few{background:#fff7ed;color:#9a3412}.count-table .more-than-chance{background:#dbeafe}.count-table .fewer-than-chance{background:#ffedd5}.in-words{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--soft);font-size:0.95rem;line-height:1.55}#patientList{max-height:330px;margin-bottom:10px;overflow-y:auto}#patientList .next-patient td{background:#dbeafe;color:#1e3a8a;font-weight:700}#patientList .sorted td{color:#6b7280}#ownInputs input{width:100%;min-width:64px;padding:7px 8px;border:1px solid var(--button-border);border-radius:8px;font:0.88rem Arial,sans-serif}#ownInputs [aria-invalid=true]{border-color:#dc2626}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+<div class="intro-header">
+<div class="intro-title">
+<h1>Categorical Data Lab</h1>
+<p>A clinic sends some patients a reminder. Each patient then comes or misses the visit. No averages here, only <strong>counts</strong>. Learn to turn them into the right percentage, a fair comparison and an honest test.</p>
+</div>
+<div class="header-buttons">
+<button type="button" class="arrow" data-opens="guide">Quick-Start Guide</button>
+<button type="button" data-opens="referenceCard" data-scroll>📚 Full Reference</button>
+</div>
+</div>
+<div class="concept-row">
+<div class="concept-card"><strong>The Question</strong>Do reminders help patients come to their appointments, or did it only look that way this time?</div>
+<div class="concept-card"><strong>The Idea</strong>Two yes-or-no facts make a <button class="term" data-term="twoWay" type="button">two-way table</button>. Most mistakes come from dividing by the wrong total.</div>
+</div>
+<div class="guide" id="guide" hidden>
+<div>
+<h3>Start Here</h3>
+<ul>
+<li>Follow the task list at the top of each tab. Select a step to jump to it.</li>
+<li>You can move between tabs at any time.</li>
+<li>The last tab, <strong>Explore on Your Own</strong>, has no steps. Use it to test your own ideas.</li>
+<li>Select any word with a <button class="term" data-term="demo" type="button">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</li>
+<li>Nothing is scored or sent anywhere. Nothing is saved: refresh or close the page and you start fresh. <button type="button" class="btn-small" id="clearTicks">Clear my ticks</button></li>
+</ul>
+</div>
+<div>
+<h3>What You Will Do</h3>
+<ul>
+<li><strong>Count</strong> patients into a table, then choose the right percentage.</li>
+<li><strong>Compare</strong> two groups with differences, ratios, and odds.</li>
+<li><strong>Test</strong> whether chance could explain the result, and check whether a third factor is hiding in it.</li>
+</ul>
+</div>
+<div>
+<h3>Keep in Mind</h3>
+<ul>
+<li>Always ask "percent of whom?" before you read a percentage.</li>
+<li>A small <em>p</em>-value does not mean a large effect. Report both.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="tab-bar" id="tabs"></div>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>Your Two-Way Table</h3><span class="badge" id="sortedCount"></span></div>
+<p class="look-for"><strong>What to look for:</strong> each patient belongs in exactly one box. The totals at the edges grow as you sort.</p>
+<div class="scroll"><div id="sortTable"></div></div>
+<p class="in-words" id="nextPatient" aria-live="polite"></p>
+<div id="sortFeedback" aria-live="polite"></div>
+</div>
+<div class="card"><div id="boxesQuestion"></div></div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>The Patient List</h3></div>
+<div class="scroll" id="patientList"></div>
+<button type="button" class="btn-primary" id="sortRest">Sort the rest for me</button>
+<button type="button" id="startOver">Start over</button>
+</div>
+</div>
+</div>
+</section>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>One Table, Three Kinds of Percent</h3><span class="badge" id="percentName"></span></div>
+<p class="look-for"><strong>What to look for:</strong> select any box. The darker total is what you are dividing by. The count stays the same, but the meaning changes.</p>
+<div class="scroll"><div id="percentTable"></div></div>
+<p class="in-words" id="percentWords" aria-live="polite"></p>
+<div id="percentChart"></div>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Settings</h3></div>
+<div class="control-box">
+<span class="control-title">Show the table as</span>
+<div id="percentChoice"></div>
+</div>
+</div>
+<div class="card"><div id="clinicQuestion"></div></div>
+<div class="card"><div id="divideQuestion"></div></div>
+</div>
+</div>
+</section>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>Two Groups of 100 Patients</h3></div>
+<p class="look-for"><strong>What to look for:</strong> four numbers describe the same picture. Watch which ones agree and which ones drift apart.</p>
+<div class="people">
+<div id="remindedPeople"></div>
+<div id="otherPeople"></div>
+</div>
+<div id="compareFeedback" aria-live="polite"></div>
+</div>
+<div class="card">
+<div class="panel-header"><h3>How Each Number Is Worked Out</h3></div>
+<div class="scroll"><div id="workingTable"></div></div>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Settings</h3></div>
+<div class="control-box">
+<label class="control-title" for="cameReminded">Came, out of 100 with a reminder</label>
+<input autocomplete="off" id="cameReminded" min="1" max="99" value="75" type="range">
+<div class="control-value" id="cameRemindedValue"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="cameOthers">Came, out of 100 with no reminder</label>
+<input autocomplete="off" id="cameOthers" min="1" max="99" value="55" type="range">
+<div class="control-value" id="cameOthersValue"></div>
+</div>
+<label class="check"><input autocomplete="off" id="countMissed" type="checkbox"> Count the patients who missed instead</label>
+<div id="compareNumbers"></div>
+</div>
+<div class="card">
+<div id="oddsQuestion"></div>
+<p class="see-also">Practice the idea: <a data-sim="logistic1">Logistic Regression Lab</a></p>
+</div>
+</div>
+</div>
+</section>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>What Chance Alone Would Do</h3><span class="badge" id="shuffleCount"></span></div>
+<p class="look-for"><strong>What to look for:</strong> each shuffle deals the reminders out again at random, so they cannot matter. How often does chance give a result as unusual as the real one?</p>
+<div id="shuffleChart"></div>
+<div id="shuffleFeedback" aria-live="polite"></div>
+</div>
+<div class="card">
+<div class="panel-header"><h3>Observed and Expected Counts</h3></div>
+<div class="scroll"><div id="expectedTable"></div></div>
+<p class="lead" id="expectedWords"></p>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Settings</h3></div>
+<div class="control-box">
+<span class="control-title">Which study?</span>
+<div id="studyChoice"></div>
+</div>
+<button type="button" id="shuffleOne">Shuffle once</button>
+<button type="button" class="btn-primary" id="shuffleMany">Shuffle 1,000 times</button>
+<label class="check"><input autocomplete="off" id="showExact" type="checkbox"> Show the exact test</label>
+<div id="testNumbers"></div>
+</div>
+<div class="card"><div id="smallQuestion"></div></div>
+</div>
+</div>
+</section>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>Percent Who Came</h3></div>
+<p class="look-for"><strong>What to look for:</strong> compare the two bars inside each clinic, then compare the two bars for everyone together. Do they tell the same story?</p>
+<div id="clinicChart"></div>
+<div id="clinicFeedback" aria-live="polite"></div>
+</div>
+<div class="card">
+<div class="panel-header"><h3>The Counts</h3></div>
+<div class="scroll"><div id="clinicTable"></div></div>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Settings</h3></div>
+<div class="control-box">
+<span class="control-title">Show</span>
+<div id="clinicChoice"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="cityShare">Share of the reminders sent to the city clinic</label>
+<input autocomplete="off" id="cityShare" min="10" max="90" step="10" value="80" type="range">
+<div class="control-value" id="cityShareValue"></div>
+</div>
+<div id="clinicNumbers"></div>
+</div>
+<div class="card">
+<div id="splitQuestion"></div>
+<p class="see-also">Practice the idea: <a data-sim="dag9">DAG Explorer</a>, <a data-sim="missing1">Missing Data Lab</a></p>
+</div>
+</div>
+</div>
+</section>
+<section class="extra-tool" hidden>
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>Your Table</h3></div>
+<div class="scroll"><div id="ownInputs"></div></div>
+<p class="lead">Type counts in the white boxes. You can rename the rows and columns too.</p>
+</div>
+<div class="card">
+<div class="panel-header"><h3>Your Table as Percents</h3></div>
+<p class="look-for"><strong>What to look for:</strong> blue boxes hold clearly more people than chance would put there, and orange boxes clearly fewer.</p>
+<div class="control-box">
+<span class="control-title">Show</span>
+<div id="ownPercent"></div>
+</div>
+<div class="scroll"><div id="ownTable"></div></div>
+<div id="ownChart"></div>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Settings</h3></div>
+<div class="control-box">
+<div class="field-pair">
+<div>
+<label class="control-title" for="ownRows">Rows</label>
+<select id="ownRows">
+<option>2</option>
+<option selected>3</option>
+<option>4</option>
+<option>5</option>
+</select>
+</div>
+<div>
+<label class="control-title" for="ownColumns">Columns</label>
+<select id="ownColumns">
+<option>2</option>
+<option selected>3</option>
+<option>4</option>
+<option>5</option>
+</select>
+</div>
+</div>
+</div>
+<button type="button" id="loadSmall">Load a 2 by 2 example</button>
+<button type="button" id="loadLarge">Load a 3 by 3 example</button>
+<button type="button" id="clearCounts">Clear the counts</button>
+</div>
+<div class="card">
+<div class="panel-header"><h3>Results</h3></div>
+<div id="ownNumbers"></div>
+<div id="ownFeedback" aria-live="polite"></div>
+</div>
+</div>
+</div>
+</section>
+<div class="card" id="referenceCard" hidden>
+<h2>Full Reference</h2>
+<div class="reference">
+<div>
+<h3>Three Percents</h3>
+<ul>
+<li><strong>Row percent:</strong> divide by the row total. "Of the patients who got a reminder, how many came?"</li>
+<li><strong>Column percent:</strong> divide by the column total. "Of the patients who came, how many got a reminder?"</li>
+<li><strong>Overall percent:</strong> divide by everyone. "How many patients got a reminder and came?"</li>
+<li>A row or column percent is a <strong>conditional probability</strong>: the chance of one thing among people who already have another.</li>
+</ul>
+<h3>Comparing Two Groups</h3>
+<ul>
+<li><strong>Difference:</strong> one percentage minus the other, in percentage points. Often the clearest number to report.</li>
+<li><strong>Risk ratio:</strong> one percentage divided by the other.</li>
+<li><strong>Odds:</strong> people with the outcome divided by people without it. 75 of 100 is odds of 3.</li>
+<li><strong>Odds ratio:</strong> one odds divided by the other. It is close to the risk ratio only when the outcome is rare.</li>
+</ul>
+<h3>Chi-Squared Test</h3>
+<ul>
+<li>Expected count: row total × column total ÷ everyone.</li>
+<li>Add up (observed − expected)² ÷ expected over all boxes. No continuity correction is used here.</li>
+<li>Degrees of freedom: (rows − 1) × (columns − 1).</li>
+<li>A common rule asks for expected counts of at least 5. It is a guide, not a law.</li>
+</ul>
+</div>
+<div>
+<h3>Fisher's Exact Test</h3>
+<ul>
+<li>Keeps the row and column totals fixed and works out the chance of every possible table.</li>
+<li>The two-sided <em>p</em>-value adds up every table that is as unlikely as yours or more so. R and SciPy do the same.</li>
+<li>It suits small counts. For larger tables of 3 or more rows or columns, this lab shuffles 2,000 times instead.</li>
+</ul>
+<h3>The Intervals</h3>
+<ul>
+<li><strong>Difference:</strong> Newcombe's method, which works for small groups.</li>
+<li><strong>Odds ratio and risk ratio:</strong> the usual interval on a log scale. It cannot be worked out when a box holds 0.</li>
+<li><strong>Cramér's V:</strong> the strength of a link in a table of any size, from 0 to 1.</li>
+</ul>
+<h3>What to Watch For</h3>
+<ul>
+<li>People counted twice. Each person belongs in one box only. Before-and-after answers from the same people need a different test (McNemar's).</li>
+<li>Ordered categories, such as low, medium, and high. Chi-squared ignores the order, so a test for trend can find more.</li>
+<li>A third factor that affects both the row and the column. Split the table and compare like with like.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<script src="../lib/stats.js?v=958d929db6"></script>
+<script src="../lib/chart.js?v=f42a289b82"></script>
+<script src="../lib/page.js?v=e7c771c894"></script>
+<script>
+const CONTENT={terms:{oddsRatio:["Odds ratio","Compares the odds of a yes in two groups. 1 means no difference, and above 1 means higher odds."],twoWay:["Two-way table","Also called a contingency table or crosstab. It counts people by two categories at once."],conditional:["Conditional probability",'The chance of one thing among people who already have another. "Of those reminded, how many came?"'],difference:["Difference","One percentage minus the other, in percentage points."],riskRatio:["Risk ratio","One percentage divided by the other. 2 means twice as likely."],odds:["Odds","People with the outcome divided by people without it. 75 out of 100 is odds of 3, or 3 to 1."],expected:["Expected count","How many people would land in this box if the reminder made no difference."],df:["Degrees of freedom","How many boxes you can fill freely once the totals are fixed. A 2 by 2 table has 1."],cramer:["Cramér's V","The strength of a link in a table, from 0 (none) to 1 (perfect)."],simpson:["Simpson's paradox","A pattern in every group reverses when the groups are combined."]},tabs:[{name:"Tabulate",task:{title:"Turn a list into a table",why:"Raw data is a list of people. Sort each patient into the box that fits, and watch the table count for you.",steps:[{id:"five",text:"Sort five patients yourself.",goTo:"sortTable"},{id:"all",text:"Finish the table. The button can do the rest.",goTo:"sortRest"},{id:"question",text:"Answer the question about the counts.",goTo:"boxesQuestion"}],takeaway:"A two-way table counts people by two facts at once. Counts alone cannot compare groups of different sizes. For that you need percentages."}},{name:"Percents",task:{title:"Divide by the right total",why:"This is a larger study of 200 patients. The same box can give three percentages. Each answers a different question.",steps:[{id:"see",text:"Look at the row, column, and overall percents.",goTo:"percentChoice"},{id:"pick",text:"Match three questions to the right percentage.",goTo:"clinicQuestion"},{id:"question",text:"Answer the question about seat belts.",goTo:"divideQuestion"}],takeaway:'"Of those reminded, how many came" and "of those who came, how many were reminded" are different questions. Say who you are dividing by, every time.'},ideas:["Find two boxes with the same count but very different percentages.","Say one row percent out loud as a full sentence. Did you name who you are dividing by?","Which percentage would a clinic manager want? Which one would a patient want?"]},{name:"Compare",task:{title:"Compare two percentages four ways",why:"A difference, a ratio, odds, and an odds ratio can all describe the same two groups. They do not say the same thing.",steps:[{id:"twice",text:"Make patients with a reminder exactly twice as likely to come.",goTo:"cameReminded"},{id:"far",text:"Find a setting where the odds ratio is at least three times the risk ratio.",goTo:"cameOthers"},{id:"near",text:"Make coming rare in both groups: 10 or fewer out of 100. Keep the groups different.",goTo:"cameReminded"},{id:"flip",text:"Count the patients who missed instead. Which numbers change their story?",goTo:"countMissed"},{id:"question",text:"Answer the question about odds.",goTo:"oddsQuestion"}],takeaway:'Lead with the two percentages and their difference. An odds ratio is not "times as likely" unless the outcome is rare.'},ideas:["Make the odds ratio bigger than 50. What are the two percentages?","Find two settings with the same difference but very different risk ratios.","Tick and untick the box for missed patients. Which numbers simply flip, and which do not?"]},{name:"Is It Chance?",task:{title:"Find out what chance can do",why:"Even a useless reminder would give two slightly different percentages. Deal the reminders out again at random to see how different.",steps:[{id:"shuffle",text:"Shuffle the small study 1,000 times.",goTo:"shuffleMany"},{id:"exact",text:"Show the exact test. Compare it with your shuffles.",goTo:"showExact"},{id:"large",text:"Switch to the large study and shuffle again.",goTo:"studyChoice"},{id:"disagree",text:"Find the study where chi-squared and the exact test disagree about the 5% line.",goTo:"studyChoice"},{id:"question",text:"Answer the question about small counts.",goTo:"smallQuestion"}],takeaway:"Shuffling, chi-squared, and the exact test ask the same question. When expected counts are small, trust the exact test."},ideas:["In the large study, how many shuffles does it take before one is as unusual as the real result?","Shuffle once, ten times over. How much do the results jump around?","Compare the exact dots with the shuffled bars after 1,000 and after 10,000 shuffles."]},{name:"Split by Group",task:{title:"Look inside the groups",why:"The clinic has two sites. Look at everyone together first, then split the table by site.",steps:[{id:"together",text:"Look at everyone together. Do reminders seem to help?",goTo:"clinicChoice"},{id:"split",text:"Split by clinic. What changed?",goTo:"clinicChoice"},{id:"half",text:"Send half of the reminders to each clinic.",goTo:"cityShare"},{id:"exaggerate",text:"Now make the combined result exaggerate the benefit by 20 points or more.",goTo:"cityShare"},{id:"question",text:"Answer the question about which table to trust.",goTo:"splitQuestion"}],takeaway:"Combined tables mix the effect of the reminder with the effect of who received it. Compare like with like, then report both views."},ideas:["Find the share of reminders where the combined table shows almost no benefit.","Can the combined table ever be right when the clinics get different shares?","Think of a real comparison where a third factor could reverse the result."]}],extraTool:{name:"Your Own Table",ideas:["Type in counts from your own class, team, or a news story. Which boxes stand out?","Find a table where chi-squared says one thing and the exact test says another.","Multiply every count by 10. Which numbers change, and which stay the same?"]},boxesQuestion:{ask:"In the finished table, 10 patients with a reminder came, and 5 with no reminder came. Did reminders double attendance?",options:[{text:"Yes, 10 is twice as many as 5",why:"More patients got a reminder to begin with: 14, against 10 who got none."},{text:"The counts cannot tell you, because the groups differ in size",right:true,why:"10 of 14 is 71%, and 5 of 10 is 50%. That is higher, but nowhere near double."},{text:"No, reminders made no difference",why:"You would need to compare the percentages before saying that."}]},divideQuestion:{ask:"A report finds that most people hurt in car crashes were wearing a seat belt. Does that make seat belts risky?",options:[{text:"Yes, most of the injured were wearing one",why:"That percentage starts from injured people. If nearly everyone wears a belt, most injured people will too."},{text:"No. Compare how often people get hurt with and without a belt",right:true,why:"You need the injury rate among belted people and among unbelted people. The report divides by the wrong total."},{text:"It cannot be studied with percentages",why:"It can, as long as you divide by the right groups."}]},oddsQuestion:{ask:"90 of 100 patients came with a reminder, and 75 of 100 came without one. The odds ratio is 3. Which sentence is right?",options:[{text:'"Patients with a reminder were three times as likely to come"',why:"90% is not three times 75%. The risk ratio is 1.2."},{text:'"The odds of coming were three times as high, and 15 more patients per 100 came"',right:true,why:"Odds of 9 against odds of 3. The second half of the sentence tells readers what it means for patients."},{text:'"Three more patients came"',why:"An odds ratio is not a number of patients. The difference is 15 per 100."}]},smallQuestion:{ask:"A study has 18 patients, and two boxes expect only 2 patients each. Which test should you report?",options:[{text:"Fisher's exact test",right:true,why:"Chi-squared is a large-sample shortcut. With counts this small it can cross the 5% line when the exact test does not."},{text:"Chi-squared, because it is more common",why:"Common, but its p-value can be too small here. You saw that in the third study."},{text:"Whichever gives the smaller p-value",why:"Choosing the test after seeing the results raises your false alarm rate."}]},splitQuestion:{ask:"The combined table says reminders hurt. Both clinics say they help. Which should guide the decision here?",options:[{text:"The combined table, because it has more patients",why:"More patients do not fix an unfair comparison. The two groups came from different clinics."},{text:"The split tables, because the clinic affects both who got a reminder and who comes",right:true,why:"Splitting compares like with like. The clinic was set before any reminder went out, so it is safe to split by it."},{text:"Always the split tables, whatever you split by",why:"Not always. Splitting by something the reminder itself changes, such as calls back to the clinic, can create a false pattern."}]},clinicQuestions:[{ask:"Question 1 of 3. A patient gets a reminder. How likely is that patient to come?",view:1,box:[0,0],options:[{text:"67.2%",why:"That is out of the 134 who came. You want to know about patients who got a reminder."},{text:"75%",right:true,why:"Divide by the 120 patients who got a reminder."},{text:"45%",why:"That is out of all 200 patients, including those who got no reminder."}]},{ask:"Question 2 of 3. Of the patients who missed, how many had no reminder?",view:2,box:[1,1],options:[{text:"54.5%",right:true,why:"Divide by the 66 patients who missed."},{text:"18%",why:"That is out of all 200 patients. The question is only about those who missed."},{text:"45%",why:"That is out of the 80 with no reminder. The question starts from patients who missed."}]},{ask:"Question 3 of 3. What share of all patients got a reminder and still missed?",view:3,box:[0,1],options:[{text:"45.5%",why:"That is out of the 66 who missed. The question asks about all patients."},{text:"25%",why:"That is out of the 120 who got a reminder. The question asks about all patients."},{text:"15%",right:true,why:"Divide by everyone: 30 of 200."}]}],studies:[{name:"Small: 24 patients",counts:[[10,4],[5,5]]},{name:"Large: 200 patients",counts:[[90,30],[44,36]]},{name:"Hardly anyone missed: 60",counts:[[30,0],[25,5]]}],ownExamples:{small:{rows:["Trained","Not trained"],columns:["Passed","Failed"],counts:[[18,4],[11,9]]},large:{rows:["Bus","Car","Bicycle"],columns:["On time","A little late","Very late"],counts:[[24,18,14],[41,15,6],[33,7,2]]}}};
+</script>
+<script>
+(()=>{"use strict";const{COLORS}=Chart;const{byId,number,percent,shortPercent,signedOrZero,pValue,term}=Page;const ROWS=["Reminder","No reminder"];const COLUMNS=["Came","Missed"];const PALE="#cbd5e1";const PURPLE="#7c3aed";const[SMALL,LARGE,FEW_MISSED]=[0,1,2];const inPoints=difference=>`${signedOrZero(100*difference,1)} points`;const asRatio=number;const isKnown=({low,high})=>Number.isFinite(low)&&Number.isFinite(high);const ratioRange=(ratio,otherwise)=>isKnown(ratio)?`${number(ratio.low)} to ${number(ratio.high)}`:otherwise;function totalsOf(counts){const rows=counts.map(Stats.sum);return{rows,total:Stats.sum(rows),columns:counts[0].map((_,column)=>Stats.sum(counts.map(row=>row[column])))}}const cell=(text,kind="")=>`<td class="${kind}">${text}</td>`;const totalCell=text=>cell(text,"total");function countTable(rowNames,columnNames,cells,rowTotals,bottomTotals){const heading=name=>`<th scope="col">${name}</th>`;const row=(name,content)=>`<tr><th scope="row">${name}</th>${content.join("")}</tr>`;return`<table class="count-table"><thead><tr><td></td>${[...columnNames,"Total"].map(heading).join("")}</tr></thead><tbody>${rowNames.map((name,i)=>row(name,[...cells[i],rowTotals[i]])).join("")}${row("Total",bottomTotals)}</tbody></table>`}function boxOf(event){const button=event.target.closest("[data-box]");return button&&button.dataset.box.split(",").map(Number)}const focusBox=(id,box)=>byId(id).querySelector(`[data-box="${box}"]`).focus({preventScroll:true});const patients=(()=>{const list=CONTENT.studies[SMALL].counts.flatMap((row,i)=>row.flatMap((count,j)=>Array.from({length:count},()=>[i,j])));Stats.setSeed(77);for(let i=list.length-1;i>0;i--){const j=Math.floor(Stats.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}Stats.setSeed(null);return list})();let sorted=0;let byHand=0;const describePatient=([row,column])=>`${row?"got <strong>no reminder</strong>":"got a <strong>reminder</strong>"} and <strong>${column?"missed":"came"}</strong>`;function drawSorting(){const counts=[[0,0],[0,0]];patients.slice(0,sorted).forEach(([row,column])=>counts[row][column]++);const{rows,columns,total}=totalsOf(counts);Page.show("sortTable",countTable(ROWS,COLUMNS,counts.map((row,i)=>row.map((count,j)=>cell(`<button type="button" data-box="${i},${j}" aria-label="${ROWS[i]}, ${COLUMNS[j]}: ${count}">${count}</button>`))),rows.map(totalCell),[...columns,total].map(totalCell)));const kindOf=i=>(i<sorted?"sorted":i===sorted&&"next-patient")||"";const list=byId("patientList");list.innerHTML=`<table><thead><tr><th>Patient</th><th>Reminder</th><th>Visit</th></tr></thead><tbody>${patients.map(([row,column],i)=>`<tr class="${kindOf(i)}"><td>${i+1}</td><td>${row?"No":"Yes"}</td><td>${COLUMNS[column]}</td></tr>`).join("")}</tbody></table>`;const next=list.querySelector(".next-patient");if(next)list.scrollTop=next.offsetTop-90;const isDone=sorted===patients.length;byId("sortedCount").textContent=`${sorted} of ${patients.length} sorted`;Page.show("nextPatient",isDone?"Every patient is in one box. The four boxes add up to 24, and so do the totals along each edge.":`<strong>Patient ${sorted+1}</strong> ${describePatient(patients[sorted])}. Select the box where this patient belongs.`);byId("sortRest").disabled=isDone}function sortInto(box){if(!box||sorted===patients.length)return;const patient=patients[sorted];if(box.join()!==patient.join()){Page.show("sortFeedback",Page.feedback("caution","Not that box",`Patient ${sorted+1} ${describePatient(patient)}. Find the row for the reminder first, then the column for the visit.`));return}sorted++;byHand++;if(byHand>=5)Page.completeStep(0,"five");if(sorted===patients.length)Page.completeStep(0,"all");Page.show("sortFeedback","");drawSorting();focusBox("sortTable",box)}function sortUpTo(count){sorted=count;if(!count)byHand=0;Page.show("sortFeedback","");drawSorting()}const VIEWS=["Counts","Row percents","Column percents","Overall percents"];const[COUNTS,BY_ROW,BY_COLUMN,OVERALL]=[0,1,2,3];const clinic=CONTENT.studies[LARGE].counts;const clinicTotals=totalsOf(clinic);let view=COUNTS;let chosen=[0,0];const divisorOf=(view2,{rows,columns,total},[row,column])=>[total,rows[row],columns[column],total][view2];const splitChart=(id,xLabel,name)=>Chart.create(id,{height:130,x:{label:xLabel,min:0,max:1,ticks:[0,.25,.5,.75,1],format:share=>`${100*share}%`},describe:()=>"Each bar adds up to 100% and is split into its parts.",save:{name,handler:Page.saveFile}});const percentChart=splitChart("percentChart","Percent of patients in each row","percents");function drawPercents(){const{rows,columns,total}=clinicTotals;const isRow=i=>view===BY_ROW&&i===chosen[0];const isColumn=j=>view===BY_COLUMN&&j===chosen[1];const totalOf=(count,isDivisor,isWhole)=>cell(count+(isWhole?"<small>100%</small>":""),isDivisor?"divisor":"total");Page.show("percentTable",countTable(ROWS,COLUMNS,clinic.map((row,i)=>row.map((count,j)=>{const isOn=chosen.join()===`${i},${j}`;const text=view===COUNTS?count:`${percent(count/divisorOf(view,clinicTotals,[i,j]))}<small>${count} patients</small>`;return cell(`<button type="button" data-box="${i},${j}" class="${isOn?"on":""}" aria-pressed="${isOn}">${text}</button>`)})),rows.map((count,i)=>totalOf(count,isRow(i),view===BY_ROW)),[...columns.map((count,j)=>totalOf(count,isColumn(j),view===BY_COLUMN)),totalOf(total,view===OVERALL,view===OVERALL)]));Page.show("percentWords",describeBox());byId("percentName").textContent=VIEWS[view].toLowerCase();drawSplit()}function describeBox(){const[row,column]=chosen;const count=clinic[row][column];const divisor=divisorOf(view,clinicTotals,chosen);const visit=COLUMNS[column].toLowerCase();const both=`${row?"got no reminder":"got a reminder"} and ${visit}`;const working=`${count} ÷ ${divisor} = <strong>${percent(count/divisor)}</strong>.`;const conditional=(what,given)=>`${term("Conditional probability","conditional")}: P(${what} | ${given}).`;const reminder=row?"no reminder":"reminder";return[`<strong>${count}</strong> patients ${both}.`,`Of the <strong>${divisor}</strong> patients ${row?"with no reminder":"with a reminder"}, <strong>${count}</strong> ${visit}: ${working} ${conditional(visit,reminder)}`,`Of the <strong>${divisor}</strong> patients who ${visit}, <strong>${count}</strong> ${row?"had no reminder":"had a reminder"}: ${working} ${conditional(reminder,visit)}`,`Of all <strong>${divisor}</strong> patients, <strong>${count}</strong> ${both}: ${working}`][view]}function drawSplit(){const{rows,columns,total}=clinicTotals;const[names,parts,bars,unit]={[BY_COLUMN]:[COLUMNS,[[ROWS[0],PURPLE],[ROWS[1],PALE,true]],COLUMNS.map((_,j)=>clinic.map(row=>row[j]/columns[j])),"patients in each column"],[OVERALL]:[["Everyone"],[["Reminder, came",COLORS.blue],["Reminder, missed","#93c5fd",true],["No reminder, came",PURPLE],["No reminder, missed","#c4b5fd",true]],[clinic.flat().map(count=>count/total)],"all patients"]}[view]||[ROWS,[[COLUMNS[0],COLORS.blue],[COLUMNS[1],PALE,true]],clinic.map((row,i)=>row.map(count=>count/rows[i])),"patients in each row"];updateSplit(percentChart,names,parts,bars,`Percent of ${unit}`)}function updateSplit(chart,names,parts,bars,xLabel){chart.update({height:52+46*names.length,x:{label:xLabel,min:0,max:1,ticks:[0,.25,.5,.75,1],format:share=>`${100*share}%`},y:{categories:names},marks:[Chart.rowParts(bars.map(shares=>shares.map((value,i)=>({value,name:parts[i][0],color:parts[i][1],light:parts[i][2]})))),...parts.map(([name,color])=>Chart.legendOnly(name,color))]})}const people=(id,name)=>Chart.iconGrid(id,{columns:{wide:10,narrow:10},breakAt:0,maxSize:27,groups:[],describe:()=>`100 patients with ${name}, colored by whether they came.`});const remindedPeople=people("remindedPeople","a reminder");const otherPeople=people("otherPeople","no reminder");function drawComparison(){const countsMissed=byId("countMissed").checked;const[a,c]=["cameReminded","cameOthers"].map(id=>countsMissed?100-Page.valueOf(id):Page.valueOf(id));const verb=countsMissed?"missed":"came";const compared=Stats.compareShares([[a,100-a],[c,100-c]]);const[color,other]=countsMissed?[COLORS.orange,"came"]:[COLORS.blue,"missed"];[[remindedPeople,a,"Reminder"],[otherPeople,c,"No reminder"]].forEach(([chart,count,name])=>chart.update({groups:[{count,color,label:`${name}: ${count} ${verb}`},{count:100-count,color:PALE,label:`${100-count} ${other}`}]}));const values={difference:compared.difference.value,risk:asRatio(compared.riskRatio.value),odds:[a,c].map(count=>asRatio(count/(100-count))),oddsRatio:asRatio(compared.oddsRatio.value)};Page.show("compareNumbers",Page.metrics([["Difference",inPoints(values.difference)],["Risk ratio",values.risk],["Odds, reminder",values.odds[0]],["Odds, no reminder",values.odds[1]],["Odds ratio",values.oddsRatio]]));showWorking(a,c,verb,values);Page.show("compareFeedback",Page.feedback(...describeRatios(a,c,countsMissed,compared)))}function showWorking(a,c,verb,{difference,risk,odds,oddsRatio}){const gap=Math.round(100*difference);const oddsRow=(name,count,value)=>[`${term("Odds","odds")}, ${name}`,`${count} ÷ ${100-count} = ${value}`,`${value} ${verb} for each one who did not`];Page.show("workingTable",`<table>${Page.table(["Number","Working","In words"],[[term("Difference","difference"),`${a}% − ${c}% = ${number(gap,0)}`,gap===0?"The groups are the same":`${Math.abs(gap)} ${gap>0?"more":"fewer"} per 100 ${verb}`],[term("Risk ratio","riskRatio"),`${a} ÷ ${c} = ${risk}`,`${risk} times as likely`],oddsRow("reminder",a,odds[0]),oddsRow("no reminder",c,odds[1]),[term("Odds ratio","oddsRatio"),`${odds[0]} ÷ ${odds[1]} = ${oddsRatio}`,`The odds are multiplied by ${oddsRatio}`]])}</table>`)}function describeRatios(a,c,countsMissed,{riskRatio,oddsRatio}){const[risk,odds]=[riskRatio.value,oddsRatio.value];const both=`Risk ratio ${number(risk)}, odds ratio ${number(odds)}.`;if(a===c){return["neutral","No difference","The difference is 0, and both ratios are exactly 1."]}if(Math.max(a,c)<=10){return["good","The outcome is rare, so the two ratios nearly agree",`${both} This is the only case where you can read one as the other.`]}if((odds>=1?odds/risk:risk/odds)>=1.5){return["caution","The odds ratio looks much more dramatic",`${countsMissed?"Missing":"Coming"} is ${number(risk)} times as likely, but the odds ratio is ${number(odds)}. Reading it as "${number(odds)} times as likely" would be wrong.`]}return["neutral","The two ratios are not the same number",both]}function checkComparison(){const[a,c]=[Page.valueOf("cameReminded"),Page.valueOf("cameOthers")];if(!byId("countMissed").checked){const{riskRatio,oddsRatio}=Stats.compareShares([[a,100-a],[c,100-c]]);if(a===2*c)Page.completeStep(2,"twice");if(oddsRatio.value>=3*riskRatio.value-1e-9)Page.completeStep(2,"far");if(a<=10&&c<=10&&a!==c)Page.completeStep(2,"near")}drawComparison()}let study=SMALL;let results={};let shuffles=0;let latest=null;function shuffle(times){const{rows,columns,total}=totalsOf(CONTENT.studies[study].counts);const came=Array.from({length:total},(_,i)=>i<columns[0]?1:0);for(let time=0;time<times;time++){latest=0;for(let i=0;i<rows[0];i++){const j=i+Math.floor(Stats.random()*(total-i));[came[i],came[j]]=[came[j],came[i]];latest+=came[i]}results[latest]=(results[latest]||0)+1}shuffles+=times}const shuffleChart=Chart.create("shuffleChart",{height:290,describe:()=>`Results of shuffling. ${byId("shuffleFeedback").textContent}`,save:{name:"shuffles",handler:Page.saveFile}});function drawShuffles(){const{counts}=CONTENT.studies[study];const exact=Stats.exactTest(counts);const observed=counts[0][0];const showsExact=byId("showExact").checked;const all=exact.chances.map((chance,i)=>{const count=exact.first+i;return{count,chance,isExtreme:exact.isExtreme[i],share:shuffles?(results[count]||0)/shuffles:0}});const shown=all.filter(({count,chance,share})=>chance>2e-4||share||count===observed);const highest=100*Math.max(...exact.chances,...shuffles>=50?all.map(o=>o.share):[]);const layer=isExtreme=>shown.filter(outcome=>outcome.isExtreme===isExtreme);const bars=(isExtreme,color,label)=>Chart.bars(layer(isExtreme).map(({count,share})=>({low:count-.42,high:count+.42,height:Math.min(100*share,1.12*highest),text:`${count} came: ${percent(share)} of shuffles`})),{color,label});const dots=(isExtreme,color,label)=>Chart.points(layer(isExtreme).map(({count,chance})=>[count,100*chance]),{color,label,radius:4,read:([count,y])=>`${count} came: exactly ${number(y,1)}%`});shuffleChart.update({x:{label:"Reminded patients who came",min:shown[0].count-.5,max:shown[shown.length-1].count+.5,ticks:shown.map(({count})=>count).filter((_,i)=>i%Math.ceil(shown.length/8)===0)},y:{label:"Percent of shuffles",min:0,max:1.12*highest,format:value=>`${value}%`},marks:[bars(false,"#bfdbfe","Shuffles closer to what chance expects"),bars(true,"#fca5a5","Shuffles as unusual as the real study"),...showsExact?[dots(false,COLORS.blue,"Exact chance (dots)"),dots(true,COLORS.red)]:[],Chart.vline(observed,{width:2.5,label:`Real study: ${observed}`})]});byId("shuffleCount").textContent=shuffles?Page.plural(shuffles,"shuffle"):"no shuffles yet";const asUnusual=Stats.sum(layer(true).map(({share})=>share));Page.show("shuffleFeedback",Page.feedback(...describeShuffles(counts,asUnusual)));showTests(counts,exact,showsExact)}function describeShuffles(counts,asUnusual){const observed=counts[0][0];const reminded=Stats.sum(counts[0]);if(!shuffles){return["pending","Nothing shuffled yet",`In the real study, ${observed} of the ${reminded} reminded patients came. Shuffle to see what chance alone gives.`]}if(shuffles<50){return["pending",`This shuffle: ${latest} of ${reminded} reminded patients came`,`The real study had ${observed}. One shuffle says little, so run many.`]}const isRare=asUnusual<.05;return[isRare?"good":"neutral",`${percent(asUnusual)} of the shuffles were as unusual as the real study`,isRare?"Chance rarely does this, so it is a poor explanation for the result.":"Chance does this often enough that you cannot rule it out. That does not prove that reminders are useless."]}function showTests(counts,exact,showsExact){const test=Stats.tableTest(counts);const{difference,oddsRatio}=Stats.compareShares(counts);Page.show("testNumbers",Page.metrics([["Chi-squared",number(test.chiSquared)],["p-value",pValue(test.p)],...showsExact?[["Exact p-value",pValue(exact.p)]]:[],["Difference",inPoints(difference.value)],["Difference, 95% interval",`${number(100*difference.low,0)} to ${number(100*difference.high,0)}`],["Odds ratio",asRatio(oddsRatio.value)],["Odds ratio, 95% interval",ratioRange(oddsRatio,"n/a")]]));const{expected,contributions,rowTotals,columnTotals,total}=test;Page.show("expectedTable",countTable(ROWS,COLUMNS,counts.map((row,i)=>row.map((count,j)=>cell(`<strong>${count}</strong><small>expected ${number(expected[i][j],1)}</small><small>adds ${number(contributions[i][j])}</small>`,expected[i][j]<5?"few":""))),rowTotals.map(totalCell),[...columnTotals,total].map(totalCell)));Page.show("expectedWords",`${term("Expected count","expected")}: row total × column total ÷ everyone. For example, ${rowTotals[0]} × ${columnTotals[0]} ÷ ${total} = ${number(expected[0][0],1)}. The four parts add up to a chi-squared of ${number(test.chiSquared)}. ${test.smallest<5?"<strong>An orange box expects fewer than 5 patients, so prefer the exact test.</strong>":"Every box expects at least 5 patients, so chi-squared is a good shortcut."}`)}let isSplit=false;function clinicCounts(){const share=Page.valueOf("cityShare");const[city,village]=[[[share*.5,share*.5],[(100-share)*.4,(100-share)*.6]],[[(100-share)*.9,(100-share)*.1],[share*.8,share*.2]]].map(counts=>counts.map(row=>row.map(Math.round)));const together=city.map((row,i)=>row.map((count,j)=>count+village[i][j]));return{city,village,together}}const differenceIn=counts=>Stats.compareShares(counts).difference.value;const clinicChart=Chart.create("clinicChart",{height:300,y:{label:"Percent who came",min:0,max:105,ticks:[0,25,50,75,100],format:value=>`${value}%`},describe:()=>`Percent who came, by reminder. ${byId("clinicFeedback").textContent}`,save:{name:"percent-who-came",handler:Page.saveFile}});function drawClinics(){if(!isSplit)Page.completeStep(4,"together");const{city,village,together}=clinicCounts();const groups=[...isSplit?[["City clinic",city],["Village clinic",village]]:[],["Everyone together",together]];const bars=(row,list,options)=>Chart.bars(list.map(([name,counts,at])=>{const share=counts[row][0]/Stats.sum(counts[row]);const low=at+(row?.02:-.32);return{low,high:low+.3,height:100*share,note:shortPercent(share),text:`${name}, ${ROWS[row].toLowerCase()}: ${shortPercent(share)} came`}}),options);const placed=groups.map(([name,counts],at)=>[name,counts,at]);const colors=[COLORS.blue,"#94a3b8"];clinicChart.update({x:{categories:width=>groups.map(([name,counts])=>{const short=width<480&&isSplit?name.replace(/ clinic| together/,""):name;return`${short}: ${inPoints(differenceIn(counts)).replace(".0","")}`})},marks:[0,1].flatMap(row=>[bars(row,isSplit?placed.slice(0,2):placed,{color:colors[row],label:ROWS[row]}),...isSplit?[bars(row,placed.slice(2),{color:colors[row],opacity:.6})]:[]])});const difference=differenceIn(together);Page.show("clinicNumbers",Page.metrics([["Everyone together",inPoints(difference)],...isSplit?[["City clinic",inPoints(differenceIn(city))],["Village clinic",inPoints(differenceIn(village))]]:[]]));Page.show("clinicTable",`<table>${Page.table(["Group","Reminder","Came","Missed","Total","Came, %"],groups.flatMap(([name,counts])=>counts.map((row,i)=>[name,i?"No":"Yes",...row,Stats.sum(row),percent(row[0]/Stats.sum(row))])))}</table>`);Page.show("clinicFeedback",Page.feedback(...describeClinics(difference)))}function describeClinics(difference){const share=Page.valueOf("cityShare");const points=inPoints(difference);const split="Split by clinic to see whether that is a fair comparison.";const isNegative=difference<-1e-9;if(!isSplit){if(isNegative){return["caution","Patients with a reminder came less often",`${points}. Before you cancel the reminders, ask who received them.`]}return difference>1e-9?["neutral","Patients with a reminder came more often",`${points}. ${split}`]:["neutral","No difference",split]}if(isNegative){return["caution","The result reverses",`Reminders help by 10 points in each clinic, yet the combined table says ${points}. ${share}% of the reminders went to the city clinic, where patients miss more visits anyway. This is ${term("Simpson's paradox","simpson")}.`]}if(share===50){return["good","All three comparisons agree","Each clinic got half of the reminders, so the combined comparison is fair: +10 points everywhere."]}const each="Each clinic shows +10 points, but together you see";return Math.abs(difference)<.095?["caution","The combined table hides part of the benefit",`${each} only ${points}.`]:["caution","The combined table exaggerates",`${each} ${points}. Most reminders went to the village clinic, where patients come more often anyway.`]}const OWN_COLORS=[COLORS.blue,COLORS.orange,COLORS.green,PURPLE,"#0891b2"];const LONGEST_NAME=17;const own={rows:[],columns:[],counts:[]};let ownView=BY_ROW;const escaped=Chart.escapeText;const ownChart=splitChart("ownChart","Percent within each row","own-table");function readCount(text){const typed=text.trim();if(!typed)return 0;return/^\d{1,6}$/.test(typed)?Number(typed):NaN}function writeInputs(){const input=(data,value,label,more="")=>`<input type="text" autocomplete="off" ${data} value="${escaped(String(value))}" aria-label="${label}" ${more}>`;const nameBox=(list,name,i)=>input(`data-name="${list},${i}"`,name,`Name of ${list==="rows"?"row":"column"} ${i+1}`);Page.show("ownInputs",`<table><thead><tr><td></td>${own.columns.map((name,j)=>`<th>${nameBox("columns",name,j)}</th>`).join("")}</tr></thead><tbody>${own.counts.map((row,i)=>`<tr><th>${nameBox("rows",own.rows[i],i)}</th>${row.map((count,j)=>`<td>${input(`data-count="${i},${j}"`,count,`Count in row ${i+1}, column ${j+1}`,'inputmode="numeric"')}</td>`).join("")}</tr>`).join("")}</tbody></table>`)}function readInput({target}){const{name,count}=target.dataset;if(name){const[list,i]=name.split(",");own[list][i]=target.value}else{const[row,column]=count.split(",");own.counts[row][column]=readCount(target.value);target.setAttribute("aria-invalid",Number.isNaN(own.counts[row][column]))}drawOwn()}function loadExample({rows,columns,counts}){Object.assign(own,{rows:[...rows],columns:[...columns],counts:counts.map(row=>[...row])});byId("ownRows").value=rows.length;byId("ownColumns").value=columns.length;writeInputs();drawOwn()}function resizeOwn(){const names=(list,id,word)=>Array.from({length:Page.valueOf(id)},(_,i)=>own[list][i]??`${word} ${i+1}`);own.rows=names("rows","ownRows","Row");own.columns=names("columns","ownColumns","Column");own.counts=own.rows.map((_,i)=>own.columns.map((__,j)=>own.counts[i]?.[j]??10));writeInputs();drawOwn()}function clearCounts(){own.counts=own.counts.map(row=>row.map(()=>0));writeInputs();drawOwn()}function shuffledP(counts,{chiSquared,rowTotals,columnTotals,expected}){const SHUFFLES=2e3;const labels=columnTotals.flatMap((count,column)=>Array(count).fill(column));let asLarge=0;Stats.setSeed(4321);for(let time=0;time<SHUFFLES;time++){for(let i=labels.length-1;i>0;i--){const j=Math.floor(Stats.random()*(i+1));[labels[i],labels[j]]=[labels[j],labels[i]]}let next=0;let total=0;rowTotals.forEach((size,row)=>{const dealt=Array(columnTotals.length).fill(0);for(let k=0;k<size;k++)dealt[labels[next++]]++;dealt.forEach((count,column)=>{total+=(count-expected[row][column])**2/expected[row][column]})});if(total>=chiSquared-1e-9)asLarge++}Stats.setSeed(null);return(asLarge+1)/(SHUFFLES+1)}function drawOwn(){const{counts}=own;const isWrong=counts.flat().some(Number.isNaN);const totals=totalsOf(counts);if(isWrong||!totals.total){["ownTable","ownNumbers"].forEach(id=>Page.show(id,""));ownChart.update({marks:[]});Page.show("ownFeedback",isWrong?Page.feedback("pending","One box does not hold a count","Use whole numbers of 0 or more, up to 999,999."):Page.feedback("pending","The table is empty","Type some counts to begin."));return}const isTestable=[...totals.rows,...totals.columns].every(Boolean);const test=isTestable?Stats.tableTest(counts):null;showOwnTable(totals,test);drawOwnChart(totals);if(test){showOwnTest(test);return}Page.show("ownNumbers",Page.metrics([["People",Page.count(totals.total)]]));Page.show("ownFeedback",Page.feedback("pending","A row or column is empty","The tests need at least one person in every row and column."))}function showOwnTable(totals,test){const STANDS_OUT=1.96;const kindOf=residual=>{if(residual>=STANDS_OUT)return"more-than-chance";return residual<=-STANDS_OUT?"fewer-than-chance":""};const total=count=>totalCell(Page.count(count));Page.show("ownTable",countTable(own.rows.map(escaped),own.columns.map(escaped),own.counts.map((row,i)=>row.map((count,j)=>cell(ownView===COUNTS?Page.count(count):`${percent(count/divisorOf(ownView,totals,[i,j]))}<small>${Page.count(count)}</small>`,test?kindOf(test.residuals[i][j]):""))),totals.rows.map(total),[...totals.columns,totals.total].map(total)))}function drawOwnChart({rows,columns}){const isByColumn=ownView===BY_COLUMN;const[names,parts]=isByColumn?[own.columns,own.rows]:[own.rows,own.columns];const share=(count,total)=>total?count/total:0;const bars=isByColumn?columns.map((total,j)=>own.counts.map(row=>share(row[j],total))):own.counts.map((row,i)=>row.map(count=>share(count,rows[i])));const shorten=name=>name.length>LONGEST_NAME?`${name.slice(0,LONGEST_NAME-1)}…`:name;updateSplit(ownChart,names.map(shorten),parts.map((name,i)=>[name,OWN_COLORS[i]]),bars,`Percent within each ${isByColumn?"column":"row"}`)}function showOwnTest(test){const{counts}=own;const isTwoByTwo=counts.length===2&&counts[0].length===2;let safer=null;if(isTwoByTwo&&test.total<=2e4)safer=Stats.exactTest(counts).p;if(!isTwoByTwo&&test.total<=5e3)safer=shuffledP(counts,test);const compared=isTwoByTwo?Stats.compareShares(counts):null;const signedNumber=value=>number(100*value,1);Page.show("ownNumbers",Page.metrics([["People",Page.count(test.total)],["Chi-squared",number(test.chiSquared)],["Degrees of freedom",test.df],["p-value",pValue(test.p)],...safer===null?[]:[[isTwoByTwo?"Exact p-value":"Shuffled p-value",pValue(safer)]],["Cramér's V",number(test.cramersV)],...compared?[["Difference",inPoints(compared.difference.value)],["Difference, 95% interval",`${signedNumber(compared.difference.low)} to ${signedNumber(compared.difference.high)}`],["Risk ratio",asRatio(compared.riskRatio.value)],["Risk ratio, 95% interval",ratioRange(compared.riskRatio,"needs no empty boxes")],["Odds ratio",asRatio(compared.oddsRatio.value)],["Odds ratio, 95% interval",ratioRange(compared.oddsRatio,"n/a")]]:[]]));Page.show("ownFeedback",Page.feedback(...describeOwn(test,safer,isTwoByTwo)))}function describeOwn({expected,p},safer,isTwoByTwo){const few=expected.flat().filter(count=>count<5).length;const isUnlikely=(few&&safer!==null?safer:p)<.05;let advice="a larger sample would be";if(isTwoByTwo)advice="the exact test is";else if(safer!==null)advice="the shuffled p-value is";const[first,second]=own.rows.map(escaped);return[isUnlikely?"good":"neutral",isUnlikely?"Chance is a poor explanation for this pattern":"Chance could explain this pattern",(few?`${few} ${few===1?"box expects":"boxes expect"} fewer than 5 people, so ${advice} safer than chi-squared. `:"Every box expects at least 5 people, so chi-squared is a good shortcut. ")+(isTwoByTwo?`"${escaped(own.columns[0])}" is the outcome being compared, for "${first}" against "${second}".`:"Cramér's V shows how strong the link is.")]}Page.startLab(CONTENT);byId("sortTable").addEventListener("click",event=>sortInto(boxOf(event)));Page.onClick("sortRest",()=>{Page.completeStep(0,"all");sortUpTo(patients.length)});Page.onClick("startOver",()=>sortUpTo(0));const viewsSeen=new Set([COUNTS]);const chooseView=Page.choices("percentChoice",VIEWS,position=>{view=position;viewsSeen.add(view);if(viewsSeen.size===VIEWS.length)Page.completeStep(1,"see");drawPercents()});byId("percentTable").addEventListener("click",event=>{const box=boxOf(event);if(!box)return;chosen=box;drawPercents();focusBox("percentTable",box)});function askAboutClinic(position){const question=CONTENT.clinicQuestions[position];Page.quiz("clinicQuestion",question,{onRight(){view=question.view;chosen=question.box;chooseView(view);drawPercents();if(position===CONTENT.clinicQuestions.length-1){Page.completeStep(1,"pick");return}byId("clinicQuestion").querySelector(".reply").insertAdjacentHTML("beforeend",'<button type="button" class="btn-primary" id="nextQuestion">Next question</button>');Page.onClick("nextQuestion",()=>askAboutClinic(position+1))}})}askAboutClinic(0);Page.slider("cameReminded",count=>`${count} of 100`,checkComparison);Page.slider("cameOthers",count=>`${count} of 100`,checkComparison);Page.onChange("countMissed",()=>{if(byId("countMissed").checked)Page.completeStep(2,"flip");drawComparison()});Page.choices("studyChoice",CONTENT.studies.map(({name})=>name),position=>{study=position;results={};shuffles=0;if(study===FEW_MISSED&&byId("showExact").checked)Page.completeStep(3,"disagree");drawShuffles()});Page.onClick("shuffleOne",()=>{shuffle(1);drawShuffles()});Page.onClick("shuffleMany",()=>{shuffle(1e3);if(study===SMALL)Page.completeStep(3,"shuffle");if(study===LARGE)Page.completeStep(3,"large");drawShuffles()});Page.onChange("showExact",()=>{if(byId("showExact").checked){Page.completeStep(3,"exact");if(study===FEW_MISSED)Page.completeStep(3,"disagree")}drawShuffles()});Page.choices("clinicChoice",["Everyone together","Split by clinic"],position=>{isSplit=position===1;if(isSplit)Page.completeStep(4,"split");drawClinics()});Page.slider("cityShare",share=>`${share}%`,share=>{if(share===50)Page.completeStep(4,"half");if(share<=20)Page.completeStep(4,"exaggerate");drawClinics()});[["boxesQuestion",0],["divideQuestion",1],["oddsQuestion",2],["smallQuestion",3],["splitQuestion",4]].forEach(([id,tab])=>Page.quiz(id,CONTENT[id],{onRight:()=>Page.completeStep(tab,"question")}));byId("ownInputs").addEventListener("input",readInput);Page.onChange("ownRows",resizeOwn);Page.onChange("ownColumns",resizeOwn);Page.onClick("loadSmall",()=>loadExample(CONTENT.ownExamples.small));Page.onClick("loadLarge",()=>loadExample(CONTENT.ownExamples.large));Page.onClick("clearCounts",clearCounts);const chooseOwnView=Page.choices("ownPercent",VIEWS,position=>{ownView=position;drawOwn()});chooseOwnView(ownView);drawSorting();drawPercents();drawComparison();drawShuffles();loadExample(CONTENT.ownExamples.large);Page.onTabChange(position=>{if(position===4)drawClinics()})})();
+</script>
+</body>
+</html>
