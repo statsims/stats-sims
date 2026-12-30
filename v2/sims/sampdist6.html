@@ -5,13 +5,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sampling Distribution Explorer</title>
-<link rel="stylesheet" href="../lib/theme.css?v=4bb19c8a02">
+<link rel="stylesheet" href="../lib/theme.css?v=32bbe78718">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232440d9'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='8' cy='24' r='3'/%3E%3Ccircle cx='16' cy='24' r='3'/%3E%3Ccircle cx='24' cy='24' r='3'/%3E%3Ccircle cx='16' cy='16' r='3'/%3E%3Ccircle cx='16' cy='8' r='3' fill='%23ff6b4a'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 .status{margin-top:10px;color:var(--muted);font-size:0.84rem}
 </style>
 </head>
 <body>
-<div class="container app-grid">
+<div role="main" class="container app-grid">
 <div class="column">
 <div class="card" style="--phone-order: 1">
 <div class="intro-header">
@@ -146,7 +147,8 @@
 </div>
 <script src="../lib/stats.js?v=958d929db6"></script>
 <script src="../lib/chart.js?v=f42a289b82"></script>
-<script src="../lib/page.js?v=e7c771c894"></script>
+<script src="../lib/terms.js?v=d9f26ac4cc"></script>
+<script src="../lib/page.js?v=084bdf0dcd"></script>
 <script>
 const CONTENT={spreadQuestion:{ask:"You go from 100 samples to 1,000 samples, each of 10 people. What happens to the spread of the averages?",options:[{text:"It stays about the same, and the shape gets clearer",right:true,why:"More samples fill in the picture. Only more people in each sample makes the averages cluster more tightly."},{text:"It gets about three times narrower",why:"That would happen if each sample had ten times as many people."},{text:"It gets wider",why:"A few extreme averages may appear, but the typical spread does not change."}]},empty:"Press Draw 1 sample to see the first average land here.",status:{newPopulation:"New population generated",reset:"Samples reset; population kept fixed",drew:(samples,size)=>`Drew ${samples} ${samples===1?"sample":"samples"} of size ${size}`,newSize:size=>`Sample size changed to ${size}; old sample means were cleared so the sampling distribution uses one fixed n`}};
 </script>
