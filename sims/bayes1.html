@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<!-- (c) 2026 StatSims. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from StatSims. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bayesian vs. Frequentist Explorer</title>
+<link rel="stylesheet" href="../lib/theme.css?v=cb4f79c643">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232440d9'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='8' cy='24' r='3'/%3E%3Ccircle cx='16' cy='24' r='3'/%3E%3Ccircle cx='24' cy='24' r='3'/%3E%3Ccircle cx='16' cy='16' r='3'/%3E%3Ccircle cx='16' cy='8' r='3' fill='%23ff6b4a'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+.concept-row{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.dot{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:50%}.dot.bayesian{background:#7c3aed}.dot.frequentist{background:var(--blue)}.covered-coin{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:center;margin:10px 0;text-align:left}.covered-coin svg{display:block;width:100%;max-width:320px;margin:0 auto 8px}.covered-coin .button-row{justify-content:center}.covered-coin .note{margin-top:6px;text-align:center}.covered-coin p+p{margin-top:10px}
+</style>
+</head>
+<body>
+<div role="main" class="container">
+<div class="card">
+<div class="intro-header">
+<div class="intro-title">
+<h1>Bayesian vs. Frequentist Explorer <span class="version">(v1.3)</span></h1>
+<p>Build intuition for two different answers to the question: <em>what does "probability" mean?</em></p>
+</div>
+<div class="header-buttons">
+<button type="button" class="arrow" data-opens="guide">Quick-Start Guide</button>
+<button type="button" data-opens="referenceCard">📚 Full Reference</button>
+</div>
+</div>
+<div class="concept-row">
+<div class="concept-card"><strong>P-value</strong>P(data at least this extreme | H₀). How surprising is our data assuming the null is true? Not a probability about the hypothesis.</div>
+<div class="concept-card"><strong>Prior P(θ)</strong>Bayesian belief about the parameter θ before observing data. Encoded as a probability distribution.</div>
+<div class="concept-card"><strong>Posterior P(θ|data)</strong>Updated belief after data: Posterior ∝ Likelihood × Prior. The Bayesian answer to inference.</div>
+<div class="concept-card"><strong>Confidence Interval</strong>A procedure with 95% coverage: 95% of all such intervals will contain θ. Not a probability about θ.</div>
+<div class="concept-card"><strong>Credible Interval</strong>P(θ ∈ interval | data) = 95%. A direct probability statement about the parameter, which is what most people want.</div>
+</div>
+<div class="scenario">
+<h2>Scenario</h2>
+<p>You found a coin and suspect that it is not fair. You flip it 30 times and get 18 heads. Both schools of thought look at the same flips. The unknown is the coin's true chance of landing heads, written as θ in the boxes above and as <em>p</em> in the charts. It is not the same thing as a p-value.</p>
+</div>
+<div class="guide" id="guide" hidden>
+<div>
+<h3>How to Use This App</h3>
+<ol>
+<li><strong>Lesson 1: Two Philosophies:</strong> See the exact same coin-flip data interpreted through both lenses simultaneously. Understand what question each approach is actually asking.</li>
+<li><strong>Lesson 2: The Coin:</strong> Drag sliders and watch the posterior and p-value react. Look for cases where they agree and disagree.</li>
+<li><strong>Lesson 3: CI vs CrI:</strong> Start with the covered coin, then run the interval simulation to see why CIs and credible intervals mean very different things.</li>
+<li><strong>Lesson 4: Prior Power:</strong> Watch three researchers with different priors converge as data grows.</li>
+</ol>
+</div>
+<div>
+<h3>The Core Intuitions</h3>
+<ul>
+<li><strong>Frequentist treats data as random</strong>: imagine repeating the experiment many times. Parameters are fixed unknowns.</li>
+<li><strong>Bayesian treats parameters as random</strong>: they have distributions representing uncertainty. Data is fixed once observed.</li>
+<li>Frequentist output: a decision (reject/fail to reject) + a p-value. No probability on hypotheses.</li>
+<li>Bayesian output: a full posterior distribution. Direct probability statements about parameters.</li>
+<li>With large n, both approaches usually agree. Small n and strong priors is where they diverge most.</li>
+</ul>
+</div>
+<div>
+<h3>The Classic Misconceptions</h3>
+<ul>
+<li><strong>"p &lt; .05 means H₀ has &lt;5% chance of being true."</strong> Wrong. That requires a prior (Bayes' theorem).</li>
+<li><strong>"95% CI means 95% probability θ is inside."</strong> Wrong: the CI either covers θ or it doesn't. The 95% is about the long-run procedure, not any single interval.</li>
+<li><strong>"Failing to reject H₀ means it's true."</strong> Wrong: absence of evidence ≠ evidence of absence.</li>
+<li>The first two are Bayesian statements in disguise: they only become legitimate once you supply a prior and compute a posterior.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="card" id="referenceCard" hidden>
+<h2>Full Reference: Bayesian vs. Frequentist Inference</h2>
+<div class="reference">
+<div>
+<h3>Frequentist Inference</h3>
+<p><strong>Philosophical stance:</strong> Probability = long-run relative frequency. A parameter either has a value or it doesn't. It cannot have a probability distribution.</p>
+<p><strong>The question asked:</strong> P(data as extreme as observed | H₀ is true). If this probability is small, the data are surprising under H₀, so we reject it.</p>
+<div class="formula">p-value = P(|X − n·p₀| ≥ |k − n·p₀| | H₀: p = p₀)</div>
+<p><strong>Confidence interval:</strong> Constructed so that 95% of all intervals built this way will contain θ. For any single experiment, the interval either does or doesn't contain θ: no probability applies to it.</p>
+<p><strong>What it cannot do:</strong> Assign a probability to a hypothesis being true or false. Cannot make statements like "there's a 73% chance the drug works."</p>
+<h3>The Binomial Test (Coin Flip)</h3>
+<p>H₀: p = 0.5 (fair coin). Two-sided p-value for k heads in n flips:</p>
+<div class="formula">p = P(X ≤ min(k, n−k)) + P(X ≥ max(k, n−k))<br>where X ~ Binomial(n, 0.5)</div>
+<p>Wilson confidence interval for proportions:</p>
+<div class="formula">CI = (p̂ + z²/2n ± z√(p̂(1−p̂)/n + z²/4n²)) / (1 + z²/n)</div>
+</div>
+<div>
+<h3>Bayesian Inference</h3>
+<p><strong>Philosophical stance:</strong> Probability = degree of belief. Parameters are uncertain, so they get probability distributions. Updating beliefs rationally is the core operation.</p>
+<p><strong>The operation:</strong> Use Bayes' rule to update a prior with the likelihood of the data:</p>
+<div class="formula">P(θ | data) ∝ P(data | θ) · P(θ)<br>Posterior ∝ Likelihood × Prior</div>
+<p><strong>Conjugate prior for coin flips:</strong> Beta prior × Binomial likelihood → Beta posterior.</p>
+<div class="formula">Prior: Beta(α₀, β₀)<br>Data: k heads, n−k tails<br>Posterior: Beta(α₀ + k, β₀ + n − k)<br>Posterior mean: (α₀ + k) / (α₀ + β₀ + n)</div>
+<p><strong>Credible interval:</strong> The central 95% of the posterior. Directly interpreted as: "Given the data and prior, P(θ ∈ interval) = 95%."</p>
+<h3>Is the Coin Fair?</h3>
+<p>If P(p &gt; 0.5 | data) is 98%, then given this prior, there is a 98% chance that the coin <strong>favors heads</strong>, even if only by a hair. It is not a 98% chance that the coin is unfair, and it does not leave a 2% chance that it is fair.</p>
+<p>These priors spread belief over every value between 0 and 1, so the chance of <em>exactly</em> 0.5 is always zero. For a useful answer, ask how likely it is that p lies close to 0.5, such as between 0.48 and 0.52. Weighing "exactly fair" against "unfair" takes a different tool, called a Bayes factor.</p>
+<h3>Prior Choices for a Coin</h3>
+<ul>
+<li><strong>Beta(1,1) Uniform:</strong> A flat start: every value of p is equally plausible. That is still a choice, not an absence of one.</li>
+<li><strong>Beta(5,5):</strong> Leans weakly toward a fair coin. It is what you get by starting from the flat Beta(1,1) and seeing 4 heads and 4 tails.</li>
+<li><strong>Beta(20,20):</strong> Concentrated near a fair coin. Every flip moves it a little, but it takes many to move it far. The Skeptic in Lesson 4 uses it. The strong choice in the menu, Beta(30,30), is firmer still.</li>
+<li><strong>Asymmetric priors:</strong> Beta(2,5) favors low p; Beta(5,2) favors high p.</li>
+</ul>
+<p>With n >> α₀ + β₀ (the "prior sample size"), data overwhelms the prior and the posterior converges to the MLE.</p>
+</div>
+</div>
+</div>
+<div class="tab-bar" id="tabs"></div>
+<div class="app-grid">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<h2 id="lessonTitle"></h2>
+<p class="lead" id="lessonIdea"></p>
+<p class="try-this"><strong>Try this:</strong> <span id="lessonTask"></span></p>
+</div>
+<div class="card" data-lessons="intervals" style="--phone-order: 1">
+<details class="more" open>
+<summary>Start Here: The Covered Coin</summary>
+<p class="lead">Flip a fair coin and cover it before you look. It has already landed. Is there still a 50% chance that it is heads?</p>
+<div class="covered-coin">
+<div>
+<div id="coinPicture"></div>
+<div class="button-row">
+<button type="button" class="btn-primary" id="flipCoin">Flip and cover</button>
+<button type="button" id="liftCover">Lift the cover</button>
+<button type="button" id="flipMany">Flip 1,000 times</button>
+</div>
+<p class="note" id="coinTally" aria-live="polite"></p>
+</div>
+<div>
+<p><i class="dot frequentist"></i><strong>Frequentist:</strong> <span id="frequentistSays"></span></p>
+<p><i class="dot bayesian"></i><strong>Bayesian:</strong> <span id="bayesianSays"></span></p>
+<p><strong>Now swap the coin for an interval.</strong> Drawing a sample is the flip. The finished interval is the coin on the table: it already contains the true value or it does not. You never get to lift the cover. The 95% describes how often the method succeeds, as in the simulation below.</p>
+</div>
+</div>
+<div id="coinQuestion"></div>
+</details>
+</div>
+<div class="two-panel even" data-lessons="philosophy coin" style="--phone-order: 2">
+<div class="card">
+<div class="panel-header"><h3><i class="dot bayesian"></i>Bayesian: P(p | data)</h3><span class="badge" id="posteriorBadge"></span></div>
+<div id="beliefChart"></div>
+</div>
+<div class="card">
+<div class="panel-header"><h3><i class="dot frequentist"></i>Frequentist: P(data this extreme | H₀)</h3><span class="badge" id="testBadge"></span></div>
+<div id="nullChart"></div>
+</div>
+</div>
+<div class="card" data-lessons="intervals" style="--phone-order: 2">
+<div class="panel-header"><h3>Simulated Intervals</h3></div>
+<p class="note" id="coverageNote"></p>
+<div id="intervalChart"></div>
+</div>
+<div class="card" data-lessons="prior" style="--phone-order: 2">
+<div class="panel-header"><h3>Three Researchers, the Same Flips</h3></div>
+<p class="note" id="dataNote"></p>
+<div id="researcherChart"></div>
+</div>
+<div class="card" style="--phone-order: 3">
+<h2>The Equations Behind the Pictures</h2>
+<div class="live-equation" id="equations"></div>
+</div>
+<div class="card" style="--phone-order: 4">
+<div id="numbers"></div>
+<div id="reading" aria-live="polite"></div>
+</div>
+<div class="card" id="questionCard" style="--phone-order: 5"><div id="lessonQuestion"></div></div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 3">
+<h2>Coin Flip Data</h2>
+<div class="control-box">
+<label class="control-title" for="flips">Number of flips (n)</label>
+<input autocomplete="off" type="range" id="flips" min="5" max="400" step="1" value="30">
+<div class="control-value" id="flipsValue"></div>
+</div>
+<div class="control-box" data-lessons="philosophy coin">
+<label class="control-title" for="heads">Heads observed (k)</label>
+<input autocomplete="off" type="range" id="heads" min="0" max="30" step="1" value="18">
+<div class="control-value" id="headsValue"></div>
+</div>
+<div class="control-box" data-lessons="intervals prior">
+<label class="control-title" for="trueChance">True p (for sim)</label>
+<input autocomplete="off" type="range" id="trueChance" min="0.1" max="0.9" step="0.01" value="0.65">
+<div class="control-value" id="trueChanceValue"></div>
+<p class="note" data-lessons="intervals">The actual coin bias: drives the simulated CIs.</p>
+<p class="note" data-lessons="prior">The actual coin bias. In this lesson, nothing is random: the number of heads is simply n × this value.</p>
+</div>
+<div class="control-box" data-lessons="intervals">
+<label class="control-title" for="simulations">Simulations</label>
+<input autocomplete="off" type="range" id="simulations" min="10" max="80" step="5" value="40">
+<div class="control-value" id="simulationsValue"></div>
+<button type="button" id="newSamples">New simulated samples</button>
+</div>
+</div>
+<div class="card" data-lessons="coin intervals" style="--phone-order: 3">
+<h2><i class="dot bayesian"></i>Bayesian Prior</h2>
+<div class="control-box">
+<label class="control-title" for="prior">Prior belief about coin fairness</label>
+<select autocomplete="off" id="prior">
+<option value="flat">Uniform: Beta(1, 1), a flat start</option>
+<option value="weak" selected>Weakly fair: Beta(5, 5), slight pull to 0.5</option>
+<option value="moderate">Moderately fair: Beta(10, 10)</option>
+<option value="strong">Strongly fair: Beta(30, 30), hard to shift</option>
+<option value="skepticLow">Skeptic low: Beta(2, 5), expects p &lt; 0.5</option>
+<option value="optimistHigh">Optimist high: Beta(5, 2), expects p &gt; 0.5</option>
+</select>
+</div>
+<div id="priorNumbers"></div>
+</div>
+<div class="card" data-lessons="coin" style="--phone-order: 3">
+<h2><i class="dot frequentist"></i>Frequentist Controls</h2>
+<div class="control-box">
+<span class="control-title">Significance level α</span>
+<div id="alpha"></div>
+<p class="note">Threshold for rejecting H₀: p = 0.5</p>
+</div>
+<div id="testNumbers"></div>
+</div>
+</div>
+</div>
+</div>
+<script src="../lib/stats.js?v=958d929db6"></script>
+<script src="../lib/chart.js?v=f42a289b82"></script>
+<script src="../lib/terms.js?v=d9f26ac4cc"></script>
+<script src="../lib/page.js?v=084bdf0dcd"></script>
+<script>
+const CONTENT={lessons:{philosophy:{name:"Two Philosophies",title:"Same data, two different questions",idea:"Below you see your coin-flip data through <strong>two lenses at once</strong>. First, the Bayesian picture. How should we update our belief about the coin's bias? Beside it, the frequentist picture. How extreme is this data assuming the coin is fair? Drag the sliders and watch <strong>both pictures react to the same data</strong>. Notice they're answering completely different questions.",task:"Keep 60% heads, but raise the flips from 10 to 100. How does each answer change?",question:{ask:"Which question does the Bayesian picture answer?",options:[{text:"If the coin were fair, how unusual are these flips?",why:"That is the frequentist question, in the other picture."},{text:"Given these flips, which values of p are plausible?",right:true,why:"The curve shows how plausible each value is, once the prior and the data are combined."},{text:"How many more flips do I need?",why:"Both sides can help you plan, but neither picture shows that."}]}},coin:{name:"The Coin Experiment",title:"Divergence: when do they agree, and when do they split?",idea:`Try pushing the <strong>heads observed</strong> to extremes: lots of heads or near-equal. The p-value and posterior will often agree, but sometimes diverge. This happens most when the prior is strong relative to the sample size. The purple band is the 95% credible interval. The dark bars in the frequentist picture show the p-value tail region. Look for cases where one approach says "significant" and the other doesn't.`,task:"Choose a prior that strongly favors a fair coin, then push the heads up. When do the two sides disagree?",question:{ask:"The p-value is below 0.05, but the posterior still centers near a fair coin. How can that be?",options:[{text:"One of the methods must be wrong",why:"Both can be right. They answer different questions with different information."},{text:"A strong prior needs more data to move",right:true,why:"The prior counts like earlier flips. Thirty new flips may not outweigh it."},{text:"The p-value already includes the prior",why:"The p-value uses no prior at all, which is why the two can differ."}]}},intervals:{name:"CI vs. Credible Interval",title:"The interval trap: the most common misinterpretation in statistics",idea:"Each line is one simulated confidence interval. <strong>Green lines contain the true p. Red lines miss it.</strong> The frequentist guarantee is about the procedure: ~95% of lines will be green in the long run. You <strong>cannot</strong> say any individual line contains p with 95% probability. It either does or doesn't. The <strong>purple line</strong> (bottom) is a Bayesian credible interval. You <em>can</em> make the direct probability statement about it.",task:"Press <strong>New simulated samples</strong> several times and count the red lines each time."},prior:{name:"The Power of Priors",title:"Three researchers, three priors: watch them converge",idea:"The <strong>Skeptic</strong> (red) believes the coin is fair: Beta(20,20). The <strong>Agnostic</strong> (amber) has a flat prior: Beta(1,1). The <strong>Believer</strong> (teal) expects the coin to be biased high: Beta(5,1). No luck is involved here: heads are always n × the true p, so the data signal stays put while the sample grows. As n grows, their posteriors get pulled toward the data. The black dashed curve is the likelihood function: the shared signal. <strong>Increase n to watch them converge.</strong>",task:"Increase n slowly. When do the three curves become hard to tell apart?",question:{ask:"Two scientists start with different priors. What will bring their conclusions together?",options:[{text:"More data",right:true,why:"As data add up, the prior matters less, unless someone started out certain."},{text:"A smaller p-value",why:"A p-value does not change a prior. The data themselves do."},{text:"Nothing. The prior decides the answer",why:"It matters most when data are few. Watch what happens as n grows."}]}}},coin:{before:{frequentist:"50% is how often heads comes up over many flips.",bayesian:"50% is how sure I am, given what I know."},covered:{frequentist:"This coin is already heads or tails. The 50% belongs to the flipping, not to this one coin.",bayesian:"I do not know which side is up, so for me heads is still 50%. Probability can describe what I do not know."},lifted:isHeads=>({frequentist:`It was ${isHeads?"heads":"tails"} all along. Lifting the cover changed nothing about the coin.`,bayesian:`Now I can see it, so my probability of heads is ${isHeads?"100%":"0%"}. My knowledge changed, not the coin.`}),question:{ask:"A study reports a 95% confidence interval of 4 to 9 points. What does the 95% mean?",options:[{text:"There is a 95% chance that the true value is between 4 and 9",why:"That is a statement about this one interval. It takes a Bayesian credible interval, with a prior, to say it."},{text:"Intervals made this way contain the true value in 95% of studies",right:true,why:"The 95% belongs to the method, like 50% belongs to the flipping. This interval already contains the true value or it does not."},{text:"95% of people score between 4 and 9",why:"The interval is about the unknown true value. It does not describe the range of individual people."}]}},equationNote:"The two numbers in brackets describe a belief about the coin. Each head adds 1 to the first and each tail adds 1 to the second. The mean is a weighted average, so more flips give the data more weight, and a stronger prior gives it less.",testNote:"P is the chance if the coin is fair. Both tails are equally far from half heads.",lastSample:"These use the last simulated sample in the picture.",readPictures:({prior,flips,heads,interval,mean,aboveHalf,p})=>`<strong>Bayesian picture:</strong> The dashed purple curve is the prior belief about p (here Beta(${prior.a}, ${prior.b})). The solid purple curve is the posterior: your belief <em>after</em> seeing ${heads} heads in ${flips} flips. The shaded band is the 95% credible interval ${interval}. You can directly say: P(p is in this band | data) = 95%. The posterior mean is ${mean}, and there's a ${aboveHalf} posterior probability that p > 0.5.<br><br><strong>Frequentist picture:</strong> These bars show every possible outcome under H₀: p = 0.5. The <strong>dark blue bars</strong> are outcomes "at least as extreme" as what you observed (${heads} heads). The p-value, ${p}, is the sum of those bars. It answers: <em>"If the coin were fair, how often would we see results this extreme?"</em> It does <strong>not</strong> tell you the probability that the coin is fair.`,readIntervals:({truth,heads,interval,prior})=>`<strong>Green lines</strong> contain the true p = ${truth}. Red lines miss it. The frequentist guarantee is: in the long run, 95% will be green. That's the procedure's property. For any <em>single</em> line, you cannot say "there's a 95% chance p is in here." The interval either contains p or it doesn't. That's not a probability, it's a fact you just don't know.<br><br><strong>The purple line (bottom)</strong> is the Bayesian credible interval for the last simulated dataset (k = ${heads} heads). You <em>can</em> say: P(p ∈ ${interval} | data and prior) = 95%. This is the direct probabilistic statement, and it requires a prior to make. The prior here is ${prior}.<br><br><strong>Try increasing n</strong>: both intervals narrow. Try a more extreme true p or very small n: coverage will deviate more from 95%.`,researchers:{converged:"All three curves have been squeezed onto roughly the same location by the weight of the data. This is why scientists with strong disagreements can still reach consensus, given enough evidence.",apart:"The skeptic's strong prior (centered at 0.5) keeps their estimate near the middle. The believer's prior (centered above 0.5) pushes theirs higher.",fewFlips:"<strong>Try increasing n to 250+ to watch convergence.</strong>",manyFlips:"<strong>The farther the true p is from 0.5, the more flips it takes to move the skeptic.</strong>",phantoms:`<strong>Intuition:</strong> The skeptic's prior has 40 "phantom observations." The agnostic has 2. The believer has 6. You need roughly that many real observations to start washing each prior out.`,agnosticClosest:"The agnostic's posterior tracks the MLE most closely since their prior carries almost no weight (two phantom flips).",believerClosest:"The agnostic's prior carries almost no weight (two phantom flips), but here the believer is even closer to the MLE. The believer happened to expect a p this high."}};
+</script>
+<script>
+(()=>{"use strict";const{COLORS}=Chart;const TEAL="#0891b2";const LIGHT_PURPLE="#a78bfa";const POINTS=250;const MOST_SIMULATIONS=80;const MOST_FLIPS=400;const LESSON_IDS=Object.keys(CONTENT.lessons);const ALPHAS=[.01,.05,.1];const PRIORS={flat:{a:1,b:1,label:"Uniform Beta(1,1)"},weak:{a:5,b:5,label:"Weakly fair Beta(5,5)"},moderate:{a:10,b:10,label:"Moderate Beta(10,10)"},strong:{a:30,b:30,label:"Strongly fair Beta(30,30)"},skepticLow:{a:2,b:5,label:"Skeptic-low Beta(2,5)"},optimistHigh:{a:5,b:2,label:"Optimist-high Beta(5,2)"}};const RESEARCHERS=[{name:"Skeptic",a:20,b:20,color:COLORS.red,belief:'"coin is fair"'},{name:"Agnostic",a:1,b:1,color:COLORS.orange,belief:"a flat start"},{name:"Believer",a:5,b:1,color:TEAL,belief:'"expects high p"'}];let lesson=LESSON_IDS[0];let alpha=.05;let draws=[];const flips=()=>Page.valueOf("flips");const trueChance=()=>Page.valueOf("trueChance");const prior=()=>PRIORS[Page.byId("prior").value];const{number}=Page;const two=value=>value.toFixed(2);const three=value=>value.toFixed(3);const percent=share=>`${(100*share).toFixed(1)}%`;const bracket=({low,high})=>`[${two(low)}, ${two(high)}]`;const summarize=(a,b)=>({a,b,mean:a/(a+b),low:Stats.betaQuantile(.025,a,b),high:Stats.betaQuantile(.975,a,b)});const update=({a,b},heads)=>summarize(a+heads,b+flips()-heads);const fairChances=()=>Array.from({length:flips()+1},(_,k)=>Stats.binomialChance(k,flips(),.5));const isExtreme=(k,heads)=>Math.abs(k-flips()/2)>=Math.abs(heads-flips()/2);function testFairness(heads){const p=Math.min(1,Stats.sum(fairChances().filter((_,k)=>isExtreme(k,heads))));return{p,rejects:p<alpha,text:p<.001?"<0.001":three(p),...Stats.shareInterval(heads,flips()),z:(heads/flips()-.5)/Math.sqrt(.25/flips())}}const betaCurve=({a,b})=>Array.from({length:POINTS+1},(_,i)=>[i/POINTS,Stats.betaDensity(i/POINTS,a,b)]);const readCurve=name=>([p,height])=>`${name} at p = ${three(p)}: ${two(height)}`;const middle=()=>Chart.vline(.5,{color:COLORS.lightGray,width:1.5});const bayes=name=>`<i class="dot bayesian"></i>${name}`;const frequentist=name=>`<i class="dot frequentist"></i>${name}`;const beliefChart=Chart.create("beliefChart",{height:330,x:{label:"p (coin bias)",min:0,max:1},y:{label:"Density",zero:true,pad:.05},describe:()=>{const posterior=update(prior(),Page.valueOf("heads"));return`Prior and posterior curves for the coin's chance of heads. The posterior averages ${three(posterior.mean)}, with 95% between ${two(posterior.low)} and ${two(posterior.high)}.`},save:{name:"prior-and-posterior",handler:Page.saveFile}});const nullChart=Chart.create("nullChart",{height:330,y:{label:"P(X = k | p = 0.5)",zero:true,pad:.05},describe:()=>`Chance of each number of heads in ${flips()} flips of a fair coin. Dark bars are at least as extreme as ${Page.valueOf("heads")} heads and add up to the p-value.`,save:{name:"null-distribution",handler:Page.saveFile}});function drawPictures(posterior,heads){beliefChart.update({marks:[Chart.band(posterior.low,posterior.high,{color:COLORS.purple,opacity:.09,label:"95% credible interval"}),middle(),Chart.line(betaCurve(prior()),{color:LIGHT_PURPLE,width:1.5,style:"dash",label:"Prior P(p)",read:readCurve("Prior")}),Chart.area(betaCurve(posterior).map(([p,height])=>[p,0,height]),{color:COLORS.purple}),Chart.line(betaCurve(posterior),{color:COLORS.purple,width:2.5,label:"Posterior P(p|data)",read:readCurve("Posterior")})]});const chances=fairChances();const visible=Math.max(...chances)/2e3;const bars=chances.map((chance,k)=>({low:k-.42,high:k+.42,height:chance,isDark:isExtreme(k,heads),color:isExtreme(k,heads)?COLORS.blue:"#bfdbfe",text:`k = ${k}: P(X = k | H₀) = ${chance.toFixed(4)}`})).filter(bar=>bar.height>visible);const outline=flips()>100?"none":"#fff";nullChart.update({x:{label:`k (heads out of ${flips()})`,min:-1,max:flips()+1},marks:[Chart.bars(bars.filter(bar=>!bar.isDark),{outline,color:"#bfdbfe",label:"Less extreme"}),Chart.bars(bars.filter(bar=>bar.isDark),{outline,color:COLORS.blue,label:"At least as extreme"}),Chart.vline(heads,{style:"solid",width:2.5,label:`Observed: ${heads}`})]})}function analyzeFlips(){const heads=Page.valueOf("heads");const posterior=update(prior(),heads);const test=testFairness(heads);drawPictures(posterior,heads);Page.byId("posteriorBadge").textContent=`mean = ${three(posterior.mean)}`;Page.byId("testBadge").textContent=`p-value = ${test.text} → ${test.rejects?"reject H₀":"fail to reject"}`;return{heads,posterior,test,aboveHalf:1-Stats.betaLower(.5,posterior.a,posterior.b)}}const decision=test=>test.rejects?"Reject H₀":"Fail to reject";function showPhilosophy(){const{heads,posterior,test,aboveHalf}=analyzeFlips();Page.show("numbers",Page.metrics([[frequentist("Frequentist question"),"P(data at least this extreme | H₀)",`p-value = ${test.text} → ${decision(test)}`,"words"],[frequentist('What is "random"?'),"Data is random; p is fixed","Imagine repeating the experiment. What fraction of outcomes are this extreme?","words"],[bayes("Bayesian question"),"P(p | data observed)",`P(p > 0.5 | data) = ${percent(aboveHalf)} → posterior mean = ${three(posterior.mean)}`,"words"],[bayes('What is "random"?'),"p is uncertain; data is fixed","Data is what we observed. p is the unknown. It gets a probability distribution.","words"]]));Page.show("reading",Page.feedback("pending","Reading the two pictures simultaneously:",CONTENT.readPictures({prior:prior(),flips:flips(),heads,interval:bracket(posterior),mean:three(posterior.mean),aboveHalf:percent(aboveHalf),p:test.text})))}function compareVerdicts({heads,posterior,test,aboveHalf}){const tail=Math.max(aboveHalf,1-aboveHalf);const direction=`P(p ${aboveHalf>=.5?">":"<"} 0.5) = ${percent(tail)}`;const mean=three(posterior.mean);const p=test.p<.001?"< 0.001":`= ${test.text}`;const believesBias=tail>1-alpha/2;if(test.rejects&&believesBias){let strength="some";if(test.p<.01)strength="strong";if(test.p<.001)strength="very strong";return["bad",`Both agree: ${strength} evidence of bias.`,`The frequentist rejects H₀ (p ${p}, α = ${alpha}). The posterior gives ${direction} with posterior mean ${mean}. Agreement is common when evidence is strong and priors aren't too tight.`]}if(test.rejects){return["caution","Divergence: frequentist rejects, Bayesian remains uncertain.",`The p-value (${test.text}) is below α = ${alpha}, but the prior is tempering the posterior. The posterior mean is ${mean} and ${direction}, short of the matching ${percent(1-alpha/2)} bar. This is classic prior-data tension. Try a flatter prior (Uniform) to see them converge.`]}if(believesBias){return["neutral","Divergence: frequentist fails to reject, Bayesian sees bias.",`p-value ${p} ≥ α = ${alpha}, so the frequentist can't reject H₀. Yet the posterior mean is ${mean} and ${direction}. The prior (and the discreteness of the exact test) can move the two verdicts apart when the evidence is near the line.`]}const about=interval=>interval.low<=.5&&interval.high>=.5?"includes":"excludes";return["good","Both agree: insufficient evidence of bias.",`p̂ = ${two(heads/flips())} (${heads}/${flips()} heads). The p-value ${test.text} doesn't clear the α = ${alpha} threshold. The posterior mean ${mean} with 95% CrI ${bracket(posterior)} ${about(posterior)} 0.5; the 95% CI ${bracket(test)} ${about(test)} it. Both approaches, at this α: "not enough to conclude bias."`]}function showCoin(){const result=analyzeFlips();const{heads,posterior,test,aboveHalf}=result;const tail=Math.max(aboveHalf,1-aboveHalf);let tone=tail>.75?"caution":"";if(tail>1-alpha/2)tone="bad";Page.addTerms({aboveHalf:["P(p > 0.5 | data)","The chance that the coin favors heads, even slightly, given the data and the prior. It is not the chance that the coin is unfair."],pValue:["p-value",`P(seeing ${heads} or more extreme heads | p = 0.5). Small values mean the data is surprising under H₀.`]});Page.show("numbers",Page.metrics([[bayes(Page.term("P(p > 0.5 | data)","aboveHalf")),percent(aboveHalf),`Posterior mean: ${three(posterior.mean)}`,tone],[bayes("95% Credible Interval"),bracket(posterior),"P(p in this interval | data) = 95%"],[frequentist(Page.term("p-value","pValue")),test.text,decision(test),test.rejects?"bad":""],[frequentist("95% Confidence Interval"),bracket(test),"95% of intervals built this way contain p"]]));Page.show("reading",Page.feedback(...compareVerdicts(result)))}const intervalChart=Chart.create("intervalChart",{describe:()=>{const results=simulate();return`${results.length} simulated confidence intervals. ${results.filter(r=>r.covers).length} contain the true chance of ${two(trueChance())}. A credible interval is at the bottom.`},save:{name:"simulated-intervals",handler:Page.saveFile}});function simulate(){return draws.slice(0,Page.valueOf("simulations")).map(row=>{const heads=row.slice(0,flips()).filter(value=>value<trueChance()).length;const interval=Stats.shareInterval(heads,flips());return{heads,...interval,covers:interval.low<=trueChance()&&trueChance()<=interval.high}})}const makeDraws=()=>{draws=Array.from({length:MOST_SIMULATIONS},()=>Array.from({length:MOST_FLIPS},Stats.random))};function drawIntervals(results,credible,credibleCovers){const count=results.length;const verdict=covers=>covers?"✓ Covers true p":"✗ Misses true p";const tens=Array.from({length:Math.floor(count/10)},(_,i)=>10*(i+1));const truth=trueChance();intervalChart.update({height:Math.max(360,7*count+100),x:{label:"p (coin bias)",min:Math.max(0,truth-.4),max:Math.min(1,truth+.4)},y:{label:"Simulation #",min:-2,max:count+1,ticks:[-1,...tens.map(i=>count+1-i)],format:row=>row===-1?"CrI":String(count+1-row)},marks:[Chart.vline(truth,{style:"solid",label:`True p = ${two(truth)}`}),Chart.intervals(results.map((result,i)=>({low:result.low,middle:result.heads/flips(),high:result.high,standsOut:!result.covers,color:result.covers?COLORS.green:COLORS.red,text:`Simulation ${i+1}: ${bracket(result)}. ${verdict(result.covers)}`}))),Chart.segments([{x0:credible.low,x1:credible.high,y0:-1,y1:-1,text:`Bayesian credible interval: ${bracket(credible)}. ${verdict(credibleCovers)}`}],{color:COLORS.purple,width:6,label:"95% credible interval (last simulation)"})]})}function showIntervals(){const results=simulate();const covered=results.filter(result=>result.covers).length;const share=covered/results.length;const{heads}=results.at(-1);const credible=update(prior(),heads);const credibleCovers=credible.low<=trueChance()&&trueChance()<=credible.high;drawIntervals(results,credible,credibleCovers);Page.byId("coverageNote").textContent=`Empirical coverage: ${(100*share).toFixed(0)}% of ${results.length} CIs contain true p = ${two(trueChance())}`;Page.show("numbers",Page.metrics([[frequentist("Empirical CI coverage"),`${(100*share).toFixed(0)}%`,"Expected ~95% with α = 0.05",Math.abs(share-.95)<.12?"good":"caution"],[frequentist("CIs that miss true p"),`${results.length-covered} / ${results.length}`,"The red horizontal lines"],[bayes("Bayesian CrI (last sim)"),bracket(credible),`${credibleCovers?"✓ Contains":"✗ Misses"} true p, k=${heads}/${flips()}`],[bayes("What CrI actually means"),"P(p ∈ CrI | data) = 95%","A direct probability statement about p, which is what people hope a CI says","words"]]));Page.show("reading",Page.feedback("pending","The two intervals answer different questions:",CONTENT.readIntervals({truth:two(trueChance()),heads,interval:bracket(credible),prior:prior().label})))}const coin={side:null,isLifted:false,flips:0,heads:0};const flipCoin=()=>Stats.random()<.5?"heads":"tails";function countFlip(){coin.flips++;if(coin.side==="heads")coin.heads++}function coinPicture(){const words=(y,size,color,text,bold)=>`<text x="150" y="${y}" text-anchor="middle" font-size="${size}" fill="${color}"${bold?' font-weight="700"':""}>${text}</text>`;let label="No coin yet";let picture=words(82,14,COLORS.gray,"Press Flip and cover");if(coin.side&&coin.isLifted){label=`Coin showing ${coin.side}`;picture='<circle cx="150" cy="78" r="45" fill="#fbbf24" stroke="#b45309" stroke-width="4"/><circle cx="150" cy="78" r="35" fill="none" stroke="#b45309" stroke-width="1.5"/>'+words(84,17,"#78350f",coin.side==="heads"?"Heads":"Tails",true)}else if(coin.side){label="Covered coin";picture='<path d="M82 126L98 36Q100 26 112 26H188Q200 26 202 36L218 126Z" fill="#2563eb"/><path d="M80 118H220V126Q220 130 215 130H85Q80 130 80 126Z" fill="#1e40af"/>'+words(88,34,"#fff","?",true)}return`<svg viewBox="0 0 300 150" role="img" aria-label="${label}"><ellipse cx="150" cy="128" rx="112" ry="9" fill="#e5e7eb"/>${picture}</svg>`}function showCoveredCoin(){Page.show("coinPicture",coinPicture());Page.byId("liftCover").disabled=!coin.side||coin.isLifted;let says=CONTENT.coin.before;if(coin.side)says=coin.isLifted?CONTENT.coin.lifted(coin.side==="heads"):CONTENT.coin.covered;Page.byId("frequentistSays").textContent=says.frequentist;Page.byId("bayesianSays").textContent=says.bayesian;Page.byId("coinTally").textContent=coin.flips?`${Page.count(coin.heads)} heads in ${Page.count(coin.flips)} flips (${percent(coin.heads/coin.flips)})`:""}const researcherChart=Chart.create("researcherChart",{height:390,x:{label:"p (coin bias)",min:0,max:1},y:{label:"Density",zero:true,pad:.05},describe:()=>`Prior and posterior curves of three researchers after ${expectedHeads()} heads in ${flips()} flips.`,save:{name:"three-priors",handler:Page.saveFile}});const expectedHeads=()=>Math.round(flips()*trueChance());function drawResearchers(posteriors,heads){const curves=posteriors.map(betaCurve);const peak=Math.max(...curves.flat().map(point=>point[1]));const likelihood=betaCurve({a:heads+1,b:flips()-heads+1});const scale=peak/Math.max(...likelihood.map(point=>point[1]));researcherChart.update({marks:[middle(),...RESEARCHERS.map(({name,a,b,color})=>Chart.line(betaCurve({a,b}),{color,width:1.5,style:"dot",label:`${name} prior Beta(${a},${b})`})),...RESEARCHERS.flatMap(({name,color},i)=>[Chart.area(curves[i].map(([p,height])=>[p,0,height]),{color,opacity:.08}),Chart.line(curves[i],{color,width:2.5,label:`${name} posterior`,read:readCurve(`${name} posterior`)})]),Chart.line(likelihood.map(([p,height])=>[p,height*scale]),{color:COLORS.ink,width:2,style:"dash",label:"Likelihood (scaled)"}),Chart.vline(heads/flips(),{style:"dot",label:"MLE"})]})}function readResearchers(means,spread,share){const text=CONTENT.researchers;const distances=means.map(mean=>Math.abs(mean-share));const hasConverged=spread<.03;const now=hasConverged?text.converged:`${text.apart} ${flips()<250?text.fewFlips:text.manyFlips}`;return Page.feedback(hasConverged?"good":"caution",hasConverged?"✓ Priors have converged: the data has spoken.":"⚠ Priors are still shaping the conclusions.",`With ${flips()} flips and ${expectedHeads()} heads (p̂ = ${two(share)}), the three researchers' posterior means differ by ${three(spread)}. ${now}<br><br>${text.phantoms} With the MLE (dotted vertical line) at ${two(share)}, posteriors are being pulled between their respective priors and the data signal. ${distances[2]<distances[1]?text.believerClosest:text.agnosticClosest}`)}function showResearchers(){const heads=expectedHeads();const posteriors=RESEARCHERS.map(researcher=>update(researcher,heads));const means=posteriors.map(posterior=>posterior.mean);const spread=Math.max(...means)-Math.min(...means);drawResearchers(posteriors,heads);Page.byId("dataNote").textContent=`Observed: ${heads}/${flips()} = ${two(heads/flips())}: MLE (what data alone says)`;let[tone,verdict]=["bad","Prior still influential"];if(spread<.08)[tone,verdict]=["caution","⚠ Near convergence"];if(spread<.03)[tone,verdict]=["good","✓ Converged: data dominates"];Page.show("numbers",Page.metrics([...RESEARCHERS.map(({name,a,b,color,belief},i)=>[`<i class="dot" style="background:${color}"></i>${name} posterior mean`,three(means[i]),`95% CrI: ${bracket(posteriors[i])}<br>Prior: Beta(${a},${b}): ${belief}`]),["Posterior spread (max − min)",three(spread),verdict,tone]]));Page.show("reading",readResearchers(means,spread,heads/flips()))}function showSidebar(){const heads=lesson==="intervals"?simulate().at(-1).heads:Page.valueOf("heads");const before=summarize(prior().a,prior().b);const rows=[["Prior mean",three(before.mean)],["Prior 95% range",bracket(before)]];if(lesson==="intervals")rows.push(["Posterior mean",three(update(prior(),heads).mean)]);Page.show("priorNumbers",Page.metrics(rows));Page.show("testNumbers",Page.metrics([["z-statistic",Page.number(testFairness(heads).z)]]))}function writeUpdate({a,b},heads){const tails=flips()-heads;const total=a+b+flips();const share=flips()/total;return`<div class="model"><span>Prior (${a}, ${b})</span> <span class="focus">+ data (${heads}, ${tails})</span> <span>= posterior (${a+heads}, ${b+tails})</span></div><div class="model quiet"><span>Mean = ${number(100-Number((100*share).toFixed(1)),1)}% × ${three(a/(a+b))}</span> <span class="focus">+ ${percent(share)} × ${three(heads/flips())}</span> <span>= ${three((a+heads)/total)}</span></div>`}function writeTest(heads){const[low,high]=[Math.min(heads,flips()-heads),Math.max(heads,flips()-heads)];return`<div class="model">p-value = ${low===high?"P(any number of heads)":`<span>P(${low} or fewer heads)</span> <span>+ P(${high} or more heads)</span>`} <span>= ${testFairness(heads).text}</span></div>`}function showEquations(){const rule=`<p class="meaning">${CONTENT.equationNote}</p>`;if(lesson==="prior"){Page.show("equations",RESEARCHERS.map(researcher=>`<p><strong>${researcher.name}</strong></p>${writeUpdate(researcher,expectedHeads())}`).join("")+rule);return}const heads=lesson==="intervals"?simulate().at(-1).heads:Page.valueOf("heads");Page.show("equations",(lesson==="intervals"?`<p>${CONTENT.lastSample}</p>`:"")+`<p><strong>${bayes("Bayesian")}</strong></p>${writeUpdate(prior(),heads)}<p><strong>${frequentist("Frequentist")}</strong></p>${writeTest(heads)}<p class="meaning">${CONTENT.equationNote} ${CONTENT.testNote}</p>`)}const SHOW={philosophy:showPhilosophy,coin:showCoin,intervals:showIntervals,prior:showResearchers};function draw(){SHOW[lesson]();showEquations();if(lesson==="coin"||lesson==="intervals")showSidebar()}function openLesson(position){lesson=LESSON_IDS[position];const{title,idea,task,question}=CONTENT.lessons[lesson];Page.show("lessonTitle",title);Page.show("lessonIdea",idea);Page.show("lessonTask",task);document.querySelectorAll("[data-lessons]").forEach(element=>{element.hidden=!element.dataset.lessons.split(" ").includes(lesson)});Page.byId("questionCard").hidden=!question;if(question)Page.quiz("lessonQuestion",question);draw()}function limitHeads(){Page.byId("heads").max=flips();Page.setSlider("heads",Page.valueOf("heads"));draw()}function newSamples(){makeDraws();draw()}Page.slider("flips",n=>`${n} flips in total`,limitHeads);Page.slider("heads",k=>`${k} heads. p̂ = ${two(k/flips())}: sample proportion`,draw);Page.slider("trueChance",two,draw);Page.slider("simulations",count=>`${count} CI experiments to display`,draw);Page.onClick("newSamples",newSamples);Page.onChange("prior",draw);const markAlpha=Page.choices("alpha",ALPHAS.map(two),position=>{alpha=ALPHAS[position];draw()});markAlpha(ALPHAS.indexOf(alpha));Page.onClick("flipCoin",()=>{Object.assign(coin,{side:flipCoin(),isLifted:false});showCoveredCoin()});Page.onClick("liftCover",()=>{coin.isLifted=true;countFlip();showCoveredCoin()});Page.onClick("flipMany",()=>{for(let i=0;i<1e3;i++){coin.side=flipCoin();countFlip()}coin.isLifted=true;showCoveredCoin()});Page.quiz("coinQuestion",CONTENT.coin.question);makeDraws();showCoveredCoin();Page.onTabChange(openLesson);Page.startTabs(LESSON_IDS.map((id,i)=>`${i+1}. ${CONTENT.lessons[id].name}`))})();
+</script>
+</body>
+</html>

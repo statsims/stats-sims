@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<!-- (c) 2026 StatSims. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from StatSims. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Random Numbers and Distribution Explorer</title>
+<link rel="stylesheet" href="../lib/theme.css?v=cb4f79c643">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232440d9'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='8' cy='24' r='3'/%3E%3Ccircle cx='16' cy='24' r='3'/%3E%3Ccircle cx='24' cy='24' r='3'/%3E%3Ccircle cx='16' cy='16' r='3'/%3E%3Ccircle cx='16' cy='8' r='3' fill='%23ff6b4a'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}.chart-grid>*{min-width:0}@media(max-width:1100px){.chart-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div role="main" class="container">
+<div class="card">
+<div class="intro-header">
+<div class="intro-title">
+<h1>Random Numbers and Distribution Explorer <span class="version">(v3.2)</span></h1>
+<p>Generate random draws and watch a sample build toward its theoretical distribution. The same numbers appear four ways simultaneously so you can connect random draws to histograms, cumulative curves, Q-Q plots, and mean convergence.</p>
+</div>
+<div class="header-buttons">
+<button type="button" class="arrow" data-opens="guide">Quick-Start Guide</button>
+<button type="button" data-opens="referenceCard" data-scroll>📚 Full Reference</button>
+</div>
+</div>
+<div class="concept-row">
+<div class="concept-card"><strong>Sample vs. Population</strong>Random draws are observations from a generating rule. The sample histogram converges toward the theoretical shape as n grows but never matches it exactly.</div>
+<div class="concept-card"><strong>Four Representations</strong>Histogram, ECDF, Q-Q plot, and running-mean chart display the same data. Connecting these views is the core skill this tool is designed to build.</div>
+<div class="concept-card"><strong>Law of Large Numbers</strong>The sample mean is noisy at small n but converges toward the theoretical expected value as draws accumulate. Convergence is gradual, not instant.</div>
+<div class="concept-card"><strong>Shape Determines Story</strong>Skew, modality, and discreteness change what the mean and median communicate. A single number can describe a distribution poorly or miss its structure entirely.</div>
+</div>
+<div class="guide" id="guide" hidden>
+<div>
+<h3>Start Here</h3>
+<ol>
+<li>On <strong>Scenarios</strong>, click a preset card to load a distribution and see its teaching purpose.</li>
+<li>Click <strong>Generate</strong> to draw the initial sample.</li>
+<li>Switch to <strong>Explore</strong> to see all four chart representations at once.</li>
+</ol>
+</div>
+<div>
+<h3>Key Interactions</h3>
+<ul>
+<li>Use <strong>+1 / +10 / +100</strong> to add draws one at a time and watch the sample build.</li>
+<li>Move the <strong>Probe</strong> slider in Explore to read cumulative proportions from the ECDF.</li>
+<li>Toggle <strong>Show theoretical</strong> to compare your sample to the population rule.</li>
+</ul>
+</div>
+<div>
+<h3>What to Look For</h3>
+<ul>
+<li>At small n, all charts are noisy and irregular. That is expected, not an error.</li>
+<li>On <strong>Convergence</strong>, watch the running mean narrow and settle toward the theoretical value.</li>
+<li>For bimodal data, notice where the single mean lands relative to the two peaks.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="card" id="referenceCard" hidden>
+<h2>Full Reference</h2>
+<div class="reference">
+<div>
+<h3>Histogram</h3>
+<p><strong>Frequency</strong> is the raw count of draws in each bin. <strong>Relative frequency</strong> is count divided by n. As n grows it converges to the theoretical probability of that bin, which is about density × bin width. For discrete distributions each bar represents one exact outcome; bin count does not apply.</p>
+<h3>ECDF (Empirical Cumulative Distribution Function)</h3>
+<p>The ECDF answers: what fraction of draws are at or below x? It rises in steps of 1/n, one step per observation. The probe drops a marker at a chosen x and reads the cumulative proportion from the y-axis.</p>
+<div class="formula">ECDF(x) = (number of values ≤ x) / n</div>
+<p>The upper-tail proportion is 1 minus the cumulative proportion at the same value.</p>
+<h3>Spread Parameter by Distribution</h3>
+<ul>
+<li><strong>Normal:</strong> spread = standard deviation σ.</li>
+<li><strong>Uniform:</strong> spread sets the range; values span 50 ± 2·spread.</li>
+<li><strong>Right-skewed:</strong> spread = scale; larger values lengthen the right tail.</li>
+<li><strong>Binomial:</strong> slider sets success probability p, not variability directly.</li>
+<li><strong>Fair six-sided die:</strong> always fixed on {1,2,3,4,5,6}; no spread parameter.</li>
+<li><strong>Bimodal:</strong> spread = within-group SD; mode separation is a separate slider.</li>
+</ul>
+</div>
+<div>
+<h3>Q-Q Plot</h3>
+<p>A <strong>quantile-quantile plot</strong> places observed quantiles on the y-axis and theoretical quantiles on the x-axis. Points on the 45-degree reference line indicate the sample matches the theoretical distribution. In this explorer the reference is always the same distribution the draws come from, so any departure you see is sampling noise.</p>
+<p><strong>When the reference is wrong</strong> (for example a normal reference for skewed data): an upward bow at the right end signals a longer right tail than theory predicts (right skew). An S-shape indicates heavier or lighter tails. Stepped patterns are normal for discrete distributions.</p>
+<p>Plotting positions use the Hazen formula (i − 0.5)/n for order statistic i.</p>
+<h3>Draws and Running Mean</h3>
+<p>Each individual draw is plotted as a dot against its draw number. The <strong>running mean</strong> (red line) is the sample mean of all draws up to that point. The dashed blue line is the theoretical expected value.</p>
+<p>By the <strong>Law of Large Numbers</strong>, the running mean converges to the theoretical mean as n increases. The convergence is not monotone; it oscillates and narrows.</p>
+<div class="formula">Running mean(k) = (x₁ + ... + xₖ) / k → μ</div>
+<h3>Skewness</h3>
+<p>The bias-corrected third standardized moment. Positive = right tail; negative = left tail; near zero = approximate symmetry.</p>
+<div class="formula">G₁ = [n/((n−1)(n−2))] ⋅ ∑((x−̅x)/s)³</div>
+</div>
+</div>
+</div>
+<div class="tab-bar" id="tabs"></div>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card">
+<div class="panel-header"><h2>Teaching Scenarios</h2><span class="badge" id="scenarioName"></span></div>
+<p class="look-for"><strong>Each preset</strong> targets a specific statistical idea. Read the description before generating so you know what to look for.</p>
+<p class="try-this"><strong>Try this:</strong> Choose a scenario and watch the histogram. Then set 20 draws, then 2,000. When does the shape settle?</p>
+<div class="scenario-grid" id="scenarioGrid"></div>
+<div id="scenarioDetail" aria-live="polite"></div>
+</div>
+<div class="card">
+<div class="panel-header"><h2>Frequency Distribution</h2><span class="badge" data-shows="draws"></span></div>
+<p class="look-for" data-watch="histogram"></p>
+<div id="setupHistogram"></div>
+</div>
+</div>
+<div class="column">
+<div class="card">
+<h2>Parameters</h2>
+<div id="setupSliders"><div id="mainSliders">
+<div class="control-box">
+<label class="control-title" for="draws">Number of draws</label>
+<input autocomplete="off" type="range" id="draws" min="5" max="5000" step="5" value="500">
+<div class="control-value" id="drawsValue"></div>
+</div>
+<div class="control-box" id="centerBox">
+<label class="control-title" for="center">Mean (μ)</label>
+<input autocomplete="off" type="range" id="center" min="0" max="100" value="50">
+<div class="control-value" id="centerValue"></div>
+<p class="note">Moving the mean slides the whole curve. Its shape and spread stay the same.</p>
+</div>
+<div class="control-box" id="spreadBox">
+<label class="control-title" for="spread" id="spreadLabel">Standard deviation (σ)</label>
+<input autocomplete="off" type="range" id="spread" min="1" max="20" value="8">
+<div class="control-value" id="spreadValue"></div>
+<p class="note" id="spreadNote"></p>
+</div>
+<div class="control-box" id="gapBox">
+<label class="control-title" for="gap">Mode separation</label>
+<input autocomplete="off" type="range" id="gap" min="5" max="60" value="24">
+<div class="control-value" id="gapValue"></div>
+</div>
+<div class="control-box" id="binsBox">
+<label class="control-title" for="bins">Histogram bins</label>
+<input autocomplete="off" type="range" id="bins" min="5" max="60" value="25">
+<div class="control-value" id="binsValue"></div>
+</div>
+</div></div>
+<div class="control-box">
+<span class="control-title">Display options</span>
+<label class="check"><input autocomplete="off" type="checkbox" id="showTheory" checked> Show theoretical curve</label>
+<label class="check"><input autocomplete="off" type="checkbox" id="showCenters" checked> Show mean and median markers</label>
+<label class="check"><input autocomplete="off" type="checkbox" id="relativeScale"> Relative frequency scale</label>
+</div>
+<div class="button-row">
+<button type="button" class="btn-primary" data-draw="fresh">Generate</button>
+<button type="button" data-draw="1">+1</button>
+<button type="button" data-draw="10">+10</button>
+<button type="button" data-draw="100">+100</button>
+<button type="button" id="reset">Reset</button>
+</div>
+</div>
+<div class="card">
+<div class="panel-header"><h2>Current Sample</h2><span class="badge" data-shows="draws"></span></div>
+<div id="setupNumbers"></div>
+<button type="button" class="btn-primary next" id="goExplore">Go to Explore →</button>
+</div>
+</div>
+</div>
+</section>
+<section class="tab-content">
+<p class="try-this"><strong>Try this:</strong> Press <strong>+1</strong> a few times, then <strong>+100</strong>. Which chart changes most with a single new value?</p>
+<div class="two-panel">
+<div class="chart-grid">
+<div class="card">
+<div class="panel-header"><h2>Frequency Distribution</h2><span class="badge" data-shows="draws"></span></div>
+<p class="look-for" data-watch="histogram"></p>
+<div id="exploreHistogram"></div>
+</div>
+<div class="card">
+<div class="panel-header"><h2>Cumulative Frequency (ECDF)</h2><span class="badge" id="probeBadge"></span></div>
+<p class="look-for" data-watch="cumulative"></p>
+<div id="cumulativeChart"></div>
+</div>
+<div class="card">
+<div class="panel-header"><h2>Q-Q Plot</h2><span class="badge" data-shows="draws"></span></div>
+<p class="look-for" data-watch="quantiles"></p>
+<div id="quantileChart"></div>
+</div>
+<div class="card">
+<div class="panel-header"><h2 id="sequenceTitle"></h2><span class="badge" id="sequenceBadge"></span></div>
+<p class="look-for" id="sequenceNote"></p>
+<div id="sequenceChart"></div>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: -1">
+<h2>Parameters</h2>
+<div id="exploreSliders"></div>
+</div>
+<div class="card">
+<div class="panel-header"><h2>Probe</h2><span class="badge">ECDF reader</span></div>
+<p class="look-for">Move the probe to read cumulative and upper-tail proportions at any value from the ECDF.</p>
+<div class="control-box">
+<label class="control-title" for="probe">Probe value</label>
+<input autocomplete="off" type="range" id="probe" min="0" max="100" step="0.1" value="50">
+<div class="control-value" id="probeValue"></div>
+</div>
+<div id="probeNumbers"></div>
+<div class="button-row">
+<button type="button" data-draw="1">+1</button>
+<button type="button" data-draw="10">+10</button>
+<button type="button" data-draw="100">+100</button>
+<button type="button" class="btn-primary" data-draw="fresh">Regenerate</button>
+</div>
+</div>
+<div class="card">
+<div class="panel-header"><h2>Summary Statistics</h2><span class="badge" data-shows="draws"></span></div>
+<div id="summaryNumbers"></div>
+</div>
+</div>
+</div>
+<div class="card"><div id="shapeQuestion"></div></div>
+</section>
+<section class="tab-content">
+<p class="try-this"><strong>Try this:</strong> Look at the left end of the line, then the right end. Where does the mean stop swinging, and why?</p>
+<div class="two-panel">
+<div class="column">
+<div class="card">
+<div class="panel-header"><h2>Running Mean: Law of Large Numbers</h2><span class="badge" id="meanBadge"></span></div>
+<p class="look-for">The running mean after k draws converges to the theoretical expected value as k increases. The shaded band shows ±1 standard error (σ / √k); at any given k the mean is inside it about 68% of the time. What changes with k is the width of the band, which shrinks toward zero.</p>
+<div id="runningChart"></div>
+</div>
+</div>
+<div class="column">
+<div class="card">
+<h2>Convergence Status</h2>
+<div id="convergenceRead" aria-live="polite"></div>
+<div id="convergenceNumbers"></div>
+</div>
+<div class="card">
+<h2 id="notesTitle"></h2>
+<p class="note" id="notes"></p>
+</div>
+</div>
+</div>
+<div class="card"><div id="meanQuestion"></div></div>
+</section>
+</div>
+<script src="../lib/stats.js?v=958d929db6"></script>
+<script src="../lib/chart.js?v=f42a289b82"></script>
+<script src="../lib/terms.js?v=d9f26ac4cc"></script>
+<script src="../lib/page.js?v=084bdf0dcd"></script>
+<script>
+const CONTENT={tabs:["Scenarios &amp; Setup","Explore","Convergence"],tabHint:"Start on Scenarios, then Explore",noData:"Press Generate to draw a sample.",scenarios:{normal:{name:"Normal",hint:"Bell curve and percentiles",detail:"Picture exam scores. The average starts at 50 points, and you can move it. Draws gradually form a bell-shaped pattern. The ECDF tracks the theoretical CDF more closely as n increases. Watch the running mean settle at the true mean on the Convergence tab.",spreadLabel:"Standard deviation (σ)",watch:{histogram:"Watch the bell shape emerge; the histogram should track the theoretical curve more closely as n grows.",cumulative:"The S-shaped step curve should converge to the smooth theoretical CDF; move the probe to find any percentile.",quantiles:"Points should hug the reference line at large n; small departures at the ends are expected because extreme values vary most."},notesTitle:"Normal Distribution Notes",notes:()=>"Symmetric; mean and median both converge to μ. Skewness stays near zero. How fast the running mean settles depends only on the SD: its typical error after n draws is σ / √n."},skewed:{name:"Right-Skewed",hint:"Means, medians, and tail behavior",detail:"Picture repair times in minutes: never under 30, usually around 40, and now and then much longer. A few large values stretch the right tail. The mean is pulled above the median. Watch the skewness statistic, and compare observed to theoretical mean. The Q-Q reference is this same skewed distribution, so points follow the line; only the largest few values scatter widely.",spreadLabel:"Scale (larger stretches the right tail)",spreadNote:"Larger scale makes the right tail longer and pulls the mean further above the median.",watch:{histogram:"The long right tail pulls the mean marker (red dashed) above the median (green dotted).",cumulative:"The curve rises slowly on the right because the long tail has probability spread thinly over a wide range.",quantiles:"The reference is this same skewed distribution, so points should follow the line. The top few values scatter widely because extremes in a long tail vary a lot."},notesTitle:"Right-Skewed Distribution Notes",notes:()=>"The right-skewed lognormal always has mean above median. Skewness is strongly positive. Occasional large values create jumps in the running mean, even though its typical error is σ / √n, the same as for a normal with the same SD."},uniform:{name:"Uniform",hint:"Equal likelihood across a range",detail:"Picture where a spinning pointer stops on a scale, with no spot favored. Every value in the range is equally likely. Small samples still look uneven. The ECDF converges to a straight diagonal line. The Q-Q plot hugs the line, with small wiggles that shrink as n grows.",spreadLabel:"Spread (values span 50 ± 2·spread)",spreadNote:"The full range is 4 times the spread. Theoretical SD = 2·spread / sqrt(3).",watch:{histogram:"Bars should equalize in height; clumping at small n is sampling noise, not a non-uniform rule.",cumulative:"The ECDF should converge to a straight diagonal from (min,0) to (max,1); wiggles are sampling noise.",quantiles:"Points should align on the diagonal at large n; wiggles at small n are sampling noise."},notesTitle:"Uniform Distribution Notes",notes:()=>"No peak, no tails; mean and median both converge to 50. Skewness is near zero. No draw can fall outside the range, so the running mean makes no sudden jumps once n is large."},binomial:{name:"Binomial Count",hint:"Successes in 20 Bernoulli trials",detail:"Picture a basketball player who takes 20 shots in every game, and count the hits. Each value is the count of successes in 20 independent trials. The slider controls success probability p, which changes both the center and the shape. The distribution is always discrete.",spreadLabel:"Chance of success (p)",spreadNote:"The chance that one shot goes in. It moves the center, and it also changes the spread a little.",watch:{histogram:"Each bar is one count value (0-20); turn on the expected overlay to compare observed to theoretical.",cumulative:"The ECDF jumps only at integers and is flat between them. There is no probability between categories.",quantiles:"Stepped bands at integer values are normal for a discrete distribution, not a sign of poor fit."},notesTitle:"Binomial Distribution Notes",notes:(chance,mean,sd)=>`Counts successes in 20 trials. Success probability p = ${chance} (change it with the slider). Theoretical mean = 20·p = ${mean}, theoretical SD = sqrt(20·p·(1-p)) = ${sd}. Discrete distribution, always non-negative integer values.`},die:{name:"Fair Six-Sided Die",hint:"Discrete uniform on {1, 2, 3, 4, 5, 6}",detail:"Picture rolling one die and writing down the number. The die is a discrete uniform distribution on exactly six outcomes. The CDF moves in equal jumps of 1/6 at each integer. There is no probability between categories. Mean = 3.5, SD ≈ 1.71.",watch:{histogram:"Each of the six bars should be close to n/6; variability around that target is normal.",cumulative:"Six equal jumps of 1/6 each; the curve is completely flat between integer values.",quantiles:"Six horizontal bands at values 1-6; points should cluster near the diagonal as n increases."},notesTitle:"Fair Six-Sided Die Distribution Notes",notes:()=>"Discrete uniform on {1,2,3,4,5,6}. Theoretical mean = 3.5, theoretical SD = sqrt(35/12) ≈ 1.708. The theoretical skewness is exactly zero by symmetry; the sample value will wobble around it. The running mean converges to 3.5."},bimodal:{name:"Bimodal Mixture",hint:"Two groups hiding in one distribution",detail:"Picture test scores in a class where about half the students already knew the topic. Two overlapping normal distributions create two peaks. The mean lands in the low-density valley between them. Use Mode Separation to see when the two peaks blur into a single apparent lump.",spreadLabel:"Within-group SD (spread of each peak)",spreadNote:"When within-group SD is large relative to mode separation, the peaks merge into one.",watch:{histogram:"Two humps should be visible; the single mean marker lands in the valley between them.",cumulative:"The ECDF rises quickly through each peak and more slowly through the low-density valley between them.",quantiles:"The reference is the same two-group mixture, so points should follow the line. The gap or thin stretch in the middle is the valley between the peaks."},notesTitle:"Bimodal Mixture Distribution Notes",notes:()=>"Two overlapping normals with mixing weights 0.52 and 0.48. When mode separation is small relative to within-group SD, the peaks merge into a single unimodal lump. The mean and median are both near 50, but neither is representative of either subgroup."}},sequence:{discrete:{title:"Count per Category",badge:"discrete outcomes",note:"<strong>Discrete:</strong> Each bar is one possible outcome. Expected-count markers show what the theoretical probabilities predict. There is no probability between integer categories."},continuous:{title:"Draws and Running Mean",badge:"draw order",note:"<strong>Running mean (red):</strong> the sample mean after each draw. Watch it converge toward the theoretical mean (blue dashed) as n grows. This is the Law of Large Numbers."}},convergence:{noData:["Waiting for data","Generate a sample to see convergence status."],small:n=>[`Small sample (n = ${n}): high variability`,"With fewer than 30 draws, the running mean is still highly variable. Add more draws to see the Law of Large Numbers take effect."],onTrack:(ratio,error)=>[`On track: error is ${ratio} standard errors`,`If you repeated this many times and stopped at this n, the mean would be within 2 standard errors of the truth in about 95% of the tries. What the Law of Large Numbers shrinks is the standard error itself, now ${error}. Quadruple n to halve it.`],unlucky:ratio=>[`Unlucky draw: error is ${ratio} standard errors`,"An error beyond 2 standard errors happens about 5% of the time. Keep adding draws: the error in original units will still shrink as the standard error falls."]},shapeQuestion:{ask:"You draw 20 values from a normal distribution, and the histogram looks lumpy. What should you conclude?",options:[{text:"Small samples often look lumpy, even from a normal distribution",right:true,why:"With 20 values, each bar holds only a few of them. Draw 2,000 and the bell appears."},{text:"The data cannot come from a normal distribution",why:"They do. A small sample is a poor guide to shape."},{text:"The random numbers are faulty",why:"Lumps are what real randomness looks like in small amounts."}]},meanQuestion:{ask:"After 1,000 draws, the running mean is slightly below the true mean. What should you expect?",options:[{text:"Higher values must now come, to balance the low ones",why:"New draws do not know about the old ones. This is the gambler's fallacy."},{text:"It will tend to move closer, because early values count for less and less",right:true,why:"The past is not corrected. It is outnumbered."},{text:"It will stay below for good",why:"It can cross the line many times. The swings get smaller."}]}};
+</script>
+<script>
+(()=>{"use strict";const TRIALS=20;const FLOOR=30;const LOG_MEAN=1;const LOG_SD=.55;const FIRST_GROUP=.52;const DIE=[1,2,3,4,5,6];const skewScale=s=>s.spread/2.2;const chanceOf=s=>.35+s.spread/100;const lowerPeak=s=>50-s.gap/2;const upperPeak=s=>50+s.gap/2;const DISTRIBUTIONS={normal:{start:{draws:500,spread:8,bins:25},draw:s=>s.center+Stats.randomNormal()*s.spread,height:(x,s)=>Stats.normalDensity(x,s.center,s.spread),below:(x,s)=>Stats.normalBelow((x-s.center)/s.spread),quantile:(share,s)=>s.center+Stats.normalQuantile(share)*s.spread,truth:s=>({mean:s.center,sd:s.spread})},skewed:{start:{draws:800,spread:9,bins:35},draw:s=>FLOOR+Math.exp(LOG_MEAN+Stats.randomNormal()*LOG_SD)*skewScale(s),height:(x,s)=>{const value=(x-FLOOR)/skewScale(s);if(value<=0)return 0;return Stats.normalDensity(Math.log(value),LOG_MEAN,LOG_SD)/value/skewScale(s)},below:(x,s)=>{const value=(x-FLOOR)/skewScale(s);return value<=0?0:Stats.normalBelow((Math.log(value)-LOG_MEAN)/LOG_SD)},quantile:(share,s)=>FLOOR+Math.exp(LOG_MEAN+LOG_SD*Stats.normalQuantile(share))*skewScale(s),truth:s=>{const mean=Math.exp(LOG_MEAN+LOG_SD**2/2)*skewScale(s);return{mean:FLOOR+mean,sd:mean*Math.sqrt(Math.exp(LOG_SD**2)-1)}}},uniform:{start:{draws:350,spread:8,bins:20},range:s=>[50-2.5*s.spread,50+2.5*s.spread],draw:s=>50+(Stats.random()-.5)*4*s.spread,height:(x,s)=>Math.abs(x-50)<=2*s.spread?1/(4*s.spread):0,below:(x,s)=>clampShare((x-50+2*s.spread)/(4*s.spread)),quantile:(share,s)=>50+(share-.5)*4*s.spread,truth:s=>({mean:50,sd:2*s.spread/Math.sqrt(3)})},binomial:{start:{draws:500,spread:8,bins:21},outcomes:Array.from({length:TRIALS+1},(_,hits)=>hits),draw:s=>{let hits=0;for(let i=0;i<TRIALS;i++)if(Stats.random()<chanceOf(s))hits++;return hits},height:(x,s)=>Stats.binomialChance(x,TRIALS,chanceOf(s)),truth:s=>({mean:TRIALS*chanceOf(s),sd:Math.sqrt(TRIALS*chanceOf(s)*(1-chanceOf(s)))})},die:{start:{draws:120,spread:8,bins:6},outcomes:DIE,draw:()=>Math.floor(Stats.random()*6)+1,height:()=>1/6,truth:()=>({mean:3.5,sd:Math.sqrt(35/12)})},bimodal:{start:{draws:700,spread:7,bins:35},draw:s=>{const peak=Stats.random()<FIRST_GROUP?lowerPeak(s):upperPeak(s);return peak+Stats.randomNormal()*s.spread},height:(x,s)=>mix(Stats.normalDensity(x,lowerPeak(s),s.spread),Stats.normalDensity(x,upperPeak(s),s.spread)),below:(x,s)=>mix(Stats.normalBelow((x-lowerPeak(s))/s.spread),Stats.normalBelow((x-upperPeak(s))/s.spread)),quantile:(share,s)=>{let low=lowerPeak(s)-8*s.spread;let high=upperPeak(s)+8*s.spread;for(let i=0;i<40;i++){const middle=(low+high)/2;if(current.below(middle,s)<share)low=middle;else high=middle}return(low+high)/2},truth:s=>({mean:mix(lowerPeak(s),upperPeak(s)),sd:Math.sqrt(s.spread**2+FIRST_GROUP*(1-FIRST_GROUP)*s.gap**2)})}};const clampShare=share=>Math.max(0,Math.min(1,share));const mix=(lower,upper)=>FIRST_GROUP*lower+(1-FIRST_GROUP)*upper;for(const kind of Object.values(DISTRIBUTIONS)){if(!kind.outcomes)continue;kind.below=(x,s)=>Stats.sum(kind.outcomes.filter(value=>value<=x).map(value=>kind.height(value,s)));kind.quantile=(share,s)=>kind.outcomes.find(value=>kind.below(value,s)>=share-1e-12)??kind.outcomes.at(-1)}let current=DISTRIBUTIONS.normal;let words=CONTENT.scenarios.normal;let values=[];let sorted=[];let runningMeans=[];let total=0;const settings=()=>({center:Page.valueOf("center"),spread:Page.valueOf("spread"),gap:Page.valueOf("gap")});function addDraws(howMany){const s=settings();for(let i=0;i<howMany;i++){const value=current.draw(s);values.push(value);total+=value;runningMeans.push(total/values.length)}sorted=[...values].sort((a,b)=>a-b);fitProbe();refresh()}function clearSample(){values=[];sorted=[];runningMeans=[];total=0}function drawFresh(){clearSample();addDraws(Page.valueOf("draws"))}const shareAtOrBelow=x=>values.filter(value=>value<=x).length/values.length;function shownRange(){if(current.outcomes)return[current.outcomes[0]-.5,current.outcomes.at(-1)+.5];if(current.range)return current.range(settings());const low=sorted[0];const high=sorted.at(-1);const room=(high-low)*.18||3;return[low-room,high+room]}function curve(heightAt){const POINTS=300;const[low,high]=shownRange();return Array.from({length:POINTS+1},(_,i)=>{const x=low+(high-low)*i/POINTS;return[x,heightAt(x)]})}const{COLORS}=Chart;const isOn=id=>Page.byId(id).checked;const newChart=(id,name,spec)=>Chart.create(id,{height:280,empty:CONTENT.noData,save:{name,handler:Page.saveFile},...spec});const describeHistogram=()=>{const[low,high]=[sorted[0],sorted.at(-1)];return`Histogram of ${values.length} draws from ${Page.number(low,1)} to ${Page.number(high,1)}, with mean ${Page.number(total/values.length,1)}.`};const histograms=["setupHistogram","exploreHistogram"].map(id=>newChart(id,"histogram",{describe:describeHistogram}));function centerMarks(){if(!isOn("showCenters"))return[];return[Chart.vline(total/values.length,{color:COLORS.red,label:"Mean"}),Chart.vline(Stats.quantile(values,.5),{color:COLORS.green,style:"dot",label:"Median"})]}function histogramMarks(){const[low,high]=shownRange();const width=current.outcomes?1:(high-low)/Page.valueOf("bins");const scale=isOn("relativeScale")?1/values.length:1;const gap=current.outcomes?.08:0;const bars=Stats.histogram(values,width,low).map(bin=>{const place=current.outcomes?Page.number((bin.low+bin.high)/2,0):`${Page.number(bin.low,1)} to ${Page.number(bin.high,1)}`;const share=Page.percent(bin.count/values.length);return{low:bin.low+gap,high:bin.high-gap,height:bin.count*scale,text:`${place}: ${Page.plural(bin.count,"draw")} (${share})`}});const marks=[Chart.bars(bars,{label:"Observed",opacity:.85})];if(isOn("showTheory")){const s=settings();const expected=values.length*scale*width;marks.push(current.outcomes?Chart.bars(current.outcomes.map(value=>({low:value-.5+gap,high:value+.5-gap,height:current.height(value,s)*expected})),{color:COLORS.blue,opacity:.2,outline:COLORS.blue,label:"Expected"}):Chart.line(curve(x=>current.height(x,s)*expected),{label:"Theoretical"}))}return[...marks,...centerMarks()]}function drawHistograms(){const[min,max]=values.length?shownRange():[];const spec={x:{label:"Value",min,max},y:{label:isOn("relativeScale")?"Relative frequency":"Frequency",zero:true},marks:values.length?histogramMarks():[]};histograms.forEach(chart=>chart.update(spec))}const cumulativeChart=newChart("cumulativeChart","cumulative",{y:{label:"Cumulative proportion",min:0,max:1,format:share=>Page.percent(share,0)},describe:()=>`${Page.percent(shareAtOrBelow(probe()))} of the draws are at or below ${Page.number(probe())}.`});const quantileChart=newChart("quantileChart","qq-plot",{x:{label:"Theoretical quantiles",pad:.03},y:{label:"Observed quantiles",pad:.03},empty:"A Q-Q plot needs at least 3 draws.",describe:()=>"Observed values against the values that the theory predicts for them. Points on the dashed line match exactly."});const probe=()=>Page.valueOf("probe");function fitProbe(){const[low,high]=shownRange();const input=Page.byId("probe");input.min=low.toFixed(2);input.max=high.toFixed(2);Page.setSlider("probe",probe())}function drawCumulative(){if(!values.length){cumulativeChart.update({marks:[]});return}const[min,max]=shownRange();const jumps=sorted.map((value,i)=>[value,(i+1)/values.length]);const marks=[Chart.line([[min,0],...jumps,[max,1]],{color:COLORS.ink,width:2.5,steps:true,label:"Observed ECDF",read:([x,share2])=>`${Page.percent(share2)} of draws are at or below ${Page.number(x)}`})];if(isOn("showTheory")){const s=settings();const theory=current.outcomes?[[min,0],...current.outcomes.map(value=>[value,current.below(value,s)]),[max,1]]:curve(x=>current.below(x,s));marks.push(Chart.line(theory,{width:2.5,style:"dash",steps:Boolean(current.outcomes),label:"Theoretical CDF"}))}const share=shareAtOrBelow(probe());marks.push(...centerMarks(),Chart.vline(probe(),{color:COLORS.orange,style:"solid",label:"Probe"}),Chart.line([[min,share],[probe(),share]],{color:COLORS.orange,width:1.5,style:"dot"}));cumulativeChart.update({x:{label:"Value",min,max},marks})}function evenly(length,limit){if(length<=limit)return Array.from({length},(_,i)=>i);return Array.from({length:limit},(_,i)=>Math.round(i*(length-1)/(limit-1)))}function drawQuantiles(){if(values.length<3){quantileChart.update({marks:[]});return}const MOST_DOTS=1500;const s=settings();const dots=evenly(values.length,MOST_DOTS).map(i=>[current.quantile((i+.5)/values.length,s),sorted[i]]);const ends=[current.quantile(.01,s),current.quantile(.99,s)];quantileChart.update({marks:[Chart.points(dots,{color:COLORS.ink,radius:2.2,opacity:.55,label:"Sample vs. theoretical",read:([x,y])=>`Theory ${Page.number(x)}, observed ${Page.number(y)}`}),Chart.line(ends.map(end=>[end,end]),{width:2,style:"dash",label:"y = x (reference)"})]})}const sequenceChart=newChart("sequenceChart","draws",{describe:()=>current.outcomes?"Bars count each outcome. Short lines mark the expected counts.":`Every draw in order, with the running mean, now ${Page.number(runningMeans.at(-1))}.`});function countMarks(){const s=settings();const counts=current.outcomes.map(outcome=>values.filter(value=>value===outcome).length);const marks=[Chart.bars(current.outcomes.map((value,i)=>({low:value-.42,high:value+.42,height:counts[i],text:`Value ${value}: ${Page.plural(counts[i],"draw")}, ${Page.number(current.height(value,s)*values.length,1)} expected`})),{label:"Observed count"})];if(!isOn("showTheory"))return marks;return marks.concat(current.outcomes.map((value,i)=>{const expected=current.height(value,s)*values.length;return Chart.line([[value-.3,expected],[value+.3,expected]],{label:i?"":"Expected count"})}))}function drawOrderMarks(){const MOST_DOTS=1e3;const{mean}=current.truth(settings());const marks=[Chart.points(evenly(values.length,MOST_DOTS).map(i=>[i+1,values[i]]),{color:COLORS.ink,radius:2.2,opacity:.3,label:"Draws"}),Chart.line(meanPoints(),{color:COLORS.red,width:2,label:"Running mean",read:([k,value])=>`Mean of the first ${Page.count(k)}: ${Page.number(value)}`})];if(isOn("showTheory")){marks.push(Chart.hline(mean,{color:COLORS.blue,label:`Theoretical mean (${Page.number(mean)})`}))}return marks}function drawSequence(){const isDiscrete=Boolean(current.outcomes);const{title,badge,note}=CONTENT.sequence[isDiscrete?"discrete":"continuous"];Page.byId("sequenceTitle").textContent=title;Page.byId("sequenceBadge").textContent=badge;Page.show("sequenceNote",note);sequenceChart.update({x:{label:isDiscrete?"Value":"Draw number"},y:isDiscrete?{label:"Count",zero:true}:{label:"Value",pad:.03},marks:!values.length?[]:isDiscrete?countMarks():drawOrderMarks()})}const runningChart=newChart("runningChart","running-mean",{height:380,x:{label:"Number of draws (k)"},y:{label:"Sample mean",pad:.03},describe:()=>`The running mean after ${values.length} draws is ${Page.number(runningMeans.at(-1),3)}. The theoretical mean is ${Page.number(current.truth(settings()).mean,3)}.`});const meanPoints=()=>runningMeans.map((value,i)=>[i+1,value]);function drawRunningMean(){const{mean,sd}=current.truth(settings());const band=runningMeans.map((_,i)=>{const standardError=sd/Math.sqrt(i+1);return[i+1,mean-standardError,mean+standardError]});runningChart.update({marks:!values.length?[]:[Chart.area(band,{label:"±1 standard error"}),Chart.hline(mean,{color:COLORS.blue,label:`Theoretical mean = ${Page.number(mean,3)}`}),Chart.line(meanPoints(),{color:COLORS.ink,width:1.5,label:"Running mean",read:([k,value])=>`Mean of the first ${Page.count(k)}: ${Page.number(value,3)}`})]})}function showSampleNumbers(){const{mean,sd}=current.truth(settings());const three=value=>Page.number(value,3);const observed=[["Observed mean",three(Stats.mean(values))],["Theoretical mean",three(mean)]];const spreads=[["Observed SD",three(Stats.standardDeviation(values))],["Theoretical SD",three(sd)]];const skewness=["Skewness",three(Stats.skewness(values))];Page.show("setupNumbers",Page.metrics([["Draws (n)",values.length],...observed,...spreads,skewness]));Page.show("summaryNumbers",Page.metrics([...observed,["Observed median",three(Stats.quantile(values,.5))],...spreads,["IQR (Q3 − Q1)",three(Stats.quantile(values,.75)-Stats.quantile(values,.25))],skewness,["Min / Max",`${Page.number(sorted[0])} / ${Page.number(sorted.at(-1))}`]]));document.querySelectorAll('[data-shows="draws"]').forEach(badge=>{badge.textContent=values.length?`n = ${values.length}`:"No data"})}function showProbe(){const observed=values.length?shareAtOrBelow(probe()):NaN;Page.show("probeNumbers",Page.metrics([["Probe value",Page.number(probe(),3)],["P(X ≤ probe) obs.",Page.percent(observed)],["P(X &gt; probe) obs.",Page.percent(1-observed)],["P(X ≤ probe) theor.",Page.percent(current.below(probe(),settings()))]]));Page.byId("probeBadge").textContent=`probe: ${Page.number(probe())}`}function readConvergence(error,standardError){const{noData,small,onTrack,unlucky}=CONTENT.convergence;if(!values.length)return["pending",...noData];if(values.length<30)return["pending",...small(values.length)];const ratio=Page.number(error/standardError);return error<=2*standardError?["good",...onTrack(ratio,Page.number(standardError,3))]:["caution",...unlucky(ratio)]}function showConvergence(){const{mean,sd}=current.truth(settings());const error=Math.abs(Stats.mean(values)-mean);const standardError=sd/Math.sqrt(values.length);const four=value=>Page.number(value,4);Page.show("convergenceRead",Page.feedback(...readConvergence(error,standardError)));Page.show("convergenceNumbers",Page.metrics([["Draws (n)",values.length],["Current mean",four(Stats.mean(values))],["Theoretical mean (μ)",four(mean)],["|mean − μ|",four(error)],["Std. error (σ/√n)",four(standardError)],["Error / SE",Page.number(error/standardError)]]));Page.byId("meanBadge").textContent=`theoretical mean: ${Page.number(mean,3)}`;Page.byId("notesTitle").textContent=words.notesTitle;Page.byId("notes").textContent=words.notes(Page.number(chanceOf(settings())),Page.number(mean),Page.number(sd,3))}let openPosition=0;function refresh(){if(openPosition===0||openPosition===1){drawHistograms();showSampleNumbers()}if(openPosition===1){drawCumulative();drawQuantiles();drawSequence();showProbe()}if(openPosition===2){drawRunningMean();showConvergence()}}function chooseScenario(id){current=DISTRIBUTIONS[id];words=CONTENT.scenarios[id];const{draws,spread,bins}=current.start;Object.entries({draws,spread,bins,center:50}).forEach(([slider,value])=>Page.setSlider(slider,value));Page.byId("centerBox").hidden=id!=="normal";Page.byId("spreadBox").hidden=!words.spreadLabel;Page.byId("gapBox").hidden=id!=="bimodal";Page.byId("binsBox").hidden=Boolean(current.outcomes);Page.byId("spreadLabel").textContent=words.spreadLabel||"";Page.byId("spreadNote").textContent=words.spreadNote||"";Page.byId("scenarioName").textContent=words.name;Page.show("scenarioDetail",Page.feedback("neutral",words.name,words.detail));document.querySelectorAll("[data-watch]").forEach(note=>{note.innerHTML=`<strong>Watch:</strong> ${words.watch[note.dataset.watch]}`});drawFresh()}const onNewDistribution=()=>{if(values.length)drawFresh()};Page.slider("draws",Page.count);Page.onChange("draws",drawFresh);["center","gap"].forEach(id=>Page.slider(id,String,onNewDistribution));Page.slider("spread",value=>current===DISTRIBUTIONS.binomial?`p = ${Page.number(chanceOf({spread:value}))}`:String(value),onNewDistribution);Page.slider("bins",String,drawHistograms);Page.slider("probe",value=>Page.number(value),()=>{drawCumulative();showProbe()});["showTheory","showCenters","relativeScale"].forEach(id=>Page.onChange(id,refresh));document.querySelectorAll("[data-draw]").forEach(button=>button.addEventListener("click",()=>{if(button.dataset.draw==="fresh")drawFresh();else addDraws(Number(button.dataset.draw))}));Page.onClick("reset",()=>{clearSample();refresh()});const scenarioIds=Object.keys(DISTRIBUTIONS);Page.choices("scenarioGrid",scenarioIds.map(id=>CONTENT.scenarios[id]).map(({name,hint})=>`<strong>${name}</strong><span>${hint}</span>`),position=>chooseScenario(scenarioIds[position]));Page.quiz("shapeQuestion",CONTENT.shapeQuestion);Page.quiz("meanQuestion",CONTENT.meanQuestion);chooseScenario("normal");Page.onTabChange(position=>{openPosition=position;if(position<2)Page.byId(position?"exploreSliders":"setupSliders").append(Page.byId("mainSliders"));refresh()});const openTab=Page.startTabs(CONTENT.tabs,CONTENT.tabHint);Page.onClick("goExplore",()=>openTab(1))})();
+</script>
+</body>
+</html>

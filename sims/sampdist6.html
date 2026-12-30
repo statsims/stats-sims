@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<!-- (c) 2026 StatSims. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from StatSims. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sampling Distribution Explorer</title>
+<link rel="stylesheet" href="../lib/theme.css?v=cb4f79c643">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232440d9'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='8' cy='24' r='3'/%3E%3Ccircle cx='16' cy='24' r='3'/%3E%3Ccircle cx='24' cy='24' r='3'/%3E%3Ccircle cx='16' cy='16' r='3'/%3E%3Ccircle cx='16' cy='8' r='3' fill='%23ff6b4a'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+.status{margin-top:10px;color:var(--muted);font-size:0.84rem}
+</style>
+</head>
+<body>
+<div role="main" class="container app-grid">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="intro-header">
+<div class="intro-title">
+<h1>Sampling Distribution Explorer <span class="version">(v6.2)</span></h1>
+<p>Draw sample after sample from the same population and record each average. The pile of averages has a shape of its own, and that shape is what most of statistics relies on.</p>
+</div>
+<div class="header-buttons">
+<button type="button" class="arrow" data-opens="guide">Quick-Start Guide</button>
+<button type="button" data-opens="reference">📚 Full Reference</button>
+</div>
+</div>
+<div class="concept-row">
+<div class="concept-card"><strong>Population</strong>Everyone or everything you care about. In real research you never see all of it.</div>
+<div class="concept-card"><strong>One Sample</strong>A few cases drawn at random. Its average is close to the population average, but not equal to it.</div>
+<div class="concept-card"><strong>Sampling Distribution</strong>The averages from many samples. Its spread is called the standard error.</div>
+</div>
+<div class="scenario">
+<h2>Scenario</h2>
+<p>A school has 800 students. The population chart shows all of their scores on a test, centered near 50 points. You cannot test everyone, so you draw a small sample and take its average. A different sample would give a different average. <strong>How different?</strong> Changing the shape or spread gives you a different school.</p>
+</div>
+<div class="guide" id="guide" hidden>
+<div>
+<h3>Start Here</h3>
+<ol>
+<li>Press <strong>Draw 1 sample</strong> a few times and watch where each average lands.</li>
+<li>Press <strong>Draw 1000</strong> to see the full shape.</li>
+<li>Change the sample size and repeat.</li>
+</ol>
+</div>
+<div>
+<h3>Things to Try</h3>
+<ul>
+<li>Set the population shape to right skewed with a sample size of 2, then 30. When do the averages start to look like a bell?</li>
+<li>Raise the sample size from 10 to 40. The standard error should be cut in half.</li>
+<li>Turn on the normal overlay and compare it with the bars.</li>
+</ul>
+</div>
+</div>
+<div class="guide" id="reference" hidden>
+<div>
+<h3>Standard Error</h3>
+<ul>
+<li>How much sample averages typically vary: the population SD divided by the square root of n.</li>
+<li>To cut it in half, you need four times as many cases.</li>
+</ul>
+</div>
+<div>
+<h3>Central Limit Theorem</h3>
+<ul>
+<li>As samples get larger, the pile of averages looks more like a bell curve, whatever the shape of the population.</li>
+<li>Strong skew needs larger samples. There is no magic number, and 30 is only a rule of thumb.</li>
+</ul>
+</div>
+<div>
+<h3>Do Not Confuse</h3>
+<ul>
+<li>The SD of the population describes individuals.</li>
+<li>The standard error describes averages.</li>
+<li>Drawing more samples fills in the picture. It does not make the pile narrower.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="card" style="--phone-order: 2">
+<h2>Population</h2>
+<div id="populationChart"></div>
+</div>
+<div class="card" style="--phone-order: 3">
+<h2>Sampling Distribution of the Mean</h2>
+<p class="try-this"><strong>Try this:</strong> Press <strong>Draw 1 sample</strong> five times and watch where each average lands. Then press <strong>Draw 1000</strong>.</p>
+<div id="meansChart"></div>
+</div>
+<div class="card"><div id="spreadQuestion"></div></div>
+<div class="card reading-notes">
+<h2>How to read this</h2>
+<p><strong>Population plot:</strong> This is the full population you are sampling from. The vertical dashed line marks μ.</p>
+<p><strong>Sampling distribution:</strong> Each value in this histogram is a sample mean from one repeated sample of size n.</p>
+<p><strong>As n increases:</strong> the spread of the sampling distribution usually shrinks, because the standard error gets smaller.</p>
+<p><strong>With skewed populations:</strong> the sampling distribution becomes more normal as the <em>sample size n</em> grows. Drawing more samples does not make it more normal; it only gives you a clearer picture of whatever shape it has at that n. Try n = 2 with 1,000 samples, then n = 60.</p>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 4">
+<h2>Controls</h2>
+<div class="control-box">
+<label class="control-title" for="sampleSize">Sample size (n)</label>
+<input autocomplete="off" type="range" id="sampleSize" min="2" max="100" value="10">
+<div class="control-value" id="sampleSizeValue"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="spread">Population spread</label>
+<input autocomplete="off" type="range" id="spread" min="1" max="20" value="8">
+<div class="control-value" id="spreadValue"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="shape">Population shape</label>
+<select autocomplete="off" id="shape">
+<option value="normal">Normal</option>
+<option value="skewed">Right skewed</option>
+<option value="uniform">Uniform</option>
+</select>
+</div>
+<div class="control-box">
+<span class="control-title">Sampling actions</span>
+<div class="button-row">
+<button type="button" data-draw="1">Draw 1 sample</button>
+<button type="button" data-draw="50">Draw 50</button>
+<button type="button" data-draw="100">Draw 100</button>
+<button type="button" data-draw="1000">Draw 1000</button>
+</div>
+</div>
+<div class="control-box">
+<span class="control-title">Reset controls</span>
+<div class="button-row">
+<button type="button" id="newPopulation">New Population</button>
+<button type="button" id="resetSamples">Reset Samples</button>
+</div>
+</div>
+<div class="control-box">
+<span class="control-title">Display</span>
+<label class="check"><input autocomplete="off" type="checkbox" id="showNormal" checked> Normal overlay</label>
+<label class="check"><input autocomplete="off" type="checkbox" id="showMeans" checked> Mean lines</label>
+</div>
+</div>
+<div class="card" style="--phone-order: 5">
+<h2>Key quantities</h2>
+<div id="quantities"></div>
+<p class="status" id="status" role="status"></p>
+</div>
+</div>
+</div>
+<script src="../lib/stats.js?v=958d929db6"></script>
+<script src="../lib/chart.js?v=f42a289b82"></script>
+<script src="../lib/terms.js?v=d9f26ac4cc"></script>
+<script src="../lib/page.js?v=084bdf0dcd"></script>
+<script>
+const CONTENT={spreadQuestion:{ask:"You go from 100 samples to 1,000 samples, each of 10 people. What happens to the spread of the averages?",options:[{text:"It stays about the same, and the shape gets clearer",right:true,why:"More samples fill in the picture. Only more people in each sample makes the averages cluster more tightly."},{text:"It gets about three times narrower",why:"That would happen if each sample had ten times as many people."},{text:"It gets wider",why:"A few extreme averages may appear, but the typical spread does not change."}]},empty:"Press Draw 1 sample to see the first average land here.",status:{newPopulation:"New population generated",reset:"Samples reset; population kept fixed",drew:(samples,size)=>`Drew ${samples} ${samples===1?"sample":"samples"} of size ${size}`,newSize:size=>`Sample size changed to ${size}; old sample means were cleared so the sampling distribution uses one fixed n`}};
+</script>
+<script>
+(()=>{"use strict";const POPULATION_SIZE=800;const CENTER=50;const CURVE_STEPS=200;const CURVE_REACH=4;let population=[];let sampleMeans=[];const sampleSize=()=>Page.valueOf("sampleSize");function makePopulation(){const shape=Page.byId("shape").value;const spread=Page.valueOf("spread");population=Array.from({length:POPULATION_SIZE},()=>Stats.randomFromShape(shape,CENTER,spread));sampleMeans=[]}function drawSamples(howMany){for(let i=0;i<howMany;i++){sampleMeans.push(Stats.mean(Stats.sampleWithReplacement(population,sampleSize())))}}const standardError=()=>Stats.populationSD(population)/Math.sqrt(sampleSize());const{COLORS}=Chart;const populationChart=Chart.create("populationChart",{height:200,x:{label:"Test score"},y:{label:"Count",zero:true},describe:()=>`Histogram of ${POPULATION_SIZE} test scores. Mean ${Page.number(Stats.mean(population),1)}, standard deviation ${Page.number(Stats.populationSD(population),1)}.`,save:{name:"population",handler:Page.saveFile}});const meansChart=Chart.create("meansChart",{height:340,x:{label:"Average score in each sample"},y:{label:"Density",zero:true},empty:CONTENT.empty,describe:()=>`Histogram of ${Page.plural(sampleMeans.length,"sample mean")}, centered on ${Page.number(Stats.mean(sampleMeans),1)}.`+(sampleMeans.length>1?` Their standard deviation is ${Page.number(Stats.standardDeviation(sampleMeans))}.`:""),save:{name:"sampling-distribution",handler:Page.saveFile}});function drawPopulation(){const center=Stats.mean(population);const marks=[Chart.histogram(population,{unit:"students"})];if(Page.byId("showMeans").checked){marks.push(Chart.vline(center,{width:3,label:"Population mean (μ)"}))}populationChart.update({marks})}function normalCurve(center,error){const reach=CURVE_REACH*error;const points=Array.from({length:CURVE_STEPS+1},(_,i)=>{const x=center-reach+2*reach*i/CURVE_STEPS;return[x,Stats.normalDensity(x,center,error)]});return Chart.line(points,{label:"Normal overlay"})}function drawMeans(){if(!sampleMeans.length){meansChart.update({marks:[]});return}const center=Stats.mean(population);const error=standardError();const marks=[Chart.histogram(sampleMeans,{density:true,color:COLORS.ink,label:"Sample means",unit:"sample means"})];if(Page.byId("showNormal").checked)marks.push(normalCurve(center,error));if(Page.byId("showMeans").checked){marks.push(Chart.vline(Stats.mean(sampleMeans),{color:COLORS.red,style:"solid",label:"Mean of sample means"}),Chart.vline(center,{color:COLORS.axis,label:"Population mean (μ)"}))}const reach=CURVE_REACH*error;meansChart.update({x:{label:"Average score in each sample",min:Math.min(center-reach,...marks[0].extent.x),max:Math.max(center+reach,...marks[0].extent.x)},marks})}function showQuantities(){const hasMeans=sampleMeans.length>0;const hasSpread=sampleMeans.length>1;const waiting="--";Page.show("quantities",Page.metrics([["Population mean (μ)",Page.number(Stats.mean(population),3)],["Population SD (σ)",Page.number(Stats.populationSD(population),3)],["Number of sample means",sampleMeans.length],["Mean of sample means",hasMeans?Page.number(Stats.mean(sampleMeans),3):waiting],["Observed SD of sample means",hasSpread?Page.number(Stats.standardDeviation(sampleMeans),3):waiting],["Theoretical SE ≈ σ/√n",Page.number(standardError(),3)]]))}function refresh(status){drawPopulation();drawMeans();showQuantities();if(status)Page.byId("status").textContent=status}function startNewPopulation(){makePopulation();refresh(CONTENT.status.newPopulation)}function clearSamples(status){sampleMeans=[];refresh(status)}Page.slider("sampleSize",String,size=>clearSamples(CONTENT.status.newSize(size)));Page.slider("spread",String);Page.onChange("spread",startNewPopulation);Page.onChange("shape",startNewPopulation);Page.onClick("newPopulation",startNewPopulation);Page.onClick("resetSamples",()=>clearSamples(CONTENT.status.reset));Page.onChange("showNormal",refresh);Page.onChange("showMeans",refresh);document.querySelectorAll("[data-draw]").forEach(button=>{button.addEventListener("click",()=>{const howMany=Number(button.dataset.draw);drawSamples(howMany);refresh(CONTENT.status.drew(howMany,sampleSize()))})});Page.quiz("spreadQuestion",CONTENT.spreadQuestion);startNewPopulation()})();
+</script>
+</body>
+</html>

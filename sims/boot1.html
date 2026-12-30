@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<!-- (c) 2026 StatSims. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from StatSims. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bootstrap Lab</title>
+<link rel="stylesheet" href="../lib/theme.css?v=cb4f79c643">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232440d9'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='8' cy='24' r='3'/%3E%3Ccircle cx='16' cy='24' r='3'/%3E%3Ccircle cx='24' cy='24' r='3'/%3E%3Ccircle cx='16' cy='16' r='3'/%3E%3Ccircle cx='16' cy='8' r='3' fill='%23ff6b4a'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.tile{padding:10px 4px 8px;border:1px solid #bfdbfe;border-radius:8px;background:var(--blue-soft);color:#1e3a8a;font-weight:700;text-align:center}.tile small{display:block;margin-top:2px;color:var(--muted);font-size:0.72rem}.tile.empty{border-color:#c4c9d2;border-style:dashed;background:#f9fafb;color:var(--muted)}.tile.repeated{border-color:#fdba74;background:#fff7ed;color:#9a3412}#resampleTitle{margin:16px 0 8px;font-size:0.84rem}#coverageTable td:has(.current){outline:2px solid var(--blue);outline-offset:-2px}#ownValues{width:100%;min-height:150px;margin-bottom:10px;padding:10px;border:1px solid var(--button-border);border-radius:8px;font:0.88rem Arial,sans-serif;resize:vertical}
+</style>
+</head>
+<body>
+<div role="main" class="container">
+<div class="card">
+<div class="intro-header">
+<div class="intro-title">
+<h1>Bootstrap Lab <span class="version">(v1.2)</span></h1>
+<p>You timed a handful of deliveries. How far could your average be from the truth? The <strong>bootstrap</strong> answers by reusing the data you already have, over and over. It works for a median too, and it has limits you should know.</p>
+</div>
+<div class="header-buttons">
+<button type="button" class="arrow" data-opens="guide">Quick-Start Guide</button>
+<button type="button" data-opens="referenceCard" data-scroll>📚 Full Reference</button>
+</div>
+</div>
+<div class="concept-row">
+<div class="concept-card"><strong>The Question</strong>A pizza shop makes thousands of deliveries. You timed only a few. How much would your answer change if you had timed a different few?</div>
+<div class="concept-card"><strong>The Trick</strong>Treat your sample as a stand-in for the whole shop. Draw new samples from it, <button class="term" data-term="replacement" type="button">putting each one back</button>, and watch how much the answer moves.</div>
+</div>
+<div class="guide" id="guide" hidden>
+<div>
+<h3>Start Here</h3>
+<ul>
+<li>Follow the task list at the top of each tab. Select a step to jump to it.</li>
+<li>You can move between tabs at any time.</li>
+<li>The last tab, <strong>Explore on Your Own</strong>, has no steps. Use it to test your own ideas.</li>
+<li>Select any word with a <button class="term" data-term="demo" type="button">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</li>
+<li>Nothing is scored or sent anywhere. Nothing is saved: refresh or close the page and you start fresh. <button type="button" class="btn-small" id="clearTicks">Clear my ticks</button></li>
+</ul>
+</div>
+<div>
+<h3>What You Will Do</h3>
+<ul>
+<li><strong>Draw</strong> a resample by hand and see who is left out.</li>
+<li><strong>Build</strong> an interval for an average, a median and more.</li>
+<li><strong>Compare</strong> two shops, one of them with a lost driver.</li>
+<li><strong>Break</strong> the method and see when it fails.</li>
+</ul>
+</div>
+<div>
+<h3>Keep in Mind</h3>
+<ul>
+<li>Resampling does not create new information. It shows how much your sample can tell you.</li>
+<li>If your sample is biased, every resample is biased in the same way.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="tab-bar" id="tabs"></div>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>Your 12 Deliveries, in Minutes</h3><span class="badge" id="drawCount"></span></div>
+<p class="look-for"><strong>What to look for:</strong> which deliveries come up twice, and which are left out?</p>
+<div class="tiles" id="sampleTiles"></div>
+<h4 id="resampleTitle"></h4>
+<div class="tiles" id="resampleTiles"></div>
+<div id="drawFeedback" aria-live="polite"></div>
+</div>
+<div class="card">
+<div class="panel-header"><h3>One Dot for Each Resample</h3><span class="badge" id="dotCount"></span></div>
+<div id="dotsChart"></div>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Settings</h3></div>
+<div class="control-box">
+<span class="control-title">What do you calculate?</span>
+<div id="drawChoice"></div>
+</div>
+<button type="button" class="btn-primary" id="drawOne">Draw one delivery</button>
+<button type="button" class="btn-primary" id="drawAll">Draw a whole resample</button>
+<label class="check"><input autocomplete="off" id="putBack" type="checkbox" checked> Put each delivery back before the next draw</label>
+<button type="button" id="newTwelve">Time 12 new deliveries</button>
+<div id="drawNumbers"></div>
+</div>
+<div class="card"><div id="backQuestion"></div></div>
+</div>
+</div>
+</section>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>Your Sample</h3><span class="badge" id="sampleSize"></span></div>
+<div id="sampleChart"></div>
+</div>
+<div class="card">
+<div class="panel-header"><h3>What the Resamples Say</h3><span class="badge" id="resampleCount"></span></div>
+<p class="look-for"><strong>What to look for:</strong> the blue bars hold the middle 95% of the resamples. Their two ends are your 95% interval.</p>
+<div id="resampleChart"></div>
+<div id="resampleFeedback" aria-live="polite"></div>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Settings</h3></div>
+<div class="control-box">
+<span class="control-title">What do you calculate?</span>
+<div id="statisticChoice"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="deliveries">Deliveries timed</label>
+<input autocomplete="off" id="deliveries" min="10" max="200" step="5" value="40" type="range">
+<div class="control-value" id="deliveriesValue"></div>
+</div>
+<div class="button-row">
+<button type="button" class="btn-primary" id="addThousand">Add 1,000 resamples</button>
+<button type="button" class="btn-primary" id="addTenThousand">Add 10,000</button>
+</div>
+<button type="button" id="newSample">Time new deliveries</button>
+<div id="intervalNumbers"></div>
+</div>
+<div class="card"><div id="intervalQuestion"></div></div>
+</div>
+</div>
+</section>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>Delivery Times, 25 From Each Shop</h3></div>
+<div id="shopAChart"></div>
+<div id="shopBChart"></div>
+<p class="lead" id="shopNote"></p>
+</div>
+<div class="card">
+<div class="panel-header"><h3>Difference Between the Shops, in Resamples</h3><span class="badge" id="differenceName"></span></div>
+<p class="look-for"><strong>What to look for:</strong> does the middle 95% include 0, where the shops would be equal?</p>
+<div id="differenceChart"></div>
+<div id="differenceFeedback" aria-live="polite"></div>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Settings</h3></div>
+<div class="control-box">
+<span class="control-title">What do you compare?</span>
+<div id="compareChoice"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="realGap">How much slower Shop B really is</label>
+<input autocomplete="off" id="realGap" min="0" max="15" value="6" type="range">
+<div class="control-value" id="realGapValue"></div>
+</div>
+<label class="check"><input autocomplete="off" id="lostDriver" type="checkbox"> One Shop B driver got lost and took 3 hours</label>
+<button type="button" class="btn-primary" id="newShops">Time 25 new deliveries from each shop</button>
+<div class="scroll">
+<table id="compareTable"></table>
+</div>
+</div>
+<div class="card"><div id="zeroQuestion"></div></div>
+</div>
+</div>
+</section>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>The First 50 Studies</h3><span class="badge" id="studyName"></span></div>
+<p class="look-for"><strong>What to look for:</strong> each line is the interval from one study. Red lines miss the true value. A 95% interval should miss about 1 time in 20.</p>
+<div id="studiesChart"></div>
+<div id="studiesFeedback" aria-live="polite"></div>
+</div>
+<div class="card">
+<div class="panel-header"><h3>How Often the Interval Is Right</h3></div>
+<div class="scroll">
+<table id="coverageTable"></table>
+</div>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Settings</h3></div>
+<div class="control-box">
+<span class="control-title">What do you calculate?</span>
+<div id="coverageChoice"></div>
+</div>
+<div class="control-box">
+<span class="control-title">Deliveries timed in each study</span>
+<div id="sizeChoice"></div>
+</div>
+<button type="button" class="btn-primary" id="runStudies">Run 400 studies</button>
+<button type="button" id="fillTable">Fill the whole table</button>
+<div id="coverageNumbers"></div>
+</div>
+<div class="card">
+<div id="limitQuestion"></div>
+<p class="see-also">Practice the idea: <a data-sim="ci12">Confidence Interval Explorer</a>, <a data-sim="UnlikelyOutcome18">Permutation Test Explorer</a>, <a data-sim="equiv1">Equivalence Testing Lab</a></p>
+</div>
+</div>
+</div>
+</section>
+<section class="extra-tool" hidden>
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>What the Resamples Say</h3><span class="badge" id="ownCount"></span></div>
+<div id="ownChart"></div>
+<div id="ownFeedback" aria-live="polite"></div>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Your Numbers</h3></div>
+<label class="control-title" for="ownValues">One number per person or thing. Separate them with spaces, commas, or new lines, and use a point for decimals.</label>
+<textarea id="ownValues" autocomplete="off" spellcheck="false"></textarea>
+<div class="control-box">
+<span class="control-title">What do you calculate?</span>
+<div id="ownChoice"></div>
+</div>
+<button type="button" class="btn-primary" id="ownResample">Resample 10,000 times</button>
+<div id="ownNumbers"></div>
+<p class="lead">Your numbers stay in this browser. Nothing is sent or saved.</p>
+</div>
+</div>
+</div>
+</section>
+<div class="card" id="referenceCard" hidden>
+<h2>Full Reference</h2>
+<div class="reference">
+<div>
+<h3>How It Works</h3>
+<ul>
+<li>Take your sample of <em>n</em> values. Draw <em>n</em> values from it at random, putting each one back.</li>
+<li>Calculate your statistic on that resample. Repeat thousands of times.</li>
+<li>The middle 95% of the results is a 95% interval. This is the percentile method, and it is what this lab uses.</li>
+<li>The standard deviation of the results estimates the standard error.</li>
+</ul>
+<h3>Who Gets Left Out</h3>
+<ul>
+<li>A given resample leaves out about a third of the original values (close to 37%). Others appear twice or more.</li>
+<li>That is where the variation comes from. Without putting values back, every resample would be the same sample.</li>
+</ul>
+<h3>How Many Resamples</h3>
+<ul>
+<li>About 1,000 gives a rough answer. Use 10,000 or more for something you will report.</li>
+<li>More resamples make the answer steadier. They do not make the interval narrower. Only more data does that.</li>
+</ul>
+<h3>When It Works Well</h3>
+<ul>
+<li>Averages, medians, differences, and correlations, once the sample is reasonably large.</li>
+<li>Statistics that have no simple formula, such as a difference between two medians.</li>
+</ul>
+</div>
+<div>
+<h3>When to Be Careful</h3>
+<ul>
+<li>Small samples, especially lopsided ones. The interval comes out too narrow.</li>
+<li>The largest or smallest value. A resample can never contain anything more extreme than your data.</li>
+<li>Linked data, such as many deliveries by the same driver. Resample whole drivers, not single deliveries.</li>
+<li>Biased samples. The bootstrap measures luck, not bias.</li>
+</ul>
+<h3>Bootstrap or Shuffle?</h3>
+<ul>
+<li>The bootstrap draws from each group <em>with</em> replacement and keeps the groups as they are. It asks: <strong>how big is the difference, give or take?</strong> You get an interval.</li>
+<li>A permutation test shuffles the group labels and puts nothing back. It asks: <strong>could chance alone explain the difference?</strong> You get a <em>p</em>-value.</li>
+<li>The bootstrap results pile up around the difference you observed. The shuffled results pile up around 0. The Permutation Test Explorer shows the second method.</li>
+</ul>
+<h3>Better Versions</h3>
+<ul>
+<li>Statistical software offers refinements such as the BCa and bootstrap-<em>t</em> intervals. They often do better in small, lopsided samples, but they cannot rescue a very small one.</li>
+</ul>
+<h3>The Name</h3>
+<ul>
+<li>Bradley Efron introduced the bootstrap in 1979. The name comes from pulling yourself up by your own bootstraps, because the sample seems to do the work of the population.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<script src="../lib/stats.js?v=958d929db6"></script>
+<script src="../lib/chart.js?v=f42a289b82"></script>
+<script src="../lib/terms.js?v=d9f26ac4cc"></script>
+<script src="../lib/page.js?v=084bdf0dcd"></script>
+<script>
+const CONTENT={terms:{replacement:["Putting it back","Also called sampling with replacement. Each value returns to the pile before the next draw, so it can be drawn again."],resample:["Resample","A new sample of the same size, drawn from your own sample, with each value put back after it is drawn."],coverage:["How often it is right","The share of studies whose interval includes the true value. A 95% interval should manage about 95%."]},tabs:[{name:"Draw a Resample",task:{title:"Draw a new sample from the old one",why:"You cannot time every delivery again. But you can pretend that your 12 deliveries are the whole shop and sample from them.",steps:[{id:"repeat",text:"Draw one delivery at a time until the same one comes up twice.",goTo:"drawOne"},{id:"five",text:"Draw five whole resamples. How far does the average move?",goTo:"drawAll"},{id:"without",text:"Untick the box that puts deliveries back, and draw again. What happens?",goTo:"putBack"},{id:"question",text:"Answer the question about putting values back.",goTo:"backQuestion"}],takeaway:"Each resample is slightly different because some deliveries repeat and others drop out. How much the answer moves is a measure of how uncertain it is."},ideas:["Draw until the average of a resample is more than 5 minutes above your sample. How many tries does it take?","Switch to the median. Why do the dots pile up on a few values?","How often does your slowest delivery get left out completely?"]},{name:"Build an Interval",task:{title:"Turn the resamples into an interval",why:"One resample tells you little. Thousands of them show the range of answers that a different sample could have given.",steps:[{id:"average",text:"Add 1,000 resamples for the average. Compare the interval with the one from the formula.",goTo:"addThousand"},{id:"more",text:"Add 10,000 more. Does the interval get narrower?",goTo:"addTenThousand"},{id:"large",text:"Now time at least 150 deliveries and resample. Does that make it narrower?",goTo:"deliveries"},{id:"median",text:"Switch to the median, which has no simple formula, and resample.",goTo:"statisticChoice"},{id:"question",text:"Answer the question about a colleague's plan.",goTo:"intervalQuestion"}],takeaway:"The same steps work for almost any statistic. More resamples make the answer steadier, but only more data make it more precise."},ideas:["Time 10 deliveries, then 160. How much narrower does the interval get?","Find a sample where the formula and the bootstrap clearly disagree. What does it look like?","Which of the four statistics has the widest interval for the same data?"]},{name:"Compare Two Shops",task:{title:"Compare two shops",why:"Resample each shop separately, take the difference, and repeat. Here that is done 4,000 times whenever you change something.",steps:[{id:"median",text:"Compare the shops by their medians instead of their averages.",goTo:"compareChoice"},{id:"lost",text:"Let a driver get lost. Which interval changes more, the average or the median?",goTo:"lostDriver"},{id:"equal",text:"Set the real difference to 0 and time new deliveries five times. How often does the interval include 0?",goTo:"realGap"},{id:"question",text:"Answer the question about an interval that includes 0.",goTo:"zeroQuestion"}],takeaway:"If the interval leaves out 0, the data point to a real difference. If it includes 0, the shops may be equal, or the study may be too small to tell."},ideas:["Make Shop B 15 minutes slower. Is there still a chance that the interval includes 0?","With a lost driver, which comparison would you show to the owner, and why?","How large must the real difference be before you detect it nearly every time?"]},{name:"When It Fails",task:{title:"Find out when not to trust it",why:"Here you know the truth, because the shop has a record of all 5,000 deliveries. Repeat the study many times and count how often the interval is right.",steps:[{id:"ten",text:"Run the studies for the average with 10 deliveries. Is it right 95% of the time?",goTo:"runStudies"},{id:"hundred",text:"Run them again with 100 deliveries.",goTo:"sizeChoice"},{id:"slowest",text:"Switch to the slowest delivery and run the studies. What goes wrong?",goTo:"coverageChoice"},{id:"question",text:"Answer the question about a tiny sample.",goTo:"limitQuestion"}],takeaway:"The bootstrap is as good as the sample behind it. Small samples and extreme values break it, and no number of resamples repairs that."},ideas:["Fill the whole table. Which two boxes surprise you most?","Why does the median do well even in fairly small samples?","Run the same box five times. How much does the percentage move by luck?"]}],extraTool:{name:"Your Own Numbers",ideas:["Paste numbers from your own life, such as sleep hours or phone use per day.","Change one value to something extreme. Which statistic moves most?","Copy your list twice into the box. What happens to the interval, and why would that be cheating?"]},backQuestion:{ask:"Why does each delivery go back before the next draw?",options:[{text:"So that no delivery is left out",why:"It is the other way round. Because values go back, some come up twice and others are left out."},{text:"So that each resample can differ from your sample",right:true,why:"Without that, 12 draws from 12 deliveries always give the same 12. There would be no variation to learn from."},{text:"So that the resample can include new delivery times",why:"A resample never contains a time that is not already in your sample."}]},intervalQuestion:{ask:"Your interval is too wide to be useful. A colleague suggests a million resamples instead of a thousand. What will happen?",options:[{text:"The interval becomes much narrower",why:"You can check this above. The number of resamples does not change how much your data can tell you."},{text:"The ends settle down, but the width stays about the same",right:true,why:"More resamples remove the luck of resampling. The luck of your one sample is still there."},{text:"The interval includes the true value more often",why:"That depends on your sample and the method. A thousand resamples already get you nearly all the way."}]},zeroQuestion:{ask:"The interval for the difference runs from −3 to +11 minutes. What can you say?",options:[{text:"The two shops are equally fast",why:"Zero is inside the interval, but so is 11 minutes. Showing that two things are the same takes more than this."},{text:"Shop B is slower",why:"It might be. But the data are also compatible with no difference, or with a slightly faster Shop B."},{text:"The data cannot settle it yet",right:true,why:"The range runs from slightly faster to much slower. You need more deliveries."}]},limitQuestion:{ask:"You have 6 values and need an interval for the average. A friend says that the bootstrap works for any sample size. What do you answer?",options:[{text:"True, as long as you use enough resamples",why:"The number of resamples is not the limit. Six values say little about how varied the population is."},{text:"The interval will probably be too narrow",right:true,why:"With so few values, the sample rarely shows the full spread. Collect more data, or say clearly how rough the answer is."},{text:"The bootstrap needs a bell-shaped population",why:"It does not, and that is one of its strengths. What it needs is a sample that represents the population well."}]},ownExample:"12 15 15 17 18 19 21 22 24 26 27 31 34 38 55",statistics:[{name:"Average",inText:"average"},{name:"Median",inText:"median"},{name:"Spread (SD)",inText:"spread"},{name:"Slowest",inText:"slowest delivery"}]};
+</script>
+<script>
+(()=>{"use strict";const{COLORS}=Chart;const{number,percent,signedOrZero,term}=Page;const inMinutes=(value,decimals=1)=>`${number(value,decimals)} min`;const range=([low,high])=>`${number(low,1)} to ${number(high,1)}`;const inThousands=count=>count.toLocaleString("en-US");const sorted=values=>Float64Array.from(values).sort();const randomPlace=count=>Math.floor(Stats.random()*count);function buildYear(){Stats.setSeed(20262);const year2=sorted(Array.from({length:5e3},()=>30*Math.exp(.5*Stats.randomNormal())));Stats.setSeed(null);return year2}const year=buildYear();const pickDelivery=()=>year[randomPlace(year.length)];const timeDeliveries=count=>sorted(Array.from({length:count},()=>Math.max(5,Math.round(pickDelivery()))));const[AVERAGE,MEDIAN,SPREAD,SLOWEST]=[0,1,2,3];const nameOf=statistic2=>CONTENT.statistics[statistic2].name;const inText=statistic2=>CONTENT.statistics[statistic2].inText;function calculate(sample2,statistic2){if(statistic2===AVERAGE)return Stats.mean(Array.from(sample2));if(statistic2===MEDIAN)return Stats.median(Array.from(sample2));if(statistic2===SPREAD)return Stats.standardDeviation(Array.from(sample2));return sample2[sample2.length-1]}const RESAMPLERS={[AVERAGE](sample2){let total=0;for(let i=0;i<sample2.length;i++)total+=sample2[randomPlace(sample2.length)];return total/sample2.length},[MEDIAN](sample2){const count=sample2.length;const drawn2=new Uint16Array(count);for(let i=0;i<count;i++)drawn2[randomPlace(count)]++;const valueAt=position=>{let i=0;for(let passed=drawn2[0];passed<=position;passed+=drawn2[i])i++;return sample2[i]};return(valueAt(count-1>>1)+valueAt(count>>1))/2},[SPREAD](sample2,center){let total=0;let squares=0;for(let i=0;i<sample2.length;i++){const value=sample2[randomPlace(sample2.length)]-center;total+=value;squares+=value*value}return Math.sqrt(Math.max(0,(squares-total**2/sample2.length)/(sample2.length-1)))},[SLOWEST](sample2){let last=0;for(let i=0;i<sample2.length;i++)last=Math.max(last,randomPlace(sample2.length));return sample2[last]}};function resample(sample2,statistic2,times){const center=calculate(sample2,AVERAGE);return Array.from({length:times},()=>RESAMPLERS[statistic2](sample2,center))}function middleOf(results2){const inOrder=sorted(results2);const count=inOrder.length;return[inOrder[Math.floor(.025*count)],inOrder[Math.min(count-1,Math.ceil(.975*count)-1)]]}const resamplesChart=(id,name)=>Chart.create(id,{height:280,y:{hidden:true,min:0},empty:"Add resamples to fill this chart.",describe:()=>"Histogram of the resampled results, with the middle 95% in blue.",save:{name,handler:Page.saveFile}});function binResults(results2,[from,to]){const steps=[...new Set(results2)].sort((a,b)=>a-b);let[low,high]=[steps[0],steps[steps.length-1]];let width=(high-low)/36;if(steps.length<=45){const gaps=steps.slice(1).map((value,i)=>value-steps[i]);width=gaps.length?Math.max(Math.min(...gaps),(high-low)/60):1;low-=width/2;high+=width/2}const bins=Array.from({length:Math.max(1,Math.round((high-low)/width))},(_,i)=>({low:low+i*width,high:low+(i+1)*width,inside:0,all:0}));for(const value of results2){const place=Math.floor((value-low)/width+1e-9);const bin=bins[Math.max(0,Math.min(bins.length-1,place))];bin.all++;if(value>=from-1e-9&&value<=to+1e-9)bin.inside++}return bins}function drawResamples(chart,results2,middle,xLabel,lines){const bins=binResults(results2,middle);const heights=key=>bins.map(bin=>({...bin,height:bin[key],text:`${number(bin.low,1)} to ${number(bin.high,1)}: ${percent(bin.all/results2.length)}`}));chart.update({x:{label:xLabel,pad:.04},marks:[Chart.bars(heights("all"),{color:"#c3c9d3",label:"Outer 5%"}),Chart.bars(heights("inside"),{label:"Middle 95%",color:"#6b93f0"}),Chart.segments([{x0:middle[0],x1:middle[1],y0:0,y1:0}],{color:"#1e3a8a",width:7}),...lines.map(({value,label,color})=>Chart.vline(value,{label,color,width:2.5}))]})}const DOZEN=12;let twelve=sorted([18,21,22,25,26,28,31,33,36,41,52,78]);let drawn=[];let pile=[];let earlier={[AVERAGE]:[],[MEDIAN]:[]};let shown=AVERAGE;let finished=0;const dotsChart=Chart.create("dotsChart",{height:200,y:{hidden:true,min:0,max:1},describe:()=>`The ${inText(shown)} of each resample so far, one dot for each.`,save:{name:"resamples",handler:Page.saveFile}});function drawDelivery(){if(drawn.length>=DOZEN)drawn=[];if(!drawn.length)pile=[...Array(DOZEN).keys()];const putsBack=Page.byId("putBack").checked;const place=randomPlace(pile.length);const delivery=pile[place];if(!putsBack)pile.splice(place,1);if(drawn.includes(delivery))Page.completeStep(0,"repeat");drawn.push(delivery);if(drawn.length<DOZEN)return;const values=sorted(drawn.map(i=>twelve[i]));for(const statistic2 of[AVERAGE,MEDIAN]){earlier[statistic2].push(calculate(values,statistic2))}if(!putsBack){Page.completeStep(0,"without");return}finished++;if(finished>=5)Page.completeStep(0,"five")}function forgetResamples(){drawn=[];earlier={[AVERAGE]:[],[MEDIAN]:[]};drawTwelve()}function showTiles(counts){const isDone=drawn.length===DOZEN;const tile=(kind,text,note)=>`<div class="tile ${kind}">${text}${note?`<small>${note}</small>`:""}</div>`;Page.show("sampleTiles",Array.from(twelve,(minutes,i)=>{if(!drawn.length)return tile("",minutes,"&nbsp;");if(!counts[i])return tile("empty",minutes,isDone?"left out":"not yet");return tile(counts[i]>1?"repeated":"",minutes,`${counts[i]}×`)}).join(""));Page.show("resampleTitle",`Your ${term("resample","resample")}: ${drawn.length} of ${DOZEN} drawn`);Page.show("resampleTiles",Array.from({length:DOZEN},(_,i)=>i<drawn.length?tile(counts[drawn[i]]>1?"repeated":"",twelve[drawn[i]]):tile("empty","?")).join(""));Page.byId("drawCount").textContent=isDone?"resample complete":`${drawn.length} of ${DOZEN} drawn`}function drawTwelve(){const counts=Array(DOZEN).fill(0);drawn.forEach(i=>counts[i]++);showTiles(counts);const results2=earlier[shown];const inSample=calculate(twelve,shown);showResampleResult(counts,inSample,results2[results2.length-1]);const visible=results2.slice(-150);dotsChart.update({x:{label:`${nameOf(shown)} of the resample, minutes`,min:Math.min(inSample-6,...visible),max:Math.max(inSample+6,...visible)},marks:[Chart.vline(inSample,{width:2.5,label:"Your sample"}),Chart.dotPlot(visible,{radius:4,opacity:.85,read:value=>inMinutes(value),colorOf:(_,i)=>i===visible.length-1?COLORS.orange:COLORS.blue}),Chart.legendOnly("Latest",COLORS.orange),Chart.legendOnly("Earlier",COLORS.blue)]});Page.byId("dotCount").textContent=`${results2.length} resample${results2.length===1?"":"s"}`;const extreme=find=>results2.length?inMinutes(find(...results2)):"–";Page.show("drawNumbers",Page.metrics([[`${nameOf(shown)}, your sample`,inMinutes(inSample)],["Lowest resample",extreme(Math.min)],["Highest resample",extreme(Math.max)]]))}function showResampleResult(counts,inSample,latest){const repeated=counts.filter(count=>count>1).length;const leftOut=counts.filter(count=>count===0).length;let message;if(drawn.length<DOZEN){message=drawn.length?["pending","Keep drawing","A resample has as many values as the original sample."]:["pending","Nothing drawn yet","Draw one delivery, or a whole resample at once."]}else if(!repeated){message=["caution","The same 12 deliveries again",`Without putting them back, you always end up with the sample you started with. The ${inText(shown)} is still ${inMinutes(inSample)}, and you learn nothing about uncertainty.`]}else{message=["neutral",`${repeated} ${repeated===1?"delivery":"deliveries"} came up more than once, and ${leftOut} ${leftOut===1?"was":"were"} left out`,`The ${inText(shown)} of this resample is ${inMinutes(latest)}. In your sample it is ${inMinutes(inSample)}.`]}Page.show("drawFeedback",Page.feedback(...message))}const MOST_KEPT=6e4;let statistic=AVERAGE;let sample=timeDeliveries(40);let results=[];const sampleChart=Chart.create("sampleChart",{height:190,x:{label:"Delivery time, minutes",min:0},y:{hidden:true,min:0,max:1},describe:()=>`${sample.length} delivery times. The ${inText(statistic)} is ${inMinutes(calculate(sample,statistic))}.`,save:{name:"sample",handler:Page.saveFile}});const resampleChart=resamplesChart("resampleChart","many-resamples");function addResamples(times){if(results.length+times>MOST_KEPT)results=[];results=results.concat(resample(sample,statistic,times));if(statistic===AVERAGE)Page.completeStep(1,"average");if(statistic===MEDIAN)Page.completeStep(1,"median");if(results.length>=11e3)Page.completeStep(1,"more");if(sample.length>=150)Page.completeStep(1,"large");drawInterval()}function formulaInterval(){if(statistic!==AVERAGE)return null;const values=Array.from(sample);const reach=Stats.tCritical(.05,values.length-1)*Stats.standardDeviation(values)/Math.sqrt(values.length);const average=Stats.mean(values);return[average-reach,average+reach]}function drawInterval(){const inSample=calculate(sample,statistic);const slowest=sample[sample.length-1];sampleChart.update({x:{label:"Delivery time, minutes",min:0,max:Math.max(80,slowest)+4},marks:[Chart.vline(inSample,{width:2.5,label:`Your sample: ${inText(statistic)} ${number(inSample,1)}`}),Chart.dotPlot(Array.from(sample),{radius:sample.length>90?3:4,read:value=>inMinutes(value,0)})]});const middle=results.length?middleOf(results):null;if(middle){drawResamples(resampleChart,results,middle,`${nameOf(statistic)} of the resample, minutes`,[{value:inSample,label:"Your sample",color:COLORS.ink}])}else{resampleChart.update({marks:[]})}showInterval(inSample,middle,formulaInterval())}function showInterval(inSample,middle,formula){Page.byId("sampleSize").textContent=`${sample.length} deliveries`;Page.byId("resampleCount").textContent=middle?`${inThousands(results.length)} resamples`:"no resamples yet";Page.show("intervalNumbers",Page.metrics([[`${nameOf(statistic)}, your sample`,inMinutes(inSample)],["Standard error",middle?inMinutes(Stats.standardDeviation(results),2):"–"],[term("95% interval","ci"),middle?range(middle):"–"],["Width of the interval",middle?inMinutes(middle[1]-middle[0]):"–"],["Interval from a formula",formula?range(formula):"No simple one"]]));Page.show("resampleFeedback",Page.feedback(...describeInterval(inSample,middle,formula)))}function describeInterval(inSample,middle,formula){if(!middle){return["pending","Nothing resampled yet","Add 1,000 resamples to see how much the answer could move."]}if(statistic===SLOWEST){return["caution","Something is wrong with this one",`No resample can be slower than ${number(inSample,0)} minutes, because that is the slowest delivery you have. The interval stops there, although the shop has slower ones. The last tab shows how bad this is.`]}let text="The spread depends heavily on the slowest few deliveries, so this interval is wide.";if(statistic===MEDIAN){text="The bars look ragged because a median can only land on a few values from your sample. The interval is still useful."}if(formula){const gap=Math.abs(middle[0]-formula[0])+Math.abs(middle[1]-formula[1]);const isClose=gap<.35*(formula[1]-formula[0])/2;text=`The formula gives ${range(formula)}. ${isClose?"The two agree closely, and the bootstrap got there without the formula.":"The two differ somewhat, because the sample is lopsided and the formula assumes that it hardly matters."}`}return["neutral",`Your best guess is ${inMinutes(inSample)}, and ${range(middle)} is plausible`,text]}const SHOP_SIZE=25;const THREE_HOURS=180;const BROWN="#b45309";let shopA=timeDeliveries(SHOP_SIZE);let shopB=timeDeliveries(SHOP_SIZE);let compared=AVERAGE;let differences=null;let equalTries=0;function shopBToday(){const times=Array.from(shopB,minutes=>minutes+Page.valueOf("realGap"));if(Page.byId("lostDriver").checked)times[SHOP_SIZE-1]=THREE_HOURS;return sorted(times)}function compareShops(){const today=shopBToday();differences=[AVERAGE,MEDIAN].map(statistic2=>{const fromA=resample(shopA,statistic2,4e3);const gaps=resample(today,statistic2,4e3).map((result,i)=>result-fromA[i]);return{results:gaps,middle:middleOf(gaps),observed:calculate(today,statistic2)-calculate(shopA,statistic2)}});const isEqual=Page.valueOf("realGap")===0&&!Page.byId("lostDriver").checked;equalTries=isEqual?equalTries+1:0;if(equalTries>=6)Page.completeStep(2,"equal")}const shopChart=(id,name)=>Chart.create(id,{height:150,y:{hidden:true,min:0,max:1},describe:()=>`Delivery times of ${name}.`,save:{name:name.toLowerCase().replace(" ","-"),handler:Page.saveFile}});const shopCharts=[shopChart("shopAChart","Shop A"),shopChart("shopBChart","Shop B")];const differenceChart=resamplesChart("differenceChart","difference-between-shops");function drawShops(){if(!differences)compareShops();const shops=[shopA,shopBToday()];const slowest=Math.max(90,...shops.map(times=>times[SHOP_SIZE-1]))+4;shopCharts.forEach((chart,i)=>{const color=[COLORS.blue,BROWN][i];const middle2=calculate(shops[i],compared);chart.update({x:{label:"Delivery time, minutes",min:0,max:slowest},marks:[Chart.dotPlot(Array.from(shops[i]),{color,radius:4,opacity:.7,read:value=>inMinutes(value,0)}),Chart.vline(middle2,{color,width:3,style:"solid",label:`Shop ${"AB"[i]}: ${inText(compared)} ${number(middle2,1)}`})]})});Page.byId("shopNote").textContent=`The tall lines mark the ${inText(compared)} of each shop.`;const{results:gaps,observed,middle}=differences[compared];drawResamples(differenceChart,gaps,middle,`Shop B minus Shop A, ${inText(compared)}, minutes`,[{value:observed,label:"Observed",color:COLORS.ink},{value:0,label:"No difference",color:COLORS.red}]);Page.byId("differenceName").textContent=`${inText(compared)}, 4,000 resamples`;showDifference(observed,middle)}function showDifference(observed,[low,high]){const signedRange=([from,to])=>`${signedOrZero(from,1)} to ${signedOrZero(to,1)}`;const includesZero=low<=0&&high>=0;const interval=`${signedRange([low,high])} minutes`;Page.show("differenceFeedback",includesZero?Page.feedback("caution",`${interval} includes 0`,"The shops could be equally fast. A real difference is also possible, anywhere inside this range."):Page.feedback("good",`${interval} leaves out 0`,`The data point to a real difference. Shop B looks ${observed>0?"slower":"faster"}, by somewhere in this range.`));Page.show("compareTable",Page.table(["Compare by","Observed","95% interval"],differences.map((difference,i)=>[nameOf(i),signedOrZero(difference.observed,1),signedRange(difference.middle)])))}const SIZES=[10,25,50,100];const STUDIES=400;const SHOWN=50;const FAIR_SHARE=.92;const truths=CONTENT.statistics.map((_,i)=>calculate(year,i));const coverage=new Map;let tested=AVERAGE;let sizeChosen=0;const keyOf=(statistic2,size)=>`${statistic2},${size}`;const shareRight=({right,total})=>right/total;function runStudies(statistic2,size){const truth=truths[statistic2];const intervals=Array.from({length:STUDIES},()=>{const deliveries=sorted(Array.from({length:SIZES[size]},pickDelivery));const[low,high]=middleOf(resample(deliveries,statistic2,500));return{low,high,isRight:low<=truth&&high>=truth}});const key=keyOf(statistic2,size);const before=coverage.get(key)||{right:0,total:0};coverage.set(key,{right:before.right+intervals.filter(({isRight})=>isRight).length,total:before.total+STUDIES,shown:intervals.slice(0,SHOWN)})}const studiesChart=Chart.create("studiesChart",{height:310,y:{hidden:true,min:SHOWN,max:-1},empty:"Run the studies to fill this chart.",describe:()=>`Intervals from ${SHOWN} studies. ${Page.byId("studiesFeedback").textContent}`,save:{name:"fifty-studies",handler:Page.saveFile}});function drawCoverage(){const studies=coverage.get(keyOf(tested,sizeChosen));const truth=truths[tested];const layer=(isRight,options)=>Chart.segments(studies.shown.map((interval,row)=>({...interval,row})).filter(interval=>interval.isRight===isRight).map(({low,high,row})=>({x0:low,x1:high,y0:row,y1:row,opacity:isRight?.6:1,text:range([low,high])})),options);studiesChart.update({x:{label:`${nameOf(tested)}, minutes`,pad:.04},marks:studies?[layer(true,{width:2,label:"Includes the true value"}),layer(false,{color:COLORS.red,label:"Misses it"}),Chart.vline(truth,{color:COLORS.green,width:3,style:"solid",label:`True value ${number(truth,1)}`})]:[]});showCoverage(studies,truth)}function showCoverage(studies,truth){const share=studies?shareRight(studies):null;Page.byId("studyName").textContent=studies?`${inText(tested)}, ${SIZES[sizeChosen]} deliveries`:"not run yet";Page.show("coverageTable",Page.table(["Deliveries timed",...SIZES],CONTENT.statistics.map(({name},statistic2)=>[`<strong>${name}</strong>`,...SIZES.map((_,size)=>{const cell=coverage.get(keyOf(statistic2,size));const isCurrent=statistic2===tested&&size===sizeChosen;const text=cell?percent(shareRight(cell)):"–";let tone="";if(cell)tone=shareRight(cell)>=.85?"caution":"bad";if(cell&&shareRight(cell)>=FAIR_SHARE)tone="good";return{tone,text:isCurrent?`<span class="current">${text}</span>`:text}})])));Page.show("coverageNumbers",Page.metrics([["True value, all 5,000",inMinutes(truth)],[term("How often it is right","coverage"),studies?percent(share):"–"],["Studies run",studies?inThousands(studies.total):"0"]]));Page.show("studiesFeedback",Page.feedback(...describeCoverage(share,truth)))}function describeCoverage(share,truth){if(share===null){return["pending","Not run yet","Choose what to calculate and how many deliveries to time, then run the studies."]}const size=SIZES[sizeChosen];if(tested===SLOWEST){return["caution",`Right only ${percent(share)} of the time`,`The slowest of all 5,000 deliveries took ${number(truth,0)} minutes. A sample almost never contains it, and a resample cannot go beyond the sample. The bootstrap cannot see what you did not collect.`]}if(share<FAIR_SHARE){return["caution",`Right ${percent(share)} of the time, not 95%`,tested===MEDIAN?`With ${size} deliveries, a resampled median can only land on a few values, so the interval is a rough one. Run it again to see how much of the gap is luck.`:`${size} deliveries often miss the slow ones, so the sample looks less varied than the shop really is, and the intervals come out too narrow.`]}return["good",`Right ${percent(share)} of the time`,share>=.98?"That is above the target of 95%, so these intervals are a little wider than they need to be.":"That is close to the target of 95%. The sample is now a fair stand-in for the shop."]}function fillTable(){const button=Page.byId("fillTable");button.disabled=true;button.textContent="Working";const jobs=CONTENT.statistics.flatMap((_,statistic2)=>SIZES.map((__,size)=>[statistic2,size]));const next=()=>{runStudies(...jobs.shift());drawCoverage();if(jobs.length){setTimeout(next);return}button.disabled=false;button.textContent="Fill the whole table"};setTimeout(next)}const[FEWEST,MOST]=[5,5e3];const OWN_RESAMPLES=1e4;let ownStatistic=MEDIAN;let own={message:"Resample to fill this chart."};const ownName=()=>ownStatistic===SLOWEST?"Largest value":nameOf(ownStatistic);const ownChart=resamplesChart("ownChart","own-numbers");function resampleOwn(){const words=Page.byId("ownValues").value.split(/[\s,;]+/).filter(Boolean);const values=words.map(Number).filter(Number.isFinite);const count=values.length;if(count<FEWEST){own={message:`Enter at least ${FEWEST} numbers. There ${count===1?"is":"are"} ${count} now.`}}else if(count>MOST){own={message:`This tool takes up to ${inThousands(MOST)} numbers. There are ${inThousands(count)}.`}}else{const ownSample=sorted(values);own={sample:ownSample,skipped:words.length-count,results:resample(ownSample,ownStatistic,OWN_RESAMPLES)}}drawOwn()}function drawOwn(){if(!own.results){ownChart.update({marks:[],empty:own.message});["ownFeedback","ownNumbers","ownCount"].forEach(id=>Page.show(id,""));return}const{sample:values,results:ownResults,skipped}=own;const inSample=calculate(values,ownStatistic);const middle=middleOf(ownResults);const largest=Math.max(...values.map(Math.abs));const decimals=[[1,4],[10,3],[1e3,2]].find(([limit])=>largest<limit)?.[1]??1;const write=value=>number(value,decimals);const isFlat=values[0]===values[values.length-1];if(isFlat){ownChart.update({marks:[],empty:"Every value is the same, so every resample is too."})}else{drawResamples(ownChart,ownResults,middle,`${ownName()} of the resample`,[{value:inSample,label:"Your sample",color:COLORS.ink}])}const interval=`${write(middle[0])} to ${write(middle[1])}`;Page.byId("ownCount").textContent=`${inThousands(OWN_RESAMPLES)} resamples`;Page.show("ownNumbers",Page.metrics([["Values used",inThousands(values.length)],[ownName(),write(inSample)],["Standard error",write(Stats.standardDeviation(ownResults))],[term("95% interval","ci"),interval]]));Page.show("ownFeedback",Page.feedback(...describeOwn(isFlat,values.length,interval,skipped)))}function describeOwn(isFlat,count,interval,skipped){if(isFlat){return["caution","These values cannot show how much the answer could vary","Every value is the same, so every resample is too. The standard error of 0 describes these numbers. It does not prove that nothing ever varies where they came from."]}let[tone,title,text]=["neutral",`${interval} is plausible`,""];if(count<20){[tone,title,text]=["caution","Treat this as a rough answer",`With ${count} values, the interval is probably too narrow. `]}if(ownStatistic===SLOWEST){[tone,title,text]=["caution","Do not trust this interval","No resample can go beyond your largest value, so the interval stops there. "]}if(skipped){text+=skipped===1?"1 entry was not a number and was skipped. ":`${skipped} entries were not a number and were skipped. `}return[tone,title,`${text}This assumes that your values were chosen fairly and do not depend on each other.`]}Page.startLab(CONTENT);const names=CONTENT.statistics.map(({name})=>name);Page.choices("drawChoice",names.slice(0,2),position=>{shown=position;drawTwelve()});Page.onClick("drawOne",()=>{drawDelivery();drawTwelve()});Page.onClick("drawAll",()=>{if(drawn.length>=DOZEN)drawn=[];do drawDelivery();while(drawn.length<DOZEN);drawTwelve()});Page.onChange("putBack",forgetResamples);Page.onClick("newTwelve",()=>{twelve=timeDeliveries(DOZEN);forgetResamples()});const startSample=()=>{sample=timeDeliveries(Page.valueOf("deliveries"));results=[];drawInterval()};Page.choices("statisticChoice",names,position=>{statistic=position;results=[];drawInterval()});Page.slider("deliveries",count=>`${count} deliveries`,startSample);Page.onClick("addThousand",()=>addResamples(1e3));Page.onClick("addTenThousand",()=>addResamples(1e4));Page.onClick("newSample",startSample);const compareAgain=()=>{compareShops();drawShops()};Page.choices("compareChoice",names.slice(0,2),position=>{compared=position;if(compared===MEDIAN)Page.completeStep(2,"median");drawShops()});Page.slider("realGap",minutes=>minutes===0?"0 minutes: the shops are equal":`${minutes} minutes`,compareAgain);Page.onChange("lostDriver",()=>{if(Page.byId("lostDriver").checked)Page.completeStep(2,"lost");compareAgain()});Page.onClick("newShops",()=>{shopA=timeDeliveries(SHOP_SIZE);shopB=timeDeliveries(SHOP_SIZE);compareAgain()});Page.choices("coverageChoice",names,position=>{tested=position;drawCoverage()});Page.choices("sizeChoice",SIZES.map(String),position=>{sizeChosen=position;drawCoverage()});Page.onClick("runStudies",()=>{runStudies(tested,sizeChosen);if(tested===AVERAGE&&SIZES[sizeChosen]===10)Page.completeStep(3,"ten");if(tested===AVERAGE&&SIZES[sizeChosen]===100)Page.completeStep(3,"hundred");if(tested===SLOWEST)Page.completeStep(3,"slowest");drawCoverage()});Page.onClick("fillTable",fillTable);const chooseOwn=Page.choices("ownChoice",[...names.slice(0,3),"Largest"],position=>{ownStatistic=position;resampleOwn()});chooseOwn(ownStatistic);Page.byId("ownValues").value=CONTENT.ownExample;Page.onClick("ownResample",resampleOwn);Page.byId("ownValues").addEventListener("input",()=>{own={message:"Select the button to resample your new numbers."};drawOwn()});[["backQuestion",0],["intervalQuestion",1],["zeroQuestion",2],["limitQuestion",3]].forEach(([id,tab])=>Page.quiz(id,CONTENT[id],{onRight:()=>Page.completeStep(tab,"question")}));drawTwelve();drawInterval();drawCoverage();Page.onTabChange(position=>{if(position===2||Page.isExploring())drawShops();if(Page.isExploring()&&!own.sample)resampleOwn()})})();
+</script>
+</body>
+</html>
