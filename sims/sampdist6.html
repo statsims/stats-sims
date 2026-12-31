@@ -148,7 +148,7 @@
 <script src="../lib/stats.js?v=958d929db6"></script>
 <script src="../lib/chart.js?v=f42a289b82"></script>
 <script src="../lib/terms.js?v=5e06e4c207"></script>
-<script src="../lib/page.js?v=8ad95d4ec4"></script>
+<script src="../lib/page.js?v=17de9565f5"></script>
 <script>
 const CONTENT={spreadQuestion:{ask:"You go from 100 samples to 1,000 samples, each of 10 people. What happens to the spread of the averages?",options:[{text:"It stays about the same, and the shape gets clearer",right:true,why:"More samples fill in the picture. Only more people in each sample makes the averages cluster more tightly."},{text:"It gets about three times narrower",why:"That would happen if each sample had ten times as many people."},{text:"It gets wider",why:"A few extreme averages may appear, but the typical spread does not change."}]},empty:"Press Draw 1 sample to see the first average land here.",status:{newPopulation:"New population generated",reset:"Samples reset; population kept fixed",drew:(samples,size)=>`Drew ${samples} ${samples===1?"sample":"samples"} of size ${size}`,newSize:size=>`Sample size changed to ${size}; old sample means were cleared so the sampling distribution uses one fixed n`}};
 </script>
