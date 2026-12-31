@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Interaction Lab</title>
-<link rel="stylesheet" href="../lib/theme.css?v=cb4f79c643">
+<link rel="stylesheet" href="../lib/theme.css?v=2818ae81c4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232440d9'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='8' cy='24' r='3'/%3E%3Ccircle cx='16' cy='24' r='3'/%3E%3Ccircle cx='24' cy='24' r='3'/%3E%3Ccircle cx='16' cy='16' r='3'/%3E%3Ccircle cx='16' cy='8' r='3' fill='%23ff6b4a'/%3E%3C/g%3E%3C/svg%3E">
 </head>
 <body>
@@ -13,7 +13,7 @@
 <div class="card">
 <div class="intro-header">
 <div class="intro-title">
-<h1>Interaction Lab <span class="version">(v1.4)</span></h1>
+<h1>Interaction Lab <span class="version">(v1.5)</span></h1>
 <p>Does coaching help students score higher? Sometimes the honest answer is "it depends on how much they practice." An interaction is how statistics says <strong>it depends</strong>.</p>
 </div>
 <div class="header-buttons">
@@ -32,8 +32,8 @@
 <li>Follow the task list at the top of each tab. Select a step to jump to it.</li>
 <li>You can move between tabs at any time.</li>
 <li>The last tab, <strong>Explore on Your Own</strong>, has no steps. Use it to test your own ideas.</li>
-<li>Select any word with a <button class="term" data-term="demo" type="button">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</li>
-<li>Nothing is scored or sent anywhere. Nothing is saved: refresh or close the page and you start fresh. <button type="button" class="btn-small" id="clearTicks">Clear my ticks</button></li>
+<li>Select any word with a <button class="term" data-term="demo" type="button">dotted line</button> to see what it means.</li>
+<li>Nothing is saved or sent anywhere. Refresh or close the page and you start fresh. <button type="button" class="btn-small" id="clearTicks">Clear my ticks</button></li>
 </ul>
 </div>
 <div>
@@ -207,7 +207,7 @@
 <script src="../lib/stats.js?v=958d929db6"></script>
 <script src="../lib/chart.js?v=f42a289b82"></script>
 <script src="../lib/terms.js?v=d9f26ac4cc"></script>
-<script src="../lib/page.js?v=084bdf0dcd"></script>
+<script src="../lib/page.js?v=8ad95d4ec4"></script>
 <script>
 const CONTENT={terms:{interaction:["Interaction","The effect of one thing depends on the level of another. On a graph, the lines are not parallel."]},tabs:[{name:"Tilt the Lines",task:{title:'See what "it depends" looks like',why:"Move the lines yourself. The question is always the same: how much does coaching add for this student?",steps:[{id:"parallel",text:"With parallel lines, move the hours slider. Does the green bar change?",goTo:"hours"},{id:"fan",text:"Give the two groups different slopes, then move the hours slider again.",goTo:"slopeWith"},{id:"cross",text:"Make the lines cross between 0 and 10 hours.",goTo:"headStart"},{id:"question",text:"Answer the question about the average effect.",goTo:"meaningQuestion"}],takeaway:"Parallel lines mean one effect for everyone. Any other pattern means you must say for whom."},ideas:["Make coaching help beginners and hurt students who practice a lot.","Make coaching worth exactly 0 points at 5 hours.","Make coaching useless for beginners and valuable for everyone else."]},{name:"Fit the Model",task:{title:"Let the data decide",why:"Real data are noisy, so you compare two models: one that forces parallel lines and one that does not.",steps:[{id:"add",text:'Choose "Helps beginners most" and add the interaction. Watch the lines.',goTo:"ownSlopes"},{id:"none",text:'Choose "Same for everyone" and check the interaction row in the table.',goTo:"truthChoice"},{id:"center",text:"Measure hours from the average. Which rows change, and which do not?",goTo:"fromAverage"},{id:"question",text:"Answer the question about the coach row.",goTo:"zeroQuestion"}],takeaway:"With an interaction in the model, the coach number belongs to one point on the hours scale. Always ask which one."},ideas:["Use 10 students per group. How often does the table find an interaction that is really there?","Find the smallest group size that finds it nearly every time.","Move the zero point. Which rows change, and which stay the same?"]},{name:"Avoid the Trap",task:{title:"Avoid the most common mistake",why:'"It worked for women but not for men" often rests on two separate tests. Leave coaching aside for a moment. Here a new program is tested on women and on men, and it helps both equally. Find out how often the two tests disagree anyway.',steps:[{id:"few",text:"Run five studies one at a time.",goTo:"runOne"},{id:"many",text:"Run 1,000 studies. How often do the two groups disagree?",goTo:"runMany"},{id:"question",text:"Answer the question about the headline.",goTo:"trapQuestion"}],takeaway:"The difference between significant and not significant is not itself a significant difference. Test the interaction."},ideas:["Find settings where the two groups disagree in about half of the studies.","Now make them nearly always agree.","Can you push the interaction test well above 5%?"]}],meaningQuestion:{ask:'At another school, half of the students practice very little and half practice a lot, with almost nobody in between. Coaching adds 20 points for the first half and 0 for the second. A report says "coaching adds 10 points on average." That is correct. What does it hide?',options:[{text:"Nothing. An average covers everyone",why:"It adds everyone up, but it hides who gains. Few students actually gain about 10."},{text:"That almost nobody gains about 10",right:true,why:"Beginners gain far more and students who practice a lot gain nothing. The report should say so."},{text:"Averages cannot be used with interactions",why:"You can compute one. It just leaves out the most useful part of the finding."}]},zeroQuestion:{ask:"With the interaction in the model, the coach row says 26. What does that mean?",options:[{text:"Coaching adds 26 points",why:"Only if you forget the interaction. The amount depends on hours."},{text:"Coaching adds 26 points for students who practice 0 hours",right:true,why:"Each row describes the point where the other variable is zero. Move the zero point and the number changes, though the lines do not."},{text:"Coaching adds 26 points for the average student",why:"That would be true if hours were measured from the average. Tick the second box to see it."}]},trapQuestion:{ask:"A study finds p = 0.02 for women and p = 0.12 for men. The authors say the program works only for women. What should they have done?",options:[{text:"Nothing else. The p-values show it",why:"Two separate p-values do not test whether the groups differ. The men's effect may be nearly as large."},{text:"Tested the difference between the two effects",right:true,why:"That is the interaction test. Only it answers the question they are asking."},{text:"Collected data on men only",why:"More data would help, but the claim is about a difference, so both groups are needed."}]},truths:[{name:"Same for everyone",slopeWithout:3,slopeWith:3,headStart:8},{name:"Helps beginners most",slopeWithout:4.5,slopeWith:2,headStart:26},{name:"Helps those who practice",slopeWithout:2,slopeWith:4.5,headStart:0}]};
 </script>

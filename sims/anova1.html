@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ANOVA Lab</title>
-<link rel="stylesheet" href="../lib/theme.css?v=cb4f79c643">
+<link rel="stylesheet" href="../lib/theme.css?v=2818ae81c4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232440d9'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='8' cy='24' r='3'/%3E%3Ccircle cx='16' cy='24' r='3'/%3E%3Ccircle cx='24' cy='24' r='3'/%3E%3Ccircle cx='16' cy='16' r='3'/%3E%3Ccircle cx='16' cy='8' r='3' fill='%23ff6b4a'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 #overallTest{margin:10px 0}
@@ -16,7 +16,7 @@
 <div class="card">
 <div class="intro-header">
 <div class="intro-title">
-<h1>ANOVA Lab <span class="version">(v1.2)</span></h1>
+<h1>ANOVA Lab <span class="version">(v1.3)</span></h1>
 <p>Three teaching methods, three class averages. Averages always differ a little, so how much is enough? ANOVA answers by comparing the gaps <strong>between</strong> groups with the spread <strong>inside</strong> them.</p>
 </div>
 <div class="header-buttons">
@@ -35,8 +35,8 @@
 <li>Follow the task list at the top of each tab. Select a step to jump to it.</li>
 <li>You can move between tabs at any time.</li>
 <li>The last tab, <strong>Explore on Your Own</strong>, has no steps. Use it to test your own ideas.</li>
-<li>Select any word with a <button class="term" data-term="demo" type="button">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</li>
-<li>Nothing is scored or sent anywhere. Nothing is saved: refresh or close the page and you start fresh. <button type="button" class="btn-small" id="clearTicks">Clear my ticks</button></li>
+<li>Select any word with a <button class="term" data-term="demo" type="button">dotted line</button> to see what it means.</li>
+<li>Nothing is saved or sent anywhere. Refresh or close the page and you start fresh. <button type="button" class="btn-small" id="clearTicks">Clear my ticks</button></li>
 </ul>
 </div>
 <div>
@@ -211,7 +211,7 @@
 <script src="../lib/stats.js?v=958d929db6"></script>
 <script src="../lib/chart.js?v=f42a289b82"></script>
 <script src="../lib/terms.js?v=d9f26ac4cc"></script>
-<script src="../lib/page.js?v=084bdf0dcd"></script>
+<script src="../lib/page.js?v=8ad95d4ec4"></script>
 <script>
 const CONTENT={terms:{between:["Between groups","Variation that comes from the groups having different averages."],within:["Within groups","Variation among students in the same group."],df:["Degrees of freedom","Roughly, how much separate information goes into a number. Three group averages give 2."]},tabs:[{name:"Build F",task:{title:"Find out what makes F large",why:"F compares two kinds of variation. Change one thing at a time and watch what happens.",steps:[{id:"gap",text:"Move the three averages further apart.",goTo:"averageA"},{id:"spread",text:"Raise the spread to 18 or more without touching the averages.",goTo:"spread"},{id:"equal",text:"Set all three averages to the same value. Then draw new students five times.",goTo:"newStudents"},{id:"question",text:"Answer the question about F.",goTo:"meaningQuestion"}],takeaway:"The same gap can be convincing or meaningless. It depends on the spread inside the groups and on how many students you have."},ideas:["Set three different averages and still get an F near 1.","Make averages that differ by only 1 or 2 points significant.","Set A and B equal. How far away does C have to be before F reacts?"]},{name:"Why Not Many t Tests?",task:{title:"See why one test beats many",why:"With several groups you could compare every pair. Count how often that raises a false alarm when nothing differs.",steps:[{id:"three",text:"Run 1,000 studies with 3 groups.",goTo:"runStudies"},{id:"eight",text:"Do it again with 8 groups.",goTo:"groupCount"},{id:"question",text:"Answer the question about the pairs.",goTo:"pairsQuestion"}],takeaway:"Eight groups make 28 pairs, and so 28 chances to be fooled. ANOVA asks one question and keeps the false alarm rate at 5%."},ideas:["Find the number of groups where testing every pair raises a false alarm about one time in four.","How close to 5% does the correction stay?","How many pairs would ten groups make?"]},{name:"Which Groups Differ?",task:{title:"Track down the difference",why:"A significant F tells you that something differs. Find out what, without raising false alarms again. If your F is not significant, load the clear example first.",steps:[{id:"plain",text:"Look at the three comparisons without a correction.",goTo:"correctionChoice"},{id:"corrected",text:"Apply the correction. Does any conclusion change?",goTo:"correctionChoice"},{id:"question",text:"Answer the question about the final report.",goTo:"nextQuestion"}],takeaway:"Report the averages, the size of each difference with its interval, and the correction you used."},ideas:["Draw new students until the correction changes a conclusion.","Draw until A and B are clearly different. How many tries does it take?","If only one pair stands out, how would you describe the result to a friend?"]}],meaningQuestion:{ask:"Two studies find the same three averages. Study 1 has F = 1.2 and Study 2 has F = 9. What could explain that?",options:[{text:"Study 2 had less spread inside its groups, or more students",right:true,why:"Both make the same gaps harder to explain by luck."},{text:"Study 2 had larger gaps between averages",why:"The averages are the same in both studies, so the gaps are too."},{text:"One of them made a mistake",why:"Not necessarily. F depends on more than the averages."}]},pairsQuestion:{ask:"You have five groups and test all ten pairs at the 5% level. What is the chance of at least one false alarm if nothing differs?",options:[{text:"5%, because each test uses 5%",why:"That holds for each test alone. Ten tests give luck ten chances."},{text:"Well above 5%",right:true,why:"It is roughly 28%. Try five groups in the simulation to see it."},{text:"50%, which is ten times 5%",why:"The tests overlap because they share groups, and chances do not simply add. It is lower than that."}]},nextQuestion:{ask:"ANOVA gives p = 0.01 for four diets. Which sentence can you write from that alone?",options:[{text:'"Diet D works best"',why:"ANOVA does not say which diets differ. You need the averages and corrected comparisons for that."},{text:'"Average weight loss differs for at least one diet"',right:true,why:"That is exactly what a significant F supports."},{text:'"All four diets differ from one another"',why:"One unusual diet is enough to produce a significant F."}]}};
 </script>

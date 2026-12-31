@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Regression Diagnostics Lab</title>
-<link rel="stylesheet" href="../lib/theme.css?v=cb4f79c643">
+<link rel="stylesheet" href="../lib/theme.css?v=2818ae81c4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232440d9'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='8' cy='24' r='3'/%3E%3Ccircle cx='16' cy='24' r='3'/%3E%3Ccircle cx='24' cy='24' r='3'/%3E%3Ccircle cx='16' cy='16' r='3'/%3E%3Ccircle cx='16' cy='8' r='3' fill='%23ff6b4a'/%3E%3C/g%3E%3C/svg%3E">
 <style>
 #coverageTable .good{color:#166534}#coverageTable .bad{color:#b91c1c}
@@ -16,7 +16,7 @@
 <div class="card">
 <div class="intro-header">
 <div class="intro-title">
-<h1>Regression Diagnostics Lab <span class="version">(v1.4)</span></h1>
+<h1>Regression Diagnostics Lab <span class="version">(v1.5)</span></h1>
 <p>The computer will fit a line to anything. Learn to check whether the line deserves your trust: drag one point, read what is left over, and see what goes wrong when you skip the check.</p>
 </div>
 <div class="header-buttons">
@@ -35,8 +35,8 @@
 <li>Follow the task list at the top of each tab. Select a step to jump to it.</li>
 <li>You can move between tabs at any time.</li>
 <li>The last tab, <strong>Explore on Your Own</strong>, has no steps. Use it to test your own ideas.</li>
-<li>Select any word with a <button class="term" data-term="demo" type="button">dotted line</button> to see what it means. Wrong answers cost nothing and always come with a reason.</li>
-<li>Nothing is scored or sent anywhere. Nothing is saved: refresh or close the page and you start fresh. <button type="button" class="btn-small" id="clearTicks">Clear my ticks</button></li>
+<li>Select any word with a <button class="term" data-term="demo" type="button">dotted line</button> to see what it means.</li>
+<li>Nothing is saved or sent anywhere. Refresh or close the page and you start fresh. <button type="button" class="btn-small" id="clearTicks">Clear my ticks</button></li>
 </ul>
 </div>
 <div>
@@ -194,7 +194,7 @@
 <script src="../lib/stats.js?v=958d929db6"></script>
 <script src="../lib/chart.js?v=f42a289b82"></script>
 <script src="../lib/terms.js?v=d9f26ac4cc"></script>
-<script src="../lib/page.js?v=084bdf0dcd"></script>
+<script src="../lib/page.js?v=8ad95d4ec4"></script>
 <script>
 const CONTENT={terms:{leverage:["Leverage","How unusual a point is from left to right. Points far from the center can pull the line harder. It runs from 0 to 1."],cooks:["Cook's distance","How much all the predictions move when you remove the point. Above about 1 is a clear warning, and above 0.5 deserves a look."],studentized:["Studentized residual","The residual in standard deviations, based on the other points. Beyond about 3 is unusual."],robust:["Robust interval","An interval that allows the spread to differ from place to place."],clustered:["Clustered interval","An interval that allows measurements from the same person to be alike."]},tabs:[{name:"Drag a Point",task:{title:"Find out which points matter",why:"One point can be unusual without doing any harm, and harmful without looking unusual. Drag the red point to learn the difference.",steps:[{id:"middle",text:"Put the point in the middle, far above the line. How much does the slope change?",goTo:"placeChoice"},{id:"onLine",text:"Put it far to the right, but on the line.",goTo:"placeChoice"},{id:"offLine",text:"Put it far to the right and off the line.",goTo:"placeChoice"},{id:"flatten",text:"Drag the point yourself until the line is almost flat, with a slope below 0.1.",goTo:"dragChart"},{id:"question",text:"Answer the question about outliers.",goTo:"pointQuestion"}],takeaway:"A point needs both distance and disagreement to move the line. Look for influence, not only for outliers."},ideas:["Find a spot far from the line that barely changes the slope.","Make the line as steep as you can.","Find the largest Cook's distance you can."]},{name:"Read the Residuals",task:{title:"Learn the signatures, then test yourself",why:"Residual plots turn a hard question into a visual one. Study the four patterns first.",steps:[{id:"patterns",text:"Look at all four known patterns.",goTo:"patternChoice"},{id:"mystery",text:"Identify three mysteries correctly.",goTo:"newMystery"}],takeaway:"Curve, fan, and heavy tails each leave a mark. A level, shapeless band is what you hope for."},ideas:["Name five mysteries in a row on the first try.","Draw healthy data ten times. Do any of them look suspicious?","Which problem is hard to see in the data but easy to see in the residuals?"]},{name:"See the Damage",task:{title:"See what happens if you skip the check",why:"A 95% interval should include the truth in 95 studies out of 100. Break an assumption and count.",steps:[{id:"healthy",text:"Run the healthy data first. Is the promise kept?",goTo:"problemChoice"},{id:"fan",text:"Try the fan. Which interval still works?",goTo:"problemChoice"},{id:"repeated",text:"Try repeated measurements. Which interval works now?",goTo:"problemChoice"},{id:"question",text:"Answer the question about choosing a fix.",goTo:"repeatQuestion"}],takeaway:"The slope is often fine while the interval is far too narrow. Match the fix to the problem, because the wrong fix changes nothing."},ideas:["Run each problem several times. Which interval stays closest to 95%?","Does the average slope ever drift away from 1?","Which of these problems would no plot have shown you?"]}],pointQuestion:{ask:"You find a point far from the line. What should you do first?",options:[{text:"Delete it",why:"Being unusual is not a reason to delete. It may be the most informative case you have."},{text:"Check the record, and see whether the results change without it",right:true,why:"If it is a typing error, fix it. If it is real, report both versions when they differ."},{text:"Ignore it. One point cannot matter",why:"You have just seen one point turn a slope around."}]},repeatQuestion:{ask:"Your data have five test scores from each of 20 students. The residual plot looks healthy. What should you do?",options:[{text:"Trust the ordinary interval, since the plot is fine",why:"The plot cannot show that scores from one student are alike. The interval treats 100 scores as 100 people."},{text:"Use robust standard errors, to be safe",why:"Those handle uneven spread, not repeated measurements. You saw that they do not help here."},{text:"Use an interval clustered by student",right:true,why:"It counts students, not scores. This is something you know from the design, not from a plot."}]},places:[{name:"Ordinary",x:5,y:6},{name:"Middle, far above",x:4.6,y:15,step:"middle"},{name:"Far right, on the line",x:15.5,y:14.6,step:"onLine"},{name:"Far right, off the line",x:15.5,y:1.5,step:"offLine"}],patterns:[{name:"Healthy",clue:"A level band with no shape, and points near the line in the bell-shape plot."},{name:"Curve",clue:"The residuals bend: one side, then the other, then back."},{name:"Fan",clue:"The residuals spread out from one end to the other."},{name:"Heavy tails",clue:"Most points sit close to the line and a few are far out. The ends of the bell-shape plot swing away."}],problems:[{name:"Healthy",step:"healthy"},{name:"Fan",step:"fan"},{name:"Heavy tails"},{name:"Repeated measurements",step:"repeated"}]};
 </script>
