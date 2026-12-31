@@ -16,8 +16,8 @@
 <div class="card">
 <div class="intro-header">
 <div class="intro-title">
-<h1>Permutation Test Explorer <span class="version">(v18.2)</span></h1>
-<p>An interactive tool for understanding how a shuffle test builds a null world from the observed data, and what it means for an outcome to be unusual under that world.</p>
+<h1>Permutation Test Explorer <span class="version">(v18.4)</span></h1>
+<p>An interactive tool for understanding how a shuffle test builds a null world from the observed data and what it means for an outcome to be unusual under that world.</p>
 </div>
 <div class="header-buttons">
 <button type="button" class="arrow" data-opens="guide">Quick-Start Guide</button>
@@ -66,7 +66,7 @@
 <p><strong>Permutation test</strong> (shuffle test, randomization test) asks whether the observed difference between groups is unusual under a null world where labels are arbitrary. It builds its reference distribution from the actual data, making it distribution-free.</p>
 <p><strong>Null hypothesis:</strong> the group label carries no information. Any assignment of values to groups is equally plausible, which justifies random reshuffling.</p>
 <p><strong>Fixed values, changing labels.</strong> Values never move. On each shuffle only the group assignment changes. This is why cards keep their face values in every step.</p>
-<p><strong>p-value approximation:</strong> count the shuffles at least as extreme as the observed result, add 1, and divide by the number of shuffles plus 1. The observed arrangement is itself one possible shuffle, so it counts, and p can never be exactly 0. With enough shuffles this settles at the exact permutation p-value.</p>
+<p><strong>p-value approximation:</strong> count the shuffles at least as extreme as the observed result, add 1, and divide by the number of shuffles plus 1. The observed arrangement is itself one possible shuffle, so it counts and p can never be exactly 0. With enough shuffles this settles at the exact permutation p-value.</p>
 <h3>The Five Teaching Scenarios</h3>
 <div class="cases">
 <div><strong>Null is true</strong>Zero true separation. Over many studies, p spreads about evenly from 0 to 1. In small groups it moves in steps, because only so many shuffles are possible.</div>
@@ -91,18 +91,18 @@
 <h3>When the Test Can Mislead</h3>
 <ul>
 <li><strong>Non-exchangeability:</strong> if groups differ in variance or data have dependencies, the null (any assignment is equally likely) fails.</li>
-<li><strong>Small samples:</strong> only so many arrangements exist, so p can take only certain values. With 4 in each group there are 70 ways to split the cards, and the smallest exact two-sided p is 2 in 70, or 0.029.</li>
+<li><strong>Small samples:</strong> only so many arrangements exist, so p can take only certain values. With 4 in each group there are 70 ways to split the cards; the smallest exact two-sided p is 2 in 70, or 0.029.</li>
 <li><strong>Stopping at a good moment:</strong> choose the number of shuffles before you start. Stopping as soon as p looks small makes the result misleading.</li>
 <li><strong>Significance without importance:</strong> at large n, trivially small differences become unusual. Always assess practical magnitude.</li>
 <li><strong>Multiple testing:</strong> running many comparisons inflates the chance of at least one false positive. This test is not immune.</li>
 </ul>
 <h3>Shuffle or Bootstrap?</h3>
 <ul>
-<li><strong>Shuffling labels</strong> (this explorer) puts nothing back. It asks whether chance alone could explain the difference, and it gives a p-value. The results pile up around 0.</li>
-<li><strong>The bootstrap</strong> draws from each group with replacement and keeps the labels. It asks how big the difference is, give or take, and it gives an interval. The results pile up around the difference you observed. The Bootstrap Lab shows how.</li>
+<li><strong>Shuffling labels</strong> (this explorer) puts nothing back. It asks whether chance alone could explain the difference; it gives a p-value. The results pile up around 0.</li>
+<li><strong>The bootstrap</strong> draws from each group with replacement and keeps the labels. It asks how big the difference is, give or take; it gives an interval. The results pile up around the difference you observed. The Bootstrap Lab shows how.</li>
 </ul>
 <h3>Why 0.05 Is a Convention, Not a Law</h3>
-<p>Results at p = 0.049 and p = 0.051 carry virtually identical information. The threshold became a default through convention, not mathematical necessity. The real question is always: how unusual is this result, and how large and practically meaningful is the effect?</p>
+<p>Results at p = 0.049 and p = 0.051 carry virtually identical information. The threshold became a default through convention, not mathematical necessity. The real question is always: how unusual is this result and how large and practically meaningful is the effect?</p>
 </div>
 </div>
 </div>
@@ -112,7 +112,7 @@
 <section class="tab-content" style="--phone-order: 1">
 <div class="card">
 <h2>Teaching Scenarios</h2>
-<p class="lead">Each scenario illustrates a different classic situation. Loading one resets both tabs so you start fresh. Step through Tab 1 to see the mechanism on a small sample, then use Tab 2 to run a full test on a separate sample of the size you choose. Try adjusting Group size to see how n changes the verdict without changing the true separation.</p>
+<p class="lead">Each scenario illustrates a different classic situation. Loading one resets both tabs so you start fresh. Step through Tab 1 to see the mechanism on a small sample, then use Tab 2 to run a full test on a separate sample of the size you choose. Try adjusting Group size to see how n changes the verdict without changing the true separation. <button type="button" class="term" data-term="noise">Noise</button> is random variation: how much the values differ inside a group.</p>
 <div class="scenario-grid" id="scenarios"></div>
 </div>
 </section>
@@ -142,7 +142,7 @@
 <div class="panel-header"><h2>Null Distribution from Label Shuffling</h2><span class="badge" id="fullBadge"></span></div>
 <p class="look-for"><strong>What to look for:</strong> the black line is the observed difference. Red bars mark shuffles as extreme as the observed result. Their fraction is the p-value approximation.</p>
 <div id="fullChart"></div>
-<p class="note">Dashed blue lines mark reference percentiles (2.5th/97.5th for two-sided, 5th/95th for one-sided). Run at least 1,000 shuffles for a steady p-value, and more if it lands close to 0.05.</p>
+<p class="note">Dashed blue lines mark reference percentiles (2.5th/97.5th for two-sided, 5th/95th for one-sided). Run at least 1,000 shuffles for a steady p-value and more if it lands close to 0.05.</p>
 </div>
 <div class="card">
 <div class="panel-header"><h2>Convergence of the p-Value</h2><span class="badge" id="convergenceBadge"></span></div>
@@ -208,8 +208,8 @@
 </div>
 <script src="../lib/stats.js?v=958d929db6"></script>
 <script src="../lib/chart.js?v=f42a289b82"></script>
-<script src="../lib/terms.js?v=5e06e4c207"></script>
-<script src="../lib/page.js?v=17de9565f5"></script>
+<script src="../lib/terms.js?v=5b95d70d6a"></script>
+<script src="../lib/page.js?v=a0d13cac96"></script>
 <script>
 const CONTENT={tabs:["Scenarios &amp; Controls","1. One Shuffle","2. Build the Distribution"],tabHint:"New here? Pick a scenario, then step through Tab 1.",scenarios:{none:{name:"Null is true",text:'Zero separation, moderate noise. The p-value can land almost anywhere from 0 to 1. About 1 draw in 20 will look "significant" by luck: click New Observed Data and see.'},small:{name:"Small but real",text:"Small group size, genuine separation. The p-value varies a lot run to run, sometimes clearly significant, sometimes not. This is what true ambiguity looks like."},clear:{name:"Clear separation",text:"Large separation relative to noise. The observed line falls firmly in the far tail, producing a very small p-value."},under:{name:"Underpowered",text:"Small group size, moderate separation. The effect exists, but with few observations the null distribution is wide and ambiguous."},large:{name:"Large n, tiny effect",text:"600 per group and a true separation of only 0.2 standard deviations. A small difference usually becomes statistically unusual: significance without importance. (Tab 2 only.)"}},steps:["1 · Observed","2 · Pool","3 · Reassign","4 · Record"],stepTexts:[({observed})=>`<strong>Step 1: Observed:</strong> These are the two groups as observed. Each card shows a data value. Blue cards belong to Group A, red cards to Group B. The observed difference in means is <strong>${observed}</strong>.`,()=>"<strong>Step 2: Pool:</strong> Under the null hypothesis, group labels carry no information. All labels are removed and every value is treated as part of a shared pool. Nothing moved, only the labels disappeared.",({size})=>`<strong>Step 3: Reassign:</strong> Labels are re-assigned at random, with exactly ${size} going to each group. Cards that changed group slide to their new row. Every card keeps its exact value, only its group membership changed.`,({observed,shuffled,isExtreme})=>`<strong>Step 4: Record:</strong> The shuffled difference is <strong>${shuffled}</strong> vs the observed <strong>${observed}</strong>. This value is added to the histogram. `+(isExtreme?"<strong>This shuffle is as extreme as the observed result</strong>. It counts toward the p-value.":"This shuffle is <em>less</em> extreme than the observed result. It does not count.")],waiting:["pending","Run shuffles to see an interpretation.","Use the buttons above to build the null distribution."],tooFew:({extreme,shuffles,least})=>["pending","Too few shuffles to judge. Keep going.",`${extreme||"None"} of the ${shuffles} shuffles ${extreme===1?"was":"were"} at least as extreme as the observed difference. Run at least ${least} before you read anything into it. (The p-value counts your own result as one more shuffle, so it is never 0.)`],how:({extreme,shuffles,p,low,high})=>`p = (${extreme} + 1) ÷ (${shuffles} + 1) ${p}. The extra 1 counts the result you observed. With unlimited shuffles, p would probably land between ${low} and ${high}.`,isNear:" The range includes 0.05, so more shuffles could change the verdict.",verdicts:{strong:{tone:"good",title:"A difference this large would be very unusual if the labels did not matter.",verdict:"Very unusual under the null.",text:"Strong evidence against the null hypothesis."},clear:{tone:"good",title:"A difference this large would be unusual if the labels did not matter.",verdict:"Fairly unusual under the null.",text:"Below the conventional 0.05 threshold."},unclear:{tone:"caution",title:"The observed result is somewhat uncommon, but not strongly unusual.",verdict:"Moderately uncommon under the null.",text:"Ambiguous: new data could point either way."},usual:{tone:"neutral",title:"Shuffled labels often produce a difference this large.",verdict:"Consistent with the null.",text:"No clear evidence against the null hypothesis."}},whyQuestion:{ask:"Why do we shuffle the group labels?",options:[{text:"To see what differences appear when the labels mean nothing",right:true,why:"If the groups do not really differ, any labeling is as good as another. Shuffling shows how large a difference luck alone can make."},{text:"To make the two groups more equal",why:"The goal is not to fix the groups. It is to build a picture of chance."},{text:"To collect more data",why:"No new data are collected. The same numbers are dealt again."}]},shareQuestion:{ask:"Picture a different study from the one on screen. Out of 1,000 shuffles, 30 gave a difference at least as large as the real one. What is the p-value?",options:[{text:"About 0.03",right:true,why:"It is the share of shuffles at least as extreme as the real result: 30 out of 1,000. Counting the real result too gives 31 out of 1,001, which is still about 0.03."},{text:"About 0.97",why:"That is the share of shuffles that were less extreme."},{text:"30",why:"That is a count. Divide it by the number of shuffles."}]}};
 </script>

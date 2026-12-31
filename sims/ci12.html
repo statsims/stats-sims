@@ -14,8 +14,8 @@
 <div class="card" style="--phone-order: 1">
 <div class="intro-header">
 <div class="intro-title">
-<h1>Confidence Interval Explorer <span class="version">(v12.4)</span></h1>
-<p>A sample gives you one estimate, and it is never exactly right. A confidence interval puts a range around it. Here you draw many samples, build an interval from each one, and count how often they catch the <button class="term" data-term="truth" type="button">truth</button>. Here that is the average score of all 800 students in a school. In real life nobody knows it.</p>
+<h1>Confidence Interval Explorer <span class="version">(v12.5)</span></h1>
+<p>A sample gives you one estimate; it is never exactly right. A confidence interval puts a range around it. Here you draw many samples, build an interval from each one, and count how often they catch the <button class="term" data-term="truth" type="button">truth</button>. Here that is the average score of all 800 students in a school. In real life nobody knows it.</p>
 </div>
 <div class="header-buttons">
 <button type="button" class="arrow" data-opens="guide">Quick-Start Guide</button>
@@ -29,7 +29,7 @@
 </div>
 <div class="scenario">
 <h2>Scenario</h2>
-<p>A school has 800 students, and their true average on a test is about 50 points. A researcher who cannot test everyone draws a sample and reports an interval for the average. Each line in the chart is <strong>one researcher with one sample from the same school</strong>. You know the true average. They do not.</p>
+<p>A school has 800 students; their true average on a test is about 50 points. A researcher who cannot test everyone draws a sample and reports an interval for the average. Each line in the chart is <strong>one researcher with one sample from the same school</strong>. You know the true average. They do not.</p>
 </div>
 <div class="guide" id="guide" hidden>
 <div>
@@ -46,7 +46,7 @@
 <li><strong>Load a preset</strong> to begin.</li>
 <li>Click <strong>Draw new intervals</strong> several times. The share that is green jumps around. The running total settles down.</li>
 <li><strong>Raise the sample size.</strong> The intervals get narrower, but about as many catch the mean.</li>
-<li><strong>Raise the confidence level.</strong> The intervals get wider, and more of them catch the mean.</li>
+<li><strong>Raise the confidence level.</strong> The intervals get wider and more of them catch the mean.</li>
 <li>Load <strong>Small n with skew</strong> and draw many times. The running total falls short of the promise.</li>
 <li>With small samples, compare the <strong>z</strong> and <strong>t</strong> methods. Which one misses too often?</li>
 </ol>
@@ -54,7 +54,7 @@
 <div>
 <h3>What You Gain</h3>
 <ul>
-<li>You can say what "95% confident" means, and what it does not mean.</li>
+<li>You can say what "95% confident" means and what it does not mean.</li>
 <li>You see that a wide interval is not a failure. It is honest about how little a small sample tells you.</li>
 <li>You know when the choice between z and t matters: with small samples. With large ones they nearly agree.</li>
 <li>You can spot conditions in which a method catches less than it promises.</li>
@@ -74,7 +74,7 @@
 <div class="panel-header">
 <h2>Population</h2>
 </div>
-<p class="look-for"><strong>Look for:</strong> these are the scores of all 800 students, and the dashed line is their true mean. Every shape averages about 50, so you can compare them fairly. In the skewed shape a long tail on the right pulls the mean away from where most scores are.</p>
+<p class="look-for"><strong>Look for:</strong> these are the scores of all 800 students; the dashed line is their true mean. Every shape averages about 50, so you can compare them fairly. In the skewed shape a long tail on the right pulls the mean away from where most scores are.</p>
 <div id="populationChart"></div>
 </div>
 <div class="card">
@@ -116,10 +116,10 @@
 <p>This is the running total over all your draws. With 25 intervals at 95%, the share in one draw often lands anywhere from about 86% to 100% by luck alone. The running total steadies as you draw. It starts again when you make a new population, load a preset, or change the sample size, the confidence level or the method.</p>
 <h3>About the Misses</h3>
 <ul>
-<li>A miss does not mean that the researcher did something wrong. The sample was unusual, and they cannot know it.</li>
+<li>A miss does not mean that the researcher did something wrong. The sample was unusual; they cannot know it.</li>
 <li>With an estimated SD, the misses tend to be shorter than the rest. They often come from samples that made the spread look too small.</li>
 <li>With a known SD, all intervals have the same width.</li>
-<li>If the running total stays below the target, check the method, the sample size and the shape of the scores.</li>
+<li>If the running total stays below the target, check the method, the sample size, and the shape of the scores.</li>
 </ul>
 <h3>How the App Judges a Draw</h3>
 <p>"Close to the target" allows for luck. The allowance is larger when a draw has fewer intervals. It is a rule of thumb.</p>
@@ -136,7 +136,7 @@
 </div>
 <div class="preset">
 <button type="button" data-preset="smallSkewed">Small n with skew</button>
-<p class="note">Few people, lopsided scores and the z method. It falls short of its promise. Then switch to t: better, but skew can still hurt.</p>
+<p class="note">Few people, lopsided scores, and the z method. It falls short of its promise. Then switch to t: better, but skew can still hurt.</p>
 </div>
 <div class="preset">
 <button type="button" data-preset="wide">Wider intervals</button>
@@ -206,8 +206,8 @@
 </div>
 <script src="../lib/stats.js?v=958d929db6"></script>
 <script src="../lib/chart.js?v=f42a289b82"></script>
-<script src="../lib/terms.js?v=5e06e4c207"></script>
-<script src="../lib/page.js?v=17de9565f5"></script>
+<script src="../lib/terms.js?v=5b95d70d6a"></script>
+<script src="../lib/page.js?v=a0d13cac96"></script>
 <script>
 const CONTENT={terms:{coverage:["Coverage","The share of intervals that contain the true value, over many samples."],truth:[TERMS.truth[0],TERMS.truth[1]+"<br><br><b>In this explorer:</b> the average score of all 800 students, also called the true mean."]},confidenceQuestion:{ask:"You switch from 95% to 99% confidence. What happens to the intervals?",options:[{text:"They get wider and miss less often",right:true,why:"More confidence has a price. To catch the true mean more often, each interval must cover more ground."},{text:"They get narrower and miss less often",why:"You cannot have both without more data. A larger sample is what makes intervals narrower."},{text:"They get wider and miss more often",why:"Wider intervals catch the true mean more often, not less."}]},methods:{estimatedT:"Sample SD, t critical",estimatedZ:"Sample SD, z critical",knownZ:"Population SD, z critical"},noMisses:"No interval in this draw missed the true mean.",reads:{onTarget:{title:"This draw came close to the target.",text:"About as many intervals caught the true mean as the method promises. Even a good method misses sometimes. A 95% method misses about 1 time in 20."},below:{title:"This draw fell below the target.",skewed:"Small samples from lopsided scores are the hard case. The math behind these intervals expects sample means to follow a bell curve. Here they do not quite, so the method can catch the mean less often than it promises. Check the running total.",wrongCritical:"The z method treats an estimated SD as if it were the true one. In small samples that makes the intervals too narrow. Switch to the t method and draw again several times.",luck:"One draw can fall below the target by luck. Draw more and watch the running total. It is the fair test of the method."},above:{title:"This draw came out above the target.",text:"One draw can catch more than the target by luck. Draw more and watch the running total."}}};
 </script>
