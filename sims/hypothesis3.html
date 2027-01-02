@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="../lib/theme.css?v=2818ae81c4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232440d9'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='8' cy='24' r='3'/%3E%3Ccircle cx='16' cy='24' r='3'/%3E%3Ccircle cx='24' cy='24' r='3'/%3E%3Ccircle cx='16' cy='16' r='3'/%3E%3Ccircle cx='16' cy='8' r='3' fill='%23ff6b4a'/%3E%3C/g%3E%3C/svg%3E">
 <style>
-.share-bar{display:block;height:7px;margin-top:8px;overflow:hidden;border-radius:999px;background:var(--border)}.share-bar i{display:block;height:100%;background:currentcolor}.methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}#direction,#alpha,#powerAlpha{grid-template-columns:repeat(3,1fr)}#inputMode{margin-bottom:10px}.stage{position:relative;height:280px;margin-bottom:8px;overflow:hidden;border-radius:10px;background:linear-gradient(#dbeafe,#bfdbfe)}.stage.danger{background:linear-gradient(#fee2e2,#fecaca)}.stage.quiet{background:linear-gradient(#e0e7ff,#c7d2fe)}.stage>*{position:absolute;font-size:1.5rem;line-height:1.3;text-align:center}.stage .hill{right:0;bottom:0;left:0;height:52%;border-radius:50% 50% 0 0 / 18% 18% 0 0;background:linear-gradient(#4ade80,#22c55e)}.stage .village{bottom:6%;left:3%;font-size:2.2rem}.stage .farmers{bottom:6%;left:24%}.stage .runners{bottom:14%;left:24%}.stage .doubters{bottom:2%;left:24%}.stage .sheep{bottom:30%;left:36%}.stage .wolf{right:4%;bottom:22%;font-size:2rem}.stage .boy{right:11%;bottom:44%}.stage .boy span{display:block;padding:1px 5px;border-radius:4px;background:#fff;font-size:0.7rem}.stage .alarm{top:9%;right:16%;padding:4px 10px;border:2px solid var(--red);border-radius:10px;background:#fff;color:var(--red);font-size:0.9rem;font-weight:700}.stage .sign{top:14%;right:25%;left:25%;padding:6px 10px;border:1px solid #93c5fd;border-radius:8px;background:#fff;color:#1e3a8a;font-size:0.8rem;font-weight:700}.scene-buttons{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.dots{display:flex}.dots button{width:24px;height:24px;padding:7px;border:0;background:var(--button-border) content-box;border-radius:50%}.dots button[aria-current=true]{background-color:var(--blue)}.outcomes{margin:8px 0 14px}.outcomes th,.outcomes td{text-align:center}.outcomes th{color:var(--muted)}.outcomes .here{background:#fef2f2;color:#991b1b;font-weight:700}
+.share-bar{display:block;height:7px;margin-top:8px;overflow:hidden;border-radius:999px;background:var(--border)}.share-bar i{display:block;height:100%;background:currentcolor}.methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}.methods>.feedback{margin-top:10px}#direction,#alpha,#powerAlpha{grid-template-columns:repeat(3,1fr)}#inputMode{margin-bottom:10px}.stage{position:relative;height:280px;margin-bottom:8px;overflow:hidden;border-radius:10px;background:linear-gradient(#dbeafe,#bfdbfe)}.stage.danger{background:linear-gradient(#fee2e2,#fecaca)}.stage.quiet{background:linear-gradient(#e0e7ff,#c7d2fe)}.stage>*{position:absolute;font-size:1.5rem;line-height:1.3;text-align:center}.stage .hill{right:0;bottom:0;left:0;height:52%;border-radius:50% 50% 0 0 / 18% 18% 0 0;background:linear-gradient(#4ade80,#22c55e)}.stage .village{bottom:6%;left:3%;font-size:2.2rem}.stage .farmers{bottom:6%;left:24%}.stage .runners{bottom:14%;left:24%}.stage .doubters{bottom:2%;left:24%}.stage .sheep{bottom:30%;left:36%}.stage .wolf{right:4%;bottom:22%;font-size:2rem}.stage .boy{right:11%;bottom:44%}.stage .boy span{display:block;padding:1px 5px;border-radius:4px;background:#fff;font-size:0.7rem}.stage .alarm{top:9%;right:16%;padding:4px 10px;border:2px solid var(--red);border-radius:10px;background:#fff;color:var(--red);font-size:0.9rem;font-weight:700}.stage .sign{top:14%;right:25%;left:25%;padding:6px 10px;border:1px solid #93c5fd;border-radius:8px;background:#fff;color:#1e3a8a;font-size:0.8rem;font-weight:700}.scene-buttons{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.dots{display:flex}.dots button{width:24px;height:24px;padding:7px;border:0;background:var(--button-border) content-box;border-radius:50%}.dots button[aria-current=true]{background-color:var(--blue)}.outcomes{margin:8px 0 14px}.outcomes th,.outcomes td{text-align:center}.outcomes th{color:var(--muted)}.outcomes .here{background:#fef2f2;color:#991b1b;font-weight:700}
 </style>
 </head>
 <body>
@@ -16,7 +16,7 @@
 <div class="card">
 <div class="intro-header">
 <div class="intro-title">
-<h1>Hypothesis Testing Lab <span class="version">(v3.8)</span></h1>
+<h1>Hypothesis Testing Lab <span class="version">(v3.9)</span></h1>
 <p>A new program seems to work. Or was it luck? A hypothesis test is one way to decide. Six short lessons show how it works and where it can go wrong.</p>
 </div>
 <div class="header-buttons">
@@ -260,7 +260,7 @@
 </div>
 </div>
 <script src="../lib/stats.js?v=958d929db6"></script>
-<script src="../lib/chart.js?v=f42a289b82"></script>
+<script src="../lib/chart.js?v=2a3107e107"></script>
 <script src="../lib/terms.js?v=5b95d70d6a"></script>
 <script src="../lib/page.js?v=a0d13cac96"></script>
 <script>
