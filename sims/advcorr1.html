@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<!-- (c) 2026 StatSims. All rights reserved. This page, its text, and its code may not be copied, changed, or republished without permission from StatSims. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Correlation Lab</title>
+<link rel="stylesheet" href="../lib/theme.css?v=cf9e73f289">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232440d9'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='8' cy='24' r='3'/%3E%3Ccircle cx='16' cy='24' r='3'/%3E%3Ccircle cx='24' cy='24' r='3'/%3E%3Ccircle cx='16' cy='16' r='3'/%3E%3Ccircle cx='16' cy='8' r='3' fill='%23ff6b4a'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+.concept-row{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.arrow-model svg{display:block;width:100%;max-width:540px;margin:12px auto}#arrows svg{display:block;width:100%;max-width:400px;margin:0 auto}#sharesBar{margin-top:12px}.choices+.note,#sharesFeedback+.note,#rolesSort+.note{margin-top:8px}
+</style>
+</head>
+<body>
+<div role="main" class="container">
+<div class="card">
+<div class="intro-header">
+<div class="intro-title">
+<h1>Advanced Correlation Lab <span class="version">(v1.0)</span></h1>
+<p>You have a correlation. <strong>What is behind it and could it be larger or smaller than it looks?</strong> New to r, R², or noise? Start with the <a data-sim="corr3">Correlation Lab</a>.</p>
+</div>
+<div class="header-buttons">
+<button type="button" class="arrow" data-opens="guide">Quick-Start Guide</button>
+<button type="button" data-opens="referenceCard" data-scroll>📚 Full Reference</button>
+</div>
+</div>
+<div class="concept-row">
+<div class="concept-card"><strong>A Third Variable</strong>It can create a link between X and Y, or share the credit for it. Controlling for it can help, or do harm.</div>
+<div class="concept-card"><strong>Who Is in the Data</strong>Study only part of the range and the same link gives another <button type="button" class="term" data-term="pearson">r</button>.</div>
+<div class="concept-card"><strong>How Well You Measure</strong>Random error usually pulls r toward 0, so a weak r may be a weak measurement.</div>
+</div>
+<div class="guide" id="guide" hidden>
+<div>
+<h3>Start Here</h3>
+<ul>
+<li>Follow the task list at the top of each tab. Select a step to jump to it.</li>
+<li>You can move between tabs at any time.</li>
+<li>The last tab, <strong>Explore on Your Own</strong>, has no steps. Use it to test your own ideas.</li>
+<li>Not sure how to do a step? Select <strong>Show me</strong> beside it. The lab moves the controls for you and explains the result. Then select <strong>Put it back</strong> and try it yourself.</li>
+<li>Select any word with a <button type="button" class="term" data-term="demo">dotted line</button> to see what it means.</li>
+<li>Nothing is saved or sent anywhere. Refresh or close the page and you start fresh. <button type="button" class="btn-small" id="clearTicks">Clear my ticks</button></li>
+</ul>
+</div>
+<div>
+<h3>What You Will Do</h3>
+<ul>
+<li><strong>Divide</strong> the variation between two predictors and see who gets the credit.</li>
+<li><strong>Take out</strong> a third variable that moves both of the others.</li>
+<li><strong>Create</strong> a false link by controlling for the wrong thing.</li>
+<li><strong>Leave out</strong> part of the people and watch r change.</li>
+<li><strong>Measure</strong> badly, then repair the damage.</li>
+<li><strong>Turn</strong> an arrow to see why R² is a square. This tab is optional.</li>
+</ul>
+</div>
+<div>
+<h3>Keep in Mind</h3>
+<ul>
+<li>All days, people, and numbers are made up.</li>
+<li>You set the arrows here. In a real study nobody shows them to you and r cannot find them.</li>
+<li>Everything here is about straight-line links.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="tab-bar" id="tabs"></div>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>The Squares</h3></div>
+<p class="look-for"><strong>What to look for:</strong> each day's gap from the best guess is one side of an orange square. The less orange you see, the less is left over.</p>
+<div class="chart-pair two">
+<div>
+<h3>Guess With the Average</h3>
+<p class="note">With nothing to go on, the best guess is the average.</p>
+<div id="sharesAllChart"></div>
+<p class="note" id="sharesAll"></p>
+</div>
+<div>
+<h3 id="sharesTitle"></h3>
+<p class="note" id="sharesNote"></p>
+<div id="sharesLeftChart"></div>
+<p class="note" id="sharesLeft"></p>
+</div>
+</div>
+</div>
+<div class="card" style="--phone-order: 3">
+<div class="panel-header"><h3>Who Gets the Credit?</h3></div>
+<p class="lead">The whole bar is all the <button type="button" class="term" data-term="variation">variation</button> in sales. The one that goes first gets its full share. The second one gets what it adds.</p>
+<div id="sharesBar"></div>
+<div id="sharesNumbers"></div>
+<div id="sharesFeedback" aria-live="polite"></div>
+<p class="note"><strong>"Goes with" does not mean "caused by".</strong> The squares say how much smaller the gaps get. They cannot say why.</p>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Settings</h3></div>
+<div class="control-box" id="guessChoiceBox">
+<span class="control-title">Guess with</span>
+<div id="guessChoice"></div>
+<p class="note">Changes the graph on the right.</p>
+</div>
+<div class="control-box" id="orderChoiceBox">
+<span class="control-title">Who goes first</span>
+<div id="orderChoice"></div>
+<p class="note">Changes the bar.</p>
+</div>
+<div class="control-box">
+<label class="control-title" for="sharedLink">Link between the two</label>
+<input autocomplete="off" type="range" id="sharedLink" min="0" max="0.95" step="0.05" value="0.6">
+<div class="control-value" id="sharedLinkValue"></div>
+<p class="note">How closely visitors follow the temperature. At 0, hot days are no fuller than cool ones.</p>
+</div>
+<div class="control-box">
+<label class="control-title" for="sharesNoise">Noise</label>
+<input autocomplete="off" type="range" id="sharesNoise" min="0" max="15" step="0.5" value="8">
+<div class="control-value" id="sharesNoiseValue"></div>
+<p class="note"><button type="button" class="term" data-term="noise">Noise</button> is everything else that affects sales.</p>
+</div>
+<div class="button-row">
+<button type="button" class="btn-primary" id="sharesNew">Draw new days</button>
+</div>
+</div>
+<div class="card"><div id="sharesQuestion"></div></div>
+</div>
+</div>
+</section>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>How the Variables Fit Together</h3></div>
+<p class="lead">Two things can rise and fall together only because a third one (Z) affects both. This is called a <em>spurious</em> correlation. <button type="button" class="term" data-term="partial">Partial correlation</button> takes out the part of X and the part of Y that go with Z, then correlates what is left. If little is left, Z accounts for most of the link.</p>
+<p class="lead">Each arrow means "affects". You set the arrows with the sliders: a thicker arrow is a stronger effect; at 0 the arrow is gone.</p>
+<div class="arrow-model" id="modelPicture"></div>
+<p class="note" id="modelNote" aria-live="polite"></p>
+<p class="note"><strong>The arrows are what you told the lab to do.</strong> r cannot find or prove them, because other arrows could give the same correlations.</p>
+</div>
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>The Data, Colored by Z</h3></div>
+<p class="look-for"><strong>What to look for:</strong> pick out dots of one color, which are days with about the same heat. Do they still rise?</p>
+<div id="partialChart"></div>
+<div id="partialNumbers"></div>
+<div class="control-box live-equation">
+<h3>Controlling for Z, as an Equation</h3>
+<div id="partialEquation"></div>
+</div>
+<div id="partialReading" aria-live="polite"></div>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 3">
+<div class="panel-header"><h3>The Third Variable</h3></div>
+<div class="control-box">
+<label class="control-title" for="zToX">Heat → Ice cream</label>
+<input autocomplete="off" type="range" id="zToX" min="0" max="2" step="0.05" value="1">
+<div class="control-value" id="zToXValue"></div>
+<p class="note">How strongly heat (Z) affects ice cream sales (X). 0 means not at all.</p>
+</div>
+<div class="control-box">
+<label class="control-title" for="zToY">Heat → Sunburn</label>
+<input autocomplete="off" type="range" id="zToY" min="0" max="2" step="0.05" value="1">
+<div class="control-value" id="zToYValue"></div>
+<p class="note">How strongly heat (Z) affects sunburn (Y).</p>
+</div>
+<div class="control-box">
+<label class="control-title" for="xToY">Ice cream → Sunburn</label>
+<input autocomplete="off" type="range" id="xToY" min="0" max="2" step="0.05" value="0">
+<div class="control-value" id="xToYValue"></div>
+<p class="note">A real effect of X on Y, for example because people wait in the sun for their ice cream. At 0, any lasting link between X and Y comes from Z. (In a sample, some is also luck.)</p>
+</div>
+<div class="control-box">
+<label class="control-title" for="otherNoise">Noise</label>
+<input autocomplete="off" type="range" id="otherNoise" min="0" max="10" step="0.1" value="3">
+<div class="control-value" id="otherNoiseValue"></div>
+<p class="note"><button type="button" class="term" data-term="noise">Noise</button> is random variation: everything else that affects sales and sunburn.</p>
+</div>
+</div>
+<div class="card" style="--phone-order: 3">
+<div class="panel-header"><h3>Data</h3></div>
+<div class="control-box">
+<label class="control-title" for="partialSize">Sample size</label>
+<input autocomplete="off" type="range" id="partialSize" min="10" max="60" step="1" value="40">
+<div class="control-value" id="partialSizeValue"></div>
+<p class="note">Change only this and see which numbers move.</p>
+</div>
+<label class="check"><input autocomplete="off" type="checkbox" id="partialLine" checked>Pearson's line</label>
+<div class="button-row">
+<button type="button" class="btn-primary" id="partialNew">New data</button>
+<button type="button" id="partialReset">Reset</button>
+</div>
+</div>
+<div class="card"><div id="partialQuestion"></div></div>
+</div>
+</div>
+</section>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>200 Applicants, Colored by Interview Score</h3></div>
+<p class="look-for"><strong>What to look for:</strong> among everyone the dots form a shapeless cloud. Then look only at dots of one color.</p>
+<div id="colliderChart"></div>
+<div id="colliderNumbers"></div>
+<div class="control-box live-equation">
+<h3>Controlling for Z, as an Equation</h3>
+<div id="colliderEquation"></div>
+</div>
+<div id="colliderReading" aria-live="polite"></div>
+</div>
+<div class="card" style="--phone-order: 3">
+<div class="panel-header"><h3>How the Variables Fit Together</h3></div>
+<p class="lead">The interview score is a <button type="button" class="term" data-term="collider">common effect</button> of skill and friendliness: both arrows run into it.</p>
+<div class="arrow-model" id="colliderModel"></div>
+<p class="note" id="colliderNote" aria-live="polite"></p>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Settings</h3></div>
+<div class="control-box" id="whoChoiceBox">
+<span class="control-title">Who to look at</span>
+<div id="whoChoice"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="skillToScore">Skill → Interview</label>
+<input autocomplete="off" type="range" id="skillToScore" min="0" max="2" step="0.1" value="1">
+<div class="control-value" id="skillToScoreValue"></div>
+<p class="note">How much skill (X) counts in the interview (Z).</p>
+</div>
+<div class="control-box">
+<label class="control-title" for="friendlyToScore">Friendliness → Interview</label>
+<input autocomplete="off" type="range" id="friendlyToScore" min="0" max="2" step="0.1" value="1">
+<div class="control-value" id="friendlyToScoreValue"></div>
+<p class="note">How much friendliness (Y) counts in the interview.</p>
+</div>
+<div class="control-box">
+<label class="control-title" for="skillToFriendly">Skill → Friendliness</label>
+<input autocomplete="off" type="range" id="skillToFriendly" min="0" max="3" step="0.1" value="0">
+<div class="control-value" id="skillToFriendlyValue"></div>
+<p class="note">A real link between X and Y. At 0 there is none among these applicants, not even by luck.</p>
+</div>
+<div class="control-box">
+<label class="control-title" for="interviewLuck">Luck in the interview</label>
+<input autocomplete="off" type="range" id="interviewLuck" min="0.2" max="3" step="0.1" value="0.7">
+<div class="control-value" id="interviewLuckValue"></div>
+<p class="note">Everything else that affects the score.</p>
+</div>
+<div class="button-row">
+<button type="button" class="btn-primary" id="colliderNew">New applicants</button>
+</div>
+</div>
+<div class="card"><div id="colliderQuestion"></div></div>
+</div>
+</div>
+<div>
+<div class="card">
+<div class="panel-header"><h3>Should You Control for It?</h3><span class="badge" id="rolesMatched"></span></div>
+<p class="lead">You want to know how X affects Y. Does the third variable come before both, in between, or after both? One that comes before both is a <button type="button" class="term" data-term="commonCause">common cause</button>; one in between is a <button type="button" class="term" data-term="mediator">mediator</button>.</p>
+<div id="rolesSort"></div>
+<p class="note">This is a first guide. Real cases can have several arrows at once, which the <a data-sim="dag9">DAG Explorer</a> lets you draw.</p>
+</div>
+</div>
+</section>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>Entry Test and Final Mark</h3><span class="badge" id="rangeBadge"></span></div>
+<p class="look-for"><strong>What to look for:</strong> no dot ever moves. Only the people who count in r change.</p>
+<div id="rangeChart"></div>
+<div id="rangeNumbers"></div>
+<div id="rangeFeedback" aria-live="polite"></div>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Settings</h3></div>
+<div class="control-box" id="rangeChoiceBox">
+<span class="control-title">Who is in the study</span>
+<div id="rangeChoice"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="keptShare">Share in the study</label>
+<input autocomplete="off" type="range" id="keptShare" min="10" max="90" step="10" value="30">
+<div class="control-value" id="keptShareValue"></div>
+</div>
+<div class="control-box">
+<label class="control-title" for="wholeLink">Link for everyone</label>
+<input autocomplete="off" type="range" id="wholeLink" min="0" max="0.95" step="0.05" value="0.6">
+<div class="control-value" id="wholeLinkValue"></div>
+<p class="note">r among all 1,000 people.</p>
+</div>
+<div class="button-row">
+<button type="button" class="btn-primary" id="rangeNew">Draw new people</button>
+</div>
+</div>
+<div class="card" style="--phone-order: 3">
+<div class="panel-header"><h3>Why r Changes and the Line Does Not</h3></div>
+<p class="lead">r asks how much of the difference between people goes with X. Take a group whose members are nearly alike on X and there is little difference left to go with it. This is called <button type="button" class="term" data-term="restriction">restriction of range</button>.</p>
+<p class="lead">The line is steadier. It says how many points the mark rises for each point on the test. That is the same rule in every group that you pick by its X.</p>
+</div>
+<div class="card"><div id="rangeQuestion"></div></div>
+</div>
+</div>
+</section>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>The Same Days, Twice</h3></div>
+<p class="look-for"><strong>What to look for:</strong> both graphs show the same 80 days. Watch the dots on the right spread while the ones on the left stay.</p>
+<div class="chart-pair two">
+<div>
+<h3>The Real Values</h3>
+<p class="note">In real life, nobody sees this graph.</p>
+<div id="realChart"></div>
+</div>
+<div>
+<h3>As Measured</h3>
+<p class="note">This is what a study would have.</p>
+<div id="measuredChart"></div>
+</div>
+</div>
+<div id="measurementNumbers"></div>
+<div id="measurementFeedback" aria-live="polite"></div>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Settings</h3></div>
+<div class="control-box">
+<label class="control-title" for="heatError">Thermometer error</label>
+<input autocomplete="off" type="range" id="heatError" min="0" max="6" step="0.5" value="0">
+<div class="control-value" id="heatErrorValue"></div>
+<p class="note">How far a reading typically is from the real temperature.</p>
+</div>
+<div class="control-box">
+<label class="control-title" for="countError">Counting error</label>
+<input autocomplete="off" type="range" id="countError" min="0" max="20" step="1" value="0">
+<div class="control-value" id="countErrorValue"></div>
+<p class="note">How far the count typically is from the real number of drinks.</p>
+</div>
+<div class="control-box">
+<label class="control-title" for="readings">Readings to average</label>
+<input autocomplete="off" type="range" id="readings" min="1" max="30" step="1" value="1">
+<div class="control-value" id="readingsValue"></div>
+<p class="note">Several people read the thermometer and count, each on their own. Their average is used.</p>
+</div>
+<div class="control-box" id="biasBox">
+<label class="check"><input autocomplete="off" type="checkbox" id="alwaysHigh">Always 3 °C too high</label>
+<p class="note">The thermometer hangs beside the coffee machine.</p>
+</div>
+<div class="button-row">
+<button type="button" class="btn-primary" id="measurementNew">Draw new days</button>
+</div>
+</div>
+<div class="card" style="--phone-order: 3">
+<div class="panel-header"><h3>How Good Are the Measurements?</h3></div>
+<p class="lead"><button type="button" class="term" data-term="reliability">Reliability</button> is the share of the variation in the measurements that is real. It tells you what to expect: about the real r, times the square root of both reliabilities.</p>
+<div id="reliabilities"></div>
+</div>
+<div class="card"><div id="measurementQuestion"></div></div>
+</div>
+</div>
+</section>
+<section class="tab-content">
+<div class="two-panel">
+<div class="column">
+<div class="card" style="--phone-order: 1">
+<div class="panel-header"><h3>Two Arrows</h3></div>
+<p class="lead">Think of X and Y as two arrows. Their correlation is the cosine of the angle between them. Point them the same way and r is 1. Put them at right angles and r is 0.</p>
+<div class="chart-pair two">
+<div>
+<h3>Arrows and Squares</h3>
+<div id="arrows"></div>
+</div>
+<div>
+<h3>The Same Data as a Scatterplot</h3>
+<div id="angleChart"></div>
+</div>
+</div>
+<p class="note" id="angleNote" aria-live="polite"></p>
+</div>
+</div>
+<div class="column">
+<div class="card" style="--phone-order: 2">
+<div class="panel-header"><h3>Angle Between the Arrows</h3></div>
+<div class="control-box">
+<label class="control-title" for="angle">Angle</label>
+<input autocomplete="off" type="range" id="angle" min="0" max="180" step="1" value="37">
+<div class="control-value" id="angleValue"></div>
+<p class="note">You can also drag the orange arrow.</p>
+</div>
+<div class="button-row" id="angleButtons">
+<button type="button" data-angle="0">0°</button>
+<button type="button" data-angle="37">37°</button>
+<button type="button" data-angle="60">60°</button>
+<button type="button" data-angle="90">90°</button>
+<button type="button" data-angle="143">143°</button>
+</div>
+</div>
+<div class="card" style="--phone-order: 3">
+<div class="panel-header"><h3>How Can Data Be an Arrow?</h3></div>
+<p class="lead">Measure three people and you have three numbers, enough to place one point in a room. Draw an arrow to it from the corner. With 60 people the room has 60 dimensions. You cannot picture it, but two arrows still have an angle between them.</p>
+<p class="lead">First subtract each variable's average, so that both arrows start at the center of the data. This is the centering from the Correlation Lab.</p>
+<p class="lead">The two smaller squares are the bar from <strong>Shares of Variation</strong> with a single predictor: blue is the share that goes with X; gray is what is left over.</p>
+</div>
+<div class="card"><div id="angleQuestion"></div></div>
+</div>
+</div>
+</section>
+<div class="card" id="referenceCard" hidden>
+<h2>Full Reference</h2>
+<div class="reference">
+<div>
+<h3>Shares of Variation</h3>
+<p><button type="button" class="term" data-term="explained">R²</button> with several predictors compares two sums of squared gaps: those from the average and those from the best guess of the model. If the second sum is 70% smaller, R² is 70%.</p>
+<ul>
+<li><strong>What a predictor adds</strong> is R² with it minus R² without it. It depends on what else is in the model. (Its square root, with the sign of the slope, is called the semipartial correlation.)</li>
+<li><strong>Shares simply add up</strong> only if the predictors are not correlated with each other.</li>
+<li><strong>R² never falls</strong> when you add a predictor, even a useless one. With few cases it can rise a lot by luck. Adjusted R² allows for that.</li>
+<li>Now and then two predictors account for <em>more</em> together than their two shares added up. This is called suppression.</li>
+</ul>
+<h3>Partial Correlation</h3>
+<p>To find <strong>partial r(X,Y|Z)</strong>, predict X from Z with a straight line and keep the <button type="button" class="term" data-term="residual">residuals</button>, the part that the line misses. Do the same for Y. Then correlate the two sets of leftovers. There is also a formula:</p>
+<p>r<sub>XY·Z</sub> = (r<sub>XY</sub> − r<sub>XZ</sub>·r<sub>YZ</sub>) / √[(1−r<sub>XZ</sub>²)(1−r<sub>YZ</sub>²)]</p>
+<p><strong>When it helps:</strong> when Z may cause both X and Y. Ice cream sales and drownings rise together, because hot weather raises both. Among days with the same temperature, you would expect little or no link.</p>
+<p><strong>When it misleads:</strong> if X and Y both <em>cause</em> Z, controlling for Z can create a correlation that was not there. The formula cannot tell a common cause from a common effect, so you have to know which it is. The <a data-sim="dag9">DAG Explorer</a> shows how to decide.</p>
+<h3>Common Cause, Step in Between, Common Effect</h3>
+<ul>
+<li><strong>Common cause (confounder):</strong> Z affects X and Y. Controlling removes the false part of the link, as far as Z was measured well.</li>
+<li><strong>Step in between (mediator):</strong> X changes Z, which changes Y. Controlling removes the part of the effect that runs through Z.</li>
+<li><strong>Common effect (collider):</strong> X and Y both affect Z. Controlling creates a link, or distorts a real one. Studying only people with certain values of Z does the same.</li>
+</ul>
+<p>Order in time helps: something that happened after X and Y cannot be their common cause. But "it came first" is no guarantee either.</p>
+</div>
+<div>
+<h3>Only Part of the Range</h3>
+<p>If people are picked by their X, r changes, but the straight line behind the data does not. With a smaller spread of X, r is usually closer to 0. With only the extremes, it is farther from 0.</p>
+<p>If you know the spread (SD) of X for everyone, you can estimate r for everyone. With u = SD for everyone ÷ SD in the study:</p>
+<p>r<sub>everyone</sub> = r·u / √(1 − r² + r²·u²)</p>
+<p>This works only if the link is a straight line with the same scatter all along it and if people were picked by X alone. If they were picked by Y, or by something related to it, the slope changes too.</p>
+<h3>Shaky Measurement</h3>
+<p><strong>Reliability</strong> is real variation ÷ (real variation + error variation). If the errors are random and have nothing to do with each other or with the real values:</p>
+<p>r<sub>measured</sub> ≈ r<sub>real</sub> · √(reliability of X · reliability of Y)</p>
+<ul>
+<li>Turned around, this gives an estimate of the real r. It is called the correction for attenuation. Report it beside the r you found and not in its place. It can even come out above 1 if a reliability is set too low.</li>
+<li><strong>Averaging k readings</strong> divides the error variation by k.</li>
+<li><strong>Error in X</strong> also flattens the slope. <strong>Error in Y</strong> does not, but makes it less certain.</li>
+<li><strong>The same error every time</strong> does not change r. It does make every value wrong.</li>
+<li><strong>Errors that go together</strong> can make r larger. If one tired person fills in both questions, a bad mood can color both answers.</li>
+</ul>
+<p>Shaky measurement of a third variable matters too: controlling for a badly measured common cause leaves part of the false link behind.</p>
+<h3>Related Apps</h3>
+<ul>
+<li><a data-sim="corr3">Correlation Lab</a>: noise, outliers, curves, and sample size.</li>
+<li><a data-sim="dag9">DAG Explorer</a>: what to control for, with more arrows.</li>
+<li><a data-sim="linearmodel7">Linear Model Explorer</a>: what happens to a slope when you add predictors.</li>
+<li><a data-sim="regmean1">Regression to the Mean Lab</a>: what luck in a score does when you measure twice.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<script src="../lib/stats.js?v=958d929db6"></script>
+<script src="../lib/chart.js?v=951ff5cd3a"></script>
+<script src="../lib/terms.js?v=26947e216e"></script>
+<script src="../lib/page.js?v=5c1dc4722d"></script>
+<script>
+const CONTENT={tabs:[{name:"Shares of Variation",task:{title:"Divide up the variation",brief:{situation:"Each dot is one summer day at a café by the beach. Y is drinks sold. Two things go with good days: the temperature and the number of visitors on the beach. Hot days also bring more visitors.",goal:"How much of the ups and downs in sales goes with temperature, how much with visitors, and how much with the two together?",matters:'Studies often say that one predictor "explains" a certain share. That share can depend on what else is in the model and on which one went in first.'},steps:[{id:"both",text:"Under <b>Guess with</b>, choose <b>Both</b>. What happens to the orange squares on the right?",goTo:"guessChoice",show:{set:{guessChoice:2},did:["Chose <b>Both</b> under <b>Guess with</b>."],read:"Temperature alone accounts for {firstAlone} of the variation. With visitors as well, it is {together}. The squares got smaller again, because visitors say something about sales that the temperature does not."}},{id:"order",text:"Under <b>Who goes first</b>, choose <b>Visitors</b>. In the bar, which shares change and which one stays the same?",goTo:"orderChoice",show:{set:{orderChoice:1},did:["Chose <b>Visitors</b> under <b>Who goes first</b>."],read:"Visitors now get {secondAlone} and temperature adds only {firstAdds}. Before, temperature got {firstAlone} and visitors added {secondAdds}. The data did not change. The share left over did not change either. Only the credit moved."}},{id:"apart",text:"Set <b>Link between the two</b> to 0. Compare <b>Together</b> with <b>The two added up</b>.",goTo:"sharedLink",show:{set:{sharedLink:0},did:["Set <b>Link between the two</b> to 0."],read:"Temperature alone is {firstAlone}, visitors alone is {secondAlone}, and together they are {together}. Now the shares simply add up, because neither one says anything about the other. With the link, the same two shares added up to {wasSum}, far more than the two together."}},{id:"question",text:"Answer the question about the two shares.",goTo:"sharesQuestion"}],takeaway:"R² says how much of the variation the predictors account for <em>together</em>. If the predictors go with each other, part of that share belongs to both, so no single number says how much is due to one."},ideas:["Set the link to 0.95. How much does the second one add? Does it matter who goes first?","Set the noise to 0. What is R² with both? Why is it lower with only one of them?","Draw new days ten times. How much do the shares move, with only 16 days?","Can the two shares, added up, pass 100%? Find a setting where they do. What does that tell you about adding them?"]},{name:"Partial Correlation",task:{title:"Take out a third variable",brief:{situation:"Each dot is one summer day at the café by the beach. X is ice creams sold; Y is people on the beach with sunburn. Z is how hot the day was: blue days are cool and red days are hot. Hot days raise both X and Y, although at the start neither causes the other.",goal:"Compare the raw r with the partial r, which takes out the part that goes with Z. Then add a real link and see what changes.",matters:"Two things can rise and fall together only because a third one affects both. If you miss it, you may try to change the wrong thing."},steps:[{id:"real",text:"At the start, the raw r is clearly above 0 and the partial r is close to 0. Raise <b>Ice cream → Sunburn</b> to 1 or more, which adds a real link. Watch for the new arrow.",goTo:"xToY",show:{set:{xToY:1},did:["Set <b>Ice cream → Sunburn</b> to 1."],read:"The raw r went from {was} to {r} and the partial r from {wasPartial} to {partial}. Now ice cream has its own arrow to sunburn, so a link is left after heat is taken out."}},{id:"without",text:"Now set <b>Heat → Ice cream</b> and <b>Heat → Sunburn</b> to 0. Both blue arrows go away.",goTo:"zToX",show:{set:{xToY:1,zToX:0,zToY:0},did:["Set <b>Ice cream → Sunburn</b> to 1.","Set <b>Heat → Ice cream</b> to 0.","Set <b>Heat → Sunburn</b> to 0."],read:"The raw r is {r} and the partial r is {partial}. They are nearly equal. Heat no longer affects either one, so there is hardly anything to take out."}},{id:"question",text:"Answer the question about ice cream and drownings.",goTo:"partialQuestion"}],takeaway:"If the partial r is close to 0 while the raw r is not, the third variable accounts for most of the link. If both are high, something besides Z links X and Y."},ideas:["Can the partial r be larger than the raw r? Set Heat → Ice cream to 0, Heat → Sunburn to 2, and Ice cream → Sunburn to 1.","Set Sample size to 10 and leave Ice cream → Sunburn at 0. Press New data ten times. How far from 0 does the partial r get by luck alone?","Set the noise to 0. Why does the equation have no answer?"]},{name:"When Controlling Backfires",task:{title:"Create a link that is not there",brief:{situation:"The café needs summer staff and 200 people apply. X is a coffee skill test, Y is how friendly they are with guests, and Z is the score of a job interview. Interviewers like skill and they like friendliness. Among all applicants, the two have nothing to do with each other.",goal:"Control for the interview score, as you controlled for heat on the last tab. Then find out why it goes wrong this time.",matters:"Many people think that controlling for more is always safer. Controlling for the wrong thing can create a false link, hide a real one, or turn it around."},steps:[{id:"band",text:"Under <b>Who to look at</b>, choose <b>Same interview score</b>. Which way do the dots run?",goTo:"whoChoice",show:{set:{whoChoice:1},did:["Chose <b>Same interview score</b> under <b>Who to look at</b>."],read:"Among everyone r is {everyone}. Among people with about the same score it is {shown}. If two people got the same score and one of them is less skilled, that one was probably friendlier. That alone makes the dots fall."}},{id:"hired",text:"Choose <b>Only those hired</b>. Nobody did any calculation here. Does the false link go away?",goTo:"whoChoice",show:{set:{whoChoice:2},did:["Chose <b>Only those hired</b> under <b>Who to look at</b>."],read:"Among the 50 who were hired r is {shown}, although it is {everyone} among everyone. To be hired, a person needed skill or friendliness, or some of both. Looking only at the people who got in does the same kind of damage as controlling for the score."}},{id:"oneArrow",text:"Set <b>Friendliness → Interview</b> to 0, so that only skill counts. What happens to the partial r?",goTo:"friendlyToScore",show:{set:{friendlyToScore:0},did:["Set <b>Friendliness → Interview</b> to 0."],read:"The partial r went from {wasPartial} to {partial}. The harm needs <em>both</em> arrows. If friendliness does not affect the score, a score tells you nothing about it."}},{id:"sort",text:"Under <b>Should You Control for It?</b>, decide where each third variable stands.",goTo:"rolesSort"},{id:"question",text:"Answer the question about the hired staff.",goTo:"colliderQuestion"}],takeaway:"Before you control for something, ask which way the arrows point. Control for a common cause of X and Y. Leave a common effect alone. The numbers cannot tell you which one you have."},ideas:["Raise Skill → Friendliness until the partial r is about 0. A real link is now hidden. How large is the raw r?","Set the luck in the interview to its highest. Does controlling still do harm? Why less?","Compare the partial r with the r among people with the same score. Why are they close, but not equal?","Set both arrows to the interview to 2. How strong can the false link get?"]},{name:"Only Part of the Range",task:{title:"Study only the top students",brief:{situation:"A chain of cafés runs a course for baristas. X is the entry test and Y is the final mark. In the first year, all 1,000 people who took the test could join. Since then, only those with top scores get in.",goal:"How well does the entry test go with the final mark? Compare the answer for everyone with the answer for the people who were let in.",matters:"Schools, employers, and clinics mostly have data on the people they selected. A correlation from such a group can make a useful test look useless."},steps:[{id:"top",text:"Under <b>Who is in the study</b>, choose <b>Top scorers</b>. What happens to r?",goTo:"rangeChoice",show:{set:{rangeChoice:1},did:["Chose <b>Top scorers</b> under <b>Who is in the study</b>."],read:"r went from {everyone} to {shown}. Nobody's test or mark changed. The {count} top scorers are more alike on the test, so less of the difference between their marks goes with it."}},{id:"few",text:"Stay with the top scorers and lower <b>Share in the study</b> to 10%. Compare r with the slope.",goTo:"keptShare",show:{set:{rangeChoice:1,keptShare:10},did:["Chose <b>Top scorers</b> under <b>Who is in the study</b>.","Set <b>Share in the study</b> to 10%."],read:"r is {shown} now, against {everyone} for everyone. The slope is {slope}, against {slopeAll}. A narrower range of X shrinks r, but it does not push the slope up or down. With fewer people the slope does get less certain, so it can land some way off by luck."}},{id:"ends",text:"Choose <b>Both ends</b>. Is r lower again, or is it higher than for everyone?",goTo:"rangeChoice",show:{set:{rangeChoice:3},did:["Chose <b>Both ends</b> under <b>Who is in the study</b>."],read:"r is {shown}, higher than the {everyone} for everyone. Leaving out the middle makes people differ more on the test than they really do. A study of the best against the weakest makes a link look stronger."}},{id:"question",text:"Answer the question about the entry test.",goTo:"rangeQuestion"}],takeaway:"r depends on how much the people in the study differ. A narrow group usually gives a smaller r and a group of extremes a larger one, even if the link behind the data is the same. Always ask who was in the study."},ideas:["Compare the top scorers with the middle, at the same share. Which group has the smaller r? Look at how wide each one is.","Set the link for everyone to 0.3 and keep the top 10%. Draw new people ten times. How often is r below 0?","Set the link for everyone to 0.95. Can a narrow group hide even that?","With both ends, how large can you make r while the link for everyone stays at 0.3?"]},{name:"Shaky Measurement",task:{title:"Measure badly, then fix it",brief:{situation:"Each dot is one of 80 days at the café by the beach. X is the temperature and Y is the number of drinks sold. But the thermometer is cheap and the drinks are counted from memory at night.",goal:"What do shaky measurements do to r? Add error to each one, then find a way to get the link back.",matters:"Most things that people study, such as mood, skill, or income, are measured with error. A weak r may say more about the measuring than about the link."},steps:[{id:"thermometer",text:"Raise <b>Thermometer error</b> to 5 °C. Compare the two graphs, then the two values of r.",goTo:"heatError",show:{set:{heatError:5},did:["Set <b>Thermometer error</b> to 5 °C."],read:"The link between heat and drinks did not change: with the real values r is {real}. With the measured ones it is {measured}. The dots slid left and right at random, which also made the line flatter: its slope went from {realSlope} to {measuredSlope}."}},{id:"count",text:"Set <b>Thermometer error</b> back to 0 and raise <b>Counting error</b> to 20 drinks. What happens to r and what happens to the slope?",goTo:"countError",show:{set:{heatError:0,countError:20},did:["Set <b>Thermometer error</b> to 0.","Set <b>Counting error</b> to 20 drinks."],read:"r is {measured}, against {real} with the real values. The slope is {measuredSlope}, against {realSlope}. Error in Y makes r smaller, as error in X does. But it does not flatten the line. It makes the slope less certain, so any change here is luck and could have gone the other way."}},{id:"average",text:"Keep an error of at least 5 °C or 10 drinks. Raise <b>Readings to average</b> to 10 or more.",goTo:"readings",show:{set:{heatError:5,countError:20,readings:10},did:["Set <b>Thermometer error</b> to 5 °C.","Set <b>Counting error</b> to 20 drinks.","Set <b>Readings to average</b> to 10."],read:"With 10 readings a day, r is {measured}, not far from the {real} of the real values. Some readings are too high and some too low, so in an average most of the error cancels out. Long questionnaires work the same way."}},{id:"bias",text:"Tick <b>Always 3 °C too high</b>. Does this error change r?",goTo:"biasBox",show:{set:{alwaysHigh:true},did:["Ticked <b>Always 3 °C too high</b>."],read:"r was {was} and is still {measured}. Every dot moved right by the same 3 degrees, so they line up just as before. r does not notice an error that is the same for every day. But every temperature is wrong."}},{id:"question",text:"Answer the question about the weak correlation.",goTo:"measurementQuestion"}],takeaway:"Random error in X or Y usually pulls r toward 0. So a weak r can mean a weak link or a weak measurement. Averaging several readings helps. An error that is always the same does not change r at all."},ideas:["Set both errors to their highest. How many readings do you need before r is usually within 0.05 of the real one?","Draw new days ten times with a thermometer error of 2 °C. Does error ever make r larger? By how much?","Compare the measured r with what the rule of thumb expects. How far apart do they get?","Get one reliability to about 50%, with the other one exact. Then get both to about 70%. Which does more harm?"]},{name:"Why R² Is a Square",task:{title:"Turn the arrow",brief:{situation:"Think of X and Y as two arrows. Their correlation is the cosine of the angle between them. This tab is optional.",goal:"Turn the Y arrow and watch three things move together: the arrows, the squares, and the scatterplot.",matters:"R² is reported in many studies. The picture shows where it comes from and why it is a square."},steps:[{id:"right",text:"Set <b>Angle</b> to 90°.",goTo:"angle",show:{set:{angle:90},did:["Set <b>Angle</b> to 90°."],read:"At right angles r is 0. The blue square, R², is gone. X tells you nothing about Y along a straight line."}},{id:"sixty",text:"Set <b>Angle</b> to 60°. How large is r and how large is the blue square?",goTo:"angle",show:{set:{angle:60},did:["Set <b>Angle</b> to 60°."],read:"r is 0.50, but the blue square is only 25% of the large one, because 0.50 × 0.50 = 0.25. The other small square is the remaining 75%."}},{id:"negative",text:"Set <b>Angle</b> to more than 90°, such as 143°.",goTo:"angle",show:{set:{angle:143},did:["Set <b>Angle</b> to 143°."],read:"The arrows point away from each other, so r is negative: −0.80. The blue square is the same size as at 37°, where r is 0.80. Squaring removes the sign."}},{id:"question",text:"Answer the question about r = 0.8 and r = 0.4.",goTo:"angleQuestion"}],takeaway:"The Y arrow is the long side of a right triangle, so the two smaller squares add up to the large one. The blue square is R², the share of the variation in Y that goes with X."},ideas:["Find the angle at which X and Y share exactly half of the variation.","Two different angles give an R² of 25%. Which ones and how do the scatterplots differ?","Start at 90° and make the angle smaller. How far must you turn to reach r = 0.5? And from there to r = 1?"]}],terms:{noise:[TERMS.noise[0],TERMS.noise[1]+"<br><br><b>In this lab:</b> days with the same temperature and the same number of visitors can still have different sales. The <b>Noise</b> sliders set how much."],partial:["Partial r(X,Y|Z)","The correlation of X and Y after taking out what each shares with Z. Near zero means that Z accounts for the link. The number cannot say whether Z causes both or lies between them. For that you need to know the subject."],collider:["Common effect (collider)","Something that both X and Y affect, such as an interview score that depends on skill and on friendliness. Two arrows run into it, which is why it is also called a collider. Controlling for it can create a link between X and Y that is not there."],commonCause:["Common cause (confounder)","Something that affects both X and Y, such as heat, which sells ice cream and burns skin. It can make X and Y move together although neither affects the other."],restriction:["Restriction of range","Studying a group that differs less on X or Y than everyone you want to talk about. It usually makes r smaller."],reliability:["Reliability","The share of the variation in the measurements that comes from real differences. The rest is random error. At 100% there is no error; at 50% half of what you see is error."]},shares:{names:["Temperature","Visitors"],guesses:["Temperature","Visitors","Both"],axes:["X: temperature, °C","Z: visitors on the beach"],outcome:"Y: drinks sold that day",titles:["Guess With Temperature","Guess With Visitors","Guess With Both"],notes:["The best guess is the line through the days.","The best guess is the line through the days.","Each ring is the best guess for one day, from its temperature and its visitors."],all:area=>`All squares together: <strong>${area}</strong>. This is all the variation.`,left:(area,share)=>`All squares together: <strong>${area}</strong>. That is ${share} less.`,first:(name,share)=>`${name}: ${share}`,added:(name,share)=>`${name} adds: ${share}`.replace("Visitors adds","Visitors add"),rest:share=>`Left over: ${share}`,reading({isApart,isMore,sum,together,overlap}){if(isApart)return["good","The shares add up.",`Temperature and visitors have nothing to do with each other here. So their shares, ${sum} in all, are also the share of the two together. It does not matter who goes first.`];if(isMore)return["neutral","No overlap to see.",`Added up, the two shares give ${sum}. Together they account for ${together}, a little more. That can happen when the link is weak and there are only a few days.`];return["caution","The shares overlap.",`Added up, the two shares give ${sum}, but together they account for only ${together}. The difference, ${overlap}, goes with both: hot days are also full days. Whoever goes first gets the credit for that part.`]}},sharesQuestion:{ask:"Income alone accounts for 30% of the variation in test scores and parents' schooling alone for 25%. How much do the two account for together?",options:[{text:"55%",why:"Only if income and schooling had nothing to do with each other. They usually go together, so part of the share is counted twice."},{text:"You cannot tell from these numbers",right:true,why:"It depends on how closely income and schooling go together. With a strong overlap it can be barely more than 30%."},{text:"30%, the larger of the two",why:"It cannot be less than 30%. Schooling may still add something that income does not say."}]},model:{boxes:{z:{name:"Heat",text:"Z: °C that day"},x:{name:"Ice cream",text:"X: sold that day"},y:{name:"Sunburn",text:"Y: people that day"}},describe:({zToX,zToY,xToY})=>`Boxes joined by arrows. Strength of heat on ice cream: ${zToX}. Heat on sunburn: ${zToY}. Ice cream on sunburn: ${xToY}. At 0.00 there is no arrow.`,note({isShared,isDirect}){if(isShared&&isDirect){return"Two routes link ice cream and sunburn: the green arrow and the blue arrows from heat. The raw r mixes them. The partial r takes out the part that goes with heat."}if(isShared){return"Heat affects both (blue arrows). There is no arrow from ice cream to sunburn. So a link between them comes from heat, or from luck in this sample."}return isDirect?"The green arrow is the only route that links ice cream and sunburn. Heat does not affect both directly, so it does not create a link between them.":"No route links ice cream and sunburn. Any r between them is luck."}},beachDay:(iceCreams,sunburns,heat)=>`${heat} °C: ${iceCreams} ice creams, ${sunburns} people with sunburn`,partialNote:"The blue part is the correlation that Z alone would produce between X and Y, within the straight-line model. The equation takes it away. The rest puts the result back on a scale from −1 to 1.",noPartialNote:"The equation has no answer for these data. One of the correlations it needs is missing or perfect, so it would divide by 0.",partialQuestion:{ask:"Ice cream sales and drownings are correlated. After controlling for temperature, the partial correlation is near 0. What is likely?",options:[{text:"Hot days raise both",right:true,why:"Temperature is the third variable. Once it is held constant, nothing is left to explain."},{text:"Ice cream causes drownings",why:"If it did, some correlation would remain among days with the same temperature."},{text:"The first correlation was a mistake",why:"It was calculated correctly. It just did not mean that one causes the other."}]},readings:{collapse:({r,partial,gap,isMost,isSpurious})=>`⚠ The raw r is ${r}. Once you control for Z, the partial r is ${partial}, a drop of ${gap}. Z accounts for ${isMost?"most":"part"} of the link between X and Y${isSpurious?"; almost nothing is left":""}.`,sameWithoutZ:({r,partial})=>`✓ The raw r is ${r} and the partial r is ${partial}: nearly the same. So Z does not explain the link between X and Y. Something you did not measure still could.`,between:({r,partial,gap})=>`The raw r is ${r} and the partial r is ${partial}. They differ by ${gap}. Raise both Heat sliders to add a link that comes only from Z. Raise Ice cream → Sunburn to add a real one.`,noVariation:names=>`${names.join(" and ")} ${names.length>1?"have":"has"} the same value for everyone. Correlation asks whether two things vary together, so without variation it is undefined. That is not the same as a correlation of 0. Add some noise.`,nothingLeft:name=>`${name} is completely determined by Z. Once Z is removed, nothing is left to correlate, so the partial correlation is undefined. That is not the same as 0. Add some noise.`},collider:{who:["Everyone","Same interview score","Only those hired"],boxes:{x:{name:"Skill",text:"X: coffee skill test"},y:{name:"Friendliness",text:"Y: with guests"},z:{name:"Interview",text:"Z: score"}},describe:({skillToScore,friendlyToScore,skillToFriendly})=>`Boxes joined by arrows. Strength of skill on the interview score: ${skillToScore}. Friendliness on the interview score: ${friendlyToScore}. Skill on friendliness: ${skillToFriendly}. At 0.00 there is no arrow.`,note:({isCollider,isDirect})=>isCollider?`Two arrows run <em>into</em> the interview. On the last tab, two arrows ran <em>out of</em> heat. ${isDirect?"The green arrow is a real link; controlling for the interview distorts it.":"Nothing links skill and friendliness, so the raw r is right and the partial r misleads."}`:`Fewer than two arrows run into the interview, so controlling for it does not create a link.${isDirect?" The green arrow is a real link.":""}`,applicant:(skill,friendly,score)=>`Skill ${skill}, friendliness ${friendly}, interview ${score}`,shown:[count=>`All ${count} applicants`,count=>`The ${count} people with a middle score`,count=>`The ${count} people with the highest scores`],readings:{harm:({r,partial})=>["bad","Controlling created a link.",`Among all applicants r is ${r}: skill says nothing about friendliness. Once you control for the interview, the partial r is ${partial}. It looks as if skilled people were less friendly. Nothing in these data makes them so.`],distorts:({r,partial})=>["bad","Controlling distorted a real link.",`More skill does go with more friendliness here; the raw r of ${r} shows it. The partial r of ${partial} does not show it as it is.`],weakens:({r,partial})=>["caution","No false link, but not harmless.",`The raw r is ${r} and the partial r is ${partial}. Only one arrow runs into the interview, so nothing false appears. But the score still carries part of the real link. Taking it out can make that link look weaker.`],none:({r,partial})=>["neutral","No harm this time.",`The raw r is ${r} and the partial r is ${partial}. Controlling does harm when skill and friendliness both affect the score.`]},shownReading:{1:r=>` Among people with about the same score, r is ${r}.`,2:r=>` Among those hired, r is ${r}; nobody had to calculate a partial correlation for that.`}},rolesSort:{categories:["Before both: control","In between: usually not","After both: do not"],hints:["Could this affect X and also affect Y? If not, it is no common cause.","Does X change this, which then changes Y? If not, it is not a step in between.","Do X and Y both affect this? If not, it is no common effect."],items:[{text:"X: shoe size. Y: reading score of children. Third variable: age.",answer:0,why:"Older children have larger feet and read better. Among children of the same age, little of the link is left."},{text:"X: exercise. Y: heart disease. Third variable: blood pressure.",answer:1,why:"Exercise can lower blood pressure, which then helps the heart. Controlling for it would take away part of the very effect you want to measure. It can be right if you ask only about the other ways in which exercise helps."},{text:"X: flu. Y: a broken leg. Third variable: being in a hospital.",answer:2,why:"Either one can bring you there. Among patients, those without a broken leg are more likely to have something else, such as the flu. So a study inside a hospital can find a link that does not exist outside."},{text:"X: number of fire engines. Y: damage from the fire. Third variable: size of the fire.",answer:0,why:"A large fire brings more engines and does more damage. The engines do not cause the damage."},{text:"X: talent of actors. Y: their looks. Third variable: being famous.",answer:2,why:"Talent and looks can both lead to fame. Among famous actors, the two can seem to work against each other."}]},colliderQuestion:{ask:"The café finds that among its staff, the best baristas are the least friendly. What is the best explanation?",options:[{text:"Learning to make good coffee makes people less friendly",why:"The data cannot show that. Among all applicants, there was no link at all."},{text:"The café hired people who were good at one or the other",right:true,why:"People who were neither were not hired. Leaving them out creates a link that falls, even if there is none among all applicants."},{text:"It must be luck, because the two are not linked",why:"It would turn up again next year. It comes from how the staff were chosen and not from luck."}]},range:{who:["Everyone","Top scorers","The middle","Both ends"],person:(test,mark)=>`Entry test ${test}, final mark ${mark}`,titles:[()=>"All 1,000 people",(count,share)=>`The top ${share}%: ${count} people`,(count,share)=>`The middle ${share}%: ${count} people`,(count,share)=>`The lowest and the highest ${share/2}%: ${count} people`],readings:{everyone:({everyone})=>["neutral","This is the whole group.",`r = ${everyone}. Now leave some people out. None of the dots will move.`],smaller:({everyone,shown,width})=>["caution","r got smaller.",`It is ${shown} in this group and ${everyone} for everyone. Scores on the entry test spread only ${width} as much here as in the whole group. The other things that affect the final mark vary nearly as much as before, so they now weigh more.`],larger:({everyone,shown,width})=>["caution","r got larger.",`It is ${shown} in this group and ${everyone} for everyone. Without the middle, scores on the entry test spread ${width} as much as in the whole group. That makes the link look stronger than it is for everyone.`],same:({everyone,shown})=>["neutral","About the same r.",`It is ${shown} in this group and ${everyone} for everyone. Keep fewer people, or raise the link, to see a difference.`],luck:({everyone,shown})=>["neutral","Luck got in the way.",`r is ${shown} in this group and ${everyone} for everyone. With few people or a weak link, r jumps around. Draw new people a few times to see what is usual.`]}},rangeQuestion:{ask:'Among students who were admitted, the entry test and later grades have r = 0.15. The school wants to drop the test because it "predicts nothing". What do you say?',options:[{text:"Right: 0.15 is close to 0",why:"It is small among those admitted. The school needs to know how the test works among everyone who applies."},{text:"Careful: the link may be stronger among everyone who applied",right:true,why:"Students with low scores never got in, so nobody saw their grades. Dropping the weak scores shrinks r."},{text:"Wrong: the real r must be high",why:"It is probably higher, but how much is unknown. It depends on how narrow the admitted group is."}]},measurement:{day:(heat,drinks)=>`${heat} °C, ${drinks} drinks`,readings:{exact:()=>["neutral","Nothing is wrong yet.","Both measurements are exact, so the two graphs are the same. Add some error to one of them."],biasOnly:({real})=>["neutral","Wrong, but r does not notice.",`Every temperature is 3 degrees too high. r is still ${real}, because all the dots moved together.`],weaker:({real,measured,expected})=>["caution","The link looks weaker than it is.",`With the real values r is ${real}. With the measured ones it is ${measured}. From the reliabilities you would expect about ${expected}.`],close:({real,measured})=>["good","Close to the real r.",`With the real values r is ${real} and with the measured ones ${measured}. The error is small beside the real differences between days.`],stronger:({real,measured})=>["neutral","Larger, by luck.",`With the real values r is ${real} and with the measured ones ${measured}. In one sample, error can also push r up a little. Draw new days and see how rare that is.`]}},measurementQuestion:{ask:"A study asks one quick question about mood and one about sleep. It finds r = 0.20. What can you conclude?",options:[{text:"Mood and sleep have little to do with each other",why:"That is possible. But one quick question is a shaky measurement, which alone can make a strong link look weak."},{text:"The link could be stronger than 0.20",right:true,why:"Random error in the answers usually pulls r toward 0. Several questions for each topic, averaged, would show more."},{text:"The link is exactly 0.20 in this sample, so error does not matter",why:"That is r between the <em>answers</em>. Between real mood and real sleep it can be different."}]},angleNote:({degrees,r,share,rest})=>`<strong>r = cos(${degrees}°) = ${r}.</strong> The blue square is <strong>R² = ${share}</strong>, the share of the variation in Y that goes with X. The gray square is the other ${rest}%. Together they fill the square on the Y arrow, which is 100%. Past 90° the arrows point away from each other, so r is negative. The squares are never negative, which is why R² cannot tell you the direction. This works for a straight line with one predictor and an intercept.`,angleQuestion:{ask:"One study finds r = 0.8 and another finds r = 0.4. How do the shares of variation explained compare?",options:[{text:"The first explains twice as much",why:"The correlation is twice as large, but shares are squares: 64% against 16%."},{text:"The first explains four times as much",right:true,why:"Squaring turns 2 times into 4 times: 64% against 16%."},{text:"The first explains 40 percentage points more",why:"That is the gap between the correlations. The shares are 64% and 16%, a gap of 48 points."}]}};
+</script>
+<script>
+Page.startLab(CONTENT);const Advanced=(()=>{"use strict";const two=value=>Page.number(value,2);const whole=value=>Page.number(value,0);const pick=(list,key)=>list.map(item=>item[key]);function standardize(values){const[center,spread]=[Stats.mean(values),Stats.populationSD(values)];return values.map(value=>(value-center)/spread)}function withoutPart(values,other){const shared=Stats.correlation(other,values);return standardize(values.map((value,i)=>value-shared*other[i]))}const normals=count=>standardize(Array.from({length:count},Stats.randomNormal));function unrelatedPair(count){const first=normals(count);return[first,withoutPart(normals(count),first)]}const mix=(r,first,rest)=>first.map((value,i)=>r*value+Math.sqrt(1-r*r)*rest[i]);return{two,whole,pick,standardize,withoutPart,normals,unrelatedPair,mix}})();
+</script>
+<script>
+(()=>{"use strict";const TAB=0;const DAYS=16;const{COLORS}=Chart;const{two,whole,normals,unrelatedPair,mix}=Advanced;const WORDS=CONTENT.shares;const BOTH=2;const HEAT={center:22,spread:5};const CROWD={center:300,spread:70};const SALES={center:100,heat:10,crowd:8};const AXES=[{min:6,max:38},{min:60,max:540}];let draws=null;let days=[];let guess=0;let first=0;let wasSum="";function drawDays(){const[heat,crowd]=unrelatedPair(DAYS);draws={heat,crowd,luck:normals(DAYS)}}function makeDays(){const crowd=mix(Page.valueOf("sharedLink"),draws.heat,draws.crowd);const noise=Page.valueOf("sharesNoise");days=draws.heat.map((heat,i)=>({predictors:[HEAT.center+HEAT.spread*heat,CROWD.center+CROWD.spread*crowd[i]],y:SALES.center+SALES.heat*heat+SALES.crowd*crowd[i]+noise*draws.luck[i]}))}function model(columns){const rows=days.map(({predictors})=>columns.map(column=>predictors[column]));const{coefficients:[start,...slopes],rSquared}=Stats.linearModel(rows,days.map(({y})=>y));const guesses=rows.map(row=>start+Stats.sum(row.map((value,i)=>value*slopes[i])));return{start,slopes,share:rSquared,guesses}}const allChart=Chart.create("sharesAllChart",{height:290,describe:()=>`Squares from each day to the average. ${Page.byId("sharesAll").textContent}`});const leftChart=Chart.create("sharesLeftChart",{height:290,describe:()=>`Squares from each day to the best guess. ${Page.byId("sharesLeft").textContent}`});function drawSquares(chart,across,guesses,line){const spots=days.map(({predictors,y},i)=>({x:predictors[across],y,toY:guesses[i]}));chart.update({x:{label:WORDS.axes[across],...AXES[across]},y:{label:WORDS.outcome,min:20,max:180},marks:[Chart.squares(spots),line||Chart.points(spots.map(({x,toY})=>[x,toY]),{color:COLORS.ink,hollow:true,radius:4,label:"Best guess for the day"}),Chart.points(spots.map(({x,y,toY})=>[x,y,toY]),{label:"One dot is one day",read:([x,y,toY])=>`${whole(x)} ${across?"visitors":"°C"}, ${whole(y)} drinks. Gap from the guess: ${Page.number(Math.abs(y-toY),1)}`})]})}function shares(){const tenths=share=>Number((100*share).toFixed(1));const exact=[[0],[1],[0,1]].map(columns=>model(columns).share);const[heat,crowd,together]=exact.map(tenths);const isApart=Math.abs(exact[0]+exact[1]-exact[2])<5e-4;return{alone:[heat,crowd],together,isApart,sum:isApart?together:heat+crowd,adds:[together-crowd,together-heat]}}const percent=value=>`${Page.number(value,1)}%`;function showSquares(){const across=guess===BOTH?0:guess;const chosen=model(guess===BOTH?[0,1]:[guess]);const average=Stats.mean(days.map(({y})=>y));const area=guesses=>Stats.sum(days.map(({y},i)=>(y-guesses[i])**2));const flat=days.map(()=>average);const limits=[AXES[across].min,AXES[across].max];const line=(intercept,slope,look)=>Chart.line(Chart.clippedLine(limits,[20,180],{intercept,slope}),look);Page.show("sharesAll",WORDS.all(Page.count(area(flat))));Page.show("sharesLeft",WORDS.left(Page.count(area(chosen.guesses)),Page.percent(chosen.share)));Page.show("sharesTitle",WORDS.titles[guess]);Page.show("sharesNote",WORDS.notes[guess]);drawSquares(allChart,across,flat,line(average,0,{color:COLORS.gray,label:"The average"}));drawSquares(leftChart,across,chosen.guesses,guess===BOTH?null:line(chosen.start,chosen.slopes[0],{color:COLORS.ink,label:"Pearson's line"}))}function showShares(){const{alone,together,isApart,sum,adds}=shares();const second=1-first;Page.show("sharesBar",Page.variationBar([{share:alone[first],tone:"first",text:WORDS.first(WORDS.names[first],percent(alone[first]))},{share:adds[second],tone:"added",text:WORDS.added(WORDS.names[second],percent(adds[second]))},{share:100-together,tone:"left",text:WORDS.rest(percent(100-together))}]));Page.show("sharesNumbers",Page.metrics([[Page.term("R²","explained"),percent(alone[0]),"Temperature alone"],[Page.term("R²","explained"),percent(alone[1]),"Visitors alone"],["The two added up",percent(sum),"temperature + visitors"],["Together",percent(together),"R² with both","blue"]]));Page.show("sharesFeedback",Page.feedback(...WORDS.reading({isApart,isMore:sum<together,sum:percent(sum),together:percent(together),overlap:`${Page.number(sum-together,1)} points`})));if(isApart)Page.completeStep(TAB,"apart")}function show(){makeDays();showSquares();showShares()}Page.addDemoData(TAB,{keep(){wasSum=percent(shares().sum);return()=>{}},values(){const{alone,together,adds}=shares();return{firstAlone:percent(alone[0]),secondAlone:percent(alone[1]),firstAdds:percent(adds[0]),secondAdds:percent(adds[1]),together:percent(together),wasSum}}});const markGuess=Page.choices("guessChoice",WORDS.guesses,position=>{guess=position;showSquares();if(guess===BOTH)Page.completeStep(TAB,"both")});const markFirst=Page.choices("orderChoice",WORDS.names,position=>{first=position;showShares();if(first===1)Page.completeStep(TAB,"order")});Page.slider("sharedLink",value=>`r = ${two(value)}`,show);Page.slider("sharesNoise",value=>`${value} drinks`,show);Page.onClick("sharesNew",()=>{drawDays();show()});Page.quiz("sharesQuestion",CONTENT.sharesQuestion,{onRight:()=>Page.completeStep(TAB,"question")});markGuess(0);markFirst(0);drawDays();show()})();
+</script>
+<script>
+const ThirdVariable=(()=>{"use strict";const{COLORS,tag}=Chart;const{two,pick}=Advanced;function colorOf(z,low,high){const share=high>low?(z-low)/(high-low):.5;const mix=(from,to)=>Math.round(from+share*(to-from));return`rgb(${mix(59,239)},${mix(130,68)},${mix(246,68)})`}const BOX_HEIGHT=62;const drawBox=({x,y,width,name,text})=>tag("rect",{x,y,width,height:BOX_HEIGHT,rx:8,fill:"#eff6ff",stroke:"#bfdbfe"})+[[name,27,15,"bold",COLORS.ink],[text,47,13,"normal",COLORS.gray]].map(([words,down,size,weight,fill])=>tag("text",{x:x+width/2,y:y+down,"text-anchor":"middle","font-size":size,"font-weight":weight,fill},words)).join("");function drawArrow({strength,from:[x1,y1],to:[x2,y2],color,label:[labelX,labelY]}){if(!strength)return"";const width=1.5+3*strength;const[headLength,headHalf]=[8+2*width,3+1.2*width];const length=Math.hypot(x2-x1,y2-y1);const[alongX,alongY]=[(x2-x1)/length,(y2-y1)/length];const[neckX,neckY]=[x2-alongX*headLength,y2-alongY*headLength];const corner=side=>`${neckX-side*alongY*headHalf} ${neckY+side*alongX*headHalf}`;return tag("line",{x1,y1,x2:neckX,y2:neckY,stroke:color,"stroke-width":width})+tag("path",{d:`M${x2} ${y2}L${corner(1)}L${corner(-1)}Z`,fill:color})+tag("text",{x:labelX,y:labelY,"text-anchor":"middle","font-size":14,"font-weight":"bold",fill:COLORS.ink},two(strength))}function drawModel(id,boxes,arrows,description){Page.byId(id).innerHTML=tag("svg",{viewBox:"0 0 460 224",role:"img","font-family":"Arial, sans-serif","aria-label":description},boxes.map(drawBox).join("")+arrows.map(drawArrow).join(""))}function correlations(list){const[xs,ys,zs]=["x","y","z"].map(key=>pick(list,key));return{r:Stats.correlation(xs,ys),xz:Stats.correlation(xs,zs),yz:Stats.correlation(ys,zs),partial:Stats.partialCorrelation(xs,ys,zs)}}const box=(label,value,note)=>[label,Page.coefficient(value),note,Page.strengthTone(value)];function showNumbers(id,{r,xz,yz,partial},others=[]){Page.show(id,Page.metrics([box(Page.term("Raw r(X,Y)","pearson"),r,"before controlling for Z"),box(Page.term("Partial r(X,Y|Z)","partial"),partial,"after controlling for Z"),...others,box("r(X,Z)",xz,"how closely X goes with Z"),box("r(Y,Z)",yz,"how closely Y goes with Z")]))}function showEquation(id,{r,xz,yz,partial}){const four=value=>Page.number(value,4);const inside=value=>value<0?`(${four(value)})`:four(value);const canWork=Number.isFinite(partial);Page.show(id,'<div class="model quiet"><span>Partial r =</span> <span>(r<sub>XY</sub> − r<sub>XZ</sub> × r<sub>YZ</sub>)</span> <span>÷ √[(1 − r<sub>XZ</sub>²) × (1 − r<sub>YZ</sub>²)]</span></div>'+(canWork?`<div class="model"><span>${Page.number(partial,3)} =</span> <span>(${four(r)} <span class="focus">− ${inside(xz)} × ${inside(yz)}</span>)</span> <span>÷ √[(1 − ${inside(xz)}²) × (1 − ${inside(yz)}²)]</span></div>`:"")+`<p class="meaning">${canWork?CONTENT.partialNote:CONTENT.noPartialNote}</p>`)}return{colorOf,drawModel,correlations,box,showNumbers,showEquation}})();
+</script>
+<script>
+(()=>{"use strict";const TAB=1;const MOST_DAYS=60;const BASE_COUNT=20;const COOLEST=15;const START={partialSize:40,zToX:1,zToY:1,xToY:0,otherNoise:3};const{COLORS}=Chart;const{two,pick}=Advanced;const{colorOf}=ThirdVariable;let draws=[];let days=[];let was={};function drawDays(){const between=(low,high)=>low+(high-low)*Stats.random();draws=Array.from({length:MOST_DAYS},()=>({z:between(0,20),x:between(-1,1),y:between(-1,1)}))}function makeDays(){const noise=2*Page.valueOf("otherNoise");days=draws.slice(0,Page.valueOf("partialSize")).map(draw=>{const x=BASE_COUNT+Page.valueOf("zToX")*draw.z+noise*draw.x;const y=BASE_COUNT+Page.valueOf("zToY")*draw.z+Page.valueOf("xToY")*x+noise*draw.y;return{x,y,z:COOLEST+draw.z}})}const chart=Chart.create("partialChart",{height:width=>width<500?330:400,describe:()=>`Scatterplot of ${days.length} days. ${Page.byId("partialReading").textContent}`,save:{name:"partial-correlation",handler:Page.saveFile}});function showDays(){const zs=pick(days,"z");const[low,high]=[Math.min(...zs),Math.max(...zs)];const limits=(axis,room)=>[Math.min(...pick(days,axis))-room,Math.max(...pick(days,axis))+room];const[xLimits,yLimits]=[limits("x",2),limits("y",3)];const marks=[Chart.points(days.map(({x,y,z})=>[x,y,z]),{color:([,,z])=>colorOf(z,low,high),opacity:.8,radius:days.length>45?4.2:5,read:([x,y,z])=>CONTENT.beachDay(...[x,y,z].map(value=>Page.number(value,0)))}),Chart.legendOnly("Low Z: cool day",colorOf(0,0,1)),Chart.legendOnly("High Z: hot day",colorOf(1,0,1))];const hasVariation=xLimits[1]-xLimits[0]>4+1e-9;if(Page.byId("partialLine").checked&&hasVariation){marks.push(Chart.line(Chart.clippedLine(xLimits,yLimits,Stats.fitLine(pick(days,"x"),pick(days,"y"))),{color:COLORS.ink,label:"Pearson's line"}))}chart.update({x:{label:"X: ice creams sold that day",min:xLimits[0],max:xLimits[1]},y:{label:"Y: people with sunburn that day",min:yLimits[0],max:yLimits[1]},marks})}function showModel(){const{boxes,note,describe}=CONTENT.model;const[zToX,zToY,xToY]=["zToX","zToY","xToY"].map(Page.valueOf);const{blue,green}=COLORS;ThirdVariable.drawModel("modelPicture",[{x:1,y:81,width:130,...boxes.z},{x:299,y:1,width:160,...boxes.x},{x:299,y:161,width:160,...boxes.y}],[{strength:zToX,from:[133,104],to:[296,34],color:blue,label:[200,55]},{strength:zToY,from:[133,120],to:[296,190],color:blue,label:[200,180]},{strength:xToY,from:[379,65],to:[379,158],color:green,label:[414,116]}],describe({zToX:two(zToX),zToY:two(zToY),xToY:two(xToY)}));Page.show("modelNote",note({isShared:zToX>0&&zToY>0,isDirect:xToY>0}))}function read({r,xz,yz,partial}){const{readings}=CONTENT;if(![r,xz,yz,partial].every(Number.isFinite)){const isFlat=axis=>Math.max(...pick(days,axis))-Math.min(...pick(days,axis))<1e-9;const flat=["x","y"].filter(isFlat).map(axis=>axis.toUpperCase());const isFixed=Math.abs(xz)>1-1e-9?"X":"Y";return["caution","",flat.length?readings.noVariation(flat):readings.nothingLeft(isFixed)]}const gap=Math.abs(r-partial);const words={r:two(r),partial:two(partial),gap:two(gap),isMost:Math.abs(partial)<Math.abs(r)/2,isSpurious:Page.valueOf("xToY")<.1};if(gap>.2&&Math.abs(partial)<Math.abs(r))return["caution","",readings.collapse(words)];if(gap<.06&&Math.abs(partial)>.3)return["good","",readings.sameWithoutZ(words)];return["neutral","",readings.between(words)]}function show(){makeDays();const found=ThirdVariable.correlations(days);showModel();ThirdVariable.showNumbers("partialNumbers",found);ThirdVariable.showEquation("partialEquation",found);Page.show("partialReading",Page.feedback(...read(found)));showDays();if(Page.valueOf("xToY")>=1)Page.completeStep(TAB,"real");if(Page.valueOf("zToX")===0&&Page.valueOf("zToY")===0)Page.completeStep(TAB,"without")}function newData(){drawDays();show()}Page.addDemoData(TAB,{keep(){was=ThirdVariable.correlations(days);return()=>{}},values(){const{r,partial}=ThirdVariable.correlations(days);return{r:two(r),partial:two(partial),was:two(was.r),wasPartial:two(was.partial)}}});Page.slider("partialSize",value=>`n = ${value}`,show);["zToX","zToY","xToY"].forEach(id=>Page.slider(id,two,show));Page.slider("otherNoise",value=>Page.number(value,1),show);Page.onChange("partialLine",show);Page.onClick("partialNew",newData);Page.onClick("partialReset",()=>{Object.entries(START).forEach(([id,value])=>Page.setSlider(id,value));Page.byId("partialLine").checked=true;newData()});Page.quiz("partialQuestion",CONTENT.partialQuestion,{onRight:()=>Page.completeStep(TAB,"question")});newData()})();
+</script>
+<script>
+(()=>{"use strict";const TAB=2;const PEOPLE=200;const HIRED=50;const BAND=40;const[EVERYONE,SAME_SCORE,ONLY_HIRED]=[0,1,2];const SCALE={center:60,spread:12};const SCORES={center:50,spread:14};const AXIS={min:15,max:105};const{COLORS}=Chart;const{two,whole,pick,standardize,normals,unrelatedPair}=Advanced;const WORDS=CONTENT.collider;let draws=null;let people=[];let who=EVERYONE;let wasPartial=0;function drawPeople(){const[skill,friendly]=unrelatedPair(PEOPLE);draws={skill,friendly,luck:normals(PEOPLE)}}function makePeople(){const[a,b,direct,luck]=["skillToScore","friendlyToScore","skillToFriendly","interviewLuck"].map(Page.valueOf);const friendly=draws.friendly.map((value,i)=>value+direct*draws.skill[i]);const scores=standardize(friendly.map((value,i)=>a*draws.skill[i]+b*value+luck*draws.luck[i]));people=standardize(friendly).map((value,i)=>({x:SCALE.center+SCALE.spread*draws.skill[i],y:SCALE.center+SCALE.spread*value,z:SCORES.center+SCORES.spread*scores[i]}))}function chosenPeople(){if(who===EVERYONE)return people;const inOrder=[...people].sort((one,other)=>other.z-one.z);const from=who===ONLY_HIRED?0:(PEOPLE-BAND)/2;return inOrder.slice(from,from+(who===ONLY_HIRED?HIRED:BAND))}const correlationOf=list=>Stats.correlation(pick(list,"x"),pick(list,"y"));const chart=Chart.create("colliderChart",{height:width=>width<500?330:400,describe:()=>`Scatterplot of skill and friendliness. ${Page.byId("colliderReading").textContent}`,save:{name:"common-effect",handler:Page.saveFile}});function showPeople(){const chosen=chosenPeople();const others=people.filter(person=>!chosen.includes(person));const scores=pick(people,"z");const[low,high]=[Math.min(...scores),Math.max(...scores)];const places=list=>list.map(({x,y,z})=>[x,y,z]);const limits=[Math.min(...pick(chosen,"x")),Math.max(...pick(chosen,"x"))];const line=Stats.fitLine(pick(chosen,"x"),pick(chosen,"y"));chart.update({x:{label:"X: coffee skill test",...AXIS},y:{label:"Y: friendliness with guests",...AXIS},marks:[...others.length?[Chart.points(places(others),{color:COLORS.empty,radius:3.5,label:"Everyone else"})]:[],Chart.points(places(chosen),{color:([,,z])=>ThirdVariable.colorOf(z,low,high),opacity:.8,radius:4.5,read:place=>WORDS.applicant(...place.map(whole))}),Chart.legendOnly("Low interview score",ThirdVariable.colorOf(0,0,1)),Chart.legendOnly("High interview score",ThirdVariable.colorOf(1,0,1)),Chart.line(Chart.clippedLine(limits,[AXIS.min,AXIS.max],line),{color:COLORS.ink,label:"Pearson's line"})]})}function showModel(){const{boxes,describe,note}=WORDS;const[a,b,direct]=["skillToScore","friendlyToScore","skillToFriendly"].map(Page.valueOf);const{blue,green}=COLORS;ThirdVariable.drawModel("colliderModel",[{x:1,y:1,width:160,...boxes.x},{x:1,y:161,width:160,...boxes.y},{x:329,y:81,width:130,...boxes.z}],[{strength:a,from:[164,34],to:[326,104],color:blue,label:[262,55]},{strength:b,from:[164,190],to:[326,120],color:blue,label:[262,180]},{strength:direct,from:[81,65],to:[81,158],color:green,label:[118,116]}],describe({skillToScore:two(a),friendlyToScore:two(b),skillToFriendly:two(direct)}));Page.show("colliderNote",note({isCollider:a>0&&b>0,isDirect:direct>0}))}function read({r,partial}){const[a,b,direct]=["skillToScore","friendlyToScore","skillToFriendly"].map(Page.valueOf);const words={r:two(r),partial:two(partial)};const{harm,distorts,weakens,none}=WORDS.readings;if(a>0&&b>0)return direct>0?distorts(words):harm(words);return direct>0&&a+b>0?weakens(words):none(words)}function show(){makePeople();const found=ThirdVariable.correlations(people);const shown=chosenPeople();const r=correlationOf(shown);showModel();ThirdVariable.showNumbers("colliderNumbers",found,who===EVERYONE?[]:[ThirdVariable.box("r among those shown",r,WORDS.shown[who](shown.length))]);ThirdVariable.showEquation("colliderEquation",found);const[tone,title,text]=read(found);Page.show("colliderReading",Page.feedback(tone,title,text+(WORDS.shownReading[who]?.(two(r))||"")));showPeople();if(Page.valueOf("friendlyToScore")===0)Page.completeStep(TAB,"oneArrow")}Page.addDemoData(TAB,{keep(){wasPartial=ThirdVariable.correlations(people).partial;return()=>{}},values:()=>({everyone:two(correlationOf(people)),shown:two(correlationOf(chosenPeople())),partial:two(ThirdVariable.correlations(people).partial),wasPartial:two(wasPartial)})});const markWho=Page.choices("whoChoice",WORDS.who,position=>{who=position;show();if(who===SAME_SCORE)Page.completeStep(TAB,"band");if(who===ONLY_HIRED)Page.completeStep(TAB,"hired")});["skillToScore","friendlyToScore","skillToFriendly","interviewLuck"].forEach(id=>Page.slider(id,two,show));Page.onClick("colliderNew",()=>{drawPeople();show()});Page.sorting("rolesSort","rolesMatched",CONTENT.rolesSort,{onDone:()=>Page.completeStep(TAB,"sort")});Page.quiz("colliderQuestion",CONTENT.colliderQuestion,{onRight:()=>Page.completeStep(TAB,"question")});markWho(EVERYONE);drawPeople();show()})();
+</script>
+<script>
+(()=>{"use strict";const TAB=3;const PEOPLE=1e3;const[EVERYONE,TOP,MIDDLE]=[0,1,2];const TEST={center:60,spread:10};const MARK={center:65,spread:9};const AXES={x:{min:20,max:100},y:{min:25,max:105}};const NOTICEABLE=.03;const{COLORS}=Chart;const{two,whole,pick,unrelatedPair,mix}=Advanced;const WORDS=CONTENT.range;let draws=null;let people=[];let who=EVERYONE;function makePeople(){const marks=mix(Page.valueOf("wholeLink"),...draws);people=draws[0].map((test,i)=>({x:TEST.center+TEST.spread*test,y:MARK.center+MARK.spread*marks[i]})).sort((one,other)=>one.x-other.x)}function chosenPeople(){const count=Math.round(PEOPLE*Page.valueOf("keptShare")/100);if(who===EVERYONE)return people;if(who===TOP)return people.slice(-count);if(who===MIDDLE)return people.slice((PEOPLE-count)/2,(PEOPLE+count)/2);return[...people.slice(0,count/2),...people.slice(-count/2)]}function describeGroup(list){const[xs,ys]=[pick(list,"x"),pick(list,"y")];return{r:Stats.correlation(xs,ys),...Stats.fitLine(xs,ys),spread:Stats.standardDeviation(xs)}}const chart=Chart.create("rangeChart",{height:width=>width<500?330:400,describe:()=>`Scatterplot of entry tests and final marks. ${Page.byId("rangeBadge").textContent}. `+Page.byId("rangeFeedback").textContent,save:{name:"part-of-the-range",handler:Page.saveFile}});function showPeople(chosen,all,group){const inStudy=new Set(chosen);const places=list=>list.map(({x,y})=>[x,y]);const line=(model,look)=>Chart.line(Chart.clippedLine([AXES.x.min,AXES.x.max],[AXES.y.min,AXES.y.max],model),look);chart.update({x:{label:"X: entry test",...AXES.x},y:{label:"Y: final mark",...AXES.y},marks:[...who===EVERYONE?[]:[Chart.dots(places(people.filter(person=>!inStudy.has(person))),{color:COLORS.lightGray,radius:2.4,label:"Not in the study"})],Chart.points(places(chosen),{radius:2.8,opacity:.6,label:"In the study",read:place=>WORDS.person(...place.map(whole))}),line(all,{color:COLORS.gray,style:"dash",label:"Line for everyone"}),...who===EVERYONE?[]:[line(group,{color:COLORS.ink,label:"Line in the study"})]]})}function read(all,group){if(who===EVERYONE)return WORDS.readings.everyone({everyone:two(all.r)});const words={everyone:two(all.r),shown:two(group.r),width:Page.percent(group.spread/all.spread,0)};const change=group.r-all.r;if(Math.abs(change)<NOTICEABLE)return WORDS.readings.same(words);const isNarrow=group.spread<all.spread;if(isNarrow!==change<0)return WORDS.readings.luck(words);return WORDS.readings[isNarrow?"smaller":"larger"](words)}function show(){makePeople();const chosen=chosenPeople();const[all,group]=[people,chosen].map(describeGroup);const correlation=(label,{r},note)=>[Page.term(label,"pearson"),Page.coefficient(r),note,Page.strengthTone(r)];Page.show("rangeNumbers",Page.metrics([correlation("r for everyone",all,"all 1,000 people"),correlation("r in the study",group,`${Page.count(chosen.length)} people`),["Slope for everyone",two(all.slope),"points for each test point"],["Slope in the study",two(group.slope),"points for each test point"]]));Page.byId("rangeBadge").textContent=WORDS.titles[who](Page.count(chosen.length),Page.valueOf("keptShare"));Page.show("rangeFeedback",Page.feedback(...read(all,group)));Page.byId("keptShare").disabled=who===EVERYONE;showPeople(chosen,all,group);if(who===TOP&&Page.valueOf("keptShare")===10)Page.completeStep(TAB,"few")}Page.addDemoData(TAB,{values(){const[all,group]=[people,chosenPeople()].map(describeGroup);return{everyone:two(all.r),shown:two(group.r),slopeAll:two(all.slope),slope:two(group.slope),count:Page.count(chosenPeople().length)}}});const markWho=Page.choices("rangeChoice",WORDS.who,position=>{who=position;show();if(who===TOP)Page.completeStep(TAB,"top");if(who>MIDDLE)Page.completeStep(TAB,"ends")});Page.slider("keptShare",value=>`${value}% of the people`,show);Page.slider("wholeLink",value=>`r = ${two(value)}`,show);Page.onClick("rangeNew",()=>{draws=unrelatedPair(PEOPLE);show()});Page.quiz("rangeQuestion",CONTENT.rangeQuestion,{onRight:()=>Page.completeStep(TAB,"question")});markWho(EVERYONE);draws=unrelatedPair(PEOPLE);show()})();
+</script>
+<script>
+(()=>{"use strict";const TAB=4;const DAYS=80;const REAL_LINK=.85;const HEAT={center:24,spread:5};const SALES={center:100,spread:20};const TOO_HIGH=3;const CLOSE=.05;const MOST_READINGS=30;const{COLORS}=Chart;const{two,whole,pick,unrelatedPair,mix}=Advanced;const WORDS=CONTENT.measurement;let real=[];let errors=[];let measured=[];let was="";function drawDays(){const[heat,rest]=unrelatedPair(DAYS);const sales=mix(REAL_LINK,heat,rest);real=heat.map((value,i)=>({x:HEAT.center+HEAT.spread*value,y:SALES.center+SALES.spread*sales[i]}));const list=()=>Array.from({length:MOST_READINGS},Stats.randomNormal);errors=real.map(()=>({x:list(),y:list()}))}function measure(){const count=Page.valueOf("readings");const[heatError,countError]=["heatError","countError"].map(Page.valueOf);const shift=Page.byId("alwaysHigh").checked?TOO_HIGH:0;const average=list=>Stats.mean(list.slice(0,count));measured=real.map(({x,y},i)=>({x:x+shift+heatError*average(errors[i].x),y:y+countError*average(errors[i].y)}))}function reliability(spread,error){return spread**2/(spread**2+error**2/Page.valueOf("readings"))}const correlationOf=list=>Stats.correlation(pick(list,"x"),pick(list,"y"));const lineOf=list=>Stats.fitLine(pick(list,"x"),pick(list,"y"));const realChart=Chart.create("realChart",{height:310,describe:()=>`The real values of ${DAYS} days. r is ${two(correlationOf(real))}.`});const measuredChart=Chart.create("measuredChart",{height:310,describe:()=>`The same days as measured. ${Page.byId("measurementFeedback").textContent}`});function drawCloud(chart,list,color){const[x,y]=[{min:-5,max:55},{min:0,max:200}];chart.update({x:{label:"X: temperature, °C",...x},y:{label:"Y: drinks",...y},marks:[Chart.points(list.map(day=>[day.x,day.y]),{color,opacity:.65,radius:4,label:"One dot is one day",read:place=>WORDS.day(...place.map(whole))}),Chart.line(Chart.clippedLine([x.min,x.max],[y.min,y.max],lineOf(list)),{color:COLORS.ink,label:"Pearson's line"})]})}function read(words,change){const{readings}=WORDS;if(!Page.valueOf("heatError")&&!Page.valueOf("countError")){return Page.byId("alwaysHigh").checked?readings.biasOnly(words):readings.exact()}if(change>.005)return readings.stronger(words);return change>-CLOSE?readings.close(words):readings.weaker(words)}function show(){measure();const[heatError,countError,count]=["heatError","countError","readings"].map(Page.valueOf);const[realR,measuredR]=[real,measured].map(correlationOf);const[ofHeat,ofCount]=[reliability(HEAT.spread,heatError),reliability(SALES.spread,countError)];const expected=realR*Math.sqrt(ofHeat*ofCount);Page.show("measurementNumbers",Page.metrics([[Page.term("Real r","pearson"),Page.coefficient(realR),"nobody would know it",Page.strengthTone(realR)],[Page.term("Measured r","pearson"),Page.coefficient(measuredR),"what a study finds",Page.strengthTone(measuredR)],["Real slope",two(lineOf(real).slope),"drinks for each °C"],["Measured slope",two(lineOf(measured).slope),"drinks for each °C"]]));Page.show("reliabilities",Page.metrics([["Thermometer",Page.percent(ofHeat,0),"reliability"],["Counting",Page.percent(ofCount,0),"reliability"],["Expected r",two(expected),"usually close to the measured r","blue"]]));Page.show("measurementFeedback",Page.feedback(...read({real:two(realR),measured:two(measuredR),expected:two(expected)},measuredR-realR)));drawCloud(realChart,real,COLORS.blue);drawCloud(measuredChart,measured,COLORS.orange);if(heatError>=5)Page.completeStep(TAB,"thermometer");if(heatError===0&&countError===20)Page.completeStep(TAB,"count");if(count>=10&&(heatError>=5||countError>=10))Page.completeStep(TAB,"average");if(Page.byId("alwaysHigh").checked)Page.completeStep(TAB,"bias")}Page.addDemoData(TAB,{keep(){was=two(correlationOf(measured));return()=>{}},values:()=>({real:two(correlationOf(real)),measured:two(correlationOf(measured)),was,realSlope:two(lineOf(real).slope),measuredSlope:two(lineOf(measured).slope)})});Page.slider("heatError",value=>value?`about ${value} °C off`:"always exact",show);Page.slider("countError",value=>value?`about ${Page.plural(value,"drink")} off`:"always exact",show);Page.slider("readings",value=>`${Page.plural(value,"reading")} a day`,show);Page.onChange("alwaysHigh",show);Page.onClick("measurementNew",()=>{drawDays();show()});Page.quiz("measurementQuestion",CONTENT.measurementQuestion,{onRight:()=>Page.completeStep(TAB,"question")});drawDays();show()})();
+</script>
+<script>
+(()=>{"use strict";const TAB=5;const{COLORS}=Chart;const{two,standardize,withoutPart}=Advanced;const STEPS={right:degrees=>degrees===90,sixty:degrees=>degrees===60,negative:degrees=>degrees>90};const ARROW=120;const BASE=262;const unrelated=(()=>{const COUNT=60;let state=12345;const next=()=>{state=state*16807%2147483647;return state/2147483647};const normal=()=>Math.sqrt(-2*Math.log(next()))*Math.cos(2*Math.PI*next());const first=standardize(Array.from({length:COUNT},normal));const second=standardize(Array.from({length:COUNT},normal));return[first,withoutPart(second,first)]})();const angleChart=Chart.create("angleChart",{square:true,height:340,x:{hidden:true,min:-3.2,max:3.2},y:{hidden:true,min:-3.2,max:3.2},notes:(x,y,box,drawText)=>drawText(x(0),box.bottom+20,"X",{anchor:"middle"})+drawText(Math.max(8,box.left-14),y(0)+4,"Y",{anchor:"middle"}),describe:()=>`Scatterplot with correlation ${two(Math.cos(Page.valueOf("angle")*Math.PI/180))}.`});const START=180;function showAngle(){const degrees=Page.valueOf("angle");const radians=degrees*Math.PI/180;const r=degrees===90?0:Math.cos(radians);Page.byId("arrows").innerHTML=drawArrows(degrees,r,Math.sin(radians));const[xs,noise]=unrelated;const inside=value=>Math.max(-3.05,Math.min(3.05,value));angleChart.update({marks:[Chart.points(xs.map((x,i)=>[inside(x),inside(r*x+Math.sqrt(1-r*r)*noise[i])]),{opacity:.55,radius:4.5}),Chart.line([[-2.9,-2.9*r],[2.9,2.9*r]],{color:COLORS.ink})]});Page.show("angleNote",CONTENT.angleNote({degrees,r:two(r),share:two(r*r),rest:Page.number(100-100*r*r,0)}));Object.entries(STEPS).forEach(([step,isDone])=>{if(isDone(degrees))Page.completeStep(TAB,step)})}function drawArrows(degrees,r,height){const{tag}=Chart;const start=START;const tip={x:start+ARROW*r,y:BASE-ARROW*height};const[across,up]=[Math.abs(ARROW*r),ARROW*height];const words=(x,y,text,fill)=>tag("text",{x,y,fill,"text-anchor":"middle","font-size":14,"font-weight":"bold",stroke:"#fff","stroke-width":4,"paint-order":"stroke"},text);const square=(x,y,size,color,share)=>tag("rect",{x,y,width:size,height:size,fill:color,"fill-opacity":.2,stroke:color})+(size>44?words(x+size/2,y+size/2+5,Page.percent(share,0),COLORS.ink):"");const arrow=(x,y,color)=>{const way=Math.atan2(y-BASE,x-start);const corner=turn=>`${x-13*Math.cos(way+turn)} ${y-13*Math.sin(way+turn)}`;return tag("line",{x1:start,y1:BASE,x2:x-7*Math.cos(way),y2:y-7*Math.sin(way),stroke:color,"stroke-width":4})+tag("path",{d:`M${x} ${y}L${corner(.45)}L${corner(-.45)}Z`,fill:color})};return tag("svg",{viewBox:"0 110 400 290",role:"img","font-family":"Arial, sans-serif","aria-label":`Two arrows ${degrees} degrees apart, with squares on the sides of the triangle`},square(Math.min(start,tip.x),BASE,across,COLORS.blue,r*r)+square(degrees<=90?tip.x:tip.x-up,BASE-up,up,COLORS.gray,height*height)+tag("line",{x1:tip.x,y1:tip.y,x2:tip.x,y2:BASE,stroke:COLORS.gray,"stroke-width":2,"stroke-dasharray":"5 4"})+arrow(start+150,BASE,COLORS.blue)+arrow(tip.x,tip.y,COLORS.orange)+words(start+162,BASE+5,"X","#1e40af")+words(tip.x,tip.y-11,"Y","#92400e")+tag("circle",{cx:tip.x,cy:tip.y,r:20,fill:"transparent",style:"cursor:grab;touch-action:none"}))}function letArrowTurn(){const picture=Page.byId("arrows");let isHeld=false;picture.addEventListener("pointerdown",event=>{if(event.target.tagName!=="circle")return;isHeld=true;event.preventDefault();picture.setPointerCapture(event.pointerId)});picture.addEventListener("pointermove",event=>{if(!isHeld)return;const svg=picture.firstElementChild;const place=new window.DOMPoint(event.clientX,event.clientY).matrixTransform(svg.getScreenCTM().inverse());const radians=Math.atan2(BASE-place.y,place.x-START);const degrees=radians<0?radians<-Math.PI/2?180:0:radians*180/Math.PI;setAngle(Math.round(degrees))});for(const end of["pointerup","pointercancel"]){picture.addEventListener(end,()=>{isHeld=false})}}function setAngle(degrees){Page.setSlider("angle",degrees);showAngle()}Page.slider("angle",value=>`${value}°`,showAngle);document.querySelectorAll("[data-angle]").forEach(button=>button.addEventListener("click",()=>setAngle(button.dataset.angle)));letArrowTurn();Page.quiz("angleQuestion",CONTENT.angleQuestion,{onRight:()=>Page.completeStep(TAB,"question")});showAngle()})();
+</script>
+</body>
+</html>
